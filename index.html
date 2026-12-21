@@ -226,7 +226,7 @@
     color:#e6edf3; background:rgba(0,0,0,.35); padding:12px; border-radius:10px;
   }
 
-  #countdownScreen { z-index:30; background:rgba(8,10,16,.72); pointer-events:none; }
+  #countdownScreen { z-index:30; background:rgba(8,10,16,.45); pointer-events:none; }
   #countdownNumber { font-size:clamp(88px,22vw,160px); line-height:1; font-weight:900; color:var(--accent); text-shadow:0 7px 0 #9b6b00; }
   #countdownCaption { font-size:clamp(15px,3vw,22px); font-weight:800; letter-spacing:4px; }
 
@@ -256,7 +256,7 @@
   @keyframes inL{from{opacity:0;transform:translateX(-9vw) scale(.97)}to{opacity:1;transform:none}}
   @keyframes outL{to{opacity:0;transform:translateX(-9vw) scale(.97)}}
   @keyframes outR{to{opacity:0;transform:translateX(9vw) scale(.97)}}
-  @keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0}to{opacity:1}}
   @keyframes fadeOut{to{opacity:0}}
   @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
   @keyframes iris{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
@@ -272,6 +272,9 @@
   /* Shared menu background (same photo as main menu, no game behind) */
   .menu-bg{background:linear-gradient(rgba(12,14,20,.5),rgba(12,14,20,.82)),#0c0e14 url('background.jpeg') center / cover no-repeat}
   .menu-bg .settings-box,.menu-bg .result-card{background:rgba(20,22,30,.72);backdrop-filter:blur(8px)}
+
+  #menuBackdrop{position:fixed;inset:0;z-index:18;background:linear-gradient(rgba(12,14,20,.5),rgba(12,14,20,.82)),#0c0e14 url('background.jpeg') center / cover no-repeat}
+  body.in-game #menuBackdrop{display:none}
 
   /* HUD / controls slide in when the shift starts */
   #hud,#touchControls{transition:opacity .4s ease,transform .55s cubic-bezier(.22,1,.36,1)}
@@ -449,7 +452,7 @@
       <span id="lblHighHz">Refresh Rate</span>
       <button class="toggle-btn on" id="toggleHzBtn">120 Hz</button>
     </div>
-    <button id="buildVersionBtn" title="Open README">v2.2.0-build.20261219</button>
+    <button id="buildVersionBtn" title="Open README">v2.2.1-build.20261219</button>
   </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
 </div>
@@ -508,6 +511,7 @@
   </div>
 </div>
 
+<div id="menuBackdrop"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
 
@@ -515,9 +519,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.2.0-build.20261219';
+const BUILD_VERSION = 'v2.2.1-build.20261219';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.2.1
+- Заставка 9 секунд; убран экран загрузки перед сменой (шторка осталась).
+- Во время отсчёта виден игровой мир; убраны синие полосы при переходах.
+- Пропасти снова прозрачные.
 
 ## Изменения v2.2.0
 - Графика: чёткий рендер в родном разрешении экрана, новые здания с окнами и дымкой, солнце и облака, дома клиентов, магазины с навесом, доски-платформы, тёмные ямы, тени.
@@ -1117,7 +1126,7 @@ function finishShift(){
   sfx.finish(); updateHUD();
 }
 
-function resetGame(){
+function resetGame(preview){
   rebuildLevelHeights(); clearTouchButtons();
   Object.assign(P, { x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
@@ -1128,7 +1137,8 @@ function resetGame(){
   enemy.active=false; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=currentMode.id==='free_roam'?999999:0;
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
   spawnOrder(); spawnOrder();
-  paused=false; running=true; hideAllScreens(); inGame=true; document.body.classList.add('in-game');
+  paused=false; inGame=true; document.body.classList.add('in-game');
+  if(!preview){ running=true; hideAllScreens(); }
   document.getElementById('lblShift').textContent = currentMode.timeLimit ? t('left') : t('shift');
   document.getElementById('pauseEndShiftBtn').style.display = currentMode.id==='free_roam' ? 'inline-flex' : 'none';
   updateHUD();
@@ -1321,13 +1331,6 @@ function drawWorld(){
     ctx.fillStyle='#a3a9b2'; ctx.fillRect(g.x,GROUND_Y,g.w,3);
     ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(g.x,GROUND_Y+10,g.w,4);
     ctx.fillStyle='#e8e4d8'; for(let x=g.x+20;x<g.x+g.w-30;x+=70) ctx.fillRect(x,GROUND_Y+36,36,6);
-    const nx=grounds[i+1];
-    if(nx){
-      const gx=g.x+g.w, pg=ctx.createLinearGradient(0,GROUND_Y,0,H);
-      pg.addColorStop(0,'rgba(8,10,16,.55)'); pg.addColorStop(1,'rgba(8,10,16,.96)');
-      ctx.fillStyle=pg; ctx.fillRect(gx,GROUND_Y,nx.x-gx,H-GROUND_Y);
-      ctx.fillStyle='#3a3d45'; ctx.fillRect(gx-5,GROUND_Y,5,H-GROUND_Y); ctx.fillRect(nx.x,GROUND_Y,5,H-GROUND_Y);
-    }
   }
   for(const s of [...plats,mover]){
     const pg=ctx.createLinearGradient(0,s.y,0,s.y+14); pg.addColorStop(0,'#b99472'); pg.addColorStop(1,'#7a5a40');
@@ -1495,26 +1498,19 @@ function clearShiftTimers(){
 function startGameCountdown(fromMenu){
   if(busy) return;
   musicAllowed = false;                       // menu music must never play during a shift
-  fromMenu===true ? fadeOutMenuMusic(1400) : stopMusic();
+  fromMenu===true ? fadeOutMenuMusic(900) : stopMusic();
   initAudio(); tryImmersiveFullscreen();
-  curtain(() => beginShift(fromMenu===true));
+  curtain(beginShift);
 }
-function beginShift(withLoading){
+function beginShift(){
   clearShiftTimers();
-  running=false; paused=false; enemy.active=false; inGame=false; document.body.classList.remove('in-game');
-  clearTouchButtons(); hideAllScreens();
-  if(!withLoading){ stopMusic(); runCountdown(); return; }
-  const bar = gid('shiftLoaderBar'), txt = gid('shiftLoaderText'), t0 = performance.now();
-  bar.style.width = '0%'; txt.textContent = `${t('loading')} 0%`;
-  showScreen('shiftLoadingScreen','flex','fade');
-  shiftLoaderTimer = setInterval(() => {
-    const pct = Math.min(100, Math.round((performance.now()-t0)/2000*100));
-    bar.style.width = pct+'%'; txt.textContent = `${t('loading')} ${pct}%`;
-    if(pct >= 100){ clearInterval(shiftLoaderTimer); shiftLoaderTimer=null; stopMusic(); runCountdown(); }
-  }, 60);
+  running=false; paused=false; enemy.active=false; clearTouchButtons(); hideAllScreens();
+  stopMusic(); runCountdown();
 }
+function startRun(){ running=true; paused=false; hideAllScreens(); updateHUD(); }
 function runCountdown(){
   const num = gid('countdownNumber'); let sec = 3;
+  resetGame(true);                            // build the scene so it is visible during the countdown
   const tick = () => { num.textContent = sec; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); };
   showScreen('countdownScreen','flex','fade'); tick();
   playMp3(Math.random() < 0.5 ? startMp3 : startMp3Alt);
@@ -1522,7 +1518,7 @@ function runCountdown(){
     sec--;
     if(sec > 0){ tick(); return; }
     clearInterval(countdownInterval); countdownInterval = null;
-    resetGame();
+    startRun();
     const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run');
   }, 1000);
 }
@@ -1557,7 +1553,7 @@ fitCanvas(); applyTranslations();
 startMusic();
 
 // 7-second splash loading screen
-const SPLASH_MS = 7000;
+const SPLASH_MS = 9000;
 const splashStart = performance.now();
 const loaderBar = document.getElementById('loaderBar');
 const splashText = document.getElementById('splashText');
