@@ -1647,4 +1647,107 @@ document.getElementById('openSettingsBtn').onclick = () => { showScreen('setting
 document.getElementById('settingsBackBtn').onclick = goHome;
 document.getElementById('langSelect').onchange = e => { saveData.settings.lang=e.target.value; persistSave(); applyTranslations(); };
 document.getElementById('toggleSoundBtn').onclick = () => { saveData.settings.sound=!saveData.settings.sound; if(!saveData.settings.sound){ stopAllMp3(); muteScooterSound(); } persistSave(); applyTranslations(); };
-document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settin
+document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settings.music) startMusic(); else stopMusic(); persistSave(); applyTranslations(); };
+document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
+document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
+document.getElementById('buildVersionBtn').onclick = () => { showScreen('readmeScreen','flex','fwd'); };
+document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
+document.getElementById('resetSaveBtn').onclick = () => { if(confirm(t('resetConfirm'))){ saveData.stats=defaultSave().stats; persistSave(); updateSaveUI(); renderChallenges(); } };
+
+let countdownInterval = null;
+let shiftLoaderTimer = null;
+function clearShiftTimers(){
+  if(countdownInterval){ clearInterval(countdownInterval); countdownInterval=null; }
+  if(shiftLoaderTimer){ clearInterval(shiftLoaderTimer); shiftLoaderTimer=null; }
+}
+function startGameCountdown(fromMenu){
+  if(busy) return;
+  musicAllowed = false;                       // menu music must never play during a shift
+  fromMenu===true ? fadeOutMenuMusic(900) : stopMusic();
+  initAudio(); tryImmersiveFullscreen();
+  curtain(beginShift);
+}
+function beginShift(){
+  clearShiftTimers();
+  running=false; paused=false; enemy.active=false; clearTouchButtons(); hideAllScreens();
+  stopMusic(); runCountdown();
+}
+function startRun(){ running=true; paused=false; hideAllScreens(); updateHUD(); }
+function runCountdown(){
+  const num = gid('countdownNumber'); let sec = 3;
+  resetGame(true);                            // build the scene so it is visible during the countdown
+  const tick = () => { num.textContent = sec; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); };
+  showScreen('countdownScreen','flex','fade'); tick();
+  playMp3(Math.random() < 0.5 ? startMp3 : startMp3Alt);
+  countdownInterval = setInterval(() => {
+    sec--;
+    if(sec > 0){ tick(); return; }
+    clearInterval(countdownInterval); countdownInterval = null;
+    startRun();
+    const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run');
+  }, 1000);
+}
+document.getElementById('restartBtn').onclick = startGameCountdown;
+document.getElementById('playAgainBtn').onclick = startGameCountdown;
+document.getElementById('rotateSkipBtn').onclick = () => { document.getElementById('rotateWarning').style.display='none'; tryImmersiveFullscreen(); };
+
+function handleAppBackground(){
+  stopMusic();
+  stopAllMp3();
+  muteScooterSound();
+  clearTouchButtons();
+  if(running && !paused){
+    paused = true;
+    showScreen('pauseScreen','flex','pop');
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) handleAppBackground();
+  else if(!running && saveData.settings.music) startMusic();
+});
+window.addEventListener('pagehide', handleAppBackground);
+window.addEventListener('blur', () => {
+  if(document.hidden) handleAppBackground();
+});
+
+addEventListener('resize', () => setTimeout(fitCanvas, 100));
+addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
+fitCanvas(); applyTranslations();
+
+// Try starting music immediately on open
+startMusic();
+
+// 7-second splash loading screen
+const SPLASH_MS = 9000;
+const splashStart = performance.now();
+const loaderBar = document.getElementById('loaderBar');
+const splashText = document.getElementById('splashText');
+const splashTick = setInterval(() => {
+  const pct = Math.min(100, Math.round(((performance.now() - splashStart) / SPLASH_MS) * 100));
+  loaderBar.style.width = `${pct}%`;
+  splashText.textContent = `${t('loading')} ${pct}%`;
+  if(pct >= 100){
+    clearInterval(splashTick);
+    goHome('iris');
+  }
+}, 80);
+
+let last = performance.now(), acc = 0, lastRender = 0, slowF = 0;
+function frame(tnow){
+  requestAnimationFrame(frame);
+  pollGamepad();
+  const ft = Math.min((tnow - last)/1000, 0.1); last = tnow;
+  if(running && !paused){
+    acc += ft; while(acc >= STEP && running){ update(STEP); acc -= STEP; }
+    // adaptive quality: if the device keeps missing frames, lower the render resolution a little
+    if(ft > 0.026) slowF++; else if(slowF > 0) slowF--;
+    if(slowF > 90 && renderScale > 0.6){ renderScale = Math.max(0.6, renderScale*0.85); slowF = 0; fitCanvas(); }
+  }
+  else muteScooterSound();
+  const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
+  if(inGame && tnow - lastRender >= 1000/fps - 1){ render(); lastRender = tnow; }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
