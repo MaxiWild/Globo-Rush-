@@ -492,7 +492,7 @@
       <span id="lblHighHz">Refresh Rate</span>
       <button class="toggle-btn on" id="toggleHzBtn">120 Hz</button>
     </div>
-    <button id="buildVersionBtn" title="Open README">v2.3.0-build.20261221</button>
+    <button id="buildVersionBtn" title="Open README">v2.3.2-build.20261222</button>
   </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
 </div>
@@ -559,9 +559,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.3.0-build.20261221';
+const BUILD_VERSION = 'v2.3.2-build.20261222';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.3.2
+- Исправлено оглушение соперника прыжком сверху.
+- Дом, куда едет соперник, обведён красным и помечен красной стрелкой.
+- Красная стрелка-указатель соперника смещена на 200 px от игрока.
 
 ## Изменения v2.3.1
 - Соперник теперь реально забирает заказы и развозит их клиентам. В «Соревновании» каждая его доставка идёт в счёт.
@@ -1325,9 +1330,9 @@ function updateEnemy(dt){
   if(enemy.stunT>0){ enemy.stunT-=dt; if(enemy.stunT<=0) enemy.stunImm=1.5; }
   const stunned = enemy.stunT>0, carried = enemy.carried;
   // stomp: land on his head -> he is stunned for 3 s, the player bounces
-  if(!stunned && enemy.stunImm<=0 && P.vy>0 && Math.abs(P.x-enemy.x)<46 && P.prevY<=enemy.y-76 && P.y>enemy.y-76 && P.y<enemy.y-15){
+  if(!stunned && enemy.stunImm<=0 && P.vy>0 && Math.abs(P.x-enemy.x)<56 && P.y>enemy.y-100 && P.y<enemy.y-30){
     enemy.stunT=3; enemy.vx=0; enemy.attackT=0;
-    P.vy=-JUMP_V*0.8; P.y=enemy.y-80; P.onGround=false; P.standOn=null;
+    P.vy=-JUMP_V*0.8; P.y=Math.min(P.y,enemy.y-100); P.onGround=false; P.standOn=null;
     saveData.stats.stuns=(saveData.stats.stuns||0)+1;
     sfx.bump(); popups.push({x:enemy.x, y:enemy.y-165, txt:'STUN!', t:1.2, c:'#ffd54f'});
     for(let i=0;i<8;i++) spawnParticle(enemy.x, enemy.y-95, '#ffd54f', 160);
@@ -1365,7 +1370,7 @@ function updateEnemy(dt){
     }
   }
   // bump the player
-  if(Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0){
+  if(Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
     const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520; P.vy=Math.min(P.vy,-320); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
   }
 }
@@ -1510,6 +1515,12 @@ function drawWorld(){
       ctx.fillStyle=`rgba(124,252,144,${a*.6})`; ctx.fillRect(x-58,y-122,116,124);
       ctx.strokeStyle='#7CFC90'; ctx.lineWidth=3; ctx.strokeRect(x-58,y-122,116,124);
     }
+    if(enemy.active && enemy.carried.some(o=>o.target===c)){
+      const a=.5+.5*Math.sin(tm*5+1);
+      ctx.fillStyle=`rgba(255,77,77,${.12+a*.12})`; ctx.fillRect(x-62,y-126,124,130);
+      ctx.strokeStyle='#ff4d4d'; ctx.lineWidth=3; ctx.strokeRect(x-62,y-126,124,130);
+      const ry=y-(on?166:140)+Math.sin(tm*6+1)*4; ctx.fillStyle='#ff4d4d'; ctx.beginPath(); ctx.moveTo(x,ry+12); ctx.lineTo(x-10,ry-4); ctx.lineTo(x+10,ry-4); ctx.fill();
+    }
     ctx.fillStyle='rgba(0,0,0,.2)'; ctx.fillRect(x-44,y-3,88,5);
     ctx.fillStyle=col; ctx.fillRect(x-40,y-84,80,84);
     ctx.fillStyle='rgba(0,0,0,.16)'; ctx.fillRect(x+26,y-84,14,84);
@@ -1562,11 +1573,14 @@ function drawIndicator(){
   const objs = [];
   orders.forEach(o => { if(o.target && Math.abs(o.target.x-P.x)>=150) objs.push({x:o.target.x, c:'#7CFC90'}); });
   if(orders.length<CAPACITY) shopsRT.forEach(s => { if(s.pending.length) objs.push({x:s.x, c:'#FFC107'}); });
-  if(enemy.active && Math.abs(enemy.x-P.x)>=150) objs.push({x:enemy.x, c:'#ff4d4d'});
   objs.forEach((o,i) => {
     const dir = Math.sign(o.x-P.x)||1, ax = P.x+dir*72, ay = P.y-115-i*22;
     ctx.fillStyle=o.c; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
   });
+  if(enemy.active && Math.abs(enemy.x-P.x)>=200){
+    const dir = Math.sign(enemy.x-P.x), ax = P.x+dir*200, ay = P.y-115;
+    ctx.fillStyle='#ff4d4d'; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
+  }
 }
 
 /* ---------- [6] UI & Navigation ---------- */
