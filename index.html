@@ -226,7 +226,7 @@
     color:#e6edf3; background:rgba(0,0,0,.35); padding:12px; border-radius:10px;
   }
 
-  #countdownScreen { z-index:30; background:rgba(8,10,16,.45); pointer-events:none; }
+  #countdownScreen { z-index:30; background:rgba(8,10,16,.72); pointer-events:none; }
   #countdownNumber { font-size:clamp(88px,22vw,160px); line-height:1; font-weight:900; color:var(--accent); text-shadow:0 7px 0 #9b6b00; }
   #countdownCaption { font-size:clamp(15px,3vw,22px); font-weight:800; letter-spacing:4px; }
 
@@ -256,7 +256,7 @@
   @keyframes inL{from{opacity:0;transform:translateX(-9vw) scale(.97)}to{opacity:1;transform:none}}
   @keyframes outL{to{opacity:0;transform:translateX(-9vw) scale(.97)}}
   @keyframes outR{to{opacity:0;transform:translateX(9vw) scale(.97)}}
-  @keyframes popIn{from{opacity:0}to{opacity:1}}
+  @keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
   @keyframes fadeOut{to{opacity:0}}
   @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
   @keyframes iris{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
@@ -272,9 +272,6 @@
   /* Shared menu background (same photo as main menu, no game behind) */
   .menu-bg{background:linear-gradient(rgba(12,14,20,.5),rgba(12,14,20,.82)),#0c0e14 url('background.jpeg') center / cover no-repeat}
   .menu-bg .settings-box,.menu-bg .result-card{background:rgba(20,22,30,.72);backdrop-filter:blur(8px)}
-
-  #menuBackdrop{position:fixed;inset:0;z-index:18;background:linear-gradient(rgba(12,14,20,.5),rgba(12,14,20,.82)),#0c0e14 url('background.jpeg') center / cover no-repeat}
-  body.in-game #menuBackdrop{display:none}
 
   /* HUD / controls slide in when the shift starts */
   #hud,#touchControls{transition:opacity .4s ease,transform .55s cubic-bezier(.22,1,.36,1)}
@@ -310,39 +307,6 @@
     font-size:12px; font-weight:800; letter-spacing:.4px;
   }
   .pause-icon-btn svg { width:34px; height:34px; }
-
-  /* ---------- Fit every screen on short landscape displays ---------- */
-  .mode-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));width:min(860px,94vw)}
-  @media (max-height:520px){
-    .screen{gap:clamp(5px,1.6vh,12px);padding:clamp(6px,2vh,16px)}
-    .screen h1{font-size:clamp(18px,5.4vh,30px);text-shadow:0 2px 0 var(--accent-dark)}
-    button{padding:clamp(5px,1.5vh,10px) clamp(10px,2.4vw,18px);font-size:clamp(11px,3.1vh,14px);border-radius:12px}
-    .icon-btn,.menu-corner-btn{width:clamp(36px,10vh,52px)!important;height:clamp(36px,10vh,52px)!important;padding:0}
-    .menu-corner-btn{font-size:clamp(16px,4.6vh,22px)!important}
-    #playAgainBtn,#endHomeBtn{font-size:clamp(12px,3.4vh,16px)!important;padding:clamp(6px,1.8vh,12px) clamp(14px,3vw,26px)!important}
-    #startBtn{font-size:clamp(13px,3.6vh,18px);padding:clamp(8px,2.4vh,13px) clamp(20px,5vw,32px)}
-    #startLogo{width:clamp(120px,30vh,260px)}
-    .result-card,.settings-box{padding:clamp(8px,2vh,18px) clamp(12px,3vw,22px);gap:clamp(4px,1.3vh,12px)}
-    .setting-row{font-size:clamp(11px,2.9vh,14px);gap:8px}
-    .setting-row select,.setting-row input[type="text"]{font-size:clamp(11px,2.9vh,14px);padding:clamp(3px,.9vh,7px) 8px}
-    .toggle-btn{padding:clamp(3px,1vh,7px) 10px;font-size:clamp(10px,2.7vh,13px);min-width:70px}
-    .rate-highlight{font-size:clamp(22px,7vh,40px)}
-    .result-sub{font-size:clamp(11px,2.8vh,14px)}
-    .mode-grid{grid-template-columns:repeat(4,1fr);gap:8px;width:min(880px,96vw)}
-    .mode-card{padding:clamp(6px,1.8vh,14px) 8px;gap:3px}
-    .mode-card .mode-icon{font-size:clamp(20px,6vh,30px)}
-    .mode-card .mode-title{font-size:clamp(12px,3.4vh,17px)}
-    .mode-card .mode-desc{font-size:clamp(9px,2.5vh,12px)}
-    .mode-card .mode-best{font-size:clamp(9px,2.3vh,11px)}
-    .challenge-list{max-height:calc(100dvh - 105px);gap:6px}
-    .ch-item{padding:5px 10px;gap:3px}
-    .ch-head{font-size:clamp(11px,3vh,14px)} .ch-desc{font-size:clamp(9px,2.5vh,12px)} .ch-bar{height:5px}
-    #readmePre{max-height:calc(100dvh - 105px);font-size:clamp(9px,2.5vh,12px);padding:8px}
-    #stats{font-size:clamp(10px,3vh,12px);min-height:0;padding:6px 10px} #stats b{font-size:clamp(13px,3.8vh,18px)}
-    .tbtn{width:clamp(50px,17vh,78px);height:clamp(50px,17vh,78px);font-size:clamp(20px,6vh,30px);border-radius:16px}
-    .tbtn.jump-btn{width:clamp(70px,23vh,104px);font-size:clamp(11px,3.4vh,16px)}
-  }
-  @media (max-height:520px) and (max-width:700px){ .mode-grid{grid-template-columns:repeat(2,1fr)} }
 </style>
 </head>
 <body>
@@ -359,7 +323,6 @@
     <div class="panel" id="stats">
       <div class="stats-row"><span id="lblEarned">Earned</span> <b id="earnings">0.00 zł</b></div>
       <div class="stats-row"><span id="lblDelivered">Delivered:</span> <span id="delivered">0/10</span> &nbsp;|&nbsp; <span id="lblShift">Shift:</span> <span id="shiftTime">0:00</span></div>
-      <div class="stats-row" id="rivalRow" style="display:none"><span id="lblRival">Rival:</span> <b id="rivalCount">0/10</b></div>
     </div>
     <div class="panel" id="btns">
       <button class="icon-btn" id="pauseBtn" title="Pause"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13,19V5h6V19H13ZM5,19V5h6V19H5Z"/></svg></button>
@@ -421,12 +384,6 @@
       <div class="mode-title" id="modeFreeTitle">Free Roam</div>
       <div class="mode-desc" id="modeFreeDesc">Relaxed riding with no timer limit</div>
       <div class="mode-best" id="modeFreeBest"></div>
-    </button>
-    <button class="mode-card" data-mode="competition">
-      <div class="mode-icon">🏆</div>
-      <div class="mode-title" id="modeCompTitle">Competition</div>
-      <div class="mode-desc" id="modeCompDesc">Beat a rival courier to 10 orders</div>
-      <div class="mode-best" id="modeCompBest"></div>
     </button>
   </div>
   <button class="ghost" id="modeBackBtn">← Back</button>
@@ -492,7 +449,7 @@
       <span id="lblHighHz">Refresh Rate</span>
       <button class="toggle-btn on" id="toggleHzBtn">120 Hz</button>
     </div>
-    <button id="buildVersionBtn" title="Open README">v2.3.0-build.20261221</button>
+    <button id="buildVersionBtn" title="Open README">v2.2.0-build.20261219</button>
   </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
 </div>
@@ -551,7 +508,6 @@
   </div>
 </div>
 
-<div id="menuBackdrop"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
 
@@ -559,21 +515,9 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.3.0-build.20261221';
+const BUILD_VERSION = 'v2.2.0-build.20261219';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
-
-## Изменения v2.3.0
-- Новый режим «Соревнование»: обгони соперника-курьера, кто первым доставит 10 заказов (лимит 2:30).
-- 21 челлендж: больше целей, выше пороги, задания «без падений» и серии смен.
-- Мультитач: езда и прыжок одновременно, скольжение между кнопками.
-- Оптимизация: меньше обновлений интерфейса, отсечение невидимых объектов, авто-снижение разрешения на слабых устройствах.
-- Все экраны и кнопки масштабируются под высоту экрана.
-
-## Изменения v2.2.1
-- Заставка 9 секунд; убран экран загрузки перед сменой (шторка осталась).
-- Во время отсчёта виден игровой мир; убраны синие полосы при переходах.
-- Пропасти снова прозрачные.
 
 ## Изменения v2.2.0
 - Графика: чёткий рендер в родном разрешении экрана, новые здания с окнами и дымкой, солнце и облака, дома клиентов, магазины с навесом, доски-платформы, тёмные ямы, тени.
@@ -604,7 +548,6 @@ const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
 const I18N = {
   uk: {
     loading: 'Завантаження...', rotateMsg: 'Поверніть пристрій горизонтально', playAnyway: 'Грати все одно',
-    compTitle:'Змагання', compDesc:'Обжени суперника: 10 замовлень першим', rivalLabel:'Суперник', youWin:'Перемога!', youLose:'Поразка', drawRes:'Нічия', compWinsLbl:'Перемог:',
     startDelivery: 'Почати доставку', challenges: '🏅 Челенджі', profile: 'Профіль', riderName: 'Ім’я кур’єра',
     settings: 'Налаштування', selectMode: 'Оберіть режим', classic: 'Класика', classicDesc: '10 замовлень на швидкість',
     rush: 'Година пік', rushDesc: '120 секунд, бонус ×1.35', freeRoam: 'Вільна їзда', freeRoamDesc: 'Без таймера і ворога',
@@ -622,7 +565,6 @@ const I18N = {
   },
   en: {
     loading: 'Loading...', rotateMsg: 'Please rotate your device to landscape mode to play', playAnyway: 'Play Anyway',
-    compTitle:'Competition', compDesc:'Beat a rival courier to 10 orders', rivalLabel:'Rival', youWin:'You win!', youLose:'You lose', drawRes:'Draw', compWinsLbl:'Wins:',
     startDelivery: 'Start Delivery', challenges: '🏅 Challenges', profile: 'Profile', riderName: 'Rider Name',
     settings: 'Settings', selectMode: 'Select Mode', classic: 'Classic', classicDesc: 'Deliver 10 orders as fast as you can',
     rush: 'Rush Hour', rushDesc: '120 seconds, ×1.35 payout bonus', freeRoam: 'Free Roam', freeRoamDesc: 'Relaxed riding, no timer or enemy',
@@ -640,7 +582,6 @@ const I18N = {
   },
   pl: {
     loading: 'Ładowanie...', rotateMsg: 'Obróć urządzenie poziomo, aby zagrać', playAnyway: 'Graj mimo to',
-    compTitle:'Zawody', compDesc:'Wyprzedź rywala: 10 zamówień jako pierwszy', rivalLabel:'Rywal', youWin:'Wygrana!', youLose:'Porażka', drawRes:'Remis', compWinsLbl:'Wygrane:',
     startDelivery: 'Rozpocznij dostawę', challenges: '🏅 Wyzwania', profile: 'Profil', riderName: 'Imię kuriera',
     settings: 'Ustawienia', selectMode: 'Wybierz tryb', classic: 'Klasyczny', classicDesc: '10 zamówień na czas',
     rush: 'Godziny szczytu', rushDesc: '120 sekund, bonus ×1.35', freeRoam: 'Swobodna jazda', freeRoamDesc: 'Bez limitu czasu i wroga',
@@ -658,7 +599,6 @@ const I18N = {
   },
   ru: {
     loading: 'Загрузка...', rotateMsg: 'Пожалуйста, поверните устройство горизонтально', playAnyway: 'Играть всё равно',
-    compTitle:'Соревнование', compDesc:'Обгони соперника: 10 заказов первым', rivalLabel:'Соперник', youWin:'Победа!', youLose:'Поражение', drawRes:'Ничья', compWinsLbl:'Побед:',
     startDelivery: 'Начать доставку', challenges: '🏅 Челленджи', profile: 'Профиль', riderName: 'Имя курьера',
     settings: 'Настройки', selectMode: 'Выберите режим', classic: 'Классика', classicDesc: '10 заказов как можно быстрее',
     rush: 'Час пик', rushDesc: '120 секунд, бонус ×1.35 к оплате', freeRoam: 'Свободная езда', freeRoamDesc: 'Без таймера и врага',
@@ -689,7 +629,7 @@ function detectDeviceLanguage(){
 const defaultSave = () => ({
   profile: { name: 'Courier' },
   settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true },
-  stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, maxBoosts: 0, cleanStreak: 0, bestCleanStreak: 0, cleanClassicBest: null, cleanRushBest: 0, compWins: 0, compCleanWins: 0, shifts: 0 }
+  stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, maxBoosts: 0 }
 });
 
 let saveData = defaultSave();
@@ -715,27 +655,12 @@ function t(key){
 }
 
 const CHALLENGES = [
-  { id:'first_10',   title:'Первый десяток',     desc:'Доставить суммарно 10 заказов',            target:10,   val:s=>s.totalDelivered },
-  { id:'pro_100',    title:'Ветеран улиц',       desc:'Доставить суммарно 100 заказов',           target:100,  val:s=>s.totalDelivered },
-  { id:'legend_300', title:'Легенда доставки',   desc:'Доставить суммарно 300 заказов',           target:300,  val:s=>s.totalDelivered },
-  { id:'master_1000',title:'Гроссмейстер',       desc:'Доставить суммарно 1000 заказов',          target:1000, val:s=>s.totalDelivered },
-  { id:'cash_300',   title:'Первая касса',       desc:'Заработать суммарно 300 zł',               target:300,  val:s=>Math.floor(s.totalEarned) },
-  { id:'cash_2000',  title:'Богатый курьер',     desc:'Заработать суммарно 2000 zł',              target:2000, val:s=>Math.floor(s.totalEarned) },
-  { id:'cash_8000',  title:'Магнат',             desc:'Заработать суммарно 8000 zł',              target:8000, val:s=>Math.floor(s.totalEarned) },
-  { id:'no_fall',    title:'Безаварийный',       desc:'Завершить смену без падений',              target:1,    val:s=>s.cleanShifts },
-  { id:'clean_10',   title:'Аккуратный водитель',desc:'10 смен без падений',                      target:10,   val:s=>s.cleanShifts },
-  { id:'streak_3',   title:'Серия',              desc:'3 смены без падений подряд',               target:3,    val:s=>s.bestCleanStreak },
-  { id:'streak_7',   title:'Железные нервы',     desc:'7 смен без падений подряд',                target:7,    val:s=>s.bestCleanStreak },
-  { id:'speed_90',   title:'Спидраннер',         desc:'Классика быстрее 1:30',                    target:1,    val:s=>(s.bestClassicTime!==null && s.bestClassicTime<=90)?1:0 },
-  { id:'clean_cl',   title:'Чистая классика',    desc:'Классика без падений',                     target:1,    val:s=>s.cleanClassicBest!=null?1:0 },
-  { id:'speed_70',   title:'Молния',             desc:'Классика быстрее 1:10 без падений',        target:1,    val:s=>(s.cleanClassicBest!=null && s.cleanClassicBest<=70)?1:0 },
-  { id:'rush_150',   title:'Король часа пик',    desc:'Заработать 150 zł в Rush Hour',            target:150,  val:s=>Math.floor(s.bestRushEarned) },
-  { id:'rush_clean', title:'Час пик без аварий', desc:'150 zł в Rush Hour без падений',           target:150,  val:s=>Math.floor(s.cleanRushBest||0) },
-  { id:'rush_250',   title:'Повелитель часа пик',desc:'Заработать 250 zł в Rush Hour',            target:250,  val:s=>Math.floor(s.bestRushEarned) },
-  { id:'comp_1',     title:'Первая победа',      desc:'Выиграть соревнование',                    target:1,    val:s=>s.compWins||0 },
-  { id:'comp_5',     title:'Чемпион',            desc:'Выиграть 5 соревнований',                  target:5,    val:s=>s.compWins||0 },
-  { id:'comp_clean', title:'Безупречный чемпион',desc:'3 победы в соревновании без падений',      target:3,    val:s=>s.compCleanWins||0 },
-  { id:'shifts_30',  title:'Работяга',           desc:'Отработать 30 смен',                       target:30,   val:s=>s.shifts||0 }
+  { id:'first_10',  title:'Первый десяток', desc:'Доставить суммарно 10 заказов', target:10,  val:s=>s.totalDelivered },
+  { id:'pro_50',    title:'Ветеран улиц',   desc:'Доставить суммарно 50 заказов', target:50,  val:s=>s.totalDelivered },
+  { id:'cash_200',  title:'Первая касса',   desc:'Заработать суммарно 200 zł',    target:200, val:s=>Math.floor(s.totalEarned) },
+  { id:'no_fall',   title:'Безаварийный',   desc:'Завершить смену без падений',   target:1,   val:s=>s.cleanShifts },
+  { id:'rush_120',  title:'Король часа пик',desc:'Заработать 120 zł в Rush Hour', target:120, val:s=>Math.floor(s.bestRushEarned) },
+  { id:'speed_run', title:'Спидраннер',     desc:'Классика быстрее 1:30',         target:1,   val:s=>(s.bestClassicTime!==null && s.bestClassicTime<=90)?1:0 }
 ];
 
 function renderChallenges(){
@@ -757,8 +682,7 @@ function renderChallenges(){
 const GAME_MODES = {
   classic: { id:'classic', goalDeliveries:10, timeLimit:null, payoutMult:1.0 },
   rush: { id:'rush', goalDeliveries:null, timeLimit:120, payoutMult:1.35 },
-  free_roam: { id:'free_roam', goalDeliveries:null, timeLimit:null, payoutMult:0.75 },
-  competition: { id:'competition', goalDeliveries:10, timeLimit:150, payoutMult:1.2, rival:true }
+  free_roam: { id:'free_roam', goalDeliveries:null, timeLimit:null, payoutMult:0.75 }
 };
 let currentMode = GAME_MODES.classic;
 
@@ -804,9 +728,6 @@ function applyTranslations(){
   document.getElementById('modeRushDesc').textContent = t('rushDesc');
   document.getElementById('modeFreeTitle').textContent = t('freeRoam');
   document.getElementById('modeFreeDesc').textContent = t('freeRoamDesc');
-  document.getElementById('modeCompTitle').textContent = t('compTitle');
-  document.getElementById('modeCompDesc').textContent = t('compDesc');
-  document.getElementById('lblRival').textContent = t('rivalLabel') + ':';
   document.getElementById('modeBackBtn').textContent = t('back');
   document.getElementById('settingsTitle').textContent = t('settings');
   document.getElementById('lblLang').textContent = t('language');
@@ -860,7 +781,6 @@ function updateSaveUI(){
   const s = saveData.stats;
   document.getElementById('modeClassicBest').textContent = s.bestClassicTime !== null ? `${t('bestPrefix')} ${formatTime(s.bestClassicTime)}` : '';
   document.getElementById('modeRushBest').textContent = s.bestRushEarned > 0 ? `${t('bestPrefix')} ${formatPLN(s.bestRushEarned)}` : '';
-  document.getElementById('modeCompBest').textContent = (s.compWins||0) > 0 ? `${t('compWinsLbl')} ${s.compWins}` : '';
   document.getElementById('modeFreeBest').textContent = s.freeDelivered > 0 ? `${t('delivered')} ${s.freeDelivered}` : '';
   document.getElementById('statTotalEarned').textContent = formatPLN(s.totalEarned);
   document.getElementById('statTotalDelivered').textContent = `${s.totalDelivered}`;
@@ -901,12 +821,11 @@ function rebuildLevelHeights(){
   collisionSurfaces.sort((a,b) => a.x - b.x);
   for(let i=0;i<customers.length;i++){ customers[i].x = CUSTOMER_SPECS[i].x; customers[i].y = GROUND_Y - CUSTOMER_SPECS[i].dy; }
 }
-let renderScale = 1;
 function fitCanvas(){
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
-  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(3.4e6/(logicalW*logicalH))) * renderScale;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(3.4e6/(logicalW*logicalH)));
   W = logicalW; H = logicalH;
   cvs.width = Math.round(W*dpr); cvs.height = Math.round(H*dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1128,22 +1047,15 @@ function recomputeTouchState(){
   touchState.left=l; touchState.right=r; touchState.jump=j;
   btnLeftEl?.classList.toggle('active', l); btnRightEl?.classList.toggle('active', r); btnJumpEl?.classList.toggle('active', j);
 }
-// Multitouch: every frame of input is rebuilt from the full e.touches list, so any number of fingers
-// (ride + jump at the same time, sliding between buttons) works and nothing gets stuck.
-function syncTouches(e, fresh){
-  if(fresh) refreshBtnRects();
-  activePointers.clear();
-  for(const tc of e.touches){
-    if(tc.target?.closest?.('button,select,input,.screen')) continue;
-    activePointers.set(tc.identifier, {x:tc.clientX, y:tc.clientY});
-  }
-  recomputeTouchState();
-}
-addEventListener('touchstart', e => { if(inGame && e.cancelable && !e.target.closest?.('button,select,input,.screen')) e.preventDefault(); syncTouches(e, true); }, { passive:false });
-addEventListener('touchmove',  e => { if(inGame && e.cancelable && !e.target.closest?.('.screen')) e.preventDefault(); syncTouches(e, false); }, { passive:false });
-addEventListener('touchend',    e => syncTouches(e, false), { passive:true });
-addEventListener('touchcancel', e => syncTouches(e, false), { passive:true });
-addEventListener('blur', () => clearTouchButtons());
+addEventListener('pointerdown', e => {
+  if(e.pointerType==='mouse' || e.target?.closest?.('button, select, input')) return;
+  refreshBtnRects(); activePointers.set(e.pointerId, {x:e.clientX, y:e.clientY}); recomputeTouchState();
+}, { passive:true });
+addEventListener('pointermove', e => {
+  const p = activePointers.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY; recomputeTouchState();
+}, { passive:true });
+addEventListener('pointerup', e => { if(activePointers.delete(e.pointerId)) recomputeTouchState(); }, { passive:true });
+addEventListener('pointercancel', e => { if(activePointers.delete(e.pointerId)) recomputeTouchState(); }, { passive:true });
 function clearTouchButtons(){ activePointers.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
 
 const left  = () => keys['a'] || keys['arrowleft'] || touchState.left || gpState.left;
@@ -1163,7 +1075,6 @@ let orderTimer = 8, exhaustTimer = 0, cp = {x:150, y:GROUND_Y};
 let rainActive = false, rainNextAt = 0, rainEndAt = 0, rainDrops = [], rainTransition = 0, rainTransitionDir = 0;
 const ENEMY_SPD = 320;
 const enemy = { active:false, x:0, y:0, vx:0, vy:0, facing:-1, onGround:true, animT:0, nextSpawnAt:25, pushCooldown:0, attackT:0, stealTimer:0 };
-let rivalDelivered = 0, rivalT = 14;
 let totalPendingCount = 0, targetedCustomers = new Set(), customerOrdersMap = new Map();
 
 function genLayer(seed, count, minH, maxH, colors){
@@ -1187,17 +1098,7 @@ function finishShift(){
   running=false; paused=false; enemy.active=false; clearTouchButtons(); muteScooterSound();
   saveData.stats.totalEarned = +(saveData.stats.totalEarned + earningsPLN).toFixed(2);
   saveData.stats.totalDelivered += delivered;
-  const st = saveData.stats, clean = fallsThisShift===0 && delivered>0;
-  st.shifts = (st.shifts||0) + 1;
-  if(clean){ st.cleanShifts=(st.cleanShifts||0)+1; st.cleanStreak=(st.cleanStreak||0)+1; st.bestCleanStreak=Math.max(st.bestCleanStreak||0, st.cleanStreak); }
-  else if(fallsThisShift>0) st.cleanStreak = 0;
-  if(currentMode.id==='classic' && clean && delivered>=currentMode.goalDeliveries && (st.cleanClassicBest==null || shiftT<st.cleanClassicBest)) st.cleanClassicBest = shiftT;
-  if(currentMode.id==='rush' && fallsThisShift===0 && earningsPLN>(st.cleanRushBest||0)) st.cleanRushBest = earningsPLN;
-  let compRes = null;
-  if(currentMode.rival){
-    compRes = delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
-    if(compRes==='win'){ st.compWins=(st.compWins||0)+1; if(fallsThisShift===0) st.compCleanWins=(st.compCleanWins||0)+1; }
-  }
+  if(fallsThisShift === 0 && delivered > 0) saveData.stats.cleanShifts = (saveData.stats.cleanShifts || 0) + 1;
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries){
     if(saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime) saveData.stats.bestClassicTime = shiftT;
   } else if(currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned){
@@ -1207,9 +1108,8 @@ function finishShift(){
   }
   persistSave(); updateSaveUI(); renderChallenges();
 
-  document.getElementById('endTimeLabel').textContent = compRes ? `${t('rivalLabel')}: ${rivalDelivered}/${currentMode.goalDeliveries}` : currentMode.id==='rush' ? t('rushResultLabel') : (currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete'));
+  document.getElementById('endTimeLabel').textContent = currentMode.id==='rush' ? t('rushResultLabel') : (currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete'));
   document.getElementById('completionTime').textContent = currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
-  document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
   document.getElementById('endSummary').textContent = t('deliveredSummary')(delivered, currentMode.goalDeliveries);
   document.getElementById('finalEarnings').textContent = formatPLN(earningsPLN);
   document.getElementById('averageEarnings').textContent = formatPLN(earningsPLN / Math.max(1, delivered));
@@ -1217,19 +1117,18 @@ function finishShift(){
   sfx.finish(); updateHUD();
 }
 
-function resetGame(preview){
+function resetGame(){
   rebuildLevelHeights(); clearTouchButtons();
   Object.assign(P, { x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
-  earningsPLN=0; delivered=0; rivalDelivered=0; rivalT=14; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
+  earningsPLN=0; delivered=0; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
   for(const p of pads) p.wasInside=false;
   noOrdersSoundPlayed=false; noOrdersTimer=0;
   rainActive=false; rainEndAt=0; rainNextAt=20+Math.random()*40; rainDrops=[]; rainTransition=0; rainTransitionDir=0;
   enemy.active=false; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=currentMode.id==='free_roam'?999999:0;
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
   spawnOrder(); spawnOrder();
-  paused=false; inGame=true; document.body.classList.add('in-game');
-  if(!preview){ running=true; hideAllScreens(); }
+  paused=false; running=true; hideAllScreens(); inGame=true; document.body.classList.add('in-game');
   document.getElementById('lblShift').textContent = currentMode.timeLimit ? t('left') : t('shift');
   document.getElementById('pauseEndShiftBtn').style.display = currentMode.id==='free_roam' ? 'inline-flex' : 'none';
   updateHUD();
@@ -1249,10 +1148,6 @@ function pickCustomerForShop(sx){
 function update(dt){
   shiftT += dt;
   if(currentMode.timeLimit && shiftT >= currentMode.timeLimit){ shiftT = currentMode.timeLimit; finishShift(); return; }
-  if(currentMode.rival){
-    rivalT -= dt;
-    if(rivalT <= 0){ rivalDelivered++; rivalT = 11 + Math.random()*5; if(rivalDelivered >= currentMode.goalDeliveries){ finishShift(); return; } }
-  }
   updateRain(dt);
   const dir = (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
@@ -1426,10 +1321,15 @@ function drawWorld(){
     ctx.fillStyle='#a3a9b2'; ctx.fillRect(g.x,GROUND_Y,g.w,3);
     ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(g.x,GROUND_Y+10,g.w,4);
     ctx.fillStyle='#e8e4d8'; for(let x=g.x+20;x<g.x+g.w-30;x+=70) ctx.fillRect(x,GROUND_Y+36,36,6);
+    const nx=grounds[i+1];
+    if(nx){
+      const gx=g.x+g.w, pg=ctx.createLinearGradient(0,GROUND_Y,0,H);
+      pg.addColorStop(0,'rgba(8,10,16,.55)'); pg.addColorStop(1,'rgba(8,10,16,.96)');
+      ctx.fillStyle=pg; ctx.fillRect(gx,GROUND_Y,nx.x-gx,H-GROUND_Y);
+      ctx.fillStyle='#3a3d45'; ctx.fillRect(gx-5,GROUND_Y,5,H-GROUND_Y); ctx.fillRect(nx.x,GROUND_Y,5,H-GROUND_Y);
+    }
   }
-  for(let pi=0; pi<=plats.length; pi++){
-    const s = pi<plats.length ? plats[pi] : mover;
-    if(s.x+s.w<camX-20 || s.x>camX+W+20) continue;
+  for(const s of [...plats,mover]){
     const pg=ctx.createLinearGradient(0,s.y,0,s.y+14); pg.addColorStop(0,'#b99472'); pg.addColorStop(1,'#7a5a40');
     ctx.fillStyle='rgba(0,0,0,.14)'; ctx.fillRect(s.x+6,s.y+14,s.w-12,6);
     ctx.fillStyle=pg; ctx.fillRect(s.x,s.y,s.w,14);
@@ -1441,7 +1341,6 @@ function drawWorld(){
   }
   for(const p of pads){ ctx.fillStyle='#2b2f36'; ctx.fillRect(p.x,GROUND_Y-2,p.w,8); ctx.fillStyle='#ffd54f'; for(let x=p.x+8;x<p.x+p.w-14;x+=26){ ctx.beginPath(); ctx.moveTo(x,GROUND_Y-2); ctx.lineTo(x+12,GROUND_Y-2); ctx.lineTo(x+6,GROUND_Y-12); ctx.fill(); } }
   shopsRT.forEach((s,i)=>{
-    if(s.x<camX-120 || s.x>camX+W+120) return;
     const x=s.x, y=GROUND_Y;
     ctx.fillStyle='#c0563b'; ctx.fillRect(x-70,y-150,140,150);
     ctx.fillStyle='rgba(0,0,0,.15)'; ctx.fillRect(x+48,y-150,22,150);
@@ -1459,7 +1358,6 @@ function drawWorld(){
     }
   });
   customers.forEach((c,i)=>{
-    if(c.x<camX-120 || c.x>camX+W+120) return;
     const on=(customerOrdersMap.get(c)||[]).length, x=c.x, y=c.y, col=CUST_COLORS[i%CUST_COLORS.length];
     if(on){
       const a=.35+.25*Math.sin(tm*5);
@@ -1509,15 +1407,10 @@ function drawIndicator(){
 }
 
 /* ---------- [6] UI & Navigation ---------- */
-const hudCache = {};
-function setTxt(id, v){ if(hudCache[id] !== v){ hudCache[id] = v; document.getElementById(id).textContent = v; } }
 function updateHUD(){
-  setTxt('earnings', formatPLN(earningsPLN));
-  setTxt('delivered', currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`);
-  setTxt('shiftTime', currentMode.timeLimit ? formatTime(currentMode.timeLimit-shiftT) : formatTime(shiftT));
-  const r = !!currentMode.rival;
-  if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('rivalRow').style.display = r ? 'flex' : 'none'; }
-  if(r) setTxt('rivalCount', `${rivalDelivered}/${currentMode.goalDeliveries}`);
+  document.getElementById('earnings').textContent = formatPLN(earningsPLN);
+  document.getElementById('delivered').textContent = currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`;
+  document.getElementById('shiftTime').textContent = currentMode.timeLimit ? formatTime(currentMode.timeLimit-shiftT) : formatTime(shiftT);
 }
 const gid = id => document.getElementById(id);
 const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','shiftLoadingScreen','pauseScreen','endScreen','countdownScreen'];
@@ -1602,19 +1495,26 @@ function clearShiftTimers(){
 function startGameCountdown(fromMenu){
   if(busy) return;
   musicAllowed = false;                       // menu music must never play during a shift
-  fromMenu===true ? fadeOutMenuMusic(900) : stopMusic();
+  fromMenu===true ? fadeOutMenuMusic(1400) : stopMusic();
   initAudio(); tryImmersiveFullscreen();
-  curtain(beginShift);
+  curtain(() => beginShift(fromMenu===true));
 }
-function beginShift(){
+function beginShift(withLoading){
   clearShiftTimers();
-  running=false; paused=false; enemy.active=false; clearTouchButtons(); hideAllScreens();
-  stopMusic(); runCountdown();
+  running=false; paused=false; enemy.active=false; inGame=false; document.body.classList.remove('in-game');
+  clearTouchButtons(); hideAllScreens();
+  if(!withLoading){ stopMusic(); runCountdown(); return; }
+  const bar = gid('shiftLoaderBar'), txt = gid('shiftLoaderText'), t0 = performance.now();
+  bar.style.width = '0%'; txt.textContent = `${t('loading')} 0%`;
+  showScreen('shiftLoadingScreen','flex','fade');
+  shiftLoaderTimer = setInterval(() => {
+    const pct = Math.min(100, Math.round((performance.now()-t0)/2000*100));
+    bar.style.width = pct+'%'; txt.textContent = `${t('loading')} ${pct}%`;
+    if(pct >= 100){ clearInterval(shiftLoaderTimer); shiftLoaderTimer=null; stopMusic(); runCountdown(); }
+  }, 60);
 }
-function startRun(){ running=true; paused=false; hideAllScreens(); updateHUD(); }
 function runCountdown(){
   const num = gid('countdownNumber'); let sec = 3;
-  resetGame(true);                            // build the scene so it is visible during the countdown
   const tick = () => { num.textContent = sec; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); };
   showScreen('countdownScreen','flex','fade'); tick();
   playMp3(Math.random() < 0.5 ? startMp3 : startMp3Alt);
@@ -1622,7 +1522,7 @@ function runCountdown(){
     sec--;
     if(sec > 0){ tick(); return; }
     clearInterval(countdownInterval); countdownInterval = null;
-    startRun();
+    resetGame();
     const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run');
   }, 1000);
 }
@@ -1657,7 +1557,7 @@ fitCanvas(); applyTranslations();
 startMusic();
 
 // 7-second splash loading screen
-const SPLASH_MS = 9000;
+const SPLASH_MS = 7000;
 const splashStart = performance.now();
 const loaderBar = document.getElementById('loaderBar');
 const splashText = document.getElementById('splashText');
@@ -1671,17 +1571,12 @@ const splashTick = setInterval(() => {
   }
 }, 80);
 
-let last = performance.now(), acc = 0, lastRender = 0, slowF = 0;
+let last = performance.now(), acc = 0, lastRender = 0;
 function frame(tnow){
   requestAnimationFrame(frame);
   pollGamepad();
   const ft = Math.min((tnow - last)/1000, 0.1); last = tnow;
-  if(running && !paused){
-    acc += ft; while(acc >= STEP && running){ update(STEP); acc -= STEP; }
-    // adaptive quality: if the device keeps missing frames, lower the render resolution a little
-    if(ft > 0.026) slowF++; else if(slowF > 0) slowF--;
-    if(slowF > 90 && renderScale > 0.6){ renderScale = Math.max(0.6, renderScale*0.85); slowF = 0; fitCanvas(); }
-  }
+  if(running && !paused){ acc += ft; while(acc >= STEP){ update(STEP); acc -= STEP; } }
   else muteScooterSound();
   const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
   if(inGame && tnow - lastRender >= 1000/fps - 1){ render(); lastRender = tnow; }
