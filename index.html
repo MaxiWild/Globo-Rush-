@@ -1164,6 +1164,7 @@ function applyMap(id){
   Object.assign(MOVER_SPEC, M.mover); Object.assign(mover, M.mover);
   customers.length=0; CUSTOMER_SPECS.forEach(c => customers.push({x:c.x, y:GROUND_Y-c.dy, dy:c.dy}));
   if(id==='winter'){ bldFar = genLayer(4321,16,120,260,['#a3b6c9','#b0c2d3','#98adc2']); bldNear = genLayer(6789,14,160,330,['#8196ae','#8da2b8','#778ba2','#93a5b6']); }
+  else if(id==='xmas'){ bldFar = genLayer(1234,16,120,260,['#4c6b8c','#56769a','#436180']); bldNear = genLayer(9876,14,160,330,['#304660','#3a526d','#2a3f57','#425a72']); }
   else { bldFar = genLayer(1234,16,120,260,['#7fa8c9','#8fb4d2','#749dc0']); bldNear = genLayer(9876,14,160,330,['#5d7f9e','#6b8aa8','#527492','#75939f']); }
   skyGrad = null; rebuildLevelHeights(); if(curDpr) buildLayers(curDpr);
 }
@@ -1699,16 +1700,17 @@ function render(){
 }
 let snowFlakes=[], snowK=0, snowTarget=0, snowNextAt=0, snowEndAt=0, snowLast=0;
 function drawSnow(){
-  if(curMap!=='winter') return;
+  if(curMap==='city') return;
   const now=performance.now()/1000, dt=Math.min(.1, now-(snowLast||now)); snowLast=now;
   if(!snowFlakes.length){
     for(let i=0;i<420;i++) snowFlakes.push({x:Math.random(), y:Math.random(), r:1+Math.random()*2.2, v:.5+Math.random()*.9, ph:Math.random()*6.28, a:.5+Math.random()*.45});
     snowNextAt=now+20+Math.random()*25;
   }
-  if(snowTarget===0 && now>=snowNextAt){ snowTarget=1; snowEndAt=now+12+Math.random()*10; }
+  if(curMap==='xmas'){ snowTarget=0; snowK=0; }   // light steady snow, no blizzard
+  else if(snowTarget===0 && now>=snowNextAt){ snowTarget=1; snowEndAt=now+12+Math.random()*10; }
   else if(snowTarget===1 && now>=snowEndAt){ snowTarget=0; snowNextAt=now+30+Math.random()*40; }
   snowK += (snowTarget-snowK)*Math.min(1,dt*0.6);
-  const n=Math.round(110+snowK*300), wind=18+snowK*140, fall=45+snowK*150;
+  const n=curMap==='xmas' ? 70 : Math.round(110+snowK*300), wind=18+snowK*140, fall=45+snowK*150;
   ctx.save();
   if(snowK>0.02){ ctx.fillStyle=`rgba(225,236,248,${.2*snowK})`; ctx.fillRect(0,0,W,H); }
   ctx.fillStyle='#fff';
@@ -1722,7 +1724,7 @@ function drawSnow(){
   ctx.restore();
 }
 function updateRain(dt){
-  if(curMap==='winter') return;   // snow replaces rain on the winter map
+  if(curMap!=='city') return;   // snow replaces rain on the winter map
   if(rainTransitionDir===1){ rainTransition=Math.min(1,rainTransition+dt/3); if(rainTransition>=1) rainTransitionDir=0; }
   if(!rainActive){
     if(shiftT>=rainNextAt){
@@ -1773,7 +1775,7 @@ function mkLayer(layer, baseY, haze, win, sc){
   }
   return c;
 }
-function buildLayers(dpr){ const sc=Math.min(dpr,1.5), wn=curMap==='winter'; layerFar=mkLayer(bldFar,GROUND_Y-130,wn?'#e8eff6':'#dbe6ef',false,sc); layerNear=mkLayer(bldNear,GROUND_Y-60,wn?'#d9e4ee':'#c9d6e0',true,sc); }
+function buildLayers(dpr){ const sc=Math.min(dpr,1.5), wn=curMap==='winter'; layerFar=mkLayer(bldFar,GROUND_Y-130,wn?'#e8eff6':(curMap==='xmas'?'#7d92ad':'#dbe6ef'),false,sc); layerNear=mkLayer(bldNear,GROUND_Y-60,wn?'#d9e4ee':(curMap==='xmas'?'#647a95':'#c9d6e0'),true,sc); }
 function drawLayer(cv,f){ if(!cv) return; const off=(camX*f)%2200; ctx.drawImage(cv,-off,0,2200,H); ctx.drawImage(cv,2200-off,0,2200,H); }
 const CUST_COLORS=['#d9895b','#e3b857','#8f7fc7','#58a68f','#d6708a','#6aa0d6'];
 function drawWorld(){
@@ -1868,9 +1870,11 @@ function garland(g,x1,x2,y1,y2=y1){
   g.strokeStyle='#1f4d2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
   for(let i=0;i<=n;i++){ g.fillStyle=col[(i+tick)%4]; g.beginPath(); g.arc(x1+(x2-x1)*i/n, y1+(y2-y1)*i/n+4, 3, 0, 7); g.fill(); }
 }
-function santaHat(x,y){
+function santaHat(x,y,k=1){
+  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); x=0; y=0;
   ctx.fillStyle='#d62828'; ctx.beginPath(); ctx.moveTo(x-13,y); ctx.quadraticCurveTo(x-2,y-27,x-23,y-13); ctx.quadraticCurveTo(x+9,y-30,x+13,y); ctx.fill();
   ctx.fillStyle='#fff'; ctx.fillRect(x-15,y-2,30,7); ctx.beginPath(); ctx.arc(x-23,y-12,5,0,7); ctx.fill();
+  ctx.restore();
 }
 // Santa flies across the background every 25-40 s of a shift
 let santaStart = 6, santaRang = false;
@@ -1902,7 +1906,7 @@ function drawRider(){
   } else {
     ctx.fillStyle='#5d4037'; ctx.fillRect(-40,-34,80,22); ctx.fillStyle='#FFC107'; ctx.fillRect(-32,-70,22,34);
   }
-  if(curMap==='xmas') santaHat(0,-92);
+  if(curMap==='xmas') santaHat(9,-88,.72);
   ctx.restore();
 }
 function drawEnemy(){
@@ -1911,7 +1915,7 @@ function drawEnemy(){
     const f = enemy.stunT>0 ? ENEMY_FRAMES.idle[0] : enemy.attackT>0 ? ENEMY_FRAMES.attack[Math.floor(enemy.animT*12)%3] : (!enemy.onGround ? ENEMY_FRAMES.jump[1] : ENEMY_FRAMES.move[Math.floor(enemy.animT*12)%4]);
     const bh=112, dw=bh*(f.w/f.h); ctx.drawImage(enemySheet, f.x, f.y, f.w, f.h, -dw/2, -bh+8, dw, bh);
   } else { ctx.fillStyle='#8d6e63'; ctx.fillRect(-26,-76,52,76); }
-  if(curMap==='xmas') santaHat(0,-96);
+  if(curMap==='xmas') santaHat(0,-87,.65);
   ctx.restore();
 }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
