@@ -548,6 +548,13 @@
   #startScreen #startBottomHalf{top:clamp(12px,5vh,36px)}
   #startScreen #startBtn{min-width:min(300px,72vw);min-height:56px;font-size:18px}
   #startScreen #openChallengesBtn{min-width:215px;min-height:48px;font-size:16px}
+
+  #startScreen #openChallengesBtn,#startScreen #openCourierBtn{min-width:170px;min-height:48px;font-size:16px}
+  #startBottomHalf .btn-row button{background:rgba(18,22,31,.76)}
+  #courierBackBtn{position:absolute;margin:0;z-index:5;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom));min-height:54px;padding:6px 24px;font-size:15px}
+  .courier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(560px,92%);flex:0 1 auto;min-height:0;overflow-y:auto;padding:6px 0;touch-action:pan-y}
+  .courier-card canvas{width:auto;height:clamp(84px,27vh,170px);max-width:100%}
+  .courier-card.selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
 </style>
 </head>
 <body>
@@ -601,8 +608,20 @@
   </div>
   <div id="startBottomHalf">
     <button class="primary" id="startBtn">Start Delivery</button>
-    <button id="openChallengesBtn">🏅 Challenges</button>
+    <div class="btn-row">
+      <button id="openChallengesBtn">🏅 Challenges</button>
+      <button id="openCourierBtn">🛵 Courier</button>
+    </div>
   </div>
+</div>
+
+<div class="screen menu-bg" id="courierScreen">
+  <h1 id="courierTitle">Courier</h1>
+  <div class="courier-grid">
+    <button class="mode-card courier-card" data-courier="dan"><canvas width="256" height="251"></canvas><div class="mode-title">DAN</div><div class="mode-desc"></div></button>
+    <button class="mode-card courier-card" data-courier="witt"><canvas width="256" height="251"></canvas><div class="mode-title">WITT</div><div class="mode-desc"></div></button>
+  </div>
+  <button class="ghost" id="courierBackBtn">← Back</button>
 </div>
 
 <!-- MODE SELECT -->
@@ -1029,6 +1048,7 @@ function applyTranslations(){
   document.getElementById('rotateSkipBtn').textContent = t('playAnyway');
   document.getElementById('startBtn').textContent = t('startDelivery');
   document.getElementById('openChallengesBtn').textContent = t('challenges');
+  renderCouriers();
   document.getElementById('profileTitle').textContent = t('profile');
   document.getElementById('lblPlayerName').textContent = t('riderName');
   document.getElementById('playerNameInput').value = saveData.profile.name || 'Courier';
@@ -1220,21 +1240,30 @@ rawSprite.onload = () => {
     octx.putImageData(imgData, 0, 0); spriteSheet = off; spriteReady = true;
   } catch(e){ spriteSheet = rawSprite; spriteReady = true; }
 };
-const SPRITE_FRAMES = {
-  idle: [{x:0,y:.08,w:.25,h:.245},{x:.25,y:.08,w:.25,h:.245}],
-  cruise: [{x:.5,y:.08,w:.25,h:.245},{x:.75,y:.08,w:.25,h:.245}],
-  fast: [{x:0,y:.4,w:.25,h:.245},{x:.25,y:.4,w:.25,h:.245},{x:.5,y:.4,w:.25,h:.245},{x:.735,y:.4,w:.265,h:.245}],
-  jump: [{x:0,y:.715,w:.25,h:.265},{x:.25,y:.715,w:.25,h:.265},{x:.5,y:.715,w:.25,h:.265}],
-  land: [{x:.75,y:.715,w:.25,h:.265}]
+const COURIERS = {
+  dan:  { name:'DAN',  capacity:3, speed:1,  push:1 },
+  witt: { name:'WITT', capacity:4, speed:.9, push:.5 }
 };
+const courier = () => COURIERS[saveData.settings.courier] || COURIERS.dan;
+const wittSheet = new Image(); wittSheet.src = 'witt_sprite.png';   // already transparent
+const WITT_META = [[133,240,132,21],[129.5,240,123,21],[131.5,240,126,21],[127,240,123,21],[133,236,137,20],[132,236,140,20],[130.5,236,140,20],[143,237,152,21],[138.5,257,129,33],[136.5,246,120,12],[130.5,255,136,37],[127,255,127,37]];
+const SPRITE_FRAMES = {
+  idle: [{x:0,y:.08,w:.25,h:.245,m:[132,240,127,19]},{x:.25,y:.08,w:.25,h:.245,m:[129.5,240,121,19]}],
+  cruise: [{x:.5,y:.08,w:.25,h:.245,m:[130,240,126,19]},{x:.75,y:.08,w:.25,h:.245,m:[127,240,123,19]}],
+  fast: [{x:0,y:.4,w:.25,h:.245,m:[133.5,236,136,16]},{x:.25,y:.4,w:.25,h:.245,m:[133.5,236,138,16]},{x:.5,y:.4,w:.25,h:.245,m:[131.5,236,138,17]},{x:.735,y:.4,w:.265,h:.245,m:[143.5,236,153,17]}],
+  jump: [{x:0,y:.715,w:.25,h:.265,m:[135,258,127,33]},{x:.25,y:.715,w:.25,h:.265,m:[133,247,123,9]},{x:.5,y:.715,w:.25,h:.265,m:[128.5,255,133,34]}],
+  land: [{x:.75,y:.715,w:.25,h:.265,m:[125.5,255,126,33]}]
+};
+const DAN_FRAMES = Object.values(SPRITE_FRAMES).flat();
+const WITT_FRAMES = Object.fromEntries(Object.entries(SPRITE_FRAMES).map(([k,v]) => [k, v.map(f => ({...f, m:WITT_META[DAN_FRAMES.indexOf(f)]}))]));
 let enemySheet = null, enemySheetReady = false;
 const rawEnemySprite = new Image(); rawEnemySprite.src = 'vladimir_x_sprite.png';
 rawEnemySprite.onload = () => { enemySheet = rawEnemySprite; enemySheetReady = true; };
 const ENEMY_FRAMES = {
-  idle: [{x:299,y:44,w:152,h:146},{x:501,y:44,w:152,h:146},{x:702,y:44,w:152,h:146}],
-  move: [{x:292,y:226,w:152,h:146},{x:495,y:226,w:152,h:146},{x:703,y:226,w:152,h:146},{x:905,y:226,w:152,h:146}],
-  jump: [{x:298,y:405,w:152,h:154},{x:501,y:405,w:152,h:154},{x:702,y:405,w:152,h:154}],
-  attack: [{x:299,y:592,w:152,h:146},{x:501,y:592,w:152,h:146},{x:702,y:592,w:152,h:146}]
+  idle: [{x:299,y:44,w:152,h:146,m:[77.5,144,69,4]},{x:501,y:44,w:152,h:146,m:[77,143,70,6]},{x:702,y:44,w:152,h:146,m:[78,143,70,4]}],
+  move: [{x:292,y:226,w:152,h:146,m:[84,143,83,8]},{x:495,y:226,w:152,h:146,m:[83,143,82,7]},{x:703,y:226,w:152,h:146,m:[77,143,75,7]},{x:905,y:226,w:152,h:146,m:[77.5,143,76,8]}],
+  jump: [{x:298,y:405,w:152,h:154,m:[81,147,74,6]},{x:501,y:399,w:152,h:160,m:[82.5,140,79,4]},{x:702,y:405,w:152,h:154,m:[78.5,149,83,17]}],
+  attack: [{x:299,y:592,w:152,h:146,m:[77.5,142,72,7]},{x:501,y:592,w:152,h:146,m:[77.5,142,72,6]},{x:702,y:592,w:152,h:146,m:[78,142,74,4]}]
 };
 
 /* ---------- [2] Audio + Background Music ---------- */
@@ -1523,7 +1552,7 @@ function resetGame(preview){
 }
 
 function spawnOrder(){
-  if(totalPendingCount + orders.length + enemy.carried.length >= 5) return false;
+  if(totalPendingCount + orders.length + enemy.carried.length >= courier().capacity+2) return false;
   const cand = shopsRT.filter(s => s.pending.length < 2); if(!cand.length) return false;
   cand[(Math.random()*cand.length)|0].pending.push({ born:shiftT, color:ORDER_COLORS[(Math.random()*ORDER_COLORS.length)|0] });
   totalPendingCount++; return true;
@@ -1543,7 +1572,7 @@ function update(dt){
   P.accelerating = dir !== 0;
   if(dir !== 0){ P.facing = dir; P.vx += dir*(P.onGround?ACCEL*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
-  const maxSpd = MAX_SPD*(rainActive?RAIN_SPEED_FACTOR:1);
+  const maxSpd = MAX_SPD*courier().speed*(rainActive?RAIN_SPEED_FACTOR:1);
   const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
   if(onStreet && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
@@ -1655,17 +1684,17 @@ function updateEnemy(dt){
   }
   // bump the player
   if(Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
-    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520; P.vy=Math.min(P.vy,-320); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
+    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push; P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
   }
 }
 
 function updateOrders(dt){
   for(const s of shopsRT){
-    if(Math.abs(P.x-s.x)<62 && Math.abs(P.y-GROUND_Y)<42 && orders.length<CAPACITY && s.pending.length){
+    if(Math.abs(P.x-s.x)<62 && Math.abs(P.y-GROUND_Y)<42 && orders.length<courier().capacity && s.pending.length){
       const tg = pickCustomerForShop(s.x); if(!tg) continue;
       const o = s.pending.shift(); totalPendingCount--; o.target=tg; o.takenAt=shiftT; orders.push(o);
       recalcTargetedCustomers(); recalcCustomerOrdersMap(); orderTimer=8; sfx.pickup();
-      popups.push({x:s.x, y:GROUND_Y-145, txt:`ORDER (${orders.length}/${CAPACITY})`, t:1.3, c:'#FFC107'});
+      popups.push({x:s.x, y:GROUND_Y-145, txt:`ORDER (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107'});
     }
   }
   for(const s of shopsRT) for(let i=s.pending.length-1;i>=0;i--) if(shiftT-s.pending[i].born>=PATIENCE){ s.pending.splice(i,1); totalPendingCount--; }
@@ -1870,11 +1899,23 @@ function garland(g,x1,x2,y1,y2=y1){
   g.strokeStyle='#1f4d2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
   for(let i=0;i<=n;i++){ g.fillStyle=col[(i+tick)%4]; g.beginPath(); g.arc(x1+(x2-x1)*i/n, y1+(y2-y1)*i/n+4, 3, 0, 7); g.fill(); }
 }
-function santaHat(x,y,k=1){
-  ctx.save(); ctx.translate(x,y); ctx.scale(k,k); x=0; y=0;
-  ctx.fillStyle='#d62828'; ctx.beginPath(); ctx.moveTo(x-13,y); ctx.quadraticCurveTo(x-2,y-27,x-23,y-13); ctx.quadraticCurveTo(x+9,y-30,x+13,y); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.fillRect(x-15,y-2,30,7); ctx.beginPath(); ctx.arc(x-23,y-12,5,0,7); ctx.fill();
+// Hat sized to the head: (x,y) is the middle of the brim, w its width; the tip hangs behind
+function santaHat(x,y,w){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(-.1); ctx.scale(w/24,w/24);
+  ctx.lineJoin='round'; ctx.strokeStyle='#2a1414'; ctx.lineWidth=1.6;
+  const g=ctx.createLinearGradient(0,-17,0,0); g.addColorStop(0,'#ef3b3b'); g.addColorStop(1,'#a81820');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(-11,0); ctx.bezierCurveTo(-10,-13,3,-20,10,-2);
+  ctx.lineTo(-7,-2); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1,-15); ctx.bezierCurveTo(-9,-19,-18,-13,-18,-3); ctx.bezierCurveTo(-13,-9,-9,-10,-6,-8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-18,-2,4.2,0,7); ctx.fill(); ctx.stroke();
+  rr(-13,-3,26,7,3.5); ctx.fill(); ctx.stroke();
   ctx.restore();
+}
+// Draws a frame at one fixed scale, anchored by its wheels; hw is the head width for the hat
+function drawCharacter(img, sx, sy, sw, sh, k, m, hw){
+  const left=-m[0]*k, top=8-m[1]*k;
+  ctx.drawImage(img, sx, sy, sw, sh, left, top, sw*k, sh*k);
+  if(curMap==='xmas') santaHat(left+m[2]*k, top+m[3]*k+hw*.27, hw);
 }
 // Santa flies across the background every 25-40 s of a shift
 let santaStart = 6, santaRang = false;
@@ -1893,35 +1934,34 @@ function drawSanta(){
   ctx.fillStyle='#d62828'; ctx.beginPath(); ctx.arc(-6,-4,11,0,7); ctx.fill();
   ctx.fillStyle='#ffd9b8'; ctx.beginPath(); ctx.arc(-4,-18,7,0,7); ctx.fill();
   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-2,-13,6,0,7); ctx.fill();
-  santaHat(-4,-23);
+  santaHat(-4,-22,16);
   ctx.restore();
 }
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
   ctx.save(); ctx.translate(P.x,P.y); ctx.scale(P.facing,1);
-  if(spriteReady && spriteSheet){
-    const spd=Math.abs(P.vx), f = !P.onGround ? SPRITE_FRAMES.jump[P.vy<-180?0:(P.vy<180?1:2)] : (P.landT>0 ? SPRITE_FRAMES.land[0] : (spd>210 ? SPRITE_FRAMES.fast[Math.floor(P.animT*7)%4] : (spd>15 ? SPRITE_FRAMES.cruise[Math.floor(P.animT*5)%2] : SPRITE_FRAMES.idle[Math.floor(shiftT*5)%2])));
-    const sw=spriteSheet.width*f.w, sh=spriteSheet.height*f.h, dh=108, dw=dh*(sw/sh);
-    ctx.drawImage(spriteSheet, spriteSheet.width*f.x, spriteSheet.height*f.y, sw, sh, -dw*0.5, -dh+8, dw, dh);
+  const witt = courier()===COURIERS.witt, sheet = witt ? wittSheet : spriteSheet, F = witt ? WITT_FRAMES : SPRITE_FRAMES;
+  if(witt ? wittSheet.complete && wittSheet.naturalWidth : spriteReady && spriteSheet){
+    const spd=Math.abs(P.vx), f = !P.onGround ? F.jump[P.vy<-180?0:(P.vy<180?1:2)] : (P.landT>0 ? F.land[0] : (spd>210 ? F.fast[Math.floor(P.animT*7)%4] : (spd>15 ? F.cruise[Math.floor(P.animT*5)%2] : F.idle[Math.floor(shiftT*5)%2])));
+    const sw=sheet.width*f.w, sh=sheet.height*f.h, k=108/(sheet.height*.245);
+    drawCharacter(sheet, sheet.width*f.x, sheet.height*f.y, sw, sh, k, f.m, 25);
   } else {
     ctx.fillStyle='#5d4037'; ctx.fillRect(-40,-34,80,22); ctx.fillStyle='#FFC107'; ctx.fillRect(-32,-70,22,34);
   }
-  if(curMap==='xmas') santaHat(9,-88,.72);
   ctx.restore();
 }
 function drawEnemy(){
   if(!enemy.active) return; ctx.save(); ctx.translate(enemy.x,enemy.y); ctx.scale(enemy.facing,1);
   if(enemySheetReady && enemySheet){
     const f = enemy.stunT>0 ? ENEMY_FRAMES.idle[0] : enemy.attackT>0 ? ENEMY_FRAMES.attack[Math.floor(enemy.animT*12)%3] : (!enemy.onGround ? ENEMY_FRAMES.jump[1] : ENEMY_FRAMES.move[Math.floor(enemy.animT*12)%4]);
-    const bh=112, dw=bh*(f.w/f.h); ctx.drawImage(enemySheet, f.x, f.y, f.w, f.h, -dw/2, -bh+8, dw, bh);
+    drawCharacter(enemySheet, f.x, f.y, f.w, f.h, 112/146, f.m, 21);
   } else { ctx.fillStyle='#8d6e63'; ctx.fillRect(-26,-76,52,76); }
-  if(curMap==='xmas') santaHat(0,-87,.65);
   ctx.restore();
 }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function drawSlots(cx, y, n, col){
-  const w=14, g=4, x0=cx-(3*w+2*g)/2;
-  for(let i=0;i<3;i++){ rr(x0+i*(w+g), y, w, w, 4); ctx.fillStyle = i<n ? col : 'rgba(38,46,62,.85)'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.stroke(); }
+function drawSlots(cx, y, n, col, max=CAPACITY){
+  const w=14, g=4, x0=cx-(max*w+(max-1)*g)/2;
+  for(let i=0;i<max;i++){ rr(x0+i*(w+g), y, w, w, 4); ctx.fillStyle = i<n ? col : 'rgba(38,46,62,.85)'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.stroke(); }
 }
 function drawStar(x,y,r){
   ctx.beginPath();
@@ -1929,7 +1969,7 @@ function drawStar(x,y,r){
   ctx.closePath(); ctx.fillStyle='#ffd54f'; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle='#b8860b'; ctx.stroke();
 }
 function drawMarks(){
-  drawSlots(P.x, P.y-138, orders.length, '#7CFC90');
+  drawSlots(P.x, P.y-138, orders.length, '#7CFC90', courier().capacity);
   if(!enemy.active) return;
   drawSlots(enemy.x, enemy.y-142, enemy.carried.length, '#ff6b6b');
   if(enemy.stunT>0) for(let k=0;k<3;k++){ const a=enemy.animT*5+k*2.094; drawStar(enemy.x+Math.cos(a)*24, enemy.y-118+Math.sin(a)*7, 6); }
@@ -1937,7 +1977,7 @@ function drawMarks(){
 function drawIndicator(){
   const objs = [];
   orders.forEach(o => { if(o.target && Math.abs(o.target.x-P.x)>=150) objs.push({x:o.target.x, c:'#7CFC90'}); });
-  if(orders.length<CAPACITY) shopsRT.forEach(s => { if(s.pending.length) objs.push({x:s.x, c:'#FFC107'}); });
+  if(orders.length<courier().capacity) shopsRT.forEach(s => { if(s.pending.length) objs.push({x:s.x, c:'#FFC107'}); });
   objs.forEach((o,i) => {
     const dir = Math.sign(o.x-P.x)||1, ax = P.x+dir*72, ay = P.y-115-i*22;
     ctx.fillStyle=o.c; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
@@ -1960,7 +2000,7 @@ function updateHUD(){
   if(r) setTxt('rivalCount', `${rivalDelivered}/${currentMode.goalDeliveries}`);
 }
 const gid = id => document.getElementById(id);
-const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','shiftLoadingScreen','pauseScreen','endScreen','countdownScreen'];
+const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','shiftLoadingScreen','pauseScreen','endScreen','countdownScreen'];
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','in-pop','out-fwd','out-back','out-fade','out-iris'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false, inGame = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
@@ -2013,12 +2053,34 @@ document.getElementById('endHomeBtn').onclick = exitToHome;
 
 document.getElementById('startBtn').onclick = () => { updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
 document.getElementById('modeBackBtn').onclick = goHome;
-document.querySelectorAll('.mode-card').forEach(b => b.onclick = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); });
+document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); });
 
 document.getElementById('openProfileBtn').onclick = () => { updateSaveUI(); showScreen('profileScreen','flex','fwd'); };
 document.getElementById('profileBackBtn').onclick = goHome;
 document.getElementById('playerNameInput').oninput = e => { saveData.profile.name = e.target.value.trim() || 'Courier'; persistSave(); };
 
+function renderCouriers(){
+  const lang = saveData.settings.lang, tx = {
+    ru:['🛵 Курьер','Выберите курьера','← Назад', c=>`Заказов с собой: ${c.capacity}<br>Скорость: ${c.speed*100}%<br>${c.push<1?'Толчки вдвое слабее':'Обычная устойчивость'}`],
+    uk:['🛵 Кур’єр','Оберіть кур’єра','← Назад', c=>`Замовлень з собою: ${c.capacity}<br>Швидкість: ${c.speed*100}%<br>${c.push<1?'Поштовхи вдвічі слабші':'Звичайна стійкість'}`],
+    pl:['🛵 Kurier','Wybierz kuriera','← Wstecz', c=>`Zamówień naraz: ${c.capacity}<br>Prędkość: ${c.speed*100}%<br>${c.push<1?'Pchnięcia o połowę słabsze':'Zwykła stabilność'}`],
+    en:['🛵 Courier','Choose a courier','← Back', c=>`Orders carried: ${c.capacity}<br>Speed: ${c.speed*100}%<br>${c.push<1?'Pushes are half as strong':'Normal stability'}`]
+  }, [btn, title, back, desc] = tx[lang] || tx.en;
+  document.getElementById('openCourierBtn').textContent = btn;
+  document.getElementById('courierTitle').textContent = title;
+  document.getElementById('courierBackBtn').textContent = back;
+  document.querySelectorAll('.courier-card').forEach(card => {
+    const c = COURIERS[card.dataset.courier], witt = card.dataset.courier==='witt';
+    card.querySelector('.mode-desc').innerHTML = desc(c);
+    card.classList.toggle('selected', courier()===c);
+    const img = witt ? wittSheet : spriteSheet, cv = card.querySelector('canvas'), g = cv.getContext('2d');
+    g.clearRect(0,0,cv.width,cv.height);
+    if(img && img.width){ const f = SPRITE_FRAMES.idle[0]; g.drawImage(img, f.x*img.width, f.y*img.height, f.w*img.width, f.h*img.height, 0, 0, cv.width, cv.height); }
+  });
+}
+document.getElementById('openCourierBtn').onclick = () => { renderCouriers(); showScreen('courierScreen','flex','fwd'); };
+document.getElementById('courierBackBtn').onclick = goHome;
+document.querySelectorAll('.courier-card').forEach(card => card.onclick = () => { saveData.settings.courier = card.dataset.courier; persistSave(); renderCouriers(); });
 document.getElementById('openChallengesBtn').onclick = () => { renderChallenges(); showScreen('challengesScreen','flex','fwd'); };
 document.getElementById('challengesBackBtn').onclick = () => { document.getElementById('chInfo').hidden = true; goHome(); };
 document.getElementById('chInfoBtn').onclick = () => { const b = document.getElementById('chInfo'); b.hidden = !b.hidden; };
@@ -2118,19 +2180,28 @@ const splashTick = setInterval(() => {
 }, 80);
 
 let last = performance.now(), acc = 0, lastRender = 0, slowF = 0;
+let before = null;
+const snapshot = () => { before = [P.x, P.y, camX, enemy.x, enemy.y, mover.x]; };
+function renderSmooth(a){
+  if(!before || a>=1){ render(); return; }
+  const now = [P.x, P.y, camX, enemy.x, enemy.y, mover.x];
+  const set = v => { [P.x, P.y, camX, enemy.x, enemy.y, mover.x] = v; };
+  set(now.map((v,i) => Math.abs(v-before[i])>60 ? v : before[i]+(v-before[i])*a));   // no blending across respawns
+  render(); set(now);
+}
 function frame(tnow){
   requestAnimationFrame(frame);
   pollGamepad();
   const ft = Math.min((tnow - last)/1000, 0.1); last = tnow;
   if(running && !paused){
-    acc += ft; while(acc >= STEP && running){ update(STEP); acc -= STEP; }
+    acc += ft; while(acc >= STEP && running){ snapshot(); update(STEP); acc -= STEP; }
     // adaptive quality: if the device keeps missing frames, lower the render resolution a little
     if(ft > 0.026) slowF++; else if(slowF > 0) slowF--;
     if(slowF > 90 && renderScale > 0.6){ renderScale = Math.max(0.6, renderScale*0.85); slowF = 0; fitCanvas(); }
   }
   else muteScooterSound();
   const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
-  if(inGame && tnow - lastRender >= 1000/fps - 1){ render(); lastRender = tnow; }
+  if(inGame && tnow - lastRender >= 1000/fps - 1){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
 }
 requestAnimationFrame(frame);
 </script>
