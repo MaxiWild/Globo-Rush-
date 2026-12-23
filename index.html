@@ -556,8 +556,12 @@
   .courier-card canvas{width:auto;height:clamp(84px,27vh,170px);max-width:100%}
   .courier-card.selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
 
-  #fpsBox{position:fixed;z-index:30;top:max(4px, env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:8px;background:rgba(0,0,0,.6);color:#7CFC90;font:700 13px monospace;pointer-events:none}
+  #fpsBox{margin-left:auto;padding-left:10px;font-size:10px;font-weight:600;opacity:.45;font-variant-numeric:tabular-nums}
   #fpsBox[hidden]{display:none}
+  #rainLayer{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  #rainLayer i{position:absolute;top:-400px;left:0;width:calc(100% + 64px);height:calc(100% + 400px);background-size:64px 400px;will-change:transform;animation:rainFall .55s linear infinite}
+  @keyframes rainFall{to{transform:translate3d(-64px,400px,0)}}
+  body:not(.in-game) #rainLayer{display:none!important}
   body.in-game #stats,body.in-game #hint,body.in-game #btns,body.in-game .tbtn{backdrop-filter:none;-webkit-backdrop-filter:none}
 
   #endScreen .result-card{position:relative}
@@ -581,10 +585,11 @@
 
 <div id="wrap"><div id="stage">
   <canvas id="c"></canvas>
+  <div id="rainLayer" aria-hidden="true"><i></i></div>
 
   <div id="hud">
     <div class="panel" id="stats">
-      <div class="stats-row"><span id="lblEarned">Earned</span> <b id="earnings">0.00 zł</b></div>
+      <div class="stats-row"><span id="lblEarned">Earned</span> <b id="earnings">0.00 zł</b><span id="fpsBox" hidden></span></div>
       <div class="stats-row"><span id="lblDelivered">Delivered:</span> <span id="delivered">0/10</span> &nbsp;|&nbsp; <span id="lblShift">Shift:</span> <span id="shiftTime">0:00</span></div>
       <div class="stats-row" id="rivalRow" style="display:none"><span id="lblRival">Rival:</span> <b id="rivalCount">0/10</b></div>
     </div>
@@ -799,7 +804,6 @@
 </div>
 
 <div id="menuBackdrop"></div>
-<div id="fpsBox" hidden></div>
 <div id="confetti" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
@@ -808,7 +812,7 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.6.0.20261223';
+const BUILD_VERSION = 'v2.8.0.20261223';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
@@ -1232,11 +1236,11 @@ function fitCanvas(){
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
-  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(2.2e6/(logicalW*logicalH))) * renderScale;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH))) * renderScale;
   W = logicalW; H = logicalH;
   cvs.width = Math.round(W*dpr); cvs.height = Math.round(H*dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  skyGrad = null; ctx.imageSmoothingQuality = 'high'; curDpr = dpr; rebuildLevelHeights(); buildLayers(dpr);
+  skyGrad = null; ctx.imageSmoothingQuality = 'low'; curDpr = dpr; rebuildLevelHeights(); buildLayers(dpr);
   if(typeof P !== 'undefined' && P.y !== undefined){
     P.y = P.onGround ? (P.standOn ? mover.y : (P.y === prevGround ? GROUND_Y : P.y + (GROUND_Y - prevGround))) : P.y + (GROUND_Y - prevGround);
     P.prevY = P.y;
@@ -1248,22 +1252,7 @@ function fitCanvas(){
 /* ---------- [1.5] Sprites ---------- */
 let spriteSheet = null, spriteReady = false;
 const rawSprite = new Image(); rawSprite.src = 'sprites.png';
-rawSprite.onload = () => {
-  try {
-    const off = document.createElement('canvas'); off.width = rawSprite.width; off.height = rawSprite.height;
-    const octx = off.getContext('2d'); octx.drawImage(rawSprite, 0, 0);
-    const imgData = octx.getImageData(0, 0, off.width, off.height);
-    const d = imgData.data, w = off.width, h = off.height, visited = new Uint8Array(w*h);
-    const stack = [0, w-1, (h-1)*w, h*w-1];
-    const isBgWhite = i => { const p = i*4; return d[p]>235 && d[p+1]>235 && d[p+2]>235; };
-    while(stack.length){
-      const i = stack.pop(); if(i<0 || i>=w*h || visited[i]) continue; visited[i]=1;
-      if(!isBgWhite(i)) continue; d[i*4+3]=0; const x=i%w;
-      if(x>0) stack.push(i-1); if(x<w-1) stack.push(i+1); if(i>=w) stack.push(i-w); if(i<(h-1)*w) stack.push(i+w);
-    }
-    octx.putImageData(imgData, 0, 0); spriteSheet = off; spriteReady = true;
-  } catch(e){ spriteSheet = rawSprite; spriteReady = true; }
-};
+rawSprite.onload = () => { spriteSheet = rawSprite; spriteReady = true; };
 const COURIERS = {
   dan:  { name:'DAN',  capacity:3, speed:1,  push:1 },
   witt: { name:'WITT', capacity:4, speed:.9, push:.5 }
@@ -1398,6 +1387,7 @@ function initScooterSound(){
   } catch(e){}
   return scooterSound;
 }
+let soundTick = 0;
 function updateScooterSound(ratio, onGround){
   if(!saveData.settings.sound || !AC){ muteScooterSound(); return; }
   const s = initScooterSound(); if(!s) return;
@@ -1612,7 +1602,7 @@ function resetGame(preview){
 }
 
 function spawnOrder(){
-  if(totalPendingCount + orders.length + enemy.carried.length >= courier().capacity+2) return false;
+  if(totalPendingCount + orders.length + enemy.carried.length >= courier().capacity+(currentMode.rival?5:2)) return false;
   const cand = shopsRT.filter(s => s.pending.length < 2); if(!cand.length) return false;
   cand[(Math.random()*cand.length)|0].pending.push({ born:shiftT, color:ORDER_COLORS[(Math.random()*ORDER_COLORS.length)|0] });
   totalPendingCount++; return true;
@@ -1667,7 +1657,7 @@ function update(dt){
     const lost = Math.min(earningsPLN, FALL_PENALTY_PLN); earningsPLN = Math.max(0, +(earningsPLN-FALL_PENALTY_PLN).toFixed(2));
     if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} zł`, t:1.4, c:'#ff6b6b'});
   }
-  const sr = Math.abs(P.vx)/MAX_SPD; updateScooterSound(sr, P.onGround); P.animT += dt*(1+sr*1.6);
+  const sr = Math.abs(P.vx)/MAX_SPD; if((soundTick = (soundTick+1)%8) === 0) updateScooterSound(sr, P.onGround); P.animT += dt*(1+sr*1.6);
   exhaustTimer -= dt;
   if(exhaustTimer<=0 && P.onGround){ exhaustTimer = dir!==0 ? 0.1 : 0.35; spawnParticle(P.x-45*P.facing, P.y-14, 'rgba(90,90,95,0.45)', 30, true); }
   if(currentMode.id !== 'free_roam') updateEnemy(dt);
@@ -1696,6 +1686,7 @@ function updateEnemy(dt){
   if(enemy.stunImm>0) enemy.stunImm-=dt;
   if(enemy.stunT>0){ enemy.stunT-=dt; if(enemy.stunT<=0) enemy.stunImm=1.5; }
   const stunned = enemy.stunT>0, carried = enemy.carried;
+  enemy.busyT = Math.max(0, (enemy.busyT||0)-dt);   // in the race he stops to hand parcels over
   // stomp: land on his head -> he is stunned for 3 s, the player bounces
   if(!stunned && enemy.stunImm<=0 && !(isBiker() && currentMode.id==='classic') && P.vy>0 && Math.abs(P.x-enemy.x)<56 && P.y>enemy.y-100 && P.y<enemy.y-30){
     enemy.stunT=isBiker()?2:3; enemy.vx=0; enemy.attackT=0;
@@ -1706,16 +1697,17 @@ function updateEnemy(dt){
     return;
   }
   // goal: nearest shop with an order, or the customer of the order he carries, otherwise chase the player
-  let nearS=null, md=900;
+  const racing = !!currentMode.rival;
+  let nearS=null, md = racing && !carried.length ? Infinity : 900;
   const thief = currentMode.id !== 'classic';
   if(thief && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length){ const d=Math.abs(sh.x-enemy.x); if(d<md){ md=d; nearS=sh; } }
   const floorH = GROUND_Y - (P.floorY ?? GROUND_Y);
   const biker = isBiker();
-  const hunt = biker ? floorH>60 && Math.abs(P.x-enemy.x)<700 : floorH>60 && floorH<=130 && Math.abs(P.x-enemy.x)<450;
-  const tx = hunt ? P.x : (carried.length && (carried.length>=CAPACITY || !nearS)) ? carried[0].target.x : (nearS ? nearS.x : P.x);
+  const hunt = racing ? false : biker ? floorH>60 && Math.abs(P.x-enemy.x)<700 : floorH>60 && floorH<=130 && Math.abs(P.x-enemy.x)<450;
+  const tx = hunt ? P.x : (carried.length && (carried.length>=CAPACITY || !nearS)) ? carried[0].target.x : (nearS ? nearS.x : racing ? shopsRT.reduce((a,b) => Math.abs(b.x-P.x)>Math.abs(a.x-P.x) ? b : a).x : P.x);
   const tdx = tx - enemy.x;
   if(!stunned && Math.abs(tdx)>10) enemy.facing = Math.sign(tdx);
-  enemy.vx += (((!stunned && Math.abs(tdx)>14) ? enemy.facing*(biker ? (enemy.dashT>0 ? 540 : 380) : ENEMY_SPD) : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
+  enemy.vx += (((!stunned && !(racing && enemy.busyT>0) && Math.abs(tdx)>14) ? enemy.facing*(biker ? (enemy.dashT>0 ? 540 : 380) : ENEMY_SPD)*(racing ? (biker ? .6 : .68) : 1) : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
   if(!stunned && enemy.onGround && !collisionSurfaces.some(c => c.y>=enemy.y-6 && c.y<=(enemy.y<GROUND_Y-6 ? GROUND_Y : enemy.y+6) && (enemy.x+enemy.facing*35)>c.x && (enemy.x+enemy.facing*35)<c.x+c.w) && Math.abs(enemy.vx)>30){
     enemy.vy=-JUMP_V; enemy.onGround=false;
   }
@@ -1724,7 +1716,7 @@ function updateEnemy(dt){
   }
   if(biker){
     const delivering = !hunt && carried.length && (carried.length>=CAPACITY || !nearS);
-    const gy = delivering ? carried[0].target.y : (!hunt && nearS ? GROUND_Y : (P.floorY ?? GROUND_Y));
+    const gy = delivering ? carried[0].target.y : (!hunt && (nearS || racing) ? GROUND_Y : (P.floorY ?? GROUND_Y));
     enemy.dropT = Math.max(0, (enemy.dropT||0)-dt);
     enemy.dashT = Math.max(0, (enemy.dashT||0)-dt);
     enemy.dashWait = (enemy.dashWait ?? 5) - dt;
@@ -1735,11 +1727,21 @@ function updateEnemy(dt){
       } else if(gy-enemy.y>40 && enemy.y<GROUND_Y-6 && Math.abs(tx-enemy.x)<60) enemy.dropT=.3;
     }
     // sprint attack: rings the bell, then rushes the player
-    if(!stunned && enemy.dashWait<=0 && Math.abs(P.x-enemy.x)<450 && Math.abs(P.y-enemy.y)<60){
+    if(!racing && !stunned && enemy.dashWait<=0 && Math.abs(P.x-enemy.x)<450 && Math.abs(P.y-enemy.y)<60){
       enemy.dashWait=7; enemy.dashT=1.3; enemy.facing=Math.sign(P.x-enemy.x)||1;
       tone(1800,.12,'triangle',.14); setTimeout(()=>tone(1800,.2,'triangle',.14),140);
       popups.push({x:enemy.x, y:enemy.y-165, txt:'DRIN! DRIN!', t:1, c:'#4dd0ff'});
     }
+  }
+  const street = enemy.onGround && Math.abs(enemy.y-GROUND_Y)<1;
+  for(const x of driftList()){
+    const ahead = (x-enemy.x)*enemy.facing;
+    if(enemy.driftSeen===x && Math.abs(x-enemy.x)>170) enemy.driftSeen=null;
+    if(street && !stunned && enemy.driftSeen!==x && ahead>40 && ahead<90 && Math.abs(enemy.vx)>100){
+      enemy.driftSeen=x;                                       // one decision per approach
+      if(Math.random()<.7){ enemy.vy=-JUMP_V*.7; enemy.onGround=false; }
+    }
+    if(street && enemy.onGround && Math.abs(x-enemy.x)<30) enemy.vx = Math.max(-ENEMY_SPD*.55, Math.min(ENEMY_SPD*.55, enemy.vx));
   }
   enemy.prevY=enemy.y; enemy.vy=Math.min(950, enemy.vy+GRAV*dt); enemy.x=Math.max(40,Math.min(WORLD_W-40,enemy.x+enemy.vx*dt)); enemy.y+=enemy.vy*dt;
   enemy.onGround=false;
@@ -1749,7 +1751,7 @@ function updateEnemy(dt){
   // pick up an order (he really takes it with him now)
   if(thief && enemy.onGround && enemy.stealTimer<=0 && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length && Math.abs(enemy.x-sh.x)<58){
     const o = sh.pending.shift(); totalPendingCount=Math.max(0,totalPendingCount-1);
-    o.target = pickEnemyTarget(sh.x); carried.push(o); enemy.stealTimer=1; enemy.attackT=0.45; sfx.steal(); break;
+    o.target = pickEnemyTarget(sh.x); carried.push(o); enemy.stealTimer=1; enemy.attackT=0.45; if(racing) enemy.busyT=1.2; sfx.steal(); break;
   }
   // deliver
   if(enemy.onGround) for(let i=carried.length-1;i>=0;i--){
@@ -1757,13 +1759,14 @@ function updateEnemy(dt){
     if(Math.abs(enemy.x-tg.x)<58 && (!biker || Math.abs(enemy.y-tg.y)<48)){
       carried.splice(i,1);
       if(currentMode.rival){
+        enemy.busyT=1.8;
         rivalDelivered++; popups.push({x:tg.x, y:tg.y-145, txt:`${t('rivalLabel')} +1`, t:1.4, c:'#ff6b6b'});
         if(rivalDelivered>=currentMode.goalDeliveries){ finishShift(); return; }
       }
     }
   }
   // bump the player
-  if(Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
+  if(!racing && Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
     const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(isBiker()?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
   }
 }
@@ -1801,7 +1804,7 @@ function updateParticles(dt){
 
 /* ---------- [5] Render ---------- */
 function render(){
-  ctx.clearRect(0,0,W,H); drawSky(); drawSanta();
+  drawSky(); drawSanta();
   drawLayer(layerFar,0.15); drawLayer(layerNear,0.4);
   ctx.save(); ctx.translate(-camX, 0);
   drawWorld(); drawParticles(); drawRider(); drawEnemy(); drawMarks(); drawPopups(); drawIndicator();
@@ -1846,29 +1849,41 @@ function updateRain(dt){
   if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/3); if(rainTransition<=0){ rainActive=false; rainNextAt=shiftT+35+Math.random()*70; rainDrops=[]; rainTransitionDir=0; return; } }
   
 }
-let rainTile = null;
+// The rain is a repeating picture moved by CSS on the GPU: it costs the game canvas nothing
+let rainShown = '';
 function drawRain(){
-  if(!rainActive && rainTransition<=0) return;
-  if(!rainTile || rainTile.width!==Math.ceil(W/2) || rainTile.height!==Math.ceil(H/2)){
-    rainTile=document.createElement('canvas'); rainTile.width=Math.ceil(W/2); rainTile.height=Math.ceil(H/2);
-    const g=rainTile.getContext('2d'), tw=rainTile.width, th=rainTile.height;
-    g.strokeStyle='rgba(200,230,255,.8)'; g.lineWidth=1; g.beginPath();
-    for(let i=0;i<Math.round(W/6);i++){ const x=4+Math.random()*(tw-6), y=Math.random()*(th-16), l=6+Math.random()*9; g.moveTo(x,y); g.lineTo(x-l*.16,y+l); }
-    g.stroke();
+  const k = (rainActive || rainTransition>0) ? Math.round(Math.min(1, Math.max(0, rainTransition))*20)/20 : 0;
+  const state = `${k}:${paused}`; if(state===rainShown) return; rainShown = state;
+  const layer = document.getElementById('rainLayer'), drops = layer.firstElementChild;
+  if(k && !drops.style.backgroundImage){
+    const c=document.createElement('canvas'); c.width=128; c.height=800; const g=c.getContext('2d');   // 2x for sharpness
+    g.strokeStyle='rgba(200,230,255,.75)'; g.lineWidth=2; g.beginPath();
+    for(let i=0;i<22;i++){ const x=10+Math.random()*112, y=Math.random()*760, l=18+Math.random()*22; g.moveTo(x,y); g.lineTo(x-l*.16,y+l); }
+    g.stroke(); drops.style.backgroundImage=`url(${c.toDataURL()})`;
   }
-  // the half-size tile is stretched 2x and scrolled, 9 cheap copies cover the screen
-  const T=performance.now()/1000, ox=W-(T*140)%W, oy=(T*900)%H;
-  ctx.save(); ctx.fillStyle=`rgba(15,25,45,${0.4*rainTransition})`; ctx.fillRect(0,0,W,H); ctx.globalAlpha=rainTransition;
-  for(const x of [ox-W, ox]) for(const y of [oy-H, oy]) ctx.drawImage(rainTile, x, y, W, H);
-  ctx.restore();
+  layer.style.display = k ? 'block' : 'none'; layer.style.opacity = k;
+  drops.style.animationPlayState = paused ? 'paused' : 'running';
+}
+const skyCache = document.createElement('canvas');
+let skyKey = '';
+function paintSky(dark){
+  skyCache.width=cvs.width; skyCache.height=cvs.height;
+  const g=skyCache.getContext('2d'); g.setTransform(cvs.width/W,0,0,cvs.height/H,0,0);
+  skyGrad=null;
+  if(!skyGrad){ skyGrad=g.createLinearGradient(0,0,0,H); if(curMap==='winter'){ skyGrad.addColorStop(0,'#aebfd1'); skyGrad.addColorStop(0.72,'#dfe8f0'); skyGrad.addColorStop(1,'#f3f5f7'); } else { skyGrad.addColorStop(0,'#9ec8e6'); skyGrad.addColorStop(0.72,'#d9e8f2'); skyGrad.addColorStop(1,'#efe6d8'); } }
+  if(curMap==='xmas' && !skyGrad.xmas){ skyGrad=g.createLinearGradient(0,0,0,H); skyGrad.addColorStop(0,'#152447'); skyGrad.addColorStop(0.72,'#3d5484'); skyGrad.addColorStop(1,'#8a86a8'); skyGrad.xmas=true; }
+  g.fillStyle=skyGrad; g.fillRect(0,0,W,H);
+  const wn=curMap==='winter', sx=W*.78, sg=g.createRadialGradient(sx,84,10,sx,84,95);
+  sg.addColorStop(0,wn?'rgba(240,246,252,.8)':'rgba(255,244,200,.95)'); sg.addColorStop(.35,wn?'rgba(235,242,250,.3)':'rgba(255,236,170,.45)'); sg.addColorStop(1,wn?'rgba(235,242,250,0)':'rgba(255,236,170,0)');
+  g.fillStyle=sg; g.fillRect(sx-100,0,200,195); g.fillStyle=wn?'#f4f8fc':'#fff6d0'; g.beginPath(); g.arc(sx,84,34,0,7); g.fill();
+  if(dark){ g.fillStyle=`rgba(15,25,45,${.4*dark})`; g.fillRect(0,0,W,H); }
 }
 function drawSky(){
-  if(!skyGrad){ skyGrad=ctx.createLinearGradient(0,0,0,H); if(curMap==='winter'){ skyGrad.addColorStop(0,'#aebfd1'); skyGrad.addColorStop(0.72,'#dfe8f0'); skyGrad.addColorStop(1,'#f3f5f7'); } else { skyGrad.addColorStop(0,'#9ec8e6'); skyGrad.addColorStop(0.72,'#d9e8f2'); skyGrad.addColorStop(1,'#efe6d8'); } }
-  if(curMap==='xmas' && !skyGrad.xmas){ skyGrad=ctx.createLinearGradient(0,0,0,H); skyGrad.addColorStop(0,'#152447'); skyGrad.addColorStop(0.72,'#3d5484'); skyGrad.addColorStop(1,'#8a86a8'); skyGrad.xmas=true; }
-  ctx.fillStyle=skyGrad; ctx.fillRect(0,0,W,H);
-  const wn=curMap==='winter', tm=performance.now()/1000, sx=W*.78, sg=ctx.createRadialGradient(sx,84,10,sx,84,95);
-  sg.addColorStop(0,wn?'rgba(240,246,252,.8)':'rgba(255,244,200,.95)'); sg.addColorStop(.35,wn?'rgba(235,242,250,.3)':'rgba(255,236,170,.45)'); sg.addColorStop(1,wn?'rgba(235,242,250,0)':'rgba(255,236,170,0)');
-  ctx.fillStyle=sg; ctx.fillRect(sx-100,0,200,195); ctx.fillStyle=wn?'#f4f8fc':'#fff6d0'; ctx.beginPath(); ctx.arc(sx,84,34,0,7); ctx.fill();
+  const dark = curMap==='city' ? Math.round((rainTransition>0 ? Math.min(1,rainTransition) : 0)*10)/10 : 0;
+  const key = `${curMap}:${cvs.width}x${cvs.height}:${dark}`;
+  if(!skyGrad || key!==skyKey){ paintSky(dark); skyKey=key; }
+  ctx.drawImage(skyCache,0,0,W,H);
+  const wn=curMap==='winter', tm=performance.now()/1000;
   ctx.fillStyle=wn?'rgba(238,243,248,.85)':'rgba(255,255,255,.55)';
   for(const [fx,y,r] of [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]]){
     const x=(((fx*W-camX*.05+tm*6)%(W+300))+W+300)%(W+300)-150;
@@ -1877,8 +1892,9 @@ function drawSky(){
 }
 let layerFar=null, layerNear=null;
 function mkLayer(layer, baseY, haze, win, sc){
-  const c=document.createElement('canvas'); c.width=Math.round(2200*sc); c.height=Math.round(H*sc);
-  const g=c.getContext('2d'); g.scale(sc,sc);
+  const c=document.createElement('canvas'), top0=Math.max(0, Math.floor(baseY-Math.max(...layer.map(b=>b.h))-32));   // no empty sky in the bitmap
+  c.width=Math.round(2200*sc); c.height=Math.round((H-top0)*sc); c.top0=top0;
+  const g=c.getContext('2d'); g.scale(sc,sc); g.translate(0,-top0);
   for(const ox of [0,-2200]) for(const b of layer){
     const x=b.x+ox, top=baseY-b.h, gr=g.createLinearGradient(0,top,0,H);
     gr.addColorStop(0,b.c); gr.addColorStop(1,haze);
@@ -1892,8 +1908,15 @@ function mkLayer(layer, baseY, haze, win, sc){
   }
   return c;
 }
-function buildLayers(dpr){ const sc=Math.min(dpr,1.5), wn=curMap==='winter'; layerFar=mkLayer(bldFar,GROUND_Y-130,wn?'#e8eff6':(curMap==='xmas'?'#7d92ad':'#dbe6ef'),false,sc); layerNear=mkLayer(bldNear,GROUND_Y-60,wn?'#d9e4ee':(curMap==='xmas'?'#647a95':'#c9d6e0'),true,sc); }
-function drawLayer(cv,f){ if(!cv) return; const off=(camX*f)%2200; ctx.drawImage(cv,-off,0,2200,H); ctx.drawImage(cv,2200-off,0,2200,H); }
+function buildLayers(dpr){ const sc=Math.min(dpr,4096/2200), wn=curMap==='winter'; layerFar=mkLayer(bldFar,GROUND_Y-130,wn?'#e8eff6':(curMap==='xmas'?'#7d92ad':'#dbe6ef'),false,sc); layerNear=mkLayer(bldNear,GROUND_Y-60,wn?'#d9e4ee':(curMap==='xmas'?'#647a95':'#c9d6e0'),true,sc); }
+function drawLayer(cv,f){
+  if(!cv) return;
+  const k=cv.width/2200, off=(camX*f)%2200;
+  for(const start of [-off, 2200-off]){
+    const x0=Math.max(0,start), x1=Math.min(W,start+2200);
+    if(x1>x0) ctx.drawImage(cv, (x0-start)*k, 0, (x1-x0)*k, cv.height, x0, cv.top0, x1-x0, H-cv.top0);
+  }
+}
 const CUST_COLORS=['#d9895b','#e3b857','#8f7fc7','#58a68f','#d6708a','#6aa0d6'];
 function drawWorld(){
   const tm=performance.now()/1000, wn=curMap==='winter';
@@ -2246,7 +2269,11 @@ window.addEventListener('blur', () => {
   if(document.hidden) handleAppBackground();
 });
 
-addEventListener('resize', () => setTimeout(fitCanvas, 100));
+let lastSize = `${innerWidth}x${innerHeight}`;
+addEventListener('resize', () => setTimeout(() => {          // Android fires resize without a real change
+  const size = `${innerWidth}x${innerHeight}`;
+  if(size !== lastSize){ lastSize = size; fitCanvas(); }
+}, 100));
 addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
 applyMap(saveData.settings.map);
 fitCanvas(); applyTranslations();
@@ -2297,7 +2324,7 @@ function frame(tnow){
   if(running && !paused){
     acc += ft; while(acc >= STEP && running){ snapshot(); update(STEP); acc -= STEP; }
     // adaptive quality: if the device keeps missing frames, lower the render resolution a little
-    if(ft > 0.026) slowF++; else if(slowF > 0) slowF--;
+    if(ft > 0.0205) slowF++; else if(slowF > 0) slowF--;
     if(slowF > 90 && renderScale > 0.6){ renderScale = Math.max(0.6, renderScale*0.85); slowF = 0; fitCanvas(); }
   }
   else muteScooterSound();
