@@ -101,6 +101,7 @@
   .touch-left { left:max(18px, env(safe-area-inset-left)); }
   .touch-right { right:max(18px, env(safe-area-inset-right)); }
   .tbtn {
+    -webkit-touch-callout:none;
     width:78px; height:78px; border-radius:20px;
     background:var(--panel); border:2px solid var(--border);
     color:#fff; font-size:30px; font-weight:800;
@@ -1388,16 +1389,19 @@ function refreshBtnRects(){
   };
 }
 function distToRect(r, x, y){ return r ? Math.hypot(Math.max(r.left-x,0,x-r.right), Math.max(r.top-y,0,y-r.bottom)) : Infinity; }
+const heldButtons = new Map();
 function recomputeTouchState(){
   const prevJ = touchState.jump; let l=false, r=false, j=false;
-  for(const ptr of activePointers.values()){
-    const dL = distToRect(btnRects?.left, ptr.x, ptr.y);
-    const dR = distToRect(btnRects?.right, ptr.x, ptr.y);
-    const dJ = distToRect(btnRects?.jump, ptr.x, ptr.y);
-    if(dJ <= 110 && dJ <= dL && dJ <= dR) j = true;
-    else if(dL <= 85 && dL <= dR) l = true;
-    else if(dR <= 85) r = true;
+  for(const [id, ptr] of activePointers){
+    const d = [['j',distToRect(btnRects?.jump, ptr.x, ptr.y),110], ['l',distToRect(btnRects?.left, ptr.x, ptr.y),85], ['r',distToRect(btnRects?.right, ptr.x, ptr.y),85]];
+    const near = d.filter(q => q[1] <= q[2]).sort((x,y) => x[1]-y[1])[0];
+    let btn = heldButtons.get(id);
+    if(near && (!btn || near[1]===0)) btn = near[0];
+    if(!btn) continue;
+    heldButtons.set(id, btn);
+    if(btn==='j') j = true; else if(btn==='l') l = true; else r = true;
   }
+  for(const id of heldButtons.keys()) if(!activePointers.has(id)) heldButtons.delete(id);
   if(j && !prevJ && P) P.jumpBuf = JUMP_BUFFER;
   if(!j && prevJ && P && P.vy < 0) P.vy *= 0.45;
   touchState.left=l; touchState.right=r; touchState.jump=j;
@@ -1418,8 +1422,8 @@ addEventListener('touchstart', e => { if(inGame && e.cancelable && !e.target.clo
 addEventListener('touchmove',  e => { if(inGame && e.cancelable && !e.target.closest?.('.screen')) e.preventDefault(); syncTouches(e, false); }, { passive:false });
 addEventListener('touchend',    e => syncTouches(e, false), { passive:true });
 addEventListener('touchcancel', e => syncTouches(e, false), { passive:true });
-addEventListener('blur', () => clearTouchButtons());
-function clearTouchButtons(){ activePointers.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
+addEventListener('contextmenu', e => { if(inGame) e.preventDefault(); });
+function clearTouchButtons(){ activePointers.clear(); heldButtons.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
 
 const left  = () => keys['a'] || keys['arrowleft'] || touchState.left || gpState.left;
 const right = () => keys['d'] || keys['arrowright'] || touchState.right || gpState.right;
@@ -1495,7 +1499,7 @@ function finishShift(){
 
 function resetGame(preview){
   rebuildLevelHeights(); clearTouchButtons();
-  Object.assign(P, { x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
+  Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
   earningsPLN=0; delivered=0; rivalDelivered=0; rivalT=14; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
   for(const p of pads) p.wasInside=false;
@@ -1556,6 +1560,7 @@ function update(dt){
     if(P.vy>=0 && P.prevY<=s.y+6 && P.y>=s.y){ P.y=s.y; P.vy=0; P.onGround=true; P.standOn=(s===mover)?mover:null; break; }
   }
   if(P.standOn) P.x += P.standOn.dx;
+  if(P.onGround) P.floorY = P.y;
   if(wasG && !P.onGround && P.vy>=0) P.coyote=COYOTE; else if(P.onGround) P.coyote=0; else if(P.coyote>0) P.coyote=Math.max(0,P.coyote-dt);
   if(!wasG && P.onGround){ P.landT=0.24; sfx.land(); }
   if(P.landT>0) P.landT-=dt;
@@ -1606,12 +1611,18 @@ function updateEnemy(dt){
   }
   // goal: nearest shop with an order, or the customer of the order he carries, otherwise chase the player
   let nearS=null, md=900;
-  if(carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length){ const d=Math.abs(sh.x-enemy.x); if(d<md){ md=d; nearS=sh; } }
-  const tx = (carried.length && (carried.length>=CAPACITY || !nearS)) ? carried[0].target.x : (nearS ? nearS.x : P.x);
+  const thief = currentMode.id !== 'classic';
+  if(thief && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length){ const d=Math.abs(sh.x-enemy.x); if(d<md){ md=d; nearS=sh; } }
+  const floorH = GROUND_Y - (P.floorY ?? GROUND_Y);
+  const hunt = floorH>60 && floorH<=130 && Math.abs(P.x-enemy.x)<450;
+  const tx = hunt ? P.x : (carried.length && (carried.length>=CAPACITY || !nearS)) ? carried[0].target.x : (nearS ? nearS.x : P.x);
   const tdx = tx - enemy.x;
   if(!stunned && Math.abs(tdx)>10) enemy.facing = Math.sign(tdx);
   enemy.vx += (((!stunned && Math.abs(tdx)>14) ? enemy.facing*ENEMY_SPD : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
-  if(!stunned && enemy.onGround && !collisionSurfaces.some(c => (enemy.x+enemy.facing*35)>c.x && (enemy.x+enemy.facing*35)<c.x+c.w) && Math.abs(enemy.vx)>30){
+  if(!stunned && enemy.onGround && !collisionSurfaces.some(c => c.y>=enemy.y-6 && c.y<=(enemy.y<GROUND_Y-6 ? GROUND_Y : enemy.y+6) && (enemy.x+enemy.facing*35)>c.x && (enemy.x+enemy.facing*35)<c.x+c.w) && Math.abs(enemy.vx)>30){
+    enemy.vy=-JUMP_V; enemy.onGround=false;
+  }
+  if(!stunned && hunt && enemy.onGround && enemy.y>=GROUND_Y-6 && collisionSurfaces.some(c => Math.abs(c.y-P.floorY)<2 && P.x>c.x-20 && P.x<c.x+c.w+20 && enemy.x>c.x-30 && enemy.x<c.x+c.w+30)){
     enemy.vy=-JUMP_V; enemy.onGround=false;
   }
   enemy.prevY=enemy.y; enemy.vy=Math.min(950, enemy.vy+GRAV*dt); enemy.x=Math.max(40,Math.min(WORLD_W-40,enemy.x+enemy.vx*dt)); enemy.y+=enemy.vy*dt;
@@ -1620,7 +1631,7 @@ function updateEnemy(dt){
   if(enemy.y>H+200){ spawnEnemy(); return; }
   if(stunned) return;
   // pick up an order (he really takes it with him now)
-  if(enemy.onGround && enemy.stealTimer<=0 && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length && Math.abs(enemy.x-sh.x)<58){
+  if(thief && enemy.onGround && enemy.stealTimer<=0 && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length && Math.abs(enemy.x-sh.x)<58){
     const o = sh.pending.shift(); totalPendingCount=Math.max(0,totalPendingCount-1);
     o.target = pickEnemyTarget(sh.x); carried.push(o); enemy.stealTimer=1; enemy.attackT=0.45; sfx.steal(); break;
   }
