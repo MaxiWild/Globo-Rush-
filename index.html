@@ -812,9 +812,30 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.8.0.20261223';
+const BUILD_VERSION = 'v2.9.1.20261223';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.9.0
+- «Классика»: соперника нет. «Час пик»: соперник мешает, но заказы не берёт. «Соревнование»: соперник только развозит заказы.
+
+## Изменения v2.8.0
+- Быстрее отрисовывается фон, меньше микрофризов.
+
+## Изменения v2.7.0
+- Сугробы тормозят соперника, но он старается их перепрыгивать.
+- Дождь меньше нагружает устройство.
+- Счётчик FPS встроен в панель заработка. В APK запрашивается высокая частота экрана.
+
+## Изменения v2.6.0
+- Красная печать «NEW RECORD» с конфетти в «Классике» и «Часе пик».
+
+## Изменения v2.5.0
+- Новый курьер WITT и выбор персонажа. DAN: 3 заказа. WITT: 4 заказа, скорость 90%, толчки вдвое слабее.
+- При игре за WITT выходит соперник-байкер: запрыгивает на все платформы и делает рывки.
+- Карта «Рождество»: гирлянды, шапки, снег и Дед Мороз. Ледяные участки и сугробы на «Зиме».
+- Кнопки меню перенесены в нижние углы, добавлен переключатель счётчика FPS.
+- Исправлены залипание кнопок на Android, дёрганье персонажа и положение на платформах.
 
 ## Изменения v2.4.1
 - Обновлён визуальный стиль интерфейса: карточки режимов, меню, профиль, настройки, челленджи, HUD и экраны паузы/результата.
@@ -1502,6 +1523,7 @@ let earningsPLN = 0, delivered = 0, fallsThisShift = 0, shiftT = 0, camX = 0, ru
 let orderTimer = 8, exhaustTimer = 0, cp = {x:150, y:GROUND_Y};
 let rainActive = false, rainNextAt = 0, rainEndAt = 0, rainDrops = [], rainTransition = 0, rainTransitionDir = 0;
 const ENEMY_SPD = 320;
+const hasEnemy = () => currentMode.id==='rush' || !!currentMode.rival;   // none in classic and free ride
 const enemy = { active:false, x:0, y:0, vx:0, vy:0, facing:-1, onGround:true, animT:0, nextSpawnAt:25, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0 };
 let rivalDelivered = 0, rivalT = 14;
 let totalPendingCount = 0, targetedCustomers = new Set(), customerOrdersMap = new Map();
@@ -1591,7 +1613,7 @@ function resetGame(preview){
   for(const p of pads) p.wasInside=false;
   noOrdersSoundPlayed=false; noOrdersTimer=0;
   rainActive=false; rainEndAt=0; rainNextAt=20+Math.random()*40; rainDrops=[]; rainTransition=0; rainTransitionDir=0;
-  enemy.active=false; enemy.carried=[]; enemy.stunT=0; enemy.stunImm=0; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=currentMode.id==='free_roam'?999999:0;
+  enemy.active=false; enemy.carried=[]; enemy.stunT=0; enemy.stunImm=0; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=hasEnemy()?0:999999;
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
   spawnOrder(); spawnOrder();
   paused=false; inGame=true; document.body.classList.add('in-game');
@@ -1660,7 +1682,7 @@ function update(dt){
   const sr = Math.abs(P.vx)/MAX_SPD; if((soundTick = (soundTick+1)%8) === 0) updateScooterSound(sr, P.onGround); P.animT += dt*(1+sr*1.6);
   exhaustTimer -= dt;
   if(exhaustTimer<=0 && P.onGround){ exhaustTimer = dir!==0 ? 0.1 : 0.35; spawnParticle(P.x-45*P.facing, P.y-14, 'rgba(90,90,95,0.45)', 30, true); }
-  if(currentMode.id !== 'free_roam') updateEnemy(dt);
+  if(hasEnemy()) updateEnemy(dt);
   updateOrders(dt); if(!running) return;
   updateParticles(dt); updateHUD();
   camX += (Math.max(0, Math.min(Math.max(0, WORLD_W-W), P.x - W*0.42)) - camX) * Math.min(1, 8*dt);
@@ -1699,7 +1721,7 @@ function updateEnemy(dt){
   // goal: nearest shop with an order, or the customer of the order he carries, otherwise chase the player
   const racing = !!currentMode.rival;
   let nearS=null, md = racing && !carried.length ? Infinity : 900;
-  const thief = currentMode.id !== 'classic';
+  const thief = !!currentMode.rival;      // in rush hour he only gets in the way
   if(thief && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length){ const d=Math.abs(sh.x-enemy.x); if(d<md){ md=d; nearS=sh; } }
   const floorH = GROUND_Y - (P.floorY ?? GROUND_Y);
   const biker = isBiker();
@@ -2086,7 +2108,7 @@ function drawStar(x,y,r){
 function drawMarks(){
   drawSlots(P.x, P.y-138, orders.length, '#7CFC90', courier().capacity);
   if(!enemy.active) return;
-  if(currentMode.id!=='classic') drawSlots(enemy.x, enemy.y-142, enemy.carried.length, '#ff6b6b');
+  if(currentMode.rival) drawSlots(enemy.x, enemy.y-142, enemy.carried.length, '#ff6b6b');
   if(enemy.stunT>0) for(let k=0;k<3;k++){ const a=enemy.animT*5+k*2.094; drawStar(enemy.x+Math.cos(a)*24, enemy.y-118+Math.sin(a)*7, 6); }
 }
 function drawIndicator(){
