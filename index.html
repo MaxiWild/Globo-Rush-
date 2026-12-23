@@ -833,7 +833,7 @@ const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
 const I18N = {
   uk: {
     loading: 'Завантаження...', rotateMsg: 'Поверніть пристрій горизонтально', playAnyway: 'Грати все одно',
-    mapCity:'Місто', mapWinter:'Зима',
+    mapCity:'Місто', mapXmas:'Різдво', mapWinter:'Зима',
     compTitle:'Змагання', compDesc:'Обжени суперника: 10 замовлень першим', rivalLabel:'Суперник', youWin:'Перемога!', youLose:'Поразка', drawRes:'Нічия', compWinsLbl:'Перемог:',
     startDelivery: 'Почати доставку', challenges: '🏅 Челенджі', profile: 'Профіль', riderName: 'Ім’я кур’єра',
     settings: 'Налаштування', selectMode: 'Оберіть режим', classic: 'Класика', classicDesc: '10 замовлень на швидкість',
@@ -852,7 +852,7 @@ const I18N = {
   },
   en: {
     loading: 'Loading...', rotateMsg: 'Please rotate your device to landscape mode to play', playAnyway: 'Play Anyway',
-    mapCity:'City', mapWinter:'Winter',
+    mapCity:'City', mapXmas:'Christmas', mapWinter:'Winter',
     compTitle:'Competition', compDesc:'Beat a rival courier to 10 orders', rivalLabel:'Rival', youWin:'You win!', youLose:'You lose', drawRes:'Draw', compWinsLbl:'Wins:',
     startDelivery: 'Start Delivery', challenges: '🏅 Challenges', profile: 'Profile', riderName: 'Rider Name',
     settings: 'Settings', selectMode: 'Select Mode', classic: 'Classic', classicDesc: 'Deliver 10 orders as fast as you can',
@@ -871,7 +871,7 @@ const I18N = {
   },
   pl: {
     loading: 'Ładowanie...', rotateMsg: 'Obróć urządzenie poziomo, aby zagrać', playAnyway: 'Graj mimo to',
-    mapCity:'Miasto', mapWinter:'Zima',
+    mapCity:'Miasto', mapXmas:'Święta', mapWinter:'Zima',
     compTitle:'Zawody', compDesc:'Wyprzedź rywala: 10 zamówień jako pierwszy', rivalLabel:'Rywal', youWin:'Wygrana!', youLose:'Porażka', drawRes:'Remis', compWinsLbl:'Wygrane:',
     startDelivery: 'Rozpocznij dostawę', challenges: '🏅 Wyzwania', profile: 'Profil', riderName: 'Imię kuriera',
     settings: 'Ustawienia', selectMode: 'Wybierz tryb', classic: 'Klasyczny', classicDesc: '10 zamówień na czas',
@@ -890,7 +890,7 @@ const I18N = {
   },
   ru: {
     loading: 'Загрузка...', rotateMsg: 'Пожалуйста, поверните устройство горизонтально', playAnyway: 'Играть всё равно',
-    mapCity:'Город', mapWinter:'Зима',
+    mapCity:'Город', mapXmas:'Рождество', mapWinter:'Зима',
     compTitle:'Соревнование', compDesc:'Обгони соперника: 10 заказов первым', rivalLabel:'Соперник', youWin:'Победа!', youLose:'Поражение', drawRes:'Ничья', compWinsLbl:'Побед:',
     startDelivery: 'Начать доставку', challenges: '🏅 Челленджи', profile: 'Профиль', riderName: 'Имя курьера',
     settings: 'Настройки', selectMode: 'Выберите режим', classic: 'Классика', classicDesc: '10 заказов как можно быстрее',
@@ -1147,7 +1147,12 @@ const MAPS = {
   }
 };
 const ICE = [[440,220],[2000,300],[3860,130],[5000,200],[5860,240]];
-const DRIFTS = [1450,2480,3080,4620,4960,6050];
+const DRIFTS = [2480,4620,6050];
+// Temporary holiday map: set XMAS_ON to false to hide it until the next holidays
+const XMAS_ON = true;
+if(XMAS_ON) MAPS.xmas = MAPS.city;
+const XMAS_DRIFTS = [2450,5600];
+const driftList = () => curMap==='winter' ? DRIFTS : (curMap==='xmas' ? XMAS_DRIFTS : []);
 function applyMap(id){
   if(!MAPS[id]) id = 'city';
   const M = MAPS[id]; curMap = id;
@@ -1164,9 +1169,9 @@ function applyMap(id){
 }
 function updateMapBtn(){
   const b = document.getElementById('mapBtn'); if(!b) return;
-  const w = curMap==='winter';
-  b.textContent = `🗺️ ${w?'❄️':'🏙️'} ${t(w?'mapWinter':'mapCity')}`;
-  b.classList.toggle('winter', w);
+  const [icon, key] = {city:['🏙️','mapCity'], winter:['❄️','mapWinter'], xmas:['🎄','mapXmas']}[curMap];
+  b.textContent = `🗺️ ${icon} ${t(key)}`;
+  b.classList.toggle('winter', curMap==='winter');
 }
 
 function rebuildLevelHeights(){
@@ -1310,6 +1315,7 @@ function playMp3(audio){
   } catch(e){}
 }
 const sfx = {
+  santa:  () => { for(let i=0;i<10;i++) setTimeout(()=>{ tone(2093,.09,'triangle',.07); tone(2637,.07,'sine',.05); }, i*170); [0,330,660].forEach(d=>setTimeout(()=>tone(150,.24,'sawtooth',.09,-45), 1800+d)); },
   jump:   () => { tone(300,.18,'square',.10,+260); vibrate(15,0.15); },
   land:   () => { tone(120,.12,'triangle',.16,-60); vibrate(20,0.25); },
   pickup: () => { playMp3(pickupMp3); vibrate(30,0.3); },
@@ -1530,8 +1536,8 @@ function update(dt){
   shiftT += dt;
   if(currentMode.timeLimit && shiftT >= currentMode.timeLimit){ shiftT = currentMode.timeLimit; finishShift(); return; }
   updateRain(dt);
-  const onStreet = curMap==='winter' && P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1;
-  const icy = onStreet && ICE.some(([x,w])=>P.x>x && P.x<x+w);
+  const onStreet = curMap!=='city' && P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1;
+  const icy = curMap==='winter' && onStreet && ICE.some(([x,w])=>P.x>x && P.x<x+w);
   const dir = (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
   if(dir !== 0){ P.facing = dir; P.vx += dir*(P.onGround?ACCEL*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*(icy?.25:1)*dt; }
@@ -1539,7 +1545,7 @@ function update(dt){
   const maxSpd = MAX_SPD*(rainActive?RAIN_SPEED_FACTOR:1);
   const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
-  if(onStreet && DRIFTS.some(x=>Math.abs(P.x-x)<38)) P.vx = Math.max(-MAX_SPD*.3, Math.min(MAX_SPD*.3, P.vx));
+  if(onStreet && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){
     const ins = P.onGround && P.x>pad.x && P.x<pad.x+pad.w;
@@ -1685,7 +1691,7 @@ function updateParticles(dt){
 
 /* ---------- [5] Render ---------- */
 function render(){
-  ctx.clearRect(0,0,W,H); drawSky();
+  ctx.clearRect(0,0,W,H); drawSky(); drawSanta();
   drawLayer(layerFar,0.15); drawLayer(layerNear,0.4);
   ctx.save(); ctx.translate(-camX, 0);
   drawWorld(); drawParticles(); drawRider(); drawEnemy(); drawMarks(); drawPopups(); drawIndicator();
@@ -1739,6 +1745,7 @@ function drawRain(){
 }
 function drawSky(){
   if(!skyGrad){ skyGrad=ctx.createLinearGradient(0,0,0,H); if(curMap==='winter'){ skyGrad.addColorStop(0,'#aebfd1'); skyGrad.addColorStop(0.72,'#dfe8f0'); skyGrad.addColorStop(1,'#f3f5f7'); } else { skyGrad.addColorStop(0,'#9ec8e6'); skyGrad.addColorStop(0.72,'#d9e8f2'); skyGrad.addColorStop(1,'#efe6d8'); } }
+  if(curMap==='xmas' && !skyGrad.xmas){ skyGrad=ctx.createLinearGradient(0,0,0,H); skyGrad.addColorStop(0,'#152447'); skyGrad.addColorStop(0.72,'#3d5484'); skyGrad.addColorStop(1,'#8a86a8'); skyGrad.xmas=true; }
   ctx.fillStyle=skyGrad; ctx.fillRect(0,0,W,H);
   const wn=curMap==='winter', tm=performance.now()/1000, sx=W*.78, sg=ctx.createRadialGradient(sx,84,10,sx,84,95);
   sg.addColorStop(0,wn?'rgba(240,246,252,.8)':'rgba(255,244,200,.95)'); sg.addColorStop(.35,wn?'rgba(235,242,250,.3)':'rgba(255,236,170,.45)'); sg.addColorStop(1,wn?'rgba(235,242,250,0)':'rgba(255,236,170,0)');
@@ -1760,6 +1767,7 @@ function mkLayer(layer, baseY, haze, win, sc){
     g.fillStyle='rgba(15,25,45,.16)'; g.fillRect(x+b.w-8,top,8,H-top);
     g.fillStyle='rgba(255,255,255,.2)'; g.fillRect(x,top,b.w,3);
     if(curMap==='winter'){ g.fillStyle='#f6f9fc'; g.fillRect(x-2,top-4,b.w+4,7); g.fillRect(x+b.w*.12,top-8,b.w*.34,6); }
+    if(curMap==='xmas') garland(g,x,x+b.w,top+3);
     if(b.win && win) for(let y=top+16;y<baseY-8;y+=20) for(let wx=x+10;wx<x+b.w-16;wx+=16){ g.fillStyle=(((wx*7+y*13)|0)%(curMap==='winter'?3:5)===0)?'rgba(255,226,140,.8)':'rgba(220,235,250,.3)'; g.fillRect(wx,y,8,11); }
     if(((b.x|0)%3)===0){ g.fillStyle=b.c; g.fillRect(x+b.w*.4,top-10,b.w*.2,10); g.fillRect(x+b.w*.5-1,top-28,2,18); }
   }
@@ -1800,7 +1808,12 @@ function drawWorld(){
   if(wn){
     for(const [x,w] of ICE){ ctx.fillStyle='#8fd3f4'; ctx.fillRect(x,GROUND_Y-1,w,8); ctx.fillStyle='rgba(255,255,255,.8)'; for(let k=x+14;k<x+w-30;k+=55) ctx.fillRect(k,GROUND_Y+1,24,2); }
     ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb4c8'; ctx.lineWidth=2;
-    for(const x of DRIFTS){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,38,26,0,Math.PI,0); ctx.fill(); ctx.stroke(); }
+    for(const x of DRIFTS){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,30,17,0,Math.PI,0); ctx.fill(); ctx.stroke(); }
+  }
+  if(curMap==='xmas'){
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb4c8'; ctx.lineWidth=2;
+    for(const x of XMAS_DRIFTS){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,30,17,0,Math.PI,0); ctx.fill(); ctx.stroke(); }
+    for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148); garland(ctx,s.x-70,s.x+70,GROUND_Y-80); }
   }
   for(const p of pads){ ctx.fillStyle='#2b2f36'; ctx.fillRect(p.x,GROUND_Y-2,p.w,8); ctx.fillStyle='#ffd54f'; for(let x=p.x+8;x<p.x+p.w-14;x+=26){ ctx.beginPath(); ctx.moveTo(x,GROUND_Y-2); ctx.lineTo(x+12,GROUND_Y-2); ctx.lineTo(x+6,GROUND_Y-12); ctx.fill(); } }
   shopsRT.forEach((s,i)=>{
@@ -1844,11 +1857,41 @@ function drawWorld(){
     ctx.fillStyle='#4b2f22'; ctx.fillRect(x-11,y-46,22,46); ctx.fillStyle='#ffd54f'; ctx.fillRect(x+5,y-24,3,3);
     ctx.fillStyle=wn?'#ffe7a3':'#bfe3f5'; ctx.fillRect(x-33,y-74,16,16); ctx.fillRect(x+17,y-74,16,16);
     ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fillRect(x-33,y-74,16,4); ctx.fillRect(x+17,y-74,16,4);
+    if(curMap==='xmas'){ garland(ctx,x-46,x,y-84,y-112); garland(ctx,x,x+46,y-112,y-84); garland(ctx,x-40,x+40,y-54); }
     if(on){ const by=y-140+Math.sin(tm*6)*4; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); }
   });
 }
 function drawParticles(){ for(const p of particles){ ctx.globalAlpha=Math.max(0,p.life/p.maxLife); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); } ctx.globalAlpha=1; }
 function drawPopups(){ ctx.textAlign='center'; ctx.font='bold 17px Arial'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineJoin='round'; for(const p of popups){ ctx.globalAlpha=Math.min(1,p.t); ctx.strokeText(p.txt,p.x,p.y); ctx.fillStyle=p.c; ctx.fillText(p.txt,p.x,p.y); } ctx.globalAlpha=1; }
+function garland(g,x1,x2,y1,y2=y1){
+  const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/14)), tick=Math.floor(performance.now()/450), col=['#ff4d4d','#ffd54f','#4dd0ff','#7CFC90'];
+  g.strokeStyle='#1f4d2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
+  for(let i=0;i<=n;i++){ g.fillStyle=col[(i+tick)%4]; g.beginPath(); g.arc(x1+(x2-x1)*i/n, y1+(y2-y1)*i/n+4, 3, 0, 7); g.fill(); }
+}
+function santaHat(x,y){
+  ctx.fillStyle='#d62828'; ctx.beginPath(); ctx.moveTo(x-13,y); ctx.quadraticCurveTo(x-2,y-27,x-23,y-13); ctx.quadraticCurveTo(x+9,y-30,x+13,y); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.fillRect(x-15,y-2,30,7); ctx.beginPath(); ctx.arc(x-23,y-12,5,0,7); ctx.fill();
+}
+// Santa flies across the background every 25-40 s of a shift
+let santaStart = 6, santaRang = false;
+function drawSanta(){
+  if(curMap!=='xmas') return;
+  if(santaStart > shiftT+45){ santaStart = 6; santaRang = false; }   // new shift
+  const age = shiftT - santaStart;
+  if(age<0) return;
+  if(age>7){ santaStart = shiftT+25+Math.random()*15; santaRang = false; return; }
+  if(!santaRang && running && !paused){ santaRang = true; sfx.santa(); }
+  const x=-160+(W+320)*age/7, y=78+Math.sin(age*3)*10;
+  ctx.save(); ctx.translate(x,y);
+  ctx.strokeStyle='#e8c46a'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(10,6); ctx.lineTo(95,4); ctx.stroke();
+  for(const dx of [55,95]){ ctx.fillStyle='#8d5a34'; ctx.beginPath(); ctx.ellipse(dx,4,14,7,0,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(dx+15,-4,5,0,7); ctx.fill(); ctx.fillRect(dx-9,8,3,11); ctx.fillRect(dx+7,8,3,11); }
+  ctx.fillStyle='#b3202a'; ctx.fillRect(-32,0,44,16); ctx.fillStyle='#e8c46a'; ctx.fillRect(-38,18,56,3);
+  ctx.fillStyle='#d62828'; ctx.beginPath(); ctx.arc(-6,-4,11,0,7); ctx.fill();
+  ctx.fillStyle='#ffd9b8'; ctx.beginPath(); ctx.arc(-4,-18,7,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-2,-13,6,0,7); ctx.fill();
+  santaHat(-4,-23);
+  ctx.restore();
+}
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
   ctx.save(); ctx.translate(P.x,P.y); ctx.scale(P.facing,1);
@@ -1859,6 +1902,7 @@ function drawRider(){
   } else {
     ctx.fillStyle='#5d4037'; ctx.fillRect(-40,-34,80,22); ctx.fillStyle='#FFC107'; ctx.fillRect(-32,-70,22,34);
   }
+  if(curMap==='xmas') santaHat(0,-92);
   ctx.restore();
 }
 function drawEnemy(){
@@ -1867,6 +1911,7 @@ function drawEnemy(){
     const f = enemy.stunT>0 ? ENEMY_FRAMES.idle[0] : enemy.attackT>0 ? ENEMY_FRAMES.attack[Math.floor(enemy.animT*12)%3] : (!enemy.onGround ? ENEMY_FRAMES.jump[1] : ENEMY_FRAMES.move[Math.floor(enemy.animT*12)%4]);
     const bh=112, dw=bh*(f.w/f.h); ctx.drawImage(enemySheet, f.x, f.y, f.w, f.h, -dw/2, -bh+8, dw, bh);
   } else { ctx.fillStyle='#8d6e63'; ctx.fillRect(-26,-76,52,76); }
+  if(curMap==='xmas') santaHat(0,-96);
   ctx.restore();
 }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
@@ -2047,7 +2092,7 @@ addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
 applyMap(saveData.settings.map);
 fitCanvas(); applyTranslations();
 document.getElementById('mapBtn').onclick = () => {
-  saveData.settings.map = curMap==='city' ? 'winter' : 'city'; persistSave(); applyMap(saveData.settings.map); updateMapBtn();
+  const list = Object.keys(MAPS); saveData.settings.map = list[(list.indexOf(curMap)+1) % list.length]; persistSave(); applyMap(saveData.settings.map); updateMapBtn();
 };
 
 // Try starting music immediately on open
