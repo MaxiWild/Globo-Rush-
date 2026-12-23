@@ -555,6 +555,10 @@
   .courier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(560px,92%);flex:0 1 auto;min-height:0;overflow-y:auto;padding:6px 0;touch-action:pan-y}
   .courier-card canvas{width:auto;height:clamp(84px,27vh,170px);max-width:100%}
   .courier-card.selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
+
+  #fpsBox{position:fixed;z-index:30;top:max(4px, env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:8px;background:rgba(0,0,0,.6);color:#7CFC90;font:700 13px monospace;pointer-events:none}
+  #fpsBox[hidden]{display:none}
+  body.in-game #stats,body.in-game #hint,body.in-game #btns,body.in-game .tbtn{backdrop-filter:none;-webkit-backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -719,6 +723,10 @@
       <span id="lblHighHz">Refresh Rate</span>
       <button class="toggle-btn on" id="toggleHzBtn">120 Hz</button>
     </div>
+    <div class="setting-row">
+      <span id="lblFps">Show FPS</span>
+      <button class="toggle-btn" id="toggleFpsBtn">OFF</button>
+    </div>
       </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
   <button class="ghost" id="aboutBtn"><span id="aboutLbl">About</span><small id="buildVersionBtn"></small></button>
@@ -779,6 +787,7 @@
 </div>
 
 <div id="menuBackdrop"></div>
+<div id="fpsBox" hidden></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
 
@@ -786,7 +795,7 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.4.1-ui-refresh.20261222';
+const BUILD_VERSION = 'v2.5.0.20261223';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
@@ -940,7 +949,7 @@ function detectDeviceLanguage(){
 
 const defaultSave = () => ({
   profile: { name: 'Courier' },
-  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, map: 'city' },
+  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, showFps: false, map: 'city' },
   stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, maxBoosts: 0, cleanStreak: 0, bestCleanStreak: 0, cleanClassicBest: null, cleanRushBest: 0, compWins: 0, compCleanWins: 0, shifts: 0, stuns: 0, winterShifts: 0 }
 });
 
@@ -1111,6 +1120,8 @@ function applyTranslations(){
   setToggle('toggleSoundBtn', saveData.settings.sound);
   setToggle('toggleMusicBtn', saveData.settings.music);
   setToggle('toggleVibBtn', saveData.settings.vibration);
+  setToggle('toggleFpsBtn', saveData.settings.showFps);
+  document.getElementById('lblFps').textContent = {ru:'Показывать FPS в игре',uk:'Показувати FPS у грі',pl:'Pokazuj FPS w grze',en:'Show FPS in game'}[saveData.settings.lang] || 'Show FPS in game';
   setToggle('toggleHzBtn', saveData.settings.highHz, saveData.settings.highHz ? '120 Hz' : '60 Hz');
   updateSaveUI();
   renderChallenges();
@@ -1208,7 +1219,7 @@ function fitCanvas(){
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
-  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(3.4e6/(logicalW*logicalH))) * renderScale;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(2.2e6/(logicalW*logicalH))) * renderScale;
   W = logicalW; H = logicalH;
   cvs.width = Math.round(W*dpr); cvs.height = Math.round(H*dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1256,6 +1267,11 @@ const SPRITE_FRAMES = {
 };
 const DAN_FRAMES = Object.values(SPRITE_FRAMES).flat();
 const WITT_FRAMES = Object.fromEntries(Object.entries(SPRITE_FRAMES).map(([k,v]) => [k, v.map(f => ({...f, m:WITT_META[DAN_FRAMES.indexOf(f)]}))]));
+// Second rival: appears only while the player rides as WITT
+const bikerSheet = new Image(); bikerSheet.src = 'biker_sprite.png';
+const BIKER_META = [[130,241,130,24],[128,241,134,24],[128,241,128,24],[125,241,125,25],[132,238,141,22],[130,238,141,22],[130,238,140,22],[145,238,152,22],[140,257,134,38],[134,242,127,14],[133,256,136,39],[130,256,132,39]];
+const BIKER_FRAMES = Object.fromEntries(Object.entries(SPRITE_FRAMES).map(([k,v]) => [k, v.map(f => ({...f, m:BIKER_META[DAN_FRAMES.indexOf(f)]}))]));
+const isBiker = () => courier()===COURIERS.witt;
 let enemySheet = null, enemySheetReady = false;
 const rawEnemySprite = new Image(); rawEnemySprite.src = 'vladimir_x_sprite.png';
 rawEnemySprite.onload = () => { enemySheet = rawEnemySprite; enemySheetReady = true; };
@@ -1432,6 +1448,7 @@ function recomputeTouchState(){
     const d = [['j',distToRect(btnRects?.jump, ptr.x, ptr.y),110], ['l',distToRect(btnRects?.left, ptr.x, ptr.y),85], ['r',distToRect(btnRects?.right, ptr.x, ptr.y),85]];
     const near = d.filter(q => q[1] <= q[2]).sort((x,y) => x[1]-y[1])[0];
     let btn = heldButtons.get(id);
+    if(btn && d.find(q => q[0]===btn)[1] > 150) { heldButtons.delete(id); btn = undefined; }
     if(near && (!btn || near[1]===0)) btn = near[0];
     if(!btn) continue;
     heldButtons.set(id, btn);
@@ -1443,21 +1460,26 @@ function recomputeTouchState(){
   touchState.left=l; touchState.right=r; touchState.jump=j;
   btnLeftEl?.classList.toggle('active', l); btnRightEl?.classList.toggle('active', r); btnJumpEl?.classList.toggle('active', j);
 }
-// Multitouch: every frame of input is rebuilt from the full e.touches list, so any number of fingers
-// (ride + jump at the same time, sliding between buttons) works and nothing gets stuck.
-function syncTouches(e, fresh){
-  if(fresh) refreshBtnRects();
-  activePointers.clear();
-  for(const tc of e.touches){
+// Multitouch: a finger is added on touchstart and removed by its own id on touchend/touchcancel.
+// e.touches is only used to drop ids the browser no longer reports (some Android builds miss events).
+function syncTouches(e){
+  const lifted = e.type==='touchend' || e.type==='touchcancel';
+  if(e.type==='touchstart') refreshBtnRects();
+  for(const tc of e.changedTouches){
+    const id = tc.identifier;
+    if(lifted){ activePointers.delete(id); heldButtons.delete(id); continue; }
     if(tc.target?.closest?.('button,select,input,.screen')) continue;
-    activePointers.set(tc.identifier, {x:tc.clientX, y:tc.clientY});
+    if(e.type==='touchstart') heldButtons.delete(id);          // ids get reused
+    activePointers.set(id, {x:tc.clientX, y:tc.clientY});
   }
+  const alive = new Set(Array.from(e.touches, tc => tc.identifier));
+  for(const id of activePointers.keys()) if(!alive.has(id)){ activePointers.delete(id); heldButtons.delete(id); }
   recomputeTouchState();
 }
-addEventListener('touchstart', e => { if(inGame && e.cancelable && !e.target.closest?.('button,select,input,.screen')) e.preventDefault(); syncTouches(e, true); }, { passive:false });
-addEventListener('touchmove',  e => { if(inGame && e.cancelable && !e.target.closest?.('.screen')) e.preventDefault(); syncTouches(e, false); }, { passive:false });
-addEventListener('touchend',    e => syncTouches(e, false), { passive:true });
-addEventListener('touchcancel', e => syncTouches(e, false), { passive:true });
+addEventListener('touchstart', e => { if(inGame && e.cancelable && !e.target.closest?.('button,select,input,.screen')) e.preventDefault(); syncTouches(e); }, { passive:false });
+addEventListener('touchmove',  e => { if(inGame && e.cancelable && !e.target.closest?.('.screen')) e.preventDefault(); syncTouches(e); }, { passive:false });
+addEventListener('touchend',    syncTouches, { passive:true });
+addEventListener('touchcancel', syncTouches, { passive:true });
 addEventListener('contextmenu', e => { if(inGame) e.preventDefault(); });
 function clearTouchButtons(){ activePointers.clear(); heldButtons.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
 
@@ -1620,11 +1642,11 @@ function spawnEnemy(){
   // competition: the rival starts in the middle of the map; after a fall he respawns at the far end
   const re = (currentMode.rival && shiftT < 1) ? shopsRT[shopsRT.length>>1].x + 150 : WORLD_W-60; let sx = re;
   for(const g of grounds) if(g.x<re && g.x+g.w>re){ sx=Math.max(g.x+40,Math.min(g.x+g.w-40,re)); break; }
-  Object.assign(enemy, {active:true, x:sx, y:GROUND_Y, vx:0, vy:0, facing:-1, onGround:true, animT:0, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0, nextSpawnAt:shiftT+20});
+  Object.assign(enemy, {active:true, x:sx, y:GROUND_Y, vx:0, vy:0, facing:-1, onGround:true, animT:0, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0, dashT:0, dashWait:5, dropT:0, nextSpawnAt:shiftT+20});
 }
 function pickEnemyTarget(sx){
   const ok = c => !targetedCustomers.has(c) && !enemy.carried.some(o => o.target===c) && Math.abs(c.x-sx)>=500 && Math.abs(c.x-sx)<=2400;
-  let pool = customers.filter(c => ok(c) && c.y>=GROUND_Y-6);   // prefer street-level houses he can actually reach
+  let pool = customers.filter(c => ok(c) && (isBiker() || c.y>=GROUND_Y-6));   // prefer street-level houses he can actually reach
   if(!pool.length) pool = customers.filter(ok);
   if(!pool.length) pool = customers;
   return pool[(Math.random()*pool.length)|0];
@@ -1637,8 +1659,8 @@ function updateEnemy(dt){
   if(enemy.stunT>0){ enemy.stunT-=dt; if(enemy.stunT<=0) enemy.stunImm=1.5; }
   const stunned = enemy.stunT>0, carried = enemy.carried;
   // stomp: land on his head -> he is stunned for 3 s, the player bounces
-  if(!stunned && enemy.stunImm<=0 && P.vy>0 && Math.abs(P.x-enemy.x)<56 && P.y>enemy.y-100 && P.y<enemy.y-30){
-    enemy.stunT=3; enemy.vx=0; enemy.attackT=0;
+  if(!stunned && enemy.stunImm<=0 && !(isBiker() && currentMode.id==='classic') && P.vy>0 && Math.abs(P.x-enemy.x)<56 && P.y>enemy.y-100 && P.y<enemy.y-30){
+    enemy.stunT=isBiker()?2:3; enemy.vx=0; enemy.attackT=0;
     P.vy=-JUMP_V*0.8; P.y=Math.min(P.y,enemy.y-100); P.onGround=false; P.standOn=null;
     saveData.stats.stuns=(saveData.stats.stuns||0)+1;
     sfx.bump(); popups.push({x:enemy.x, y:enemy.y-165, txt:'STUN!', t:1.2, c:'#ffd54f'});
@@ -1650,20 +1672,40 @@ function updateEnemy(dt){
   const thief = currentMode.id !== 'classic';
   if(thief && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length){ const d=Math.abs(sh.x-enemy.x); if(d<md){ md=d; nearS=sh; } }
   const floorH = GROUND_Y - (P.floorY ?? GROUND_Y);
-  const hunt = floorH>60 && floorH<=130 && Math.abs(P.x-enemy.x)<450;
+  const biker = isBiker();
+  const hunt = biker ? floorH>60 && Math.abs(P.x-enemy.x)<700 : floorH>60 && floorH<=130 && Math.abs(P.x-enemy.x)<450;
   const tx = hunt ? P.x : (carried.length && (carried.length>=CAPACITY || !nearS)) ? carried[0].target.x : (nearS ? nearS.x : P.x);
   const tdx = tx - enemy.x;
   if(!stunned && Math.abs(tdx)>10) enemy.facing = Math.sign(tdx);
-  enemy.vx += (((!stunned && Math.abs(tdx)>14) ? enemy.facing*ENEMY_SPD : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
+  enemy.vx += (((!stunned && Math.abs(tdx)>14) ? enemy.facing*(biker ? (enemy.dashT>0 ? 540 : 380) : ENEMY_SPD) : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
   if(!stunned && enemy.onGround && !collisionSurfaces.some(c => c.y>=enemy.y-6 && c.y<=(enemy.y<GROUND_Y-6 ? GROUND_Y : enemy.y+6) && (enemy.x+enemy.facing*35)>c.x && (enemy.x+enemy.facing*35)<c.x+c.w) && Math.abs(enemy.vx)>30){
     enemy.vy=-JUMP_V; enemy.onGround=false;
   }
-  if(!stunned && hunt && enemy.onGround && enemy.y>=GROUND_Y-6 && collisionSurfaces.some(c => Math.abs(c.y-P.floorY)<2 && P.x>c.x-20 && P.x<c.x+c.w+20 && enemy.x>c.x-30 && enemy.x<c.x+c.w+30)){
+  if(!biker && !stunned && hunt && enemy.onGround && enemy.y>=GROUND_Y-6 && collisionSurfaces.some(c => Math.abs(c.y-P.floorY)<2 && P.x>c.x-20 && P.x<c.x+c.w+20 && enemy.x>c.x-30 && enemy.x<c.x+c.w+30)){
     enemy.vy=-JUMP_V; enemy.onGround=false;
+  }
+  if(biker){
+    const delivering = !hunt && carried.length && (carried.length>=CAPACITY || !nearS);
+    const gy = delivering ? carried[0].target.y : (!hunt && nearS ? GROUND_Y : (P.floorY ?? GROUND_Y));
+    enemy.dropT = Math.max(0, (enemy.dropT||0)-dt);
+    enemy.dashT = Math.max(0, (enemy.dashT||0)-dt);
+    enemy.dashWait = (enemy.dashWait ?? 5) - dt;
+    if(!stunned && enemy.onGround){
+      // long jump straight to any platform
+      if(enemy.y-gy>40 && collisionSurfaces.some(c => Math.abs(c.y-gy)<3 && tx>c.x-20 && tx<c.x+c.w+20 && enemy.x>c.x-40 && enemy.x<c.x+c.w+40)){
+        enemy.vy=-Math.sqrt(2*GRAV*(enemy.y-gy+35)); enemy.onGround=false;
+      } else if(gy-enemy.y>40 && enemy.y<GROUND_Y-6 && Math.abs(tx-enemy.x)<60) enemy.dropT=.3;
+    }
+    // sprint attack: rings the bell, then rushes the player
+    if(!stunned && enemy.dashWait<=0 && Math.abs(P.x-enemy.x)<450 && Math.abs(P.y-enemy.y)<60){
+      enemy.dashWait=7; enemy.dashT=1.3; enemy.facing=Math.sign(P.x-enemy.x)||1;
+      tone(1800,.12,'triangle',.14); setTimeout(()=>tone(1800,.2,'triangle',.14),140);
+      popups.push({x:enemy.x, y:enemy.y-165, txt:'DRIN! DRIN!', t:1, c:'#4dd0ff'});
+    }
   }
   enemy.prevY=enemy.y; enemy.vy=Math.min(950, enemy.vy+GRAV*dt); enemy.x=Math.max(40,Math.min(WORLD_W-40,enemy.x+enemy.vx*dt)); enemy.y+=enemy.vy*dt;
   enemy.onGround=false;
-  if(enemy.vy>=0) for(const c of collisionSurfaces){ if(enemy.x+20<c.x||enemy.x-20>c.x+c.w) continue; if(enemy.prevY<=c.y+6 && enemy.y>=c.y){ enemy.y=c.y; enemy.vy=0; enemy.onGround=true; break; } }
+  if(enemy.vy>=0) for(const c of collisionSurfaces){ if(enemy.x+20<c.x||enemy.x-20>c.x+c.w || (enemy.dropT>0 && !c.ground)) continue; if(enemy.prevY<=c.y+6 && enemy.y>=c.y){ enemy.y=c.y; enemy.vy=0; enemy.onGround=true; break; } }
   if(enemy.y>H+200){ spawnEnemy(); return; }
   if(stunned) return;
   // pick up an order (he really takes it with him now)
@@ -1674,7 +1716,7 @@ function updateEnemy(dt){
   // deliver
   if(enemy.onGround) for(let i=carried.length-1;i>=0;i--){
     const tg = carried[i].target;
-    if(Math.abs(enemy.x-tg.x)<58){
+    if(Math.abs(enemy.x-tg.x)<58 && (!biker || Math.abs(enemy.y-tg.y)<48)){
       carried.splice(i,1);
       if(currentMode.rival){
         rivalDelivered++; popups.push({x:tg.x, y:tg.y-145, txt:`${t('rivalLabel')} +1`, t:1.4, c:'#ff6b6b'});
@@ -1684,7 +1726,7 @@ function updateEnemy(dt){
   }
   // bump the player
   if(Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
-    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push; P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
+    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(isBiker()?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
   }
 }
 
@@ -1758,21 +1800,29 @@ function updateRain(dt){
   if(!rainActive){
     if(shiftT>=rainNextAt){
       rainActive=true; rainEndAt=shiftT+15+Math.random()*25; rainTransition=0; rainTransitionDir=1;
-      rainDrops=Array.from({length:Math.round(W/4)},()=>({x:Math.random()*(W+120)-60,y:Math.random()*H,len:12+Math.random()*18,spd:700+Math.random()*500}));
-      playMp3(Math.random()<0.5?rainMp3A:rainMp3B);
+            playMp3(Math.random()<0.5?rainMp3A:rainMp3B);
     }
     return;
   }
   if(shiftT>=rainEndAt && rainTransitionDir!==-1) rainTransitionDir=-1;
   if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/3); if(rainTransition<=0){ rainActive=false; rainNextAt=shiftT+35+Math.random()*70; rainDrops=[]; rainTransitionDir=0; return; } }
-  for(const d of rainDrops){ d.y+=d.spd*dt; d.x-=d.spd*0.16*dt; if(d.y>H+20){ d.y=-20; d.x=Math.random()*(W+120); } }
+  
 }
+let rainTile = null;
 function drawRain(){
   if(!rainActive && rainTransition<=0) return;
-  ctx.save(); ctx.fillStyle=`rgba(15,25,45,${0.4*rainTransition})`; ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle=`rgba(200,230,255,${0.8*rainTransition})`; ctx.lineWidth=1.8; ctx.beginPath();
-  for(const d of rainDrops){ ctx.moveTo(d.x,d.y); ctx.lineTo(d.x-d.len*0.16,d.y+d.len); }
-  ctx.stroke(); ctx.restore();
+  if(!rainTile || rainTile.width!==Math.ceil(W/2) || rainTile.height!==Math.ceil(H/2)){
+    rainTile=document.createElement('canvas'); rainTile.width=Math.ceil(W/2); rainTile.height=Math.ceil(H/2);
+    const g=rainTile.getContext('2d'), tw=rainTile.width, th=rainTile.height;
+    g.strokeStyle='rgba(200,230,255,.8)'; g.lineWidth=1; g.beginPath();
+    for(let i=0;i<Math.round(W/6);i++){ const x=4+Math.random()*(tw-6), y=Math.random()*(th-16), l=6+Math.random()*9; g.moveTo(x,y); g.lineTo(x-l*.16,y+l); }
+    g.stroke();
+  }
+  // the half-size tile is stretched 2x and scrolled, 9 cheap copies cover the screen
+  const T=performance.now()/1000, ox=W-(T*140)%W, oy=(T*900)%H;
+  ctx.save(); ctx.fillStyle=`rgba(15,25,45,${0.4*rainTransition})`; ctx.fillRect(0,0,W,H); ctx.globalAlpha=rainTransition;
+  for(const x of [ox-W, ox]) for(const y of [oy-H, oy]) ctx.drawImage(rainTile, x, y, W, H);
+  ctx.restore();
 }
 function drawSky(){
   if(!skyGrad){ skyGrad=ctx.createLinearGradient(0,0,0,H); if(curMap==='winter'){ skyGrad.addColorStop(0,'#aebfd1'); skyGrad.addColorStop(0.72,'#dfe8f0'); skyGrad.addColorStop(1,'#f3f5f7'); } else { skyGrad.addColorStop(0,'#9ec8e6'); skyGrad.addColorStop(0.72,'#d9e8f2'); skyGrad.addColorStop(1,'#efe6d8'); } }
@@ -1913,7 +1963,7 @@ function santaHat(x,y,w){
 }
 // Draws a frame at one fixed scale, anchored by its wheels; hw is the head width for the hat
 function drawCharacter(img, sx, sy, sw, sh, k, m, hw){
-  const left=-m[0]*k, top=8-m[1]*k;
+  const left=-m[0]*k, top=1-m[1]*k;
   ctx.drawImage(img, sx, sy, sw, sh, left, top, sw*k, sh*k);
   if(curMap==='xmas') santaHat(left+m[2]*k, top+m[3]*k+hw*.27, hw);
 }
@@ -1952,7 +2002,11 @@ function drawRider(){
 }
 function drawEnemy(){
   if(!enemy.active) return; ctx.save(); ctx.translate(enemy.x,enemy.y); ctx.scale(enemy.facing,1);
-  if(enemySheetReady && enemySheet){
+  if(isBiker() && bikerSheet.complete && bikerSheet.naturalWidth){
+    const B=BIKER_FRAMES, W0=bikerSheet.width, H0=bikerSheet.height;
+    const f = enemy.stunT>0 ? B.idle[0] : !enemy.onGround ? B.jump[1] : enemy.dashT>0 ? B.fast[Math.floor(enemy.animT*10)%4] : Math.abs(enemy.vx)>15 ? B.cruise[Math.floor(enemy.animT*7)%2] : B.idle[0];
+    drawCharacter(bikerSheet, f.x*W0, f.y*H0, f.w*W0, f.h*H0, 110/(H0*.245), f.m, 22);
+  } else if(enemySheetReady && enemySheet){
     const f = enemy.stunT>0 ? ENEMY_FRAMES.idle[0] : enemy.attackT>0 ? ENEMY_FRAMES.attack[Math.floor(enemy.animT*12)%3] : (!enemy.onGround ? ENEMY_FRAMES.jump[1] : ENEMY_FRAMES.move[Math.floor(enemy.animT*12)%4]);
     drawCharacter(enemySheet, f.x, f.y, f.w, f.h, 112/146, f.m, 21);
   } else { ctx.fillStyle='#8d6e63'; ctx.fillRect(-26,-76,52,76); }
@@ -1971,7 +2025,7 @@ function drawStar(x,y,r){
 function drawMarks(){
   drawSlots(P.x, P.y-138, orders.length, '#7CFC90', courier().capacity);
   if(!enemy.active) return;
-  drawSlots(enemy.x, enemy.y-142, enemy.carried.length, '#ff6b6b');
+  if(currentMode.id!=='classic') drawSlots(enemy.x, enemy.y-142, enemy.carried.length, '#ff6b6b');
   if(enemy.stunT>0) for(let k=0;k<3;k++){ const a=enemy.animT*5+k*2.094; drawStar(enemy.x+Math.cos(a)*24, enemy.y-118+Math.sin(a)*7, 6); }
 }
 function drawIndicator(){
@@ -2092,6 +2146,7 @@ document.getElementById('langSelect').onchange = e => { saveData.settings.lang=e
 document.getElementById('toggleSoundBtn').onclick = () => { saveData.settings.sound=!saveData.settings.sound; if(!saveData.settings.sound){ stopAllMp3(); muteScooterSound(); } persistSave(); applyTranslations(); };
 document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settings.music) startMusic(); else stopMusic(); persistSave(); applyTranslations(); };
 document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
+document.getElementById('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
 document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
 document.getElementById('aboutBtn').onclick = () => { showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
@@ -2189,6 +2244,14 @@ function renderSmooth(a){
   set(now.map((v,i) => Math.abs(v-before[i])>60 ? v : before[i]+(v-before[i])*a));   // no blending across respawns
   render(); set(now);
 }
+let fpsFrames = 0, fpsSince = 0;
+function countFps(tnow, drawn){
+  const box = document.getElementById('fpsBox'), on = !!saveData.settings.showFps && inGame;
+  if(box.hidden === on){ box.hidden = !on; fpsFrames = 0; fpsSince = tnow; }
+  if(!on) return;
+  if(drawn) fpsFrames++;
+  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS`; fpsFrames = 0; fpsSince = tnow; }
+}
 function frame(tnow){
   requestAnimationFrame(frame);
   pollGamepad();
@@ -2201,7 +2264,9 @@ function frame(tnow){
   }
   else muteScooterSound();
   const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
-  if(inGame && tnow - lastRender >= 1000/fps - 1){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
+  const drawn = inGame && tnow - lastRender >= 1000/fps - 1;
+  if(drawn){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
+  countFps(tnow, drawn);
 }
 requestAnimationFrame(frame);
 </script>
