@@ -559,6 +559,17 @@
   #fpsBox{position:fixed;z-index:30;top:max(4px, env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:8px;background:rgba(0,0,0,.6);color:#7CFC90;font:700 13px monospace;pointer-events:none}
   #fpsBox[hidden]{display:none}
   body.in-game #stats,body.in-game #hint,body.in-game #btns,body.in-game .tbtn{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+  #endScreen .result-card{position:relative}
+  #recordStamp{position:absolute;top:2px;right:-62px;z-index:6;padding:8px 14px;border:4px double #ff3b3b;border-radius:10px;
+    color:#ff3b3b;background:rgba(30,8,10,.82);font:900 21px/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;white-space:nowrap;
+    transform:rotate(14deg);opacity:0;pointer-events:none}
+  #recordStamp.show{opacity:1;animation:stampIn .45s cubic-bezier(.2,.9,.3,1.3) both, stampPulse 1.4s ease-in-out .6s infinite}
+  @keyframes stampIn{from{opacity:0;transform:rotate(-12deg) scale(3.2)}60%{opacity:1}to{opacity:1;transform:rotate(14deg) scale(1)}}
+  @keyframes stampPulse{50%{transform:rotate(14deg) scale(1.08)}}
+  #confetti{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+  #confetti i{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:confettiFall linear both}
+  @keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
 </style>
 </head>
 <body>
@@ -773,6 +784,7 @@
 <div class="screen" id="endScreen">
   <h1 id="endTitle">🏁 SHIFT COMPLETE</h1>
   <div class="result-card">
+    <div id="recordStamp" aria-live="polite">NEW RECORD</div>
     <div style="font-size:14px;opacity:.8;" id="endTimeLabel">TIME TO COMPLETE 10 ORDERS</div>
     <div class="rate-highlight" id="completionTime">00:00</div>
     <div class="result-sub" id="endSummary">Delivered: 10/10</div>
@@ -788,6 +800,7 @@
 
 <div id="menuBackdrop"></div>
 <div id="fpsBox" hidden></div>
+<div id="confetti" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
 
@@ -795,7 +808,7 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.5.0.20261223';
+const BUILD_VERSION = 'v2.6.0.20261223';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
@@ -1536,6 +1549,8 @@ function finishShift(){
     compRes = delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
     if(compRes==='win'){ st.compWins=(st.compWins||0)+1; if(fallsThisShift===0) st.compCleanWins=(st.compCleanWins||0)+1; }
   }
+  const newRecord = (currentMode.id==='classic' && delivered>=currentMode.goalDeliveries && (saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime))
+    || (currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries){
     if(saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime) saveData.stats.bestClassicTime = shiftT;
   } else if(currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned){
@@ -1553,9 +1568,32 @@ function finishShift(){
   document.getElementById('averageEarnings').textContent = formatPLN(earningsPLN / Math.max(1, delivered));
   showScreen('endScreen','flex','pop');
   sfx.finish(); updateHUD();
+  if(newRecord) celebrateRecord(); else clearRecord();
+}
+let recordTimers = [];
+function clearRecord(){
+  recordTimers.forEach(clearTimeout); recordTimers = [];
+  document.getElementById('recordStamp').classList.remove('show');
+  document.getElementById('confetti').replaceChildren();
+}
+function celebrateRecord(){
+  clearRecord();
+  const later = (ms, fn) => recordTimers.push(setTimeout(fn, ms));
+  later(700, () => {
+    document.getElementById('recordStamp').classList.add('show');
+    [523,659,784,1047].forEach((f,i) => later(i*110, () => tone(f,.22,'triangle',.13)));
+    const colors = ['#ff4d4d','#ffd044','#4dd0ff','#7CFC90','#c77dff','#fff'], box = document.getElementById('confetti');
+    for(let i=0;i<90;i++){
+      const c = document.createElement('i');
+      c.style.cssText = `left:${Math.random()*100}%;background:${colors[i%colors.length]};--dx:${(Math.random()-.5)*160}px;--rot:${360+Math.random()*900}deg;animation-duration:${1.8+Math.random()*1.6}s;animation-delay:${Math.random()*.7}s`;
+      box.appendChild(c);
+    }
+    later(4500, () => box.replaceChildren());
+  });
 }
 
 function resetGame(preview){
+  clearRecord();
   rebuildLevelHeights(); clearTouchButtons();
   Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
@@ -2082,7 +2120,7 @@ function dismissScreen(id){
   scrTimers[id] = setTimeout(() => hardHide(e), 300);
   if(curScreen===id) curScreen = null;
 }
-function goHome(anim){
+function goHome(anim){ clearRecord();
   if(typeof anim!=='string') anim = 'back';
   clearShiftTimers();
   running=false; paused=false; inGame=false; document.body.classList.remove('in-game');
