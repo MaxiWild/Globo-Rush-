@@ -576,6 +576,7 @@
     --row:calc(var(--foot) + 76px + clamp(8px,2.4vh,22px));
     background:linear-gradient(180deg,rgba(8,11,17,.42),rgba(8,11,17,.1) 34%,rgba(8,11,17,.34)),#2a2226 url('garage.webp') center bottom/cover no-repeat;
   }
+  #garageScreen{background-image:linear-gradient(180deg,rgba(8,11,17,.42),rgba(8,11,17,.1) 34%,rgba(8,11,17,.34)),url('garage2.webp')}   /* то же помещение, другой ракурс */
   .screen.pick-screen{justify-content:flex-start;padding-bottom:0}
   .pick-screen,.pick-screen button{backdrop-filter:none;-webkit-backdrop-filter:none}   /* фон непрозрачный, размывать нечего */
   .menu-bg>.showroom{position:absolute;left:0;right:0;bottom:var(--row);display:flex;gap:clamp(12px,3vw,40px);align-items:center;justify-content:center}
@@ -612,6 +613,8 @@
     background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
   .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
   .pick-row .mode-title{font-size:11px;white-space:nowrap}
+  #garageScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/6 - 7px),78px)}      /* шесть карточек не задевают «Назад» */
+  #garageScreen .thumb{max-width:100%}
   .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
   .thumb{display:block;width:48px;height:48px;background-repeat:no-repeat}
   #garageScreen .thumb{width:62px;height:46px;background-size:400% auto;background-position:0 100%}
@@ -620,6 +623,7 @@
     .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
     .menu-bg>.pick-row{bottom:calc(var(--foot) + 64px);gap:5px}
     .pick-row .mode-card{width:clamp(58px,17vw,78px)}
+    #garageScreen .mode-card{width:calc((100vw - 24px)/6 - 5px);max-width:78px}
     .pick-row .mode-title{font-size:10px}
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
@@ -875,6 +879,8 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.14.0
 - «Гараж» и «Курьер»: новый фон с гаражом, герой и транспорт крупнее и без рамки, карточки выбора на уровне кнопки «Назад».
 - Герой плавно меняет позы, у транспорта при выборе мигает фара.
+- Новый скутер ZX-R: самый быстрый, с лучшими тормозами, 3 заказа, но медленный разгон.
+- Карта «Рождество»: шапка точно сидит на голове у каждого курьера на любом транспорте.
 - Удалены неиспользуемые картинки и код: игра легче и быстрее загружается.
 
 ## Изменения v2.13.0
@@ -1350,6 +1356,7 @@ const VEHICLES = {
   kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1 },
   furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1 },
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,209], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1 },
   kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25 },
   samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1 }  // jump = множитель гравитации в полёте
 };
@@ -1366,11 +1373,35 @@ const vehicle = () => VEHICLES[saveData.settings.vehicle] || VEHICLES.kissbi;
 const patience = () => PATIENCE*rider().patience;
 // courier() = курьер + транспорт
 const courier = () => { const r=rider(), v=vehicle(); return { capacity:v.cap, speed:v.speed, push:v.push*r.push }; };
+// Макушка в каждом из 12 кадров листа езды [x,y, x,y, ...]: туда садится шапка на карте «Рождество». У furia те же кадры, что у kissbi
+const HEADS = {
+  dan:{ kissbi:[126,38,125,38,126,38,127,38,131,37,143,38,149,38,148,39,119,32,120,21,134,37,131,37],
+       mk:[126,50,128,50,124,50,126,50,132,51,140,51,148,50,148,51,116,45,120,34,142,48,138,49],
+       zxr:[126,50,126,51,130,50,130,51,140,50,140,51,140,50,140,51,112,45,98,39,136,47,132,53],
+       kor4:[132,33,134,33,132,33,130,33,136,35,148,37,154,37,154,37,130,35,128,18,148,34,134,33],
+       samic:[120,38,122,42,136,42,134,44,136,42,134,44,128,42,132,42,124,36,130,40,138,48,138,48] },
+  witt:{ kissbi:[128,49,128,49,126,49,128,48,134,50,140,51,148,50,146,52,120,45,118,34,142,48,138,50],
+       mk:[124,47,128,49,124,47,126,48,132,49,140,50,148,49,146,50,118,44,116,33,142,48,138,49],
+       zxr:[124,47,124,48,128,47,128,48,140,47,140,48,140,47,140,48,112,42,98,36,136,44,130,50],
+       kor4:[132,32,134,32,132,32,130,32,136,34,148,36,154,36,154,36,130,34,128,17,148,33,134,32],
+       samic:[120,37,122,41,136,41,134,43,136,41,134,43,128,41,132,41,124,35,130,39,138,47,138,47] },
+  evg:{ kissbi:[128,37,128,38,128,36,128,38,132,37,142,38,150,37,148,38,120,32,118,20,142,37,132,38],
+       mk:[126,50,129,50,126,50,127,50,132,50,141,50,148,50,147,51,122,48,120,35,140,48,138,50],
+       zxr:[126,50,126,51,131,50,131,51,141,50,141,51,142,50,142,51,116,45,112,40,137,47,133,53],
+       kor4:[126,37,128,37,127,37,128,39,131,39,144,40,150,41,149,40,120,37,121,27,141,40,142,39],
+       samic:[125,37,122,37,127,37,131,37,133,39,145,41,149,39,152,39,120,37,121,21,141,39,143,39] },
+  x:{ kissbi:[126,38,127,38,126,38,127,38,134,37,145,38,150,38,150,40,117,31,121,21,144,36,132,37],
+       mk:[126,51,129,52,126,52,127,50,133,53,141,52,149,52,146,53,118,48,117,39,141,49,139,52],
+       zxr:[126,51,126,52,131,51,131,52,141,52,141,53,142,52,142,53,114,46,99,40,137,48,133,54],
+       kor4:[126,38,130,38,128,38,126,38,132,39,144,41,150,41,150,42,126,39,124,22,144,38,132,37],
+       samic:[116,42,118,46,134,47,132,48,134,47,132,48,124,46,128,47,120,40,128,44,136,52,136,52] }
+};
+const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8 };
 // Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
 const rideImgs = {};
+const ride = () => ({ r: RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan', v: VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi' });
 function rideSheet(){
-  const r = RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan';
-  const v = VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi';
+  const { r, v } = ride();
   const key = r+'_'+v;
   if(!rideImgs[key]){ rideImgs[key] = new Image(); rideImgs[key].src = 'ride_'+key+'.webp'; }
   return rideImgs[key];
@@ -2220,7 +2251,8 @@ function drawRider(){
   const sheet = rideSheet();
   if(sheet.complete && sheet.naturalWidth){
     const spd=Math.abs(P.vx), i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : spd>210 ? 4+Math.floor(P.animT*7)%4 : spd>15 ? 2+Math.floor(P.animT*5)%2 : Math.floor(shiftT*5)%2;
-    drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128,252,128,36], 25);
+    const { r, v } = ride(), head = HEADS[r][v==='furia' ? 'kissbi' : v];
+    drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128,252,head[i*2],head[i*2+1]], HAT_W[r]);
   }
   ctx.restore();
 }
@@ -2339,21 +2371,21 @@ document.getElementById('playerNameInput').oninput = e => { saveData.profile.nam
 
 const PICK_TX = {
   ru:{garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
-    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',kor4:'Электровелосипед с резким разгоном. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
+    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Самый быстрый, с цепкими тормозами. Разгоняется не сразу',kor4:'Электровелосипед с резким разгоном. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
     dan:'Щедрые чаевые: +15% к оплате',witt:'Крепыш: толчки соперника слабее',evg:'Душа компании: клиенты ждут на 40% дольше',x:'Форсаж: буст на 60% дольше'},
   uk:{garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
-    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',kor4:'Електровелосипед із різким розгоном. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
+    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Найшвидший, із чіпкими гальмами. Розганяється не одразу',kor4:'Електровелосипед із різким розгоном. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
     dan:'Щедрі чайові: +15% до оплати',witt:'Міцний: поштовхи суперника слабші',evg:'Душа компанії: клієнти чекають на 40% довше',x:'Форсаж: буст на 60% довший'},
   pl:{garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
-    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',kor4:'Rower elektryczny z mocnym zrywem. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
+    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Najszybszy, z mocnymi hamulcami. Rozpędza się nie od razu',kor4:'Rower elektryczny z mocnym zrywem. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
     dan:'Hojne napiwki: +15% do wypłaty',witt:'Twardziel: słabsze pchnięcia rywala',evg:'Urok osobisty: klienci czekają 40% dłużej',x:'Dopalacz: boost trwa 60% dłużej'},
   en:{garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
-    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',kor4:'E-bike with sharp acceleration. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
+    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'The fastest, with strong brakes. Takes a while to pick up speed',kor4:'E-bike with sharp acceleration. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
     dan:'Big tips: +15% pay',witt:'Tough: rival pushes are weaker',evg:'Charmer: customers wait 40% longer',x:'Afterburner: boost lasts 60% longer'}
 };
 const PICKS = { garage:{list:VEHICLES,key:'vehicle'}, courier:{list:RIDERS,key:'courier'} };
 // Картинки меню грузятся заранее, чтобы экраны открывались сразу
-const menuImgs = ['garage', ...Object.values(PICKS).flatMap(p => Object.values(p.list).map(o => o.file))].map(f => { const i = new Image(); i.src = f+'.webp'; return i; });
+const menuImgs = ['garage', 'garage2', ...Object.values(PICKS).flatMap(p => Object.values(p.list).map(o => o.file))].map(f => { const i = new Image(); i.src = f+'.webp'; return i; });
 let poseTimer = 0;
 const artBox = (o, n, dx=0, cls='') => `<i class="art ${cls}" style="background-image:url(${o.file}.webp);background-position:${n*100/3}% 100%${n ? `;--s:${o.fit};--dx:${dx/3.2}%` : ''}"></i>`;
 function thumbStyle(o){
@@ -2400,7 +2432,7 @@ function renderPick(k){
   if(k==='courier'){ const [a,b] = tx[id].split(': '); note.innerHTML = '<b class="perk"></b><span></span>'; note.firstChild.textContent = a; note.lastChild.textContent = b[0].toUpperCase()+b.slice(1); }
   else note.textContent = tx[id];
   rideSheet();   // подгрузить лист езды заранее
-  const v = vehicle(), vals = [v.cap/5, v.speed/1.15, v.accel/1.8, v.brake/1.1, .8/v.jump];
+  const v = vehicle(), vals = [v.cap/5, v.speed/1.25, v.accel/1.8, v.brake/1.3, .8/v.jump];
   const bars = el.querySelector('.spec-bars');
   if(k==='garage'){
     if(!bars.children.length) bars.innerHTML = tx.bars.map((_,i)=>i ? '<div class="bar"><span></span><i><b></b></i></div>' : '<div class="bar slots"><span></span><i>'+'<b></b>'.repeat(5)+'</i></div>').join('');
