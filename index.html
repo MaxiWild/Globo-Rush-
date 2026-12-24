@@ -549,9 +549,9 @@
   #startScreen #startBtn{min-width:min(300px,72vw);min-height:56px;font-size:18px}
   #startScreen #openChallengesBtn{min-width:215px;min-height:48px;font-size:16px}
 
-  #startScreen #openChallengesBtn,#startScreen #openCourierBtn{min-width:170px;min-height:48px;font-size:16px}
+  #startScreen #openChallengesBtn,#startScreen #openCourierBtn,#startScreen #openGarageBtn{min-width:170px;min-height:48px;font-size:16px}
   #startBottomHalf .btn-row button{background:rgba(18,22,31,.76)}
-  #courierBackBtn{position:absolute;margin:0;z-index:5;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom));min-height:54px;padding:6px 24px;font-size:15px}
+  .pick-screen .back-btn{position:absolute;margin:0;z-index:5;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom));min-height:54px;padding:6px 24px;font-size:15px}
   .courier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(560px,92%);flex:0 1 auto;min-height:0;overflow-y:auto;padding:6px 0;touch-action:pan-y}
   .courier-card canvas{width:auto;height:clamp(84px,27vh,170px);max-width:100%}
   .courier-card.selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
@@ -574,6 +574,52 @@
   #confetti{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
   #confetti i{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:confettiFall linear both}
   @keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+
+  /* Гараж и курьеры */
+  .showroom{display:flex;gap:clamp(12px,3vw,28px);align-items:center;justify-content:center;width:min(640px,94%);min-height:0}
+  .stage-box{position:relative;height:clamp(130px,46vh,280px);aspect-ratio:1;flex:none;border-radius:20px;border:2px solid rgba(255,198,41,.45);overflow:hidden;
+    background:radial-gradient(ellipse 60% 12% at 50% 90%,rgba(255,198,41,.55),transparent 70%),radial-gradient(circle at 50% 62%,rgba(196,214,236,.75),rgba(110,132,165,.45) 45%,transparent 78%),rgba(24,31,44,.9)}
+  .stage-box::after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(135deg,#ffc629 0 10px,#151a24 10px 20px)}
+  .pick-screen canvas{background:none}
+  .stage-box canvas{width:100%;height:calc(100% - 7px)}
+  .stage-box.swap canvas{animation:rollIn .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes rollIn{from{transform:translateX(-60%) scale(.85);opacity:0}}
+  .spec{flex:1;min-width:0;text-align:left;background:rgba(14,19,28,.82);border-radius:16px;padding:clamp(8px,2vh,16px) 16px}
+  .spec-name{font-size:clamp(18px,5vh,28px);font-weight:900;color:#ffd044}
+  .spec-note{font-size:clamp(11px,2.8vh,14px);margin:2px 0 6px;line-height:1.35}
+  .bar{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;font-size:12px;margin-top:3px}
+  .bar i{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar b{display:block;height:100%;background:#ffc629;transition:width .45s ease}
+  .pick-row{display:flex;gap:8px;justify-content:center;width:min(640px,94%);margin-top:clamp(6px,2vh,14px)}
+  .pick-row .mode-card{flex:1;min-width:0;max-width:124px;min-height:0;gap:2px;padding:6px 4px;display:flex;flex-direction:column;align-items:center}
+  .pick-row .mode-card{background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
+  .pick-row canvas{width:100%;height:clamp(40px,13vh,80px);object-fit:contain}
+  .pick-row .mode-title{font-size:clamp(11px,2.8vh,14px)}
+  .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
+.bar.slots i{background:none;display:flex;gap:4px;height:12px;border-radius:0}
+  .bar.slots b{flex:none;width:12px;height:12px;border-radius:4px;background:rgba(255,255,255,.14)}
+  .bar.slots b.on{background:#7CFC90}
+  .perk{display:block;font-size:clamp(15px,4.2vh,21px);font-weight:800;color:#7CFC90;margin:4px 0 2px}
+  @media (orientation:landscape){.screen.pick-screen{padding-bottom:max(12px, env(safe-area-inset-bottom));gap:clamp(6px,2vh,14px)}.pick-screen .pick-row{width:min(640px,calc(100% - 270px));margin-top:0}}
+  @media (orientation:portrait){.stage-box{height:min(30vh,240px)}.showroom{flex-direction:column}.spec{flex:none;width:100%}.pick-row{flex-wrap:wrap}.pick-row .mode-card{flex:0 0 30%}}
+  /* Компактные карточки и описание */
+  .spec{flex:0 1 auto;width:clamp(190px,30vw,250px);padding:clamp(7px,1.8vh,12px) 12px;border-radius:13px}
+  #courierScreen .spec{width:clamp(170px,25vw,210px)}
+  .spec-name{font-size:clamp(15px,4vh,20px);line-height:1.2}
+  .spec-note{font-size:clamp(10px,2.5vh,12px);margin:1px 0 4px}
+  #courierScreen .spec-note{margin-bottom:0}
+  .perk{font-size:clamp(12px,3.2vh,15px);margin:2px 0 1px}
+  .bar{grid-template-columns:66px 1fr;gap:6px;font-size:11px;margin-top:2px}
+  .bar i{height:6px}
+  .bar.slots i{height:10px;gap:3px}
+  .bar.slots b{width:10px;height:10px;border-radius:3px}
+  .pick-screen .pick-row{gap:7px;align-items:flex-end}
+  .pick-row .mode-card{flex:0 0 auto;width:78px;padding:4px 3px 5px;border-radius:13px}
+  .pick-row .mode-title{font-size:11px;white-space:nowrap}
+  #garageScreen .pick-row canvas{height:44px}
+  #courierScreen .pick-row canvas{width:48px;height:48px}
+  @media (orientation:portrait){.spec,#courierScreen .spec{flex:none;width:min(250px,80%)}.pick-row .mode-card{flex:0 0 auto;width:clamp(58px,17vw,78px)}.pick-screen .pick-row{gap:5px;flex-wrap:nowrap}.pick-row .mode-title{font-size:10px}}
+  @media (prefers-reduced-motion:reduce){.stage-box.swap canvas{animation:none}}
 </style>
 </head>
 <body>
@@ -630,21 +676,32 @@
     <button class="primary" id="startBtn">Start Delivery</button>
     <div class="btn-row">
       <button id="openChallengesBtn">🏅 Challenges</button>
-      <button id="openCourierBtn">🛵 Courier</button>
+      <button id="openGarageBtn">🔧 Garage</button>
+      <button id="openCourierBtn">🧢 Courier</button>
     </div>
   </div>
 </div>
 
-<div class="screen menu-bg" id="courierScreen">
+<div class="screen menu-bg pick-screen" id="courierScreen">
   <h1 id="courierTitle">Courier</h1>
-  <div class="courier-grid">
-    <button class="mode-card courier-card" data-courier="dan"><canvas width="256" height="251"></canvas><div class="mode-title">DAN</div><div class="mode-desc"></div></button>
-    <button class="mode-card courier-card" data-courier="witt"><canvas width="256" height="251"></canvas><div class="mode-title">WITT</div><div class="mode-desc"></div></button>
+  <div class="showroom">
+    <div class="stage-box"><canvas width="320" height="320"></canvas></div>
+    <div class="spec"><div class="spec-name"></div><div class="spec-note"></div><div class="spec-bars"></div></div>
   </div>
-  <button class="ghost" id="courierBackBtn">← Back</button>
+  <div class="pick-row"></div>
+  <button class="ghost back-btn" id="courierBackBtn">← Back</button>
 </div>
 
-<!-- MODE SELECT -->
+<div class="screen menu-bg pick-screen" id="garageScreen">
+  <h1 id="garageTitle">Garage</h1>
+  <div class="showroom">
+    <div class="stage-box"><canvas width="320" height="320"></canvas></div>
+    <div class="spec"><div class="spec-name"></div><div class="spec-note"></div><div class="spec-bars"></div></div>
+  </div>
+  <div class="pick-row"></div>
+  <button class="ghost back-btn" id="garageBackBtn">← Back</button>
+</div>
+
 <div class="screen menu-bg" id="modeScreen">
   <h1 id="modeTitle">Select Mode</h1>
   <button class="map-btn" id="mapBtn"></button>
@@ -1287,13 +1344,35 @@ function fitCanvas(){
 let spriteSheet = null, spriteReady = false;
 const rawSprite = new Image(); rawSprite.src = 'sprites.png';
 rawSprite.onload = () => { spriteSheet = rawSprite; spriteReady = true; };
-const COURIERS = {
-  dan:  { name:'DAN',  capacity:3, speed:1,  push:1 },
-  witt: { name:'WITT', capacity:4, speed:.9, push:.5 }
+// Транспорт: вместимость и ходовые качества
+const VEHICLES = {
+  kissbi:{ name:'Kissbi', file:'Kissbi', cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1 },
+  furia: { name:'Furia',  file:'Furia',  cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1 },
+  mk:    { name:'MK',     file:'MK',     cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1 },
+  kor4:  { name:'Kor4',   file:'Kor4',   cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25 },
+  samic: { name:'Samic',  file:'Samic',  cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1 }  // jump = множитель гравитации в полёте
 };
-const courier = () => COURIERS[saveData.settings.courier] || COURIERS.dan;
-const wittSheet = new Image(); wittSheet.src = 'witt_sprite.png';   // already transparent
-const WITT_META = [[133,240,132,21],[129.5,240,123,21],[131.5,240,126,21],[127,240,123,21],[133,236,137,20],[132,236,140,20],[130.5,236,140,20],[143,237,152,21],[138.5,257,129,33],[136.5,246,120,12],[130.5,255,136,37],[127,255,127,37]];
+// Курьеры: у каждого один перк
+const RIDERS = {
+  dan: { name:'DAN',        file:'Dan', bust:[109,10],       pay:1.15, push:1,  patience:1,   boost:1 },
+  witt:{ name:'WITT',       file:'Witt', bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1 },
+  evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1 },
+  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6 }
+};
+const rider = () => RIDERS[saveData.settings.courier] || RIDERS.dan;
+const vehicle = () => VEHICLES[saveData.settings.vehicle] || VEHICLES.kissbi;
+const patience = () => PATIENCE*rider().patience;
+// courier() = курьер + транспорт
+const courier = () => { const r=rider(), v=vehicle(); return { capacity:v.cap, speed:v.speed, push:v.push*r.push }; };
+// Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
+const rideImgs = {};
+function rideSheet(){
+  const r = RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan';
+  const v = VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi';
+  const key = r+'_'+v;
+  if(!rideImgs[key]){ rideImgs[key] = new Image(); rideImgs[key].src = 'ride_'+key+'.webp'; }
+  return rideImgs[key];
+}
 const SPRITE_FRAMES = {
   idle: [{x:0,y:.08,w:.25,h:.245,m:[132,240,127,19]},{x:.25,y:.08,w:.25,h:.245,m:[129.5,240,121,19]}],
   cruise: [{x:.5,y:.08,w:.25,h:.245,m:[130,240,126,19]},{x:.75,y:.08,w:.25,h:.245,m:[127,240,123,19]}],
@@ -1302,12 +1381,11 @@ const SPRITE_FRAMES = {
   land: [{x:.75,y:.715,w:.25,h:.265,m:[125.5,255,126,33]}]
 };
 const DAN_FRAMES = Object.values(SPRITE_FRAMES).flat();
-const WITT_FRAMES = Object.fromEntries(Object.entries(SPRITE_FRAMES).map(([k,v]) => [k, v.map(f => ({...f, m:WITT_META[DAN_FRAMES.indexOf(f)]}))]));
 // Second rival: appears only while the player rides as WITT
 const bikerSheet = new Image(); bikerSheet.src = 'biker_sprite.png';
 const BIKER_META = [[130,241,130,24],[128,241,134,24],[128,241,128,24],[125,241,125,25],[132,238,141,22],[130,238,141,22],[130,238,140,22],[145,238,152,22],[140,257,134,38],[134,242,127,14],[133,256,136,39],[130,256,132,39]];
 const BIKER_FRAMES = Object.fromEntries(Object.entries(SPRITE_FRAMES).map(([k,v]) => [k, v.map(f => ({...f, m:BIKER_META[DAN_FRAMES.indexOf(f)]}))]));
-const isBiker = () => courier()===COURIERS.witt;
+const isBiker = () => ['witt','x'].includes(saveData.settings.courier);   // второй соперник, когда VladimirX играет за тебя
 let enemySheet = null, enemySheetReady = false;
 const rawEnemySprite = new Image(); rawEnemySprite.src = 'vladimir_x_sprite.png';
 rawEnemySprite.onload = () => { enemySheet = rawEnemySprite; enemySheetReady = true; };
@@ -1706,7 +1784,7 @@ function update(dt){
   const icy = curMap==='winter' && onStreet && ICE.some(([x,w])=>P.x>x && P.x<x+w);
   const dir = (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
-  if(dir !== 0){ P.facing = dir; P.vx += dir*(P.onGround?ACCEL*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*(icy?.25:1)*dt; }
+  if(dir !== 0){ P.facing = dir; P.vx += dir*(P.onGround?ACCEL*vehicle().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*vehicle().brake*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
   const maxSpd = MAX_SPD*courier().speed*(rainActive?RAIN_SPEED_FACTOR:1);
   const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
@@ -1715,7 +1793,7 @@ function update(dt){
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){
     const ins = P.onGround && P.x>pad.x && P.x<pad.x+pad.w;
-    if(ins && !pad.wasInside){ P.boostT=BOOST_TIME; P.vx=P.facing*maxSpd*BOOST_MULT; sfx.boost(); }
+    if(ins && !pad.wasInside){ P.boostT=BOOST_TIME*rider().boost; P.vx=P.facing*maxSpd*BOOST_MULT; sfx.boost(); }
     pad.wasInside = ins;
   }
   const jp = keys['w']||keys['arrowup']||keys[' ']||touchState.jump||gpState.jump;
@@ -1724,7 +1802,7 @@ function update(dt){
     for(let i=0;i<5;i++) spawnParticle(P.x, P.y, '#c9b18a', 80);
   }
   if(P.jumpBuf>0) P.jumpBuf = Math.max(0, P.jumpBuf-dt);
-  P.prevY = P.y; P.vy = Math.min(950, P.vy+GRAV*dt); P.x = Math.max(30, Math.min(WORLD_W-30, P.x+P.vx*dt)); P.y += P.vy*dt;
+  P.prevY = P.y; P.vy = Math.min(950, P.vy+GRAV*vehicle().jump*dt); P.x = Math.max(30, Math.min(WORLD_W-30, P.x+P.vx*dt)); P.y += P.vy*dt;
   const oldMX = mover.x; mover.x = mover.baseX + Math.sin(shiftT*mover.speed)*mover.range; mover.dx = mover.x - oldMX;
   const wasG = P.onGround; P.onGround=false; P.standOn=null;
   for(const s of collisionSurfaces){
@@ -1853,7 +1931,7 @@ function updateEnemy(dt){
   }
   // bump the player
   if(!racing && Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
-    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(isBiker()?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
+    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; sfx.bump();
   }
 }
 
@@ -1866,11 +1944,11 @@ function updateOrders(dt){
       popups.push({x:s.x, y:GROUND_Y-145, txt:`ORDER (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107'});
     }
   }
-  for(const s of shopsRT) for(let i=s.pending.length-1;i>=0;i--) if(shiftT-s.pending[i].born>=PATIENCE){ s.pending.splice(i,1); totalPendingCount--; }
+  for(const s of shopsRT) for(let i=s.pending.length-1;i>=0;i--) if(shiftT-s.pending[i].born>=patience()){ s.pending.splice(i,1); totalPendingCount--; }
   for(let i=orders.length-1;i>=0;i--){
     const o = orders[i], tg = o.target;
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
-      const pay = +((BASE_PAY_PLN + MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/PATIENCE))*currentMode.payoutMult).toFixed(2);
+      const pay = +((BASE_PAY_PLN + MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/patience()))*currentMode.payoutMult*rider().pay).toFixed(2);
       earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++;
       popups.push({x:tg.x, y:tg.y-145, txt:`+${pay.toFixed(2)} zł`, t:1.6, c:'#7CFC90'});
       orders.splice(i,1); recalcTargetedCustomers(); recalcCustomerOrdersMap(); sfx.deliver();
@@ -2137,13 +2215,10 @@ function drawSanta(){
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
   ctx.save(); ctx.translate(P.x,P.y); ctx.scale(P.facing,1);
-  const witt = courier()===COURIERS.witt, sheet = witt ? wittSheet : spriteSheet, F = witt ? WITT_FRAMES : SPRITE_FRAMES;
-  if(witt ? wittSheet.complete && wittSheet.naturalWidth : spriteReady && spriteSheet){
-    const spd=Math.abs(P.vx), f = !P.onGround ? F.jump[P.vy<-180?0:(P.vy<180?1:2)] : (P.landT>0 ? F.land[0] : (spd>210 ? F.fast[Math.floor(P.animT*7)%4] : (spd>15 ? F.cruise[Math.floor(P.animT*5)%2] : F.idle[Math.floor(shiftT*5)%2])));
-    const sw=sheet.width*f.w, sh=sheet.height*f.h, k=108/(sheet.height*.245);
-    drawCharacter(sheet, sheet.width*f.x, sheet.height*f.y, sw, sh, k, f.m, 25);
-  } else {
-    ctx.fillStyle='#5d4037'; ctx.fillRect(-40,-34,80,22); ctx.fillStyle='#FFC107'; ctx.fillRect(-32,-70,22,34);
+  const sheet = rideSheet();
+  if(sheet.complete && sheet.naturalWidth){
+    const spd=Math.abs(P.vx), i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : spd>210 ? 4+Math.floor(P.animT*7)%4 : spd>15 ? 2+Math.floor(P.animT*5)%2 : Math.floor(shiftT*5)%2;
+    drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128,252,128,36], 25);
   }
   ctx.restore();
 }
@@ -2201,7 +2276,7 @@ function updateHUD(){
   if(r) setTxt('rivalCount', `${rivalDelivered}/${currentMode.goalDeliveries}`);
 }
 const gid = id => document.getElementById(id);
-const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','shiftLoadingScreen','pauseScreen','endScreen','countdownScreen'];
+const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen','shiftLoadingScreen','pauseScreen','endScreen','countdownScreen'];
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','in-pop','out-fwd','out-back','out-fade','out-iris'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false, inGame = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
@@ -2260,28 +2335,69 @@ document.getElementById('openProfileBtn').onclick = () => { updateSaveUI(); show
 document.getElementById('profileBackBtn').onclick = goHome;
 document.getElementById('playerNameInput').oninput = e => { saveData.profile.name = e.target.value.trim() || 'Courier'; persistSave(); };
 
-function renderCouriers(){
-  const lang = saveData.settings.lang, tx = {
-    ru:['🛵 Курьер','Выберите курьера','← Назад', c=>`Заказов с собой: ${c.capacity}<br>Скорость: ${c.speed*100}%<br>${c.push<1?'Толчки вдвое слабее':'Обычная устойчивость'}`],
-    uk:['🛵 Кур’єр','Оберіть кур’єра','← Назад', c=>`Замовлень з собою: ${c.capacity}<br>Швидкість: ${c.speed*100}%<br>${c.push<1?'Поштовхи вдвічі слабші':'Звичайна стійкість'}`],
-    pl:['🛵 Kurier','Wybierz kuriera','← Wstecz', c=>`Zamówień naraz: ${c.capacity}<br>Prędkość: ${c.speed*100}%<br>${c.push<1?'Pchnięcia o połowę słabsze':'Zwykła stabilność'}`],
-    en:['🛵 Courier','Choose a courier','← Back', c=>`Orders carried: ${c.capacity}<br>Speed: ${c.speed*100}%<br>${c.push<1?'Pushes are half as strong':'Normal stability'}`]
-  }, [btn, title, back, desc] = tx[lang] || tx.en;
-  document.getElementById('openCourierBtn').textContent = btn;
-  document.getElementById('courierTitle').textContent = title;
-  document.getElementById('courierBackBtn').textContent = back;
-  document.querySelectorAll('.courier-card').forEach(card => {
-    const c = COURIERS[card.dataset.courier], witt = card.dataset.courier==='witt';
-    card.querySelector('.mode-desc').innerHTML = desc(c);
-    card.classList.toggle('selected', courier()===c);
-    const img = witt ? wittSheet : spriteSheet, cv = card.querySelector('canvas'), g = cv.getContext('2d');
-    g.clearRect(0,0,cv.width,cv.height);
-    if(img && img.width){ const f = SPRITE_FRAMES.idle[0]; g.drawImage(img, f.x*img.width, f.y*img.height, f.w*img.width, f.h*img.height, 0, 0, cv.width, cv.height); }
-  });
+const PICK_TX = {
+  ru:{garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
+    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',kor4:'Электровелосипед с резким разгоном. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
+    dan:'Щедрые чаевые: +15% к оплате',witt:'Крепыш: толчки соперника слабее',evg:'Душа компании: клиенты ждут на 40% дольше',x:'Форсаж: буст на 60% дольше'},
+  uk:{garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
+    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',kor4:'Електровелосипед із різким розгоном. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
+    dan:'Щедрі чайові: +15% до оплати',witt:'Міцний: поштовхи суперника слабші',evg:'Душа компанії: клієнти чекають на 40% довше',x:'Форсаж: буст на 60% довший'},
+  pl:{garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
+    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',kor4:'Rower elektryczny z mocnym zrywem. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
+    dan:'Hojne napiwki: +15% do wypłaty',witt:'Twardziel: słabsze pchnięcia rywala',evg:'Urok osobisty: klienci czekają 40% dłużej',x:'Dopalacz: boost trwa 60% dłużej'},
+  en:{garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
+    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',kor4:'E-bike with sharp acceleration. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
+    dan:'Big tips: +15% pay',witt:'Tough: rival pushes are weaker',evg:'Charmer: customers wait 40% longer',x:'Afterburner: boost lasts 60% longer'}
+};
+const PICKS = { garage:{list:VEHICLES,key:'vehicle'}, courier:{list:RIDERS,key:'courier'} };
+const menuImgs = {}; let pickAnim = 0;
+for(const k in PICKS) for(const o of Object.values(PICKS[k].list)){ const i = menuImgs[o.file] = new Image(); i.src = o.file+'.webp'; i.onload = () => { if(curScreen===k+'Screen') renderPick(k); }; }
+// Иконка курьера: только по грудь
+function drawThumb(cv, o){
+  if(!o.bust) return drawPose(cv,o,0);
+  const g=cv.getContext('2d'), i=menuImgs[o.file]; g.clearRect(0,0,cv.width,cv.height);
+  if(i.complete&&i.naturalWidth) g.drawImage(i,o.bust[0],o.bust[1],132,132,0,0,cv.width,cv.height);
 }
-document.getElementById('openCourierBtn').onclick = () => { renderCouriers(); showScreen('courierScreen','flex','fwd'); };
-document.getElementById('courierBackBtn').onclick = goHome;
-document.querySelectorAll('.courier-card').forEach(card => card.onclick = () => { saveData.settings.courier = card.dataset.courier; persistSave(); renderCouriers(); });
+function drawPose(cv, o, n){ const g=cv.getContext('2d'), i=menuImgs[o.file], h=cv.height; g.clearRect(0,0,320,h); if(i.complete&&i.naturalWidth) g.drawImage(i,n*320,320-h,320,h,0,0,320,h); }
+function renderPick(k, animate){
+  const tx = PICK_TX[saveData.settings.lang] || PICK_TX.en, {list,key} = PICKS[k], id = list[saveData.settings[key]] ? saveData.settings[key] : Object.keys(list)[0];
+  const el = gid(k+'Screen'), o = list[id], row = el.querySelector('.pick-row');
+  gid(k+'Title').textContent = tx[k]; gid(k+'BackBtn').textContent = tx.back;
+  if(!row.children.length) for(const n in list){
+    const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
+    b.innerHTML = '<canvas width="320" height="'+(k==='garage'?236:320)+'"></canvas><div class="mode-title">'+list[n].name+'</div>';
+    b.onclick = () => { saveData.settings[key] = n; persistSave(); vibrate(20,.3); renderPick(k,true); };
+    row.appendChild(b);
+  }
+  [...row.children].forEach(b => { b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); drawThumb(b.firstChild, list[b.dataset.id]); });
+  el.querySelector('.spec-name').textContent = o.name;
+  const note = el.querySelector('.spec-note');
+  if(k==='courier'){ const [a,b] = tx[id].split(': '); note.innerHTML = '<b class="perk"></b><span></span>'; note.firstChild.textContent = a; note.lastChild.textContent = b[0].toUpperCase()+b.slice(1); }
+  else note.textContent = tx[id];
+  rideSheet();   // подгрузить лист езды заранее
+  const v = vehicle(), vals = [v.cap/5, v.speed/1.15, v.accel/1.8, v.brake/1.1, .8/v.jump];
+  const bars = el.querySelector('.spec-bars');
+  if(k==='garage'){
+    if(!bars.children.length) bars.innerHTML = tx.bars.map((_,i)=>i ? '<div class="bar"><span></span><i><b></b></i></div>' : '<div class="bar slots"><span></span><i>'+'<b></b>'.repeat(5)+'</i></div>').join('');
+    [...bars.children].forEach((r,i) => { r.firstChild.textContent = tx.bars[i]; if(!i){ r.querySelectorAll('b').forEach((b,n)=>b.classList.toggle('on',n<v.cap)); return; } r.querySelector('b').style.width = Math.min(100,vals[i]*100)+'%'; });
+  }
+  const stage = el.querySelector('.stage-box'), big = stage.firstElementChild;
+  clearInterval(pickAnim); drawPose(big,o,0);
+  if(animate){
+    stage.classList.remove('swap'); void stage.offsetWidth; stage.classList.add('swap');
+    const seq=[1,2,3,2,3,0]; let f=0;
+    pickAnim = setInterval(() => { drawPose(big,o,seq[f++]); if(f>=seq.length) clearInterval(pickAnim); }, 220);
+  }
+}
+function renderCouriers(){
+  const tx = PICK_TX[saveData.settings.lang] || PICK_TX.en;
+  gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
+}
+rideSheet();
+for(const k in PICKS){
+  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => { renderPick(k,true); showScreen(k+'Screen','flex','fwd'); };
+  gid(k+'BackBtn').onclick = goHome;
+}
 document.getElementById('openChallengesBtn').onclick = () => { renderChallenges(); showScreen('challengesScreen','flex','fwd'); };
 document.getElementById('challengesBackBtn').onclick = () => { document.getElementById('chInfo').hidden = true; goHome(); };
 document.getElementById('chInfoBtn').onclick = () => { const b = document.getElementById('chInfo'); b.hidden = !b.hidden; };
