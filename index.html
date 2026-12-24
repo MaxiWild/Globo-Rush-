@@ -458,7 +458,7 @@
 
   .screen.menu-bg{padding-bottom:calc(max(12px, env(safe-area-inset-bottom)) + 70px)}
   #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
-  #resetSaveBtn,#modeScreen>#mapBtn,#aboutBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
+  #resetSaveBtn,#modeScreen>#mapBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
   #guideScreen{gap:clamp(8px,2.4vh,18px)}
   #guideCard{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(14px,3vw,30px);width:min(700px,92%);min-height:clamp(118px,38vh,230px);padding:clamp(10px,3vh,24px) clamp(16px,3vw,32px)}
   #guideCard #guideIcon{flex:none;margin:0;font-size:clamp(46px,16vh,84px);line-height:1}
@@ -470,12 +470,13 @@
   #guideDots i.on{background:#ffd044}
   #guideScreen>#guideBackBtn{position:absolute;z-index:5;margin:0;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom))}
   #guideScreen>#guideSkipBtn{position:absolute;z-index:5;margin:0;top:max(12px, env(safe-area-inset-top));right:max(14px, env(safe-area-inset-right));min-height:44px;padding:4px 16px;font-size:14px}
-  #settingsScreen>#aboutBtn,#readmeScreen>#howBtn,#guideScreen>#guideNextBtn{
+  #settingsScreen>#howBtn,#readmeScreen>#buildVersionBtn,#guideScreen>#guideNextBtn{
     position:absolute;z-index:5;margin:0;
     right:max(14px, env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom));
   }
   #challengesScreen>#chInfoBtn{position:absolute;right:max(14px, env(safe-area-inset-right));border-radius:50%;font-family:Georgia,serif;font-weight:900}
-  #aboutBtn{flex-direction:column;gap:0}
+  #settingsScreen>#aboutBtn{position:absolute;z-index:5;margin:0;left:auto;top:max(12px, env(safe-area-inset-top));right:max(14px, env(safe-area-inset-right));width:44px!important;height:44px!important;
+    border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044;font:900 22px/1 Georgia,serif}
   #challengesScreen>#chInfo{
     position:absolute;z-index:6;right:max(14px, env(safe-area-inset-right));
     top:calc(max(14px, env(safe-area-inset-top)) + 60px);
@@ -521,7 +522,9 @@
   .settings-box.tile-grid,.tile-grid .challenge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,1.5vh,12px);align-content:start}
   #challengesScreen .tile-grid{display:flex}
   #readmeBody{grid-template-columns:minmax(0,1fr);width:min(720px,94%)}
-  #readmeBody ul{padding-left:18px;font-size:clamp(12px,1.6vw,15px);line-height:1.45}
+  #readmeBody{-webkit-text-size-adjust:100%;text-size-adjust:100%}      /* iPhone в горизонтальном положении сам увеличивает длинный текст */
+  #readmeBody b{font-size:13px}
+  #readmeBody ul{margin:2px 0;padding-left:16px;font-size:11px;line-height:1.4}
   .tile-grid .setting-row{min-height:clamp(42px,11.8vh,62px);padding:2px 14px;justify-content:flex-start}
   .tile-grid .setting-row i{font-style:normal;font-size:20px}
   .tile-grid .setting-row span{flex:1;text-align:left}
@@ -907,7 +910,8 @@
     </div>
   </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
-  <button class="ghost" id="aboutBtn"><span id="aboutLbl">About</span><small id="buildVersionBtn"></small></button>
+  <button class="ghost" id="howBtn"></button>
+  <button class="menu-corner-btn" id="aboutBtn">i</button>
 </div>
 
 <!-- README MODAL -->
@@ -915,7 +919,7 @@
   <h1 id="readmeTitle">About</h1>
   <div class="settings-box tile-grid" id="readmeBody"></div>
   <button class="ghost" id="readmeBackBtn">← Back</button>
-  <button class="ghost" id="howBtn"></button>
+  <small id="buildVersionBtn"></small>
 </div>
 
 <div class="screen menu-bg" id="guideScreen">
@@ -977,12 +981,17 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.23.0.20261224';
+const BUILD_VERSION = 'v2.23.1.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
+## Изменения v2.23.1
+- «Как играть» теперь прямо в настройках, справа внизу. «Об игре» открывает кнопка (i) справа вверху.
+- Описание версий набрано мельче.
+- APK подписывается постоянным ключом: следующие версии ставятся поверх этой, прогресс остаётся.
+
 ## Изменения v2.23.0
-- Обучение для новичка перед первой сменой: управление, заказы, ремонт, здоровье, челленджи. Открыть его снова: Настройки, «Об игре», «Как играть».
+- Обучение для новичка перед первой сменой: управление, заказы, ремонт, здоровье, челленджи. Открыть его снова: Настройки, «Как играть».
 - За заказ платят вдвое больше, лёгкий челлендж даёт 60 zł.
 - Чем больше багажник, тем чаще приходят заказы: дорогой транспорт теперь окупается. ZX-R возит 4 заказа.
 - Толчки соперника меньше ломают транспорт. Алмаз при обмене стоит 300 zł.
@@ -996,12 +1005,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.22.0
 - Второй режим управления в настройках: слева ползунок, чем дальше его сдвинуть, тем сильнее разгон. Отпустил, и скутер тормозит. Прыжок: нажатие на правую половину экрана.
 - Кнопки управления в игре крупнее.
-- Карты «Город» и «Зима» теперь называются Оструда и Познань.
-
-## Изменения v2.21.2
-- В игре заказы и время стоят сверху по центру: 0/10 | 1:23. Последние 10 секунд время краснеет. Слева остались деньги, соперник, состояние и здоровье.
-- Экран режимов: ровные карточки в один ряд, рекорд всегда внизу карточки.
-- Экран после смены: крупный результат и плитки с заказами, заработком и кошельком. В соревновании сразу виден счёт.`;
+- Карты «Город» и «Зима» теперь называются Оструда и Познань.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1300,7 +1304,7 @@ const CONTROL_TX = {
   pl:['Sterowanie',['Przyciski','Suwak'],['Strzałki po lewej, przycisk skoku po prawej','Po lewej gaz i hamulec, skok na prawej połowie ekranu']],
   en:['Controls',['Buttons','Slider'],['Arrows on the left, jump button on the right','Throttle and brake on the left, jump on the right half']]
 };
-// Обучение: пять карточек перед первой сменой, потом их можно открыть в «Об игре»
+// Обучение: пять карточек перед первой сменой, потом их можно открыть в настройках
 const GUIDE_TX = {
   ru:{ how:'Как играть', skip:'Пропустить', next:'Дальше', go:'Поехали!', done:'Понятно', way:'Режим: ', steps:[
     ['🎮','Управление',['Слева стрелки, справа прыжок.\nПерепрыгивай ямы и забирайся на платформы.','Слева ползунок: чем дальше, тем сильнее газ. Отпустишь, и скутер тормозит.\nПрыжок: нажми справа.']],
@@ -1339,7 +1343,7 @@ function renderGuide(){
   gid('guideSkipBtn').hidden = !guideFirst;
 }
 function openGuide(first){ guideStep = 0; guideFirst = first; renderGuide(); showScreen('guideScreen','flex','fwd'); }
-function endGuide(){ saveData.guided = true; persistSave(); guideFirst ? showScreen('modeScreen','flex','fwd') : showScreen('readmeScreen','flex','back'); }
+function endGuide(){ saveData.guided = true; persistSave(); guideFirst ? showScreen('modeScreen','flex','fwd') : showScreen('settingsScreen','flex','back'); }
 function applyTranslations(){
   document.documentElement.lang = saveData.settings.lang;
   document.getElementById('rotateMsg').textContent = t('rotateMsg');
@@ -1386,7 +1390,8 @@ function applyTranslations(){
   document.getElementById('hint').innerHTML = t('hint');
   document.getElementById('buildVersionBtn').textContent = BUILD_VERSION;
   const sel = saveData.settings.lang;
-  document.getElementById('readmeTitle').textContent = document.getElementById('aboutLbl').textContent = {uk:'Про гру',en:'About',pl:'O grze',ru:'Об игре'}[sel] || 'About';
+  const about = {uk:'Про гру',en:'About',pl:'O grze',ru:'Об игре'}[sel] || 'About';
+  gid('readmeTitle').textContent = about; gid('aboutBtn').setAttribute('aria-label', about);
   updatePurse();
 
   document.getElementById('langSelect').value = saveData.settings.lang;
@@ -3224,7 +3229,7 @@ document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibr
 document.getElementById('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
 gid('toggleControlBtn').onclick = gid('guideCtlBtn').onclick = () => { saveData.settings.control = sliderOn() ? 'buttons' : 'slider'; clearTouchButtons(); persistSave(); applyTranslations(); renderGuide(); };
 gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ guideStep++; renderGuide(); } else endGuide(); };
-gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); } else if(guideFirst) goHome(); else showScreen('readmeScreen','flex','back'); };
+gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
 document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
