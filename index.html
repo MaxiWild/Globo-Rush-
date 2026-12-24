@@ -959,6 +959,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.21.0
 - Энергетик Monstr: подержи кнопку «Поесть», и она сменится на Monstr. За 3 алмаза здоровье становится полным и сверху добавляется такой же запас сил.
+- Новые цены за злотые: Furia 6000, MK 12000, ZX-R 25000.
 
 ## Изменения v2.20.0
 - Транспорт за злотые: Furia 600, MK 1200, ZX-R 2500. Kor4 и Samic стоят 120 и 240 алмазов.
@@ -1543,9 +1544,9 @@ function fitCanvas(){
 // Транспорт: вместимость и ходовые качества. wear = скорость износа, fix = цена ремонта за 1%, range = км на одном заряде (только электро)
 const VEHICLES = {
   kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1, wear:.8, lvl:1, fix:1.5 },
-  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:2.1, zl:600 },
-  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1, wear:.8, lvl:3, fix:2.7, zl:1200 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:3.6, zl:2500 },
+  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:2.1, zl:6000 },
+  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1, wear:.8, lvl:3, fix:2.7, zl:12000 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:3.6, zl:25000 },
   kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25, wear:1, lvl:5, fix:4.5, range:45, gems:120 },
   samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1, wear:1.1, lvl:6, fix:6, range:60, gems:240 }  // jump = множитель гравитации в полёте
 };
