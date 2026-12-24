@@ -115,7 +115,6 @@
     border-color:rgba(255,193,7,.75); color:var(--accent);
   }
   .tbtn.jump-btn.active { background:var(--accent); color:#181a20; }
-  .tbtn.zone-hint { box-shadow:0 0 0 3px rgba(255,193,7,.35); }
 
   @media (pointer: coarse), (max-width: 820px) {
     #touchControls { display:block; }
@@ -263,7 +262,6 @@
   #splashLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) backwards}
   #startLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) .35s backwards, floaty 4s ease-in-out 1.3s infinite}
   #startBtn{animation:pulseBtn 2.4s ease-in-out 1.6s infinite}
-  #shiftLoaderBar{width:0%;height:100%;background:linear-gradient(90deg,#ffb300,#ffd54f);transition:width .1s linear}
 
   /* Shared menu background (same photo as main menu, no game behind) */
   .menu-bg{background:linear-gradient(rgba(12,14,20,.5),rgba(12,14,20,.82)),#0c0e14 url('background.jpeg') center / cover no-repeat}
@@ -552,9 +550,6 @@
   #startScreen #openChallengesBtn,#startScreen #openCourierBtn,#startScreen #openGarageBtn{min-width:170px;min-height:48px;font-size:16px}
   #startBottomHalf .btn-row button{background:rgba(18,22,31,.76)}
   .pick-screen .back-btn{position:absolute;margin:0;z-index:5;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom));min-height:54px;padding:6px 24px;font-size:15px}
-  .courier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(560px,92%);flex:0 1 auto;min-height:0;overflow-y:auto;padding:6px 0;touch-action:pan-y}
-  .courier-card canvas{width:auto;height:clamp(84px,27vh,170px);max-width:100%}
-  .courier-card.selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
 
   #fpsBox{margin-left:auto;padding-left:10px;font-size:10px;font-weight:600;opacity:.45;font-variant-numeric:tabular-nums}
   #fpsBox[hidden]{display:none}
@@ -575,51 +570,62 @@
   #confetti i{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:confettiFall linear both}
   @keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
 
-  /* Гараж и курьеры */
-  .showroom{display:flex;gap:clamp(12px,3vw,28px);align-items:center;justify-content:center;width:min(640px,94%);min-height:0}
-  .stage-box{position:relative;height:clamp(130px,46vh,280px);aspect-ratio:1;flex:none;border-radius:20px;border:2px solid rgba(255,198,41,.45);overflow:hidden;
-    background:radial-gradient(ellipse 60% 12% at 50% 90%,rgba(255,198,41,.55),transparent 70%),radial-gradient(circle at 50% 62%,rgba(196,214,236,.75),rgba(110,132,165,.45) 45%,transparent 78%),rgba(24,31,44,.9)}
-  .stage-box::after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(135deg,#ffc629 0 10px,#151a24 10px 20px)}
-  .pick-screen canvas{background:none}
-  .stage-box canvas{width:100%;height:calc(100% - 7px)}
-  .stage-box.swap canvas{animation:rollIn .45s cubic-bezier(.2,1.4,.4,1)}
-  @keyframes rollIn{from{transform:translateX(-60%) scale(.85);opacity:0}}
-  .spec{flex:1;min-width:0;text-align:left;background:rgba(14,19,28,.82);border-radius:16px;padding:clamp(8px,2vh,16px) 16px}
-  .spec-name{font-size:clamp(18px,5vh,28px);font-weight:900;color:#ffd044}
-  .spec-note{font-size:clamp(11px,2.8vh,14px);margin:2px 0 6px;line-height:1.35}
-  .bar{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;font-size:12px;margin-top:3px}
-  .bar i{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
-  .bar b{display:block;height:100%;background:#ffc629;transition:width .45s ease}
-  .pick-row{display:flex;gap:8px;justify-content:center;width:min(640px,94%);margin-top:clamp(6px,2vh,14px)}
-  .pick-row .mode-card{flex:1;min-width:0;max-width:124px;min-height:0;gap:2px;padding:6px 4px;display:flex;flex-direction:column;align-items:center}
-  .pick-row .mode-card{background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
-  .pick-row canvas{width:100%;height:clamp(40px,13vh,80px);object-fit:contain}
-  .pick-row .mode-title{font-size:clamp(11px,2.8vh,14px)}
-  .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
-.bar.slots i{background:none;display:flex;gap:4px;height:12px;border-radius:0}
-  .bar.slots b{flex:none;width:12px;height:12px;border-radius:4px;background:rgba(255,255,255,.14)}
-  .bar.slots b.on{background:#7CFC90}
-  .perk{display:block;font-size:clamp(15px,4.2vh,21px);font-weight:800;color:#7CFC90;margin:4px 0 2px}
-  @media (orientation:landscape){.screen.pick-screen{padding-bottom:max(12px, env(safe-area-inset-bottom));gap:clamp(6px,2vh,14px)}.pick-screen .pick-row{width:min(640px,calc(100% - 270px));margin-top:0}}
-  @media (orientation:portrait){.stage-box{height:min(30vh,240px)}.showroom{flex-direction:column}.spec{flex:none;width:100%}.pick-row{flex-wrap:wrap}.pick-row .mode-card{flex:0 0 30%}}
-  /* Компактные карточки и описание */
-  .spec{flex:0 1 auto;width:clamp(190px,30vw,250px);padding:clamp(7px,1.8vh,12px) 12px;border-radius:13px}
+  /* Гараж и курьеры: выбранный курьер или транспорт стоит на полу гаража */
+  .pick-screen{
+    --foot:max(12px, env(safe-area-inset-bottom));      /* нижний край карточек = нижний край кнопки «Назад» */
+    --row:calc(var(--foot) + 76px + clamp(8px,2.4vh,22px));
+    background:linear-gradient(180deg,rgba(8,11,17,.42),rgba(8,11,17,.1) 34%,rgba(8,11,17,.34)),#2a2226 url('garage.webp') center bottom/cover no-repeat;
+  }
+  .screen.pick-screen{justify-content:flex-start;padding-bottom:0}
+  .pick-screen,.pick-screen button{backdrop-filter:none;-webkit-backdrop-filter:none}   /* фон непрозрачный, размывать нечего */
+  .menu-bg>.showroom{position:absolute;left:0;right:0;bottom:var(--row);display:flex;gap:clamp(12px,3vw,40px);align-items:center;justify-content:center}
+  .stage-box{position:relative;flex:none;height:min(calc(100dvh - var(--row) - 14px),76vh);aspect-ratio:3/4}
+  #courierScreen .showroom{gap:clamp(12px,12vw,130px)}      /* поднятая рука не задевает заголовок */
+  #garageScreen .stage-box{height:auto;width:min(46vw,92vh);aspect-ratio:320/236}
+  .stage-box::before{content:'';position:absolute;left:12%;right:12%;bottom:-2%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,12,.72),transparent)}
+  .art{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% auto}
+  .hero{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 4.8s ease-in-out infinite}
+  .hero .art{left:50%;transform:translateX(calc(var(--dx,0%) - 50%)) scale(var(--s,1));transform-origin:50% 98.75%;opacity:0;transition:opacity .55s ease-in-out .3s}
+  .hero .art.on{opacity:1;z-index:1;transition-delay:0s}      /* новая поза проявляется поверх старой, поэтому фигура не просвечивает */
+  @keyframes breathe{50%{transform:scale(1.006,1.014)}}
+  #garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
+  .lamp{position:absolute;width:0;height:0;opacity:0;mix-blend-mode:screen}
+  .lamp::before,.lamp::after{content:'';position:absolute}
+  .lamp::before{width:12vh;height:12vh;left:-6vh;top:-6vh;border-radius:50%;background:radial-gradient(closest-side,#fff6cf,rgba(255,214,110,.75) 28%,transparent)}
+  .lamp::after{width:30vh;height:20vh;left:0;top:-10vh;clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);background:radial-gradient(circle at 0 50%,rgba(255,238,170,.85),rgba(255,222,130,.3) 55%,transparent 97%)}
+  .lamp.blink{animation:blink 1.5s ease-in-out}
+  @keyframes blink{0%,34%,52%,100%{opacity:0}10%,24%,62%,80%{opacity:1}}
+  .spec{flex:none;width:clamp(190px,30vw,250px);text-align:left;background:rgba(14,19,28,.84);border-radius:13px;padding:clamp(7px,1.8vh,12px) 12px}
   #courierScreen .spec{width:clamp(170px,25vw,210px)}
-  .spec-name{font-size:clamp(15px,4vh,20px);line-height:1.2}
-  .spec-note{font-size:clamp(10px,2.5vh,12px);margin:1px 0 4px}
+  .spec-name{font-size:clamp(15px,4vh,20px);line-height:1.2;font-weight:900;color:#ffd044}
+  .spec-note{font-size:clamp(10px,2.5vh,12px);margin:1px 0 4px;line-height:1.35}
   #courierScreen .spec-note{margin-bottom:0}
-  .perk{font-size:clamp(12px,3.2vh,15px);margin:2px 0 1px}
-  .bar{grid-template-columns:66px 1fr;gap:6px;font-size:11px;margin-top:2px}
-  .bar i{height:6px}
-  .bar.slots i{height:10px;gap:3px}
-  .bar.slots b{width:10px;height:10px;border-radius:3px}
-  .pick-screen .pick-row{gap:7px;align-items:flex-end}
-  .pick-row .mode-card{flex:0 0 auto;width:78px;padding:4px 3px 5px;border-radius:13px}
+  .perk{display:block;font-size:clamp(12px,3.2vh,15px);font-weight:800;color:#7CFC90;margin:2px 0 1px}
+  .bar{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:6px;font-size:11px;margin-top:2px}
+  .bar i{height:6px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar b{display:block;height:100%;background:#ffc629;transition:width .45s ease}
+  .bar.slots i{background:none;display:flex;gap:3px;height:10px;border-radius:0}
+  .bar.slots b{flex:none;width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.14)}
+  .bar.slots b.on{background:#7CFC90}
+  .menu-bg>.pick-row{position:absolute;left:0;right:0;bottom:var(--foot);z-index:2;display:flex;gap:7px;justify-content:center;align-items:flex-end;pointer-events:none}
+  .pick-row .mode-card{pointer-events:auto;flex:none;width:78px;height:76px;min-height:0;gap:2px;padding:4px 3px 5px;border-radius:13px;
+    background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
+  .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
   .pick-row .mode-title{font-size:11px;white-space:nowrap}
-  #garageScreen .pick-row canvas{height:44px}
-  #courierScreen .pick-row canvas{width:48px;height:48px}
-  @media (orientation:portrait){.spec,#courierScreen .spec{flex:none;width:min(250px,80%)}.pick-row .mode-card{flex:0 0 auto;width:clamp(58px,17vw,78px)}.pick-screen .pick-row{gap:5px;flex-wrap:nowrap}.pick-row .mode-title{font-size:10px}}
-  @media (prefers-reduced-motion:reduce){.stage-box.swap canvas{animation:none}}
+  .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
+  .thumb{display:block;width:48px;height:48px;background-repeat:no-repeat}
+  #garageScreen .thumb{width:62px;height:46px;background-size:400% auto;background-position:0 100%}
+  @media (orientation:landscape) and (max-height:520px){.pick-screen h1{margin-left:9vw}}   /* на телефоне зеркала и руки не закрывают заголовок */
+  @media (orientation:portrait){
+    .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
+    .menu-bg>.pick-row{bottom:calc(var(--foot) + 64px);gap:5px}
+    .pick-row .mode-card{width:clamp(58px,17vw,78px)}
+    .pick-row .mode-title{font-size:10px}
+    .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
+    .stage-box{height:min(46vh,110vw)}
+    #garageScreen .stage-box{width:min(88vw,56vh)}
+    .spec,#courierScreen .spec{width:min(250px,80%)}
+  }
 </style>
 </head>
 <body>
@@ -685,7 +691,7 @@
 <div class="screen menu-bg pick-screen" id="courierScreen">
   <h1 id="courierTitle">Courier</h1>
   <div class="showroom">
-    <div class="stage-box"><canvas width="320" height="320"></canvas></div>
+    <div class="stage-box"></div>
     <div class="spec"><div class="spec-name"></div><div class="spec-note"></div><div class="spec-bars"></div></div>
   </div>
   <div class="pick-row"></div>
@@ -695,7 +701,7 @@
 <div class="screen menu-bg pick-screen" id="garageScreen">
   <h1 id="garageTitle">Garage</h1>
   <div class="showroom">
-    <div class="stage-box"><canvas width="320" height="320"></canvas></div>
+    <div class="stage-box"></div>
     <div class="spec"><div class="spec-name"></div><div class="spec-note"></div><div class="spec-bars"></div></div>
   </div>
   <div class="pick-row"></div>
@@ -814,13 +820,6 @@
   <button class="ghost" id="readmeBackBtn">← Back</button>
 </div>
 
-<!-- 2s SHIFT LOADING SCREEN -->
-<div class="screen" id="shiftLoadingScreen" style="z-index:28;background:radial-gradient(circle at center, #1d2230 0%, #0d0f15 100%);gap:16px;">
-  <img src="logo.png" alt="Globo Rush" style="width:clamp(140px,28vw,220px);filter:drop-shadow(0 6px 18px rgba(0,0,0,.55));">
-  <div class="loader-wrap"><div id="shiftLoaderBar"></div></div>
-  <div id="shiftLoaderText" style="font-size:13px;letter-spacing:1.5px;opacity:.85;text-transform:uppercase;">Loading... 0%</div>
-</div>
-
 <div class="screen" id="countdownScreen" aria-live="assertive">
   <div id="countdownNumber">3</div>
   <div id="countdownCaption">GET READY!</div>
@@ -869,9 +868,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.13.0.20261224';
+const BUILD_VERSION = 'v2.14.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.14.0
+- «Гараж» и «Курьер»: новый фон с гаражом, герой и транспорт крупнее и без рамки, карточки выбора на уровне кнопки «Назад».
+- Герой плавно меняет позы, у транспорта при выборе мигает фара.
+- Удалены неиспользуемые картинки и код: игра легче и быстрее загружается.
 
 ## Изменения v2.13.0
 - Звуки кнопок в меню. Прыжок на экране не может «залипнуть», двойной тап отключён.
@@ -1341,23 +1345,21 @@ function fitCanvas(){
 }
 
 /* ---------- [1.5] Sprites ---------- */
-let spriteSheet = null, spriteReady = false;
-const rawSprite = new Image(); rawSprite.src = 'sprites.png';
-rawSprite.onload = () => { spriteSheet = rawSprite; spriteReady = true; };
 // Транспорт: вместимость и ходовые качества
 const VEHICLES = {
-  kissbi:{ name:'Kissbi', file:'Kissbi', cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1 },
-  furia: { name:'Furia',  file:'Furia',  cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1 },
-  mk:    { name:'MK',     file:'MK',     cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1 },
-  kor4:  { name:'Kor4',   file:'Kor4',   cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25 },
-  samic: { name:'Samic',  file:'Samic',  cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1 }  // jump = множитель гравитации в полёте
+  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1 },
+  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1 },
+  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1 },
+  kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25 },
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1 }  // jump = множитель гравитации в полёте
 };
-// Курьеры: у каждого один перк
+// lamp = фара на кадре 320×320 листа
+// Курьеры: у каждого один перк. poses = жесты для меню [кадр, сдвиг в px, чтобы совпасть с первым кадром], fit = во сколько раз эти кадры мельче первого
 const RIDERS = {
-  dan: { name:'DAN',        file:'Dan', bust:[109,10],       pay:1.15, push:1,  patience:1,   boost:1 },
-  witt:{ name:'WITT',       file:'Witt', bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1 },
-  evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1 },
-  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6 }
+  dan: { name:'DAN',        file:'Dan', poses:[[2,13],[3,11]], fit:1.17, bust:[109,10],       pay:1.15, push:1,  patience:1,   boost:1 },
+  witt:{ name:'WITT',       file:'Witt', poses:[[3,14]], fit:1.12, bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1 },
+  evg: { name:'EVG',        file:'Evg', poses:[[2,14],[3,10]], fit:1, bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1 },
+  x:   { name:'VLADIMIR X', file:'VladimirX', poses:[[1,10],[3,11]], fit:1, bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6 }
 };
 const rider = () => RIDERS[saveData.settings.courier] || RIDERS.dan;
 const vehicle = () => VEHICLES[saveData.settings.vehicle] || VEHICLES.kissbi;
@@ -2276,7 +2278,7 @@ function updateHUD(){
   if(r) setTxt('rivalCount', `${rivalDelivered}/${currentMode.goalDeliveries}`);
 }
 const gid = id => document.getElementById(id);
-const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen','shiftLoadingScreen','pauseScreen','endScreen','countdownScreen'];
+const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','in-pop','out-fwd','out-back','out-fade','out-iris'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false, inGame = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
@@ -2350,26 +2352,49 @@ const PICK_TX = {
     dan:'Big tips: +15% pay',witt:'Tough: rival pushes are weaker',evg:'Charmer: customers wait 40% longer',x:'Afterburner: boost lasts 60% longer'}
 };
 const PICKS = { garage:{list:VEHICLES,key:'vehicle'}, courier:{list:RIDERS,key:'courier'} };
-const menuImgs = {}; let pickAnim = 0;
-for(const k in PICKS) for(const o of Object.values(PICKS[k].list)){ const i = menuImgs[o.file] = new Image(); i.src = o.file+'.webp'; i.onload = () => { if(curScreen===k+'Screen') renderPick(k); }; }
-// Иконка курьера: только по грудь
-function drawThumb(cv, o){
-  if(!o.bust) return drawPose(cv,o,0);
-  const g=cv.getContext('2d'), i=menuImgs[o.file]; g.clearRect(0,0,cv.width,cv.height);
-  if(i.complete&&i.naturalWidth) g.drawImage(i,o.bust[0],o.bust[1],132,132,0,0,cv.width,cv.height);
+// Картинки меню грузятся заранее, чтобы экраны открывались сразу
+const menuImgs = ['garage', ...Object.values(PICKS).flatMap(p => Object.values(p.list).map(o => o.file))].map(f => { const i = new Image(); i.src = f+'.webp'; return i; });
+let poseTimer = 0;
+const artBox = (o, n, dx=0, cls='') => `<i class="art ${cls}" style="background-image:url(${o.file}.webp);background-position:${n*100/3}% 100%${n ? `;--s:${o.fit};--dx:${dx/3.2}%` : ''}"></i>`;
+function thumbStyle(o){
+  const img = `background-image:url(${o.file}.webp)`;
+  if(!o.bust) return img;
+  const [x,y] = o.bust, s = 132;                       // курьер на карточке виден только по грудь
+  return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
 }
-function drawPose(cv, o, n){ const g=cv.getContext('2d'), i=menuImgs[o.file], h=cv.height; g.clearRect(0,0,320,h); if(i.complete&&i.naturalWidth) g.drawImage(i,n*320,320-h,320,h,0,0,320,h); }
-function renderPick(k, animate){
+// Курьер спокойно стоит и время от времени плавно показывает жест
+function playPoses(stage){
+  const arts = stage.querySelectorAll('.hero .art'); let step = 0;
+  const show = n => arts.forEach((a,i) => a.classList.toggle('on', i===n));
+  const next = () => {
+    if(curScreen!=='courierScreen') return;
+    step++; const gesture = step%2;
+    show(gesture ? 1+((step-1)/2)%(arts.length-1) : 0);
+    poseTimer = setTimeout(next, gesture ? 2600 : 3600);
+  };
+  poseTimer = setTimeout(next, 900);
+}
+function drawStage(k, stage, o){
+  clearTimeout(poseTimer);
+  if(k==='garage'){
+    const [x,y] = o.lamp;
+    stage.innerHTML = artBox(o,0)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+  } else {
+    stage.innerHTML = '<div class="hero">'+artBox(o,0,0,'on')+o.poses.map(([n,dx]) => artBox(o,n,dx)).join('')+'</div>';
+    playPoses(stage);
+  }
+}
+function renderPick(k){
   const tx = PICK_TX[saveData.settings.lang] || PICK_TX.en, {list,key} = PICKS[k], id = list[saveData.settings[key]] ? saveData.settings[key] : Object.keys(list)[0];
   const el = gid(k+'Screen'), o = list[id], row = el.querySelector('.pick-row');
   gid(k+'Title').textContent = tx[k]; gid(k+'BackBtn').textContent = tx.back;
   if(!row.children.length) for(const n in list){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
-    b.innerHTML = '<canvas width="320" height="'+(k==='garage'?236:320)+'"></canvas><div class="mode-title">'+list[n].name+'</div>';
-    b.onclick = () => { saveData.settings[key] = n; persistSave(); vibrate(20,.3); renderPick(k,true); };
+    b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i><div class="mode-title">${list[n].name}</div>`;
+    b.onclick = () => { saveData.settings[key] = n; persistSave(); vibrate(20,.3); renderPick(k); };
     row.appendChild(b);
   }
-  [...row.children].forEach(b => { b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); drawThumb(b.firstChild, list[b.dataset.id]); });
+  [...row.children].forEach(b => { b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); });
   el.querySelector('.spec-name').textContent = o.name;
   const note = el.querySelector('.spec-note');
   if(k==='courier'){ const [a,b] = tx[id].split(': '); note.innerHTML = '<b class="perk"></b><span></span>'; note.firstChild.textContent = a; note.lastChild.textContent = b[0].toUpperCase()+b.slice(1); }
@@ -2381,13 +2406,7 @@ function renderPick(k, animate){
     if(!bars.children.length) bars.innerHTML = tx.bars.map((_,i)=>i ? '<div class="bar"><span></span><i><b></b></i></div>' : '<div class="bar slots"><span></span><i>'+'<b></b>'.repeat(5)+'</i></div>').join('');
     [...bars.children].forEach((r,i) => { r.firstChild.textContent = tx.bars[i]; if(!i){ r.querySelectorAll('b').forEach((b,n)=>b.classList.toggle('on',n<v.cap)); return; } r.querySelector('b').style.width = Math.min(100,vals[i]*100)+'%'; });
   }
-  const stage = el.querySelector('.stage-box'), big = stage.firstElementChild;
-  clearInterval(pickAnim); drawPose(big,o,0);
-  if(animate){
-    stage.classList.remove('swap'); void stage.offsetWidth; stage.classList.add('swap');
-    const seq=[1,2,3,2,3,0]; let f=0;
-    pickAnim = setInterval(() => { drawPose(big,o,seq[f++]); if(f>=seq.length) clearInterval(pickAnim); }, 220);
-  }
+  drawStage(k, el.querySelector('.stage-box'), o);
 }
 function renderCouriers(){
   const tx = PICK_TX[saveData.settings.lang] || PICK_TX.en;
@@ -2395,7 +2414,7 @@ function renderCouriers(){
 }
 rideSheet();
 for(const k in PICKS){
-  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => { renderPick(k,true); showScreen(k+'Screen','flex','fwd'); };
+  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => { showScreen(k+'Screen','flex','fwd'); renderPick(k); };
   gid(k+'BackBtn').onclick = goHome;
 }
 document.getElementById('openChallengesBtn').onclick = () => { renderChallenges(); showScreen('challengesScreen','flex','fwd'); };
@@ -2416,10 +2435,8 @@ document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsS
 document.getElementById('resetSaveBtn').onclick = () => { if(confirm(t('resetConfirm'))){ saveData.stats=defaultSave().stats; persistSave(); updateSaveUI(); renderChallenges(); } };
 
 let countdownInterval = null;
-let shiftLoaderTimer = null;
 function clearShiftTimers(){
   if(countdownInterval){ clearInterval(countdownInterval); countdownInterval=null; }
-  if(shiftLoaderTimer){ clearInterval(shiftLoaderTimer); shiftLoaderTimer=null; }
 }
 function startGameCountdown(fromMenu){
   if(busy) return;
