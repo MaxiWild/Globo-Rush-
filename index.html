@@ -133,15 +133,12 @@
     touch-action:pan-y; z-index:20;
   }
   .screen h1 { font-size:clamp(24px, 5vw, 38px); color:var(--accent); text-shadow:0 4px 0 var(--accent-dark); letter-spacing:1px; }
-  .result-card, .settings-box {
+  .settings-box {
     position:relative;
     background:rgba(255,255,255,.07); border:2px solid var(--border);
     border-radius:18px; padding:18px 22px; width:min(460px, 92vw);
     display:flex; flex-direction:column; gap:12px; text-align:left;
   }
-  .result-card { text-align:center; }
-  .rate-highlight { font-size:clamp(28px, 6vw, 44px); font-weight:900; color:var(--accent); }
-  .result-sub { font-size:14px; opacity:.9; }
   .btn-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
 
   /* ---------- 7-Second Loading / Splash Screen ---------- */
@@ -175,17 +172,6 @@
   }
   #startLogo { width:clamp(170px, 36vw, 290px); max-width:80%; }
   #startBtn { font-size:clamp(16px, 2.4vw, 20px); padding:13px 32px; border-radius:16px; text-transform:uppercase; }
-
-  /* ---------- Mode Cards ---------- */
-  .mode-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; width:min(720px, 94vw); }
-  .mode-card {
-    background:rgba(255,255,255,.07); border:2px solid var(--border);
-    border-radius:16px; padding:16px 14px; color:#fff; flex-direction:column; gap:6px;
-  }
-  .mode-card .mode-icon { font-size:30px; }
-  .mode-card .mode-title { font-size:17px; font-weight:800; color:var(--accent); }
-  .mode-card .mode-desc { font-size:12px; opacity:.85; font-weight:500; }
-  .mode-card .mode-best { font-size:11px; color:var(--ok); }
 
   /* ---------- Settings, Profile, Challenges, README ---------- */
   .setting-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; font-weight:600; }
@@ -247,7 +233,7 @@
   #startBtn::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 4px 30px rgba(255,193,7,.75);opacity:0;pointer-events:none;animation:glow 2.4s ease-in-out infinite}
 
   /* Shared menu background (same photo as main menu, no game behind) */
-  .menu-bg .settings-box,.menu-bg .result-card{background:rgba(20,22,30,.88)}
+  .menu-bg .settings-box{background:rgba(20,22,30,.88)}
 
   /* Одна неподвижная фотография под всеми меню: при переходах двигается только содержимое */
   #menuBackdrop{position:fixed;inset:0;z-index:18;background:linear-gradient(180deg,rgba(8,11,17,.55),rgba(8,11,17,.32) 42%,rgba(8,11,17,.7)),#0c0e14 url('background.jpeg') center 52% / cover no-repeat}
@@ -291,28 +277,18 @@
   .pause-icon-btn svg { width:34px; height:34px; }
 
   /* ---------- Fit every screen on short landscape displays ---------- */
-  .mode-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));width:min(860px,94vw)}
   @media (max-height:520px){
     .screen{gap:clamp(5px,1.6vh,12px);padding:clamp(6px,2vh,16px)}
     .screen h1{font-size:clamp(18px,5.4vh,30px);text-shadow:0 2px 0 var(--accent-dark)}
     button{padding:clamp(5px,1.5vh,10px) clamp(10px,2.4vw,18px);font-size:clamp(11px,3.1vh,14px);border-radius:12px}
     .icon-btn,.menu-corner-btn{width:clamp(36px,10vh,52px)!important;height:clamp(36px,10vh,52px)!important;padding:0}
     .menu-corner-btn{font-size:clamp(16px,4.6vh,22px)!important}
-    #playAgainBtn,#endHomeBtn{font-size:clamp(12px,3.4vh,16px)!important;padding:clamp(6px,1.8vh,12px) clamp(14px,3vw,26px)!important}
     #startBtn{font-size:clamp(13px,3.6vh,18px);padding:clamp(8px,2.4vh,13px) clamp(20px,5vw,32px)}
     #startLogo{width:clamp(120px,30vh,260px)}
-    .result-card,.settings-box{padding:clamp(8px,2vh,18px) clamp(12px,3vw,22px);gap:clamp(4px,1.3vh,12px)}
+    .settings-box{padding:clamp(8px,2vh,18px) clamp(12px,3vw,22px);gap:clamp(4px,1.3vh,12px)}
     .setting-row{font-size:clamp(11px,2.9vh,14px);gap:8px}
     .setting-row select,.setting-row input[type="text"]{font-size:clamp(11px,2.9vh,14px);padding:clamp(3px,.9vh,7px) 8px}
     .toggle-btn{padding:clamp(3px,1vh,7px) 10px;font-size:clamp(10px,2.7vh,13px);min-width:70px}
-    .rate-highlight{font-size:clamp(22px,7vh,40px)}
-    .result-sub{font-size:clamp(11px,2.8vh,14px)}
-    .mode-grid{grid-template-columns:repeat(4,1fr);gap:8px;width:min(880px,96vw)}
-    .mode-card{padding:clamp(6px,1.8vh,14px) 8px;gap:3px}
-    .mode-card .mode-icon{font-size:clamp(20px,6vh,30px)}
-    .mode-card .mode-title{font-size:clamp(12px,3.4vh,17px)}
-    .mode-card .mode-desc{font-size:clamp(9px,2.5vh,12px)}
-    .mode-card .mode-best{font-size:clamp(9px,2.3vh,11px)}
     .challenge-list{max-height:calc(100dvh - 105px);gap:6px}
     .ch-item{padding:5px 10px;gap:3px}
     .ch-head{font-size:clamp(11px,3vh,14px)} .ch-desc{font-size:clamp(9px,2.5vh,12px)} .ch-bar{height:5px}
@@ -320,7 +296,6 @@
     .tbtn{width:clamp(50px,17vh,78px);height:clamp(50px,17vh,78px);font-size:clamp(20px,6vh,30px);border-radius:16px}
     .tbtn.jump-btn{width:clamp(70px,23vh,104px);font-size:clamp(11px,3.4vh,16px)}
   }
-  @media (max-height:520px) and (max-width:700px){ .mode-grid{grid-template-columns:repeat(2,1fr)} }
   .map-btn{position:absolute;top:clamp(8px,2.4vh,18px);right:clamp(8px,2vw,18px);display:flex;align-items:center;gap:6px;padding:clamp(6px,1.6vh,10px) clamp(10px,2vw,16px);border-radius:999px;font-size:clamp(11px,3vh,15px);font-weight:800;background:rgba(20,22,30,.72);border:2px solid rgba(255,193,7,.55)}
   .map-btn:active{transform:scale(.94)}
   .map-grid{grid-auto-rows:max-content;flex:0 1 auto;min-height:0;width:min(940px,94%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow-y:auto;touch-action:pan-y;padding:4px}
@@ -373,17 +348,10 @@
   }
   .menu-bg,#startScreen{background:none}
   .menu-bg>*{position:relative;z-index:1}
-  #modeScreen{gap:clamp(10px,2.4vh,20px)}
-  #modeTitle{margin-top:clamp(2px,1vh,10px)}
-  .mode-grid{
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:clamp(9px,1.35vw,16px);width:min(1120px,96vw);
-    align-items:stretch;
-  }
   .mode-card{
     min-width:0;min-height:clamp(142px,25vh,205px);
     padding:clamp(12px,2vh,20px) clamp(9px,1.2vw,17px);
-    display:flex;align-items:center;justify-content:center;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;
     gap:clamp(5px,1vh,9px);border:1px solid rgba(255,255,255,.24);
     border-radius:21px;
     background:linear-gradient(145deg,rgba(42,47,58,.78),rgba(17,21,29,.82));
@@ -396,21 +364,13 @@
     box-shadow:0 16px 34px rgba(0,0,0,.34),0 0 0 3px rgba(255,198,41,.12);
   }
   .mode-card:active{transform:scale(.97)}
-  .mode-card .mode-icon{
-    display:grid;place-items:center;width:clamp(46px,7vh,62px);height:clamp(46px,7vh,62px);
-    border-radius:17px;font-size:clamp(27px,5.2vh,38px);
-    background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.1);
-  }
   .mode-card .mode-title{font-size:clamp(14px,2.1vw,20px);line-height:1.15;font-weight:900;color:#ffd044;text-shadow:0 2px 8px rgba(0,0,0,.3)}
-  .mode-card .mode-desc{max-width:25ch;font-size:clamp(11px,1.35vw,14px);line-height:1.35;color:rgba(255,255,255,.9);opacity:1}
-  .mode-card .mode-best{font-size:clamp(10px,1.2vw,13px);font-weight:800;color:var(--ok);margin-top:2px}
-  #modeBackBtn{min-width:132px;padding:10px 24px}
-  .map-btn{z-index:3;background:rgba(14,19,28,.78);border-color:rgba(255,198,41,.52);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+  .map-btn{z-index:3;border-radius:15px;background:rgba(14,19,28,.78);border-color:rgba(255,198,41,.52);box-shadow:0 8px 22px rgba(0,0,0,.25)}
   #startTopHalf,#startBottomHalf{gap:clamp(10px,2vh,18px)}
   #startBtn{min-width:min(270px,72vw);letter-spacing:.045em}
   #startBottomHalf>button:not(#startBtn){min-width:190px;background:rgba(18,22,31,.76)}
   .menu-corner-btn{border-radius:17px}
-  .settings-box,.result-card{
+  .settings-box{
     background:linear-gradient(145deg,rgba(34,39,50,.84),rgba(15,19,27,.88));
     border:1px solid rgba(255,255,255,.2);border-radius:22px;
     box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.1);
@@ -428,34 +388,27 @@
   #stats{padding:10px 15px;line-height:1.5}
   #stats b{color:#ffd044}
   #btns{padding:6px;gap:7px}
+  #stats{gap:2px;min-height:0}
+  #vitals{gap:12px;font-variant-numeric:tabular-nums}
+  #vitals span:empty{display:none}
+  #score{top:max(8px, env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 20px;border-radius:999px;
+    border:1px solid rgba(255,198,41,.55);background:rgba(12,16,24,.8);font-size:clamp(17px,5.4vh,24px);line-height:1.25;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #score i{width:2px;height:1em;border-radius:1px;background:rgba(255,255,255,.35)}
+  #delivered{color:#ffd044}
+  #score.hurry{border-color:#ff6b6b}
+  #score.hurry #shiftTime{color:#ff8a80}
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
   .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25)}
   .tbtn.jump-btn{background:rgba(42,34,15,.78);border-color:rgba(255,198,41,.65);color:#ffd044}
   #pauseScreen{background:rgba(7,10,16,.8)}
   .pause-actions{gap:clamp(12px,2vw,22px)}
   .pause-icon-btn{width:clamp(88px,12vw,112px);height:clamp(88px,18vh,112px);border-radius:22px;background:rgba(25,30,40,.88)}
-  .result-card{width:min(480px,92vw);text-align:center}
-  .rate-highlight{color:#ffd044;text-shadow:0 4px 18px rgba(255,190,40,.18)}
-  #endScreen{background:radial-gradient(ellipse at center,rgba(35,39,48,.94),rgba(8,11,17,.97))}
   #countdownScreen{background:rgba(8,10,16,.32)}
   #rotateWarning{background:radial-gradient(circle at center,#1d2431,#090c12)}
   @media (max-height:520px){
-    #modeScreen{gap:clamp(5px,1.2vh,10px)}
-    .mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(1080px,97vw)}
-    .mode-card{min-height:clamp(118px,29vh,158px);padding:7px 8px;gap:4px;border-radius:16px}
-    .mode-card .mode-icon{width:clamp(34px,7vh,46px);height:clamp(34px,7vh,46px);font-size:clamp(20px,5vh,28px);border-radius:12px}
-    .mode-card .mode-title{font-size:clamp(12px,3.2vh,17px)}
-    .mode-card .mode-desc{font-size:clamp(9px,2.5vh,12px)}
-    .mode-card .mode-best{font-size:clamp(9px,2.3vh,11px)}
-    .settings-box,.result-card{border-radius:16px}
-  }
-  @media (max-height:520px) and (max-width:700px){
-    .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));width:min(650px,96vw)}
-    .mode-card{min-height:clamp(105px,25vh,140px)}
+    .settings-box{border-radius:16px}
   }
   @media (max-width:620px){
-    .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));width:min(620px,96vw)}
-    .mode-card{min-height:clamp(120px,24vh,175px)}
     .screen{padding:12px;gap:10px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -484,17 +437,6 @@
     left:max(14px, env(safe-area-inset-left));right:auto;
   }
   #resetSaveBtn,#modeScreen>#mapBtn{right:max(14px, env(safe-area-inset-right));left:auto}
-
-  /* Smaller mode cards with side margins */
-  #modeScreen>.mode-grid{
-    flex:0 1 auto;min-height:0;overflow-y:auto;padding:6px 0;touch-action:pan-y;
-    width:min(940px, 90%);gap:10px;
-  }
-  #modeScreen .mode-card{min-height:clamp(112px,26vh,170px);padding:8px}
-  #modeScreen .mode-icon{
-    width:clamp(32px,6vh,48px);height:clamp(32px,6vh,48px);
-    font-size:clamp(19px,4.2vh,28px);border-radius:12px;
-  }
 
   .screen.menu-bg{padding-bottom:calc(max(12px, env(safe-area-inset-bottom)) + 70px)}
   #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,
@@ -533,9 +475,8 @@
   @keyframes rainFall{to{transform:translate3d(-64px,400px,0)}}
   body:not(.in-game) #rainLayer{display:none!important}
 
-  #endScreen .result-card{position:relative}
-  #recordStamp{position:absolute;top:2px;right:-62px;z-index:6;padding:8px 14px;border:4px double #ff3b3b;border-radius:10px;
-    color:#ff3b3b;background:rgba(30,8,10,.82);font:900 21px/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;white-space:nowrap;
+  #recordStamp{position:absolute;top:clamp(6px,2.4vh,18px);right:clamp(-14px,1vw,14px);z-index:6;padding:8px 14px;border:4px double #ff3b3b;border-radius:10px;
+    color:#ff3b3b;background:rgba(30,8,10,.82);font:900 clamp(14px,2.4vw,21px)/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;white-space:nowrap;
     transform:rotate(14deg);opacity:0;pointer-events:none}
   #recordStamp.show{opacity:1;animation:stampIn .45s cubic-bezier(.2,.9,.3,1.3) both, stampPulse 1.4s ease-in-out .6s infinite}
   @keyframes stampIn{from{opacity:0;transform:rotate(-12deg) scale(3.2)}60%{opacity:1}to{opacity:1;transform:rotate(14deg) scale(1)}}
@@ -546,7 +487,7 @@
 
   /* Гараж и курьеры: выбранный курьер или транспорт стоит на полу гаража */
   /* Плитки: один вид для профиля, настроек, челленджей и экрана итогов */
-  .tile,.tile-grid .setting-row,.tile-grid .ch-item,.owned,#endScreen .result-card{border:1px solid rgba(255,255,255,.18);border-radius:14px;background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .tile,.tile-grid .setting-row,.tile-grid .ch-item,.owned{border:1px solid rgba(255,255,255,.18);border-radius:14px;background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .menu-bg>.tile-grid{width:min(900px,94%);padding:4px;border:0;background:none;box-shadow:none}
   .settings-box.tile-grid,.tile-grid .challenge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,2vh,12px);align-content:start}
   #challengesScreen .tile-grid{display:flex}
@@ -562,6 +503,34 @@
   .toggle-btn.on{background:linear-gradient(135deg,#ffd54a,#ffad18);border-color:#ffe08a;color:#211b0d}
   .toggle-btn:not(.on){background:rgba(8,12,19,.78);color:rgba(255,255,255,.7)}
   #resetSaveBtn{color:#ff9d9d;border-color:rgba(255,107,107,.5)}
+
+  .menu-bg>.mode-grid{flex:0 1 auto;min-height:0;width:min(940px,94%);padding:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,14px);overflow-y:auto;touch-action:pan-y}
+  .mode-grid .mode-card{min-height:clamp(170px,50vh,300px);flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.6vh,12px);padding:clamp(10px,3vh,22px) 10px clamp(8px,2vh,14px);border-radius:16px;
+    background:linear-gradient(145deg,rgba(38,44,57,.94),rgba(15,19,28,.96));box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .mode-icon{font-size:clamp(32px,12vh,56px);line-height:1.1}
+  .mode-grid .mode-title{font-size:clamp(14px,2.1vw,21px)}
+  .mode-desc{font-size:clamp(11px,1.5vw,15px);line-height:1.35;font-weight:600;color:rgba(255,255,255,.85)}
+  .mode-best{margin-top:auto;width:100%;padding-top:clamp(5px,1.6vh,10px);border-top:1px solid rgba(255,255,255,.14);font-size:clamp(11px,1.5vw,14px);font-weight:800;color:var(--ok);white-space:nowrap}
+  .mode-best.none{color:rgba(255,255,255,.45)}
+
+  /* Итоги смены: главный результат и плитки */
+  #endScreen{background:radial-gradient(ellipse at 50% 40%,#2a3040,#0b0e15 75%)}
+  .result{width:min(760px,92%);display:flex;flex-direction:column;gap:clamp(6px,2vh,12px)}
+  .result .tile{align-items:center;text-align:center}
+  .result-main{position:relative;padding:clamp(8px,2.6vh,20px) 16px}
+  .result .result-main span{font-size:clamp(12px,1.7vw,16px);letter-spacing:.04em}
+  .result .result-main b{font-size:clamp(32px,11vh,60px);line-height:1.05}
+  #endTiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,2vh,12px)}
+  #endTiles .tile{padding:clamp(7px,2.4vh,16px) 6px}
+  #endTiles .tile b{font-size:clamp(13px,1.9vw,18px)}
+  #endScreen .btn-row{margin-top:clamp(2px,1vh,8px)}
+  #endScreen .btn-row button{min-width:170px;min-height:50px;font-size:16px;border-radius:15px}
+  @media (orientation:portrait){
+    .menu-bg>.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .mode-grid .mode-card{min-height:200px}
+    #score{top:calc(max(8px, env(safe-area-inset-top)) + 106px)}      /* по ширине рядом с таблицей не помещается */
+    #endTiles{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
 
   .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(940px,94%);display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
   .pass{position:relative;flex:none;width:clamp(150px,25vw,250px);min-height:clamp(190px,56vh,340px);border-radius:18px;overflow:hidden;border:2px solid var(--accent);background:#2a2226 url('garage.webp') 50% 100%/auto 135% no-repeat}
@@ -724,11 +693,11 @@
 
   <div id="hud">
     <div class="panel" id="stats">
-      <div class="stats-row"><span id="lblEarned">Earned</span> <b id="earnings">0.00 zł</b><span id="fpsBox" hidden></span></div>
-      <div class="stats-row"><span id="lblDelivered">Delivered:</span> <span id="delivered">0/10</span> &nbsp;|&nbsp; <span id="lblShift">Shift:</span> <span id="shiftTime">0:00</span></div>
+      <div class="stats-row">💰 <b id="earnings">0.00 zł</b><span id="fpsBox" hidden></span></div>
       <div class="stats-row" id="rivalRow" style="display:none"><span id="lblRival">Rival:</span> <b id="rivalCount">0/10</b></div>
       <div class="stats-row" id="vitals"><span id="vCond"></span><span id="vCharge"></span><span id="vHp"></span></div>
     </div>
+    <div class="panel" id="score"><span id="delivered">0/10</span><i></i><span id="shiftTime">0:00</span></div>
     <div class="panel" id="btns">
       <button class="icon-btn" id="pauseBtn" title="Pause"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13,19V5h6V19H13ZM5,19V5h6V19H5Z"/></svg></button>
       <button class="icon-btn" id="restartBtn" title="Restart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12,20q-3.35,0-5.68-2.32T4,12T6.33,6.32T12,4q1.73,0 3.3,0.71Q16.88,5.43 18,6.75V4h2v7H13V9h4.2q-0.8-1.4-2.19-2.2T12,6Q9.5,6 7.75,7.75T6,12t1.75,4.25T12,18q1.93,0 3.48-1.1T17.65,14h2.1q-0.7,2.65-2.85,4.32T12,20Z"/></svg></button>
@@ -929,20 +898,13 @@
 
 <div class="screen" id="endScreen">
   <h1 id="endTitle">🏁 SHIFT COMPLETE</h1>
-  <div class="result-card">
-    <div id="recordStamp" aria-live="polite">NEW RECORD</div>
-    <div style="font-size:14px;opacity:.8;" id="endTimeLabel">TIME TO COMPLETE 10 ORDERS</div>
-    <div class="rate-highlight" id="completionTime">00:00</div>
-    <div class="result-sub" id="endSummary">Delivered: 10/10</div>
-    <div style="height:1px;background:rgba(255,255,255,.2);margin:4px 0;"></div>
-    <div class="result-sub"><span id="lblFinalEarned">Total earned:</span> <b id="finalEarnings">0.00 zł</b></div>
-    <div class="result-sub"><span id="lblAvgEarned">Average per order:</span> <b id="averageEarnings">0.00 zł</b></div>
-    <div class="result-sub">💰 <span id="lblWallet">Wallet</span>: <b id="endWallet">0.00 zł</b></div>
-    <div class="result-sub" id="endGems"></div>
+  <div class="result">
+    <div class="tile result-main"><span id="endTimeLabel"></span><b id="completionTime">00:00</b><div id="recordStamp" aria-live="polite">NEW RECORD</div></div>
+    <div id="endTiles"></div>
   </div>
   <div class="btn-row">
-    <button class="primary" id="playAgainBtn" style="font-size:16px;padding:12px 26px;">Play Again</button>
-    <button class="ghost" id="endHomeBtn" style="font-size:16px;padding:12px 26px;">Home</button>
+    <button class="ghost" id="endHomeBtn">Home</button>
+    <button class="primary" id="playAgainBtn">Play Again</button>
   </div>
 </div>
 
@@ -961,9 +923,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.21.1.20261224';
+const BUILD_VERSION = 'v2.21.2.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.21.2
+- В игре заказы и время стоят сверху по центру: 0/10 | 1:23. Последние 10 секунд время краснеет. Слева остались деньги, соперник, состояние и здоровье.
+- Экран режимов: ровные карточки в один ряд, рекорд всегда внизу карточки.
+- Экран после смены: крупный результат и плитки с заказами, заработком и кошельком. В соревновании сразу виден счёт.
 
 ## Изменения v2.21.1
 - Курьер больше не дёргается при езде: транспорт стоит ровно, позы меняются только со скоростью.
@@ -983,10 +950,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - «Обновить» челленджи всегда стоит 15 алмазов.
 - Новый профиль: пропуск курьера, показатели и коллекция. Настройки и челленджи собраны из таких же плиток.
 - Меню плавнее на Android: без размытия, движется только содержимое, фон стоит на месте.
-- «Гараж» и «Челленджи» поменялись местами.
-
-## Изменения v2.19.1
-- ZX-R нарисован в одном стиле с остальным транспортом: те же оттенки, светлые диски, подножка и зеркала крупнее.`;
+- «Гараж» и «Челленджи» поменялись местами.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1002,12 +966,11 @@ const I18N = {
     on: 'УВІМК', off: 'ВИМК',
    
     resetProgress: 'Скинути прогрес', resetConfirm: 'Скинути весь прогрес?',
-    earned: 'Зароблено', delivered: 'Доставлено:', shift: 'Зміна:', left: 'Залишилось:', jump: 'СТРИБОК',
+    delivered: 'Доставлено:', jump: 'СТРИБОК',
     getReady: 'ПРИГОТУЙТЕСЬ!', resume: 'Продовжити', finishShift: 'Завершити зміну', home: 'Додому',
     shiftComplete: '🏁 ЗМІНУ ЗАВЕРШЕНО', timeToComplete: 'ЧАС 10 ЗАМОВЛЕНЬ', rushResultLabel: 'ЗАРОБІТОК ЗА 120 СЕК',
     freeResultLabel: 'ЧАС ВІЛЬНОЇ ЇЗДИ', totalEarnedEnd: 'Всього зароблено:', avgEarnedEnd: 'Середнє за замовлення:',
     playAgain: 'Грати знову', bestPrefix: 'Рекорд:', done: 'Виконано',
-    deliveredSummary: (d, g) => g ? `Доставлено ${d}/${g} замовлень` : `Доставлено ${d} замовлень`,
     hint: '<kbd>A</kbd>/<kbd>D</kbd> їзда &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> стрибок &nbsp; <kbd>R</kbd> рестарт &nbsp; <kbd>P</kbd> пауза'
   },
   en: {
@@ -1020,12 +983,11 @@ const I18N = {
     on: 'ON', off: 'OFF',
    
     resetProgress: 'Reset Progress', resetConfirm: 'Reset all saved progress?',
-    earned: 'Earned', delivered: 'Delivered:', shift: 'Shift:', left: 'Left:', jump: 'JUMP',
+    delivered: 'Delivered:', jump: 'JUMP',
     getReady: 'GET READY!', resume: 'Resume', finishShift: 'Finish Shift', home: 'Home',
     shiftComplete: '🏁 SHIFT COMPLETE', timeToComplete: 'TIME TO COMPLETE 10 ORDERS', rushResultLabel: 'EARNED IN 120 SECONDS',
     freeResultLabel: 'FREE ROAM TIME', totalEarnedEnd: 'Total earned:', avgEarnedEnd: 'Average per order:',
     playAgain: 'Play Again', bestPrefix: 'Best:', done: 'Done',
-    deliveredSummary: (d, g) => g ? `Delivered ${d}/${g} orders` : `Delivered ${d} orders`,
     hint: '<kbd>A</kbd>/<kbd>D</kbd> ride &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> jump &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause'
   },
   pl: {
@@ -1038,12 +1000,11 @@ const I18N = {
     on: 'WŁ', off: 'WYŁ',
    
     resetProgress: 'Resetuj postęp', resetConfirm: 'Zresetować cały postęp?',
-    earned: 'Zarobiono', delivered: 'Dostarczono:', shift: 'Zmiana:', left: 'Pozostało:', jump: 'SKOK',
+    delivered: 'Dostarczono:', jump: 'SKOK',
     getReady: 'GOTOWY!', resume: 'Wznów', finishShift: 'Zakończ zmianę', home: 'Strona główna',
     shiftComplete: '🏁 ZMIANA ZAKOŃCZONA', timeToComplete: 'CZAS 10 ZAMÓWIEŃ', rushResultLabel: 'ZAROBEK W 120 SEKUND',
     freeResultLabel: 'CZAS SWOBODNEJ JAZDY', totalEarnedEnd: 'Łącznie zarobiono:', avgEarnedEnd: 'Średnia za zamówienie:',
     playAgain: 'Zagraj ponownie', bestPrefix: 'Rekord:', done: 'Gotowe',
-    deliveredSummary: (d, g) => g ? `Dostarczono ${d}/${g} zamówień` : `Dostarczono ${d} zamówień`,
     hint: '<kbd>A</kbd>/<kbd>D</kbd> jazda &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> skok &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pauza'
   },
   ru: {
@@ -1056,12 +1017,11 @@ const I18N = {
     on: 'ВКЛ', off: 'ВЫКЛ',
    
     resetProgress: 'Сбросить прогресс', resetConfirm: 'Сбросить весь сохранённый прогресс?',
-    earned: 'Заработано', delivered: 'Доставлено:', shift: 'Смена:', left: 'Осталось:', jump: 'ПРЫЖОК',
+    delivered: 'Доставлено:', jump: 'ПРЫЖОК',
     getReady: 'ПРИГОТОВЬТЕСЬ!', resume: 'Продолжить', finishShift: 'Завершить смену', home: 'Домой',
     shiftComplete: '🏁 СМЕНА ЗАВЕРШЕНА', timeToComplete: 'ВРЕМЯ ВЫПОЛНЕНИЯ 10 ЗАКАЗОВ', rushResultLabel: 'ЗАРАБОТАНО ЗА 120 СЕКУНД',
     freeResultLabel: 'ВРЕМЯ В СВОБОДНОЙ ЕЗДЕ', totalEarnedEnd: 'Всего заработано:', avgEarnedEnd: 'Среднее за заказ:',
     playAgain: 'Играть снова', bestPrefix: 'Рекорд:', done: 'Выполнено',
-    deliveredSummary: (d, g) => g ? `Успешно доставлено ${d}/${g} заказов` : `Успешно доставлено ${d} заказов`,
     hint: '<kbd>A</kbd>/<kbd>D</kbd> езда &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> прыжок &nbsp; <kbd>R</kbd> рестарт &nbsp; <kbd>P</kbd> пауза'
   }
 };
@@ -1315,17 +1275,12 @@ function applyTranslations(){
   document.getElementById('challengesBackBtn').textContent = t('back');
   document.getElementById('readmeBackBtn').textContent = t('back');
   document.getElementById('resetSaveBtn').textContent = t('resetProgress');
-  document.getElementById('lblEarned').textContent = t('earned');
-  document.getElementById('lblDelivered').textContent = t('delivered');
-  document.getElementById('lblShift').textContent = currentMode.timeLimit ? t('left') : t('shift');
   document.getElementById('btnJump').textContent = t('jump');
   document.getElementById('countdownCaption').textContent = t('getReady');
   document.getElementById('lblResume').textContent = t('resume');
   document.getElementById('lblFinishShift').textContent = t('finishShift');
   document.getElementById('lblHome').textContent = t('home');
   document.getElementById('endTitle').textContent = t('shiftComplete');
-  document.getElementById('lblFinalEarned').textContent = t('totalEarnedEnd');
-  document.getElementById('lblAvgEarned').textContent = t('avgEarnedEnd');
   document.getElementById('playAgainBtn').textContent = t('playAgain');
   document.getElementById('endHomeBtn').textContent = t('home');
   document.getElementById('hint').innerHTML = t('hint');
@@ -1351,11 +1306,11 @@ function applyTranslations(){
 }
 
 function updateSaveUI(){
-  const s = saveData.stats;
-  document.getElementById('modeClassicBest').textContent = s.bestClassicTime !== null ? `${t('bestPrefix')} ${formatTime(s.bestClassicTime)}` : '';
-  document.getElementById('modeRushBest').textContent = s.bestRushEarned > 0 ? `${t('bestPrefix')} ${formatPLN(s.bestRushEarned)}` : '';
-  document.getElementById('modeCompBest').textContent = (s.compWins||0) > 0 ? `${t('compWinsLbl')} ${s.compWins}` : '';
-  document.getElementById('modeFreeBest').textContent = s.freeDelivered > 0 ? `${t('delivered')} ${s.freeDelivered}` : '';
+  const s = saveData.stats, best = (id, txt) => { const el = gid(id); el.textContent = txt || `${t('bestPrefix')} —`; el.classList.toggle('none', !txt); };
+  best('modeClassicBest', s.bestClassicTime !== null ? `${t('bestPrefix')} ${formatTime(s.bestClassicTime)}` : '');
+  best('modeRushBest', s.bestRushEarned > 0 ? `${t('bestPrefix')} ${formatPLN(s.bestRushEarned)}` : '');
+  best('modeCompBest', (s.compWins||0) > 0 ? `${t('compWinsLbl')} ${s.compWins}` : '');
+  best('modeFreeBest', s.freeDelivered > 0 ? `${t('delivered')} ${s.freeDelivered}` : '');
 }
 
 /* ---------- [1] Canvas & Level ---------- */
@@ -1519,7 +1474,7 @@ function renderMaps(){
 }
 function updateMapBtn(){
   const b = document.getElementById('mapBtn'); if(!b) return;
-  b.textContent = `🗺️ ${T.icon} ${mapTx(curMap)[0]}`;
+  b.textContent = `🗺️ ${mapTx(curMap)[0]}`;
 }
 
 function rebuildLevelHeights(){
@@ -1994,15 +1949,13 @@ function finishShift(){
   }
   persistSave(); updateSaveUI(); renderChallenges();
 
-  document.getElementById('endTimeLabel').textContent = compRes ? `${t('rivalLabel')}: ${rivalDelivered}/${currentMode.goalDeliveries}` : currentMode.id==='rush' ? t('rushResultLabel') : (currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete'));
-  document.getElementById('completionTime').textContent = currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
+  gid('endTimeLabel').textContent = compRes ? `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete');
+  gid('completionTime').textContent = compRes ? `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
-  document.getElementById('endSummary').textContent = t('deliveredSummary')(delivered, currentMode.goalDeliveries);
-  document.getElementById('lblWallet').textContent = pickTx().wallet; document.getElementById('endWallet').textContent = formatPLN(saveData.wallet);
-  const won = [shiftBonus && `💰 +${shiftBonus} zł`, shiftGems && `💎 +${shiftGems}`].filter(Boolean).join(' ');
-  gid('endGems').textContent = won && `${won} ${dailyTx().gems}`; gid('endGems').style.display = won ? '' : 'none';
-  document.getElementById('finalEarnings').textContent = formatPLN(earningsPLN);
-  document.getElementById('averageEarnings').textContent = formatPLN(earningsPLN / Math.max(1, delivered));
+  const won = [shiftBonus && `+${shiftBonus} zł`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
+  gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
+    ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems]]
+    .filter(Boolean).map(([icon, v, label]) => `<div class="tile"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   showScreen('endScreen');
   sfx.finish(); updateHUD();
   if(newRecord) celebrateRecord(); else clearRecord();
@@ -2047,7 +2000,6 @@ function resetGame(preview){
   camX=0;
   paused=false; inGame=true; document.body.classList.add('in-game');
   if(!preview){ running=true; hideAllScreens(); }
-  document.getElementById('lblShift').textContent = currentMode.timeLimit ? t('left') : t('shift');
   document.getElementById('pauseEndShiftBtn').style.display = currentMode.id==='free_roam' ? 'inline-flex' : 'none';
   updateHUD();
 }
@@ -2731,7 +2683,7 @@ function drawWorld(){
     if(s.pending.length){
       const by=y-176+Math.sin(tm*3+i)*3;
       ctx.fillStyle='rgba(20,22,30,.78)'; ctx.fillRect(x-30,by-16,60,22);
-      ctx.fillStyle='#FFC107'; ctx.font='bold 14px Arial'; ctx.fillText(`🍔 x${s.pending.length}`,x,by);
+      ctx.fillStyle='#FFC107'; ctx.textAlign='center'; ctx.font='bold 14px Arial'; ctx.fillText(`🍔 x${s.pending.length}`,x,by);
     }
   });
   customers.forEach((c,i)=>{
@@ -2866,7 +2818,9 @@ function setVital(id, icon, v){
 function updateHUD(){
   setTxt('earnings', formatPLN(earningsPLN));
   setTxt('delivered', currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`);
-  setTxt('shiftTime', currentMode.timeLimit ? formatTime(currentMode.timeLimit-shiftT) : formatTime(shiftT));
+  const left = currentMode.timeLimit ? currentMode.timeLimit-shiftT : null, hurry = left!==null && left<=10;
+  setTxt('shiftTime', formatTime(left ?? shiftT));
+  if(hudCache.hurry !== hurry){ hudCache.hurry = hurry; document.getElementById('score').classList.toggle('hurry', hurry); }
   const r = !!currentMode.rival;
   if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('rivalRow').style.display = r ? 'flex' : 'none'; }
   const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = vehicle().range ? wearOf(id.v).e : null;
