@@ -812,9 +812,12 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.10.0.20261224';
+const BUILD_VERSION = 'v2.11.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.11.0
+- Сенсорное управление заменено на более надёжное. Один нажим кнопки прыжка даёт один прыжок.
 
 ## Изменения v2.10.0
 - Игра быстрее загружается и после подвисаний не делает рывок вперёд.
@@ -1472,50 +1475,70 @@ function refreshBtnRects(){
   };
 }
 function distToRect(r, x, y){ return r ? Math.hypot(Math.max(r.left-x,0,x-r.right), Math.max(r.top-y,0,y-r.bottom)) : Infinity; }
-const heldButtons = new Map();
-function recomputeTouchState(){
-  const prevJ = touchState.jump; let l=false, r=false, j=false;
-  for(const [id, ptr] of activePointers){
-    const d = [['j',distToRect(btnRects?.jump, ptr.x, ptr.y),110], ['l',distToRect(btnRects?.left, ptr.x, ptr.y),85], ['r',distToRect(btnRects?.right, ptr.x, ptr.y),85]];
-    const near = d.filter(q => q[1] <= q[2]).sort((x,y) => x[1]-y[1])[0];
-    let btn = heldButtons.get(id);
-    if(btn && d.find(q => q[0]===btn)[1] > 150) { heldButtons.delete(id); btn = undefined; }
-    if(near && (!btn || near[1]===0)) btn = near[0];
-    if(!btn) continue;
-    heldButtons.set(id, btn);
-    if(btn==='j') j = true; else if(btn==='l') l = true; else r = true;
+// Touch control taken from the second project: one entry per finger (pointerId),
+// the nearest button wins, the current one gets a small bonus so the thumb does not flicker
+const TOUCH_PAD = { jump:100, left:70, right:70 }, HIT_HYSTERESIS = 18;
+let rectsAt = 0;
+function hitTestButton(x, y, held){
+  if(!btnRects || performance.now()-rectsAt > 250){ rectsAt = performance.now(); refreshBtnRects(); }
+  let best = null, bestD = Infinity;
+  for(const name of ['left','right','jump']){
+    let d = distToRect(btnRects[name], x, y);
+    if(d > TOUCH_PAD[name]) continue;
+    if(name === held) d = Math.max(0, d-HIT_HYSTERESIS);
+    if(d < bestD){ best = name; bestD = d; }
   }
-  for(const id of heldButtons.keys()) if(!activePointers.has(id)) heldButtons.delete(id);
-  if(j && !prevJ && P) P.jumpBuf = JUMP_BUFFER;
-  if(!j && prevJ && P && P.vy < 0) P.vy *= 0.45;
-  touchState.left=l; touchState.right=r; touchState.jump=j;
-  btnLeftEl?.classList.toggle('active', l); btnRightEl?.classList.toggle('active', r); btnJumpEl?.classList.toggle('active', j);
+  return best;
 }
-// Multitouch: a finger is added on touchstart and removed by its own id on touchend/touchcancel.
-// e.touches is only used to drop ids the browser no longer reports (some Android builds miss events).
-function syncTouches(e){
-  const lifted = e.type==='touchend' || e.type==='touchcancel';
-  if(e.type==='touchstart') refreshBtnRects();
-  for(const tc of e.changedTouches){
-    const id = tc.identifier;
-    if(lifted){ activePointers.delete(id); heldButtons.delete(id); continue; }
-    if(tc.target?.closest?.('button,select,input,.screen')) continue;
-    if(e.type==='touchstart') heldButtons.delete(id);          // ids get reused
-    activePointers.set(id, {x:tc.clientX, y:tc.clientY});
+function recomputeTouchState(){
+  const prevJ = touchState.jump, down = { left:false, right:false, jump:false };
+  for(const ptr of activePointers.values()){
+    ptr.btn = hitTestButton(ptr.x, ptr.y, ptr.btn);
+    if(ptr.btn) down[ptr.btn] = true;
   }
-  const alive = new Set(Array.from(e.touches, tc => tc.identifier));
-  for(const id of activePointers.keys()) if(!alive.has(id)){ activePointers.delete(id); heldButtons.delete(id); }
+  if(down.jump && !prevJ && P) P.jumpBuf = JUMP_BUFFER;
+  if(!down.jump && prevJ && P && P.vy < 0) P.vy *= 0.45;
+  Object.assign(touchState, down);
+  btnLeftEl?.classList.toggle('active', down.left); btnRightEl?.classList.toggle('active', down.right); btnJumpEl?.classList.toggle('active', down.jump);
+}
+function onPointerDown(e){
+  if(e.pointerType === 'mouse' || e.target.closest?.('button,select,input,.screen')) return;
+  e.preventDefault();
+  activePointers.set(e.pointerId, { x:e.clientX, y:e.clientY, btn:null });
   recomputeTouchState();
 }
-addEventListener('touchstart', e => { if(inGame && e.cancelable && !e.target.closest?.('button,select,input,.screen')) e.preventDefault(); syncTouches(e); }, { passive:false });
-addEventListener('touchmove',  e => { if(inGame && e.cancelable && !e.target.closest?.('.screen')) e.preventDefault(); syncTouches(e); }, { passive:false });
-addEventListener('touchend',    syncTouches, { passive:true });
-addEventListener('touchcancel', syncTouches, { passive:true });
+function onPointerMove(e){
+  const ptr = activePointers.get(e.pointerId); if(!ptr) return;
+  ptr.x = e.clientX; ptr.y = e.clientY; recomputeTouchState();
+}
+function onPointerUp(e){ if(activePointers.delete(e.pointerId)) recomputeTouchState(); }
+addEventListener('pointerdown', onPointerDown, { passive:false });
+addEventListener('pointermove', onPointerMove, { passive:true });
+addEventListener('pointerup', onPointerUp, { passive:true });
+addEventListener('pointercancel', onPointerUp, { passive:true });
+// Safety net: if a lift was lost, drop every finger that the screen no longer reports.
+// Each real touch can confirm only one stored finger.
+function reconcile(e){
+  const free = Array.from(e.touches);
+  let changed = false;
+  for(const [id, p] of activePointers){
+    let best = -1, bestD = 80;
+    free.forEach((t,i) => { const d = Math.hypot(t.clientX-p.x, t.clientY-p.y); if(d < bestD){ best = i; bestD = d; } });
+    if(best < 0){ activePointers.delete(id); changed = true; } else free.splice(best,1);
+  }
+  if(changed) recomputeTouchState();
+}
+// no scrolling or zooming under the thumbs, otherwise the browser cancels the pointer
+for(const type of ['touchstart','touchmove']) addEventListener(type, e => {
+  if(inGame && e.cancelable && !e.target.closest?.(type==='touchstart' ? 'button,select,input,.screen' : '.screen')) e.preventDefault();
+  reconcile(e);
+}, { passive:false });
+for(const type of ['touchend','touchcancel']) addEventListener(type, reconcile, { passive:true });
 addEventListener('contextmenu', e => { if(inGame) e.preventDefault(); });
 const laterRects = () => setTimeout(refreshBtnRects, 250);
 for(const type of ['resize','orientationchange']) addEventListener(type, laterRects, { passive:true });
 document.addEventListener('fullscreenchange', laterRects);
-function clearTouchButtons(){ activePointers.clear(); heldButtons.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
+function clearTouchButtons(){ activePointers.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
 
 const left  = () => keys['a'] || keys['arrowleft'] || touchState.left || gpState.left;
 const right = () => keys['d'] || keys['arrowright'] || touchState.right || gpState.right;
@@ -1665,7 +1688,7 @@ function update(dt){
     pad.wasInside = ins;
   }
   const jp = keys['w']||keys['arrowup']||keys[' ']||touchState.jump||gpState.jump;
-  if((jp || P.jumpBuf>0) && (P.onGround || P.coyote>0)){
+  if(P.jumpBuf>0 && (P.onGround || P.coyote>0)){          // one press, one jump
     P.vy=-JUMP_V; P.jumpBuf=0; P.coyote=0; P.onGround=false; P.standOn=null; sfx.jump();
     for(let i=0;i<5;i++) spawnParticle(P.x, P.y, '#c9b18a', 80);
   }
