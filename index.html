@@ -100,7 +100,7 @@
   .touch-right { right:max(18px, env(safe-area-inset-right)); }
   .tbtn {
     -webkit-touch-callout:none;
-    width:78px; height:78px; border-radius:20px;
+    width:90px; height:90px; border-radius:22px;
     background:var(--panel); border:2px solid var(--border);
     color:#fff; font-size:30px; font-weight:800;
     display:flex; align-items:center; justify-content:center; touch-action:none; pointer-events:auto;
@@ -108,7 +108,7 @@
   }
   .tbtn.active { background:var(--accent); border-color:var(--accent); color:#181a20; transform:scale(0.94); }
   .tbtn.jump-btn {
-    width:104px; height:78px; font-size:16px; letter-spacing:.5px;
+    width:120px; height:90px; font-size:18px; letter-spacing:.5px;
     border-color:rgba(255,193,7,.75); color:var(--accent);
   }
   .tbtn.jump-btn.active { background:var(--accent); color:#181a20; }
@@ -120,8 +120,6 @@
     #btns { top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); }
   }
   @media (max-height: 440px) and (pointer: coarse) {
-    .tbtn { width:66px; height:66px; font-size:24px; border-radius:16px; }
-    .tbtn.jump-btn { width:88px; height:66px; font-size:14px; }
     .touch-group { bottom:max(10px, env(safe-area-inset-bottom)); gap:16px; }
   }
 
@@ -293,8 +291,8 @@
     .ch-item{padding:5px 10px;gap:3px}
     .ch-head{font-size:clamp(11px,3vh,14px)} .ch-desc{font-size:clamp(9px,2.5vh,12px)} .ch-bar{height:5px}
     #stats{font-size:clamp(10px,3vh,12px);min-height:0;padding:6px 10px} #stats b{font-size:clamp(13px,3.8vh,18px)}
-    .tbtn{width:clamp(50px,17vh,78px);height:clamp(50px,17vh,78px);font-size:clamp(20px,6vh,30px);border-radius:16px}
-    .tbtn.jump-btn{width:clamp(70px,23vh,104px);font-size:clamp(11px,3.4vh,16px)}
+    .tbtn{width:clamp(58px,20.5vh,90px);height:clamp(58px,20.5vh,90px);font-size:clamp(23px,7vh,34px);border-radius:19px}
+    .tbtn.jump-btn{width:clamp(82px,28vh,120px);font-size:clamp(12px,4vh,18px)}
   }
   .map-btn{position:absolute;top:clamp(8px,2.4vh,18px);right:clamp(8px,2vw,18px);display:flex;align-items:center;gap:6px;padding:clamp(6px,1.6vh,10px) clamp(10px,2vw,16px);border-radius:999px;font-size:clamp(11px,3vh,15px);font-weight:800;background:rgba(20,22,30,.72);border:2px solid rgba(255,193,7,.55)}
   .map-btn:active{transform:scale(.94)}
@@ -399,6 +397,15 @@
   #score.hurry #shiftTime{color:#ff8a80}
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
   .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25)}
+  /* Второй режим управления: ползунок слева, прыжок по всей правой половине */
+  #slider{display:none;position:relative;width:clamp(200px,31vw,290px);height:clamp(58px,18vh,80px);align-items:center;justify-content:space-between;padding:0 16px;border-radius:999px;
+    background:rgba(13,18,27,.7);border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto;touch-action:none;color:rgba(255,255,255,.55);font-size:24px;font-weight:800}
+  #slider i{font-style:normal}
+  #knob{position:absolute;top:4px;bottom:4px;left:50%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(135deg,#ffd54a,#ffad18);box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .16s ease-out}
+  #slider.held #knob{transition:none}
+  body.ctl-slider #slider{display:flex}
+  body.ctl-slider #btnLeft,body.ctl-slider #btnRight{display:none}
+  body.ctl-slider .jump-btn:not(.active){opacity:.45}
   .tbtn.jump-btn{background:rgba(42,34,15,.78);border-color:rgba(255,198,41,.65);color:#ffd044}
   #pauseScreen{background:rgba(7,10,16,.8)}
   .pause-actions{gap:clamp(12px,2vw,22px)}
@@ -489,13 +496,16 @@
   /* Плитки: один вид для профиля, настроек, челленджей и экрана итогов */
   .tile,.tile-grid .setting-row,.tile-grid .ch-item,.owned{border:1px solid rgba(255,255,255,.18);border-radius:14px;background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .menu-bg>.tile-grid{width:min(900px,94%);padding:4px;border:0;background:none;box-shadow:none}
-  .settings-box.tile-grid,.tile-grid .challenge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,2vh,12px);align-content:start}
+  .settings-box.tile-grid,.tile-grid .challenge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,1.5vh,12px);align-content:start}
   #challengesScreen .tile-grid{display:flex}
   #readmeBody{grid-template-columns:minmax(0,1fr);width:min(720px,94%)}
   #readmeBody ul{padding-left:18px;font-size:clamp(12px,1.6vw,15px);line-height:1.45}
-  .tile-grid .setting-row{min-height:clamp(46px,14vh,62px);padding:4px 14px;justify-content:flex-start}
+  .tile-grid .setting-row{min-height:clamp(42px,11.8vh,62px);padding:2px 14px;justify-content:flex-start}
   .tile-grid .setting-row i{font-style:normal;font-size:20px}
   .tile-grid .setting-row span{flex:1;text-align:left}
+  .tile-grid .wide{grid-column:1/-1}
+  .tile-grid .wide small{display:block;margin-top:2px;font-size:.82em;font-weight:600;opacity:.75;line-height:1.25}
+  .tile-grid .wide .toggle-btn{min-width:120px}
   .tile-grid .toggle-btn{min-height:38px;min-width:86px}
   .tile-grid .setting-row select{min-height:38px}
   .tile-grid .ch-item{padding:clamp(6px,1.8vh,11px) 12px;justify-content:space-between}
@@ -709,6 +719,7 @@
     <div class="touch-group touch-left">
       <div class="tbtn" id="btnLeft">←</div>
       <div class="tbtn" id="btnRight">→</div>
+      <div id="slider"><i>←</i><i>→</i><b id="knob"></b></div>
     </div>
     <div class="touch-group touch-right">
       <div class="tbtn jump-btn" id="btnJump">JUMP</div>
@@ -862,6 +873,10 @@
       <i>📈</i><span id="lblFps">Show FPS</span>
       <button class="toggle-btn" id="toggleFpsBtn">OFF</button>
     </div>
+    <div class="setting-row wide">
+      <i>🎮</i><span><b id="lblControl"></b><small id="controlHint"></small></span>
+      <button class="toggle-btn on" id="toggleControlBtn"></button>
+    </div>
   </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
   <button class="ghost" id="aboutBtn"><span id="aboutLbl">About</span><small id="buildVersionBtn"></small></button>
@@ -923,9 +938,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.21.2.20261224';
+const BUILD_VERSION = 'v2.22.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.22.0
+- Второй режим управления в настройках: слева ползунок, чем дальше его сдвинуть, тем сильнее разгон. Отпустил, и скутер тормозит. Прыжок: нажатие на правую половину экрана.
+- Кнопки управления в игре крупнее.
+- Карты «Город» и «Зима» теперь называются Оструда и Познань.
 
 ## Изменения v2.21.2
 - В игре заказы и время стоят сверху по центру: 0/10 | 1:23. Последние 10 секунд время краснеет. Слева остались деньги, соперник, состояние и здоровье.
@@ -941,16 +961,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.21.0
 - Энергетик Monstr: подержи кнопку «Поесть», и она сменится на Monstr. За 3 алмаза здоровье становится полным и сверху добавляется такой же запас сил.
 - Новые цены за злотые: Furia 6000, MK 12000, ZX-R 25000.
-- Названия разделов «Гараж» и «Курьер» стоят над блоком с характеристиками.
-
-## Изменения v2.20.0
-- Транспорт за злотые: Furia 600, MK 1200, ZX-R 2500. Kor4 и Samic стоят 120 и 240 алмазов.
-- Курьеры за алмазы: WITT 30, EVG 80, VLADIMIR X 160. DAN и Kissbi даются со старта.
-- Курьер и транспорт изнашиваются в 2,5 раза медленнее, ремонт дороже.
-- «Обновить» челленджи всегда стоит 15 алмазов.
-- Новый профиль: пропуск курьера, показатели и коллекция. Настройки и челленджи собраны из таких же плиток.
-- Меню плавнее на Android: без размытия, движется только содержимое, фон стоит на месте.
-- «Гараж» и «Челленджи» поменялись местами.`;
+- Названия разделов «Гараж» и «Курьер» стоят над блоком с характеристиками.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1038,7 +1049,7 @@ function detectDeviceLanguage(){
 
 const defaultSave = () => ({
   profile: { name: 'Courier' },
-  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, showFps: false, map: 'city' },
+  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, showFps: false, map: 'city', control: 'buttons' },
   stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, compWins: 0, shifts: 0 },
   wallet: 0,          // злотые на ремонт и еду
   gems: 0,            // алмазы: покупки и обновление челленджей
@@ -1241,6 +1252,12 @@ function tryImmersiveFullscreen(){
   } catch(e){}
 }
 
+const CONTROL_TX = {
+  ru:['Управление',['Кнопки','Ползунок'],['Стрелки слева, кнопка прыжка справа','Слева газ и тормоз, прыжок на правой половине экрана']],
+  uk:['Керування',['Кнопки','Повзунок'],['Стрілки ліворуч, кнопка стрибка праворуч','Ліворуч газ і гальмо, стрибок на правій половині екрана']],
+  pl:['Sterowanie',['Przyciski','Suwak'],['Strzałki po lewej, przycisk skoku po prawej','Po lewej gaz i hamulec, skok na prawej połowie ekranu']],
+  en:['Controls',['Buttons','Slider'],['Arrows on the left, jump button on the right','Throttle and brake on the left, jump on the right half']]
+};
 function applyTranslations(){
   document.documentElement.lang = saveData.settings.lang;
   document.getElementById('rotateMsg').textContent = t('rotateMsg');
@@ -1300,6 +1317,9 @@ function applyTranslations(){
   setToggle('toggleVibBtn', saveData.settings.vibration);
   setToggle('toggleFpsBtn', saveData.settings.showFps);
   document.getElementById('lblFps').textContent = {ru:'Показывать FPS в игре',uk:'Показувати FPS у грі',pl:'Pokazuj FPS w grze',en:'Show FPS in game'}[saveData.settings.lang] || 'Show FPS in game';
+  const [ctlName, ctlKinds, ctlHints] = CONTROL_TX[sel] || CONTROL_TX.en, ctl = sliderOn() ? 1 : 0;
+  gid('lblControl').textContent = ctlName; gid('controlHint').textContent = ctlHints[ctl]; gid('toggleControlBtn').textContent = ctlKinds[ctl];
+  document.body.classList.toggle('ctl-slider', sliderOn());
   setToggle('toggleHzBtn', saveData.settings.highHz, saveData.settings.highHz ? '120 Hz' : '60 Hz');
   updateSaveUI();
   renderChallenges();
@@ -1392,16 +1412,16 @@ const THEMES = {
 let T = THEMES.city;
 const mapTx = id => (MAP_TX[saveData.settings.lang] || MAP_TX.en)[id];        // [название, погода, фишка]
 const MAP_TX = {
-  ru:{ city:['Город','Солнце и ливни','Спокойные улицы, удобно начинать'], winter:['Зима','Снег и метели','Скользкий лёд и сугробы'], xmas:['Рождество','Лёгкий снег','Гирлянды, Санта и сугробы'],
+  ru:{ city:['Оструда','Солнце и ливни','Спокойные улицы, удобно начинать'], winter:['Познань','Снег и метели','Скользкий лёд и сугробы'], xmas:['Рождество','Лёгкий снег','Гирлянды, Санта и сугробы'],
     warszawa:['Варшава','Ночь, дожди','Прокатись на крыше трамвая'], krakow:['Краков','Густой туман','Вавельский дракон дышит огнём'], gdansk:['Гданьск','Шторм с моря','Порывы ветра сносят в прыжке'],
     zakopane:['Закопане','Снег в горах','Прыгай с трамплина на высокие крыши'], wroclaw:['Вроцлав','Золотая осень','Собирай гномов: +3 zł за каждого'], katowice:['Катовице','Гроза','Конвейеры несут вперёд или назад'] },
-  uk:{ city:['Місто','Сонце і зливи','Спокійні вулиці, зручно починати'], winter:['Зима','Сніг і хуртовини','Слизький лід і замети'], xmas:['Різдво','Легкий сніг','Гірлянди, Санта і замети'],
+  uk:{ city:['Оструда','Сонце і зливи','Спокійні вулиці, зручно починати'], winter:['Познань','Сніг і хуртовини','Слизький лід і замети'], xmas:['Різдво','Легкий сніг','Гірлянди, Санта і замети'],
     warszawa:['Варшава','Ніч, дощі','Прокотися на даху трамвая'], krakow:['Краків','Густий туман','Вавельський дракон дихає вогнем'], gdansk:['Гданськ','Шторм з моря','Пориви вітру зносять у стрибку'],
     zakopane:['Закопане','Сніг у горах','Стрибай з трампліна на високі дахи'], wroclaw:['Вроцлав','Золота осінь','Збирай гномів: +3 zł за кожного'], katowice:['Катовіце','Гроза','Конвеєри несуть уперед або назад'] },
-  pl:{ city:['Miasto','Słońce i ulewy','Spokojne ulice, dobre na start'], winter:['Zima','Śnieg i zamiecie','Śliski lód i zaspy'], xmas:['Święta','Lekki śnieg','Girlandy, Mikołaj i zaspy'],
+  pl:{ city:['Ostróda','Słońce i ulewy','Spokojne ulice, dobre na start'], winter:['Poznań','Śnieg i zamiecie','Śliski lód i zaspy'], xmas:['Święta','Lekki śnieg','Girlandy, Mikołaj i zaspy'],
     warszawa:['Warszawa','Noc, deszcze','Przejedź się na dachu tramwaju'], krakow:['Kraków','Gęsta mgła','Smok Wawelski zieje ogniem'], gdansk:['Gdańsk','Sztorm od morza','Porywy wiatru znoszą w skoku'],
     zakopane:['Zakopane','Śnieg w górach','Skacz ze skoczni na wysokie dachy'], wroclaw:['Wrocław','Złota jesień','Zbieraj krasnale: +3 zł za każdego'], katowice:['Katowice','Burza','Taśmociągi niosą w przód lub w tył'] },
-  en:{ city:['City','Sun and showers','Calm streets, good for a start'], winter:['Winter','Snow and blizzards','Slippery ice and snowdrifts'], xmas:['Christmas','Light snow','Garlands, Santa and snowdrifts'],
+  en:{ city:['Ostroda','Sun and showers','Calm streets, good for a start'], winter:['Poznan','Snow and blizzards','Slippery ice and snowdrifts'], xmas:['Christmas','Light snow','Garlands, Santa and snowdrifts'],
     warszawa:['Warsaw','Night, rain','Ride on the roof of a tram'], krakow:['Krakow','Thick fog','The Wawel dragon breathes fire'], gdansk:['Gdansk','Sea storm','Gusts of wind push you in the air'],
     zakopane:['Zakopane','Mountain snow','Jump off ramps to reach high roofs'], wroclaw:['Wroclaw','Golden autumn','Collect gnomes: +3 zł each'], katowice:['Katowice','Thunderstorm','Conveyor belts carry you along or back'] }
 };
@@ -1756,7 +1776,7 @@ function muteScooterSound(){ if(scooterSound && AC) scooterSound.master.gain.set
 
 /* ---------- [3] Input (Keyboard + Larger Touch + Gamepad) ---------- */
 const keys = {};
-const touchState = { left:false, right:false, jump:false };
+const touchState = { left:false, right:false, jump:false, axis:0 };          // axis: отклонение ползунка от -1 до 1
 const gpState = { left:false, right:false, jump:false, prevJump:false, prevPause:false, prevRestart:false };
 
 function pollGamepad(){
@@ -1819,15 +1839,33 @@ function hitTestButton(x, y, held){
   }
   return best;
 }
+const sliderEl = document.getElementById('slider'), knobEl = document.getElementById('knob'), sliderOn = () => saveData.settings.control==='slider', DEAD_ZONE = .12;
+let sliderRect = null;
+// Сторона экрана выбирается в момент касания, дальше палец может уезжать куда угодно
+function sliderTouch(ptr, down){
+  if(!ptr.btn) ptr.btn = ptr.x > innerWidth/2 ? 'jump' : 'slide';
+  if(ptr.btn==='jump'){ down.jump = true; return; }
+  if(!sliderRect || performance.now()-rectsAt > 250){ rectsAt = performance.now(); sliderRect = sliderEl.getBoundingClientRect(); }
+  down.axis = Math.max(-1, Math.min(1, (ptr.x-sliderRect.left-sliderRect.width/2)/((sliderRect.width-sliderRect.height)/2)));
+  down.held = true; down.left = down.axis < -DEAD_ZONE; down.right = down.axis > DEAD_ZONE;
+}
+function moveKnob(axis, held){ if(sliderRect) knobEl.style.transform = `translateX(${axis*(sliderRect.width-sliderRect.height)/2}px)`; sliderEl.classList.toggle('held', held); }
+// Сила разгона: у кнопок всегда полная, у ползунка зависит от отклонения
+function throttle(){
+  if(!sliderOn() || !touchState.axis) return 1;
+  return .2+.8*Math.max(0, Math.abs(touchState.axis)-DEAD_ZONE)/(1-DEAD_ZONE);
+}
 function recomputeTouchState(){
-  const prevJ = touchState.jump, down = { left:false, right:false, jump:false };
+  const prevJ = touchState.jump, down = { left:false, right:false, jump:false, axis:0 };
   for(const ptr of activePointers.values()){
+    if(sliderOn()){ sliderTouch(ptr, down); continue; }
     ptr.btn = hitTestButton(ptr.x, ptr.y, ptr.btn);
     if(ptr.btn) down[ptr.btn] = true;
   }
   if(down.jump && !prevJ && P) P.jumpBuf = JUMP_BUFFER;
   if(!down.jump && prevJ && P && P.vy < 0) P.vy *= 0.45;
-  Object.assign(touchState, down);
+  if(sliderOn()) moveKnob(down.axis, !!down.held);
+  touchState.left = down.left; touchState.right = down.right; touchState.jump = down.jump; touchState.axis = down.axis;
   btnLeftEl?.classList.toggle('active', down.left); btnRightEl?.classList.toggle('active', down.right);
   if(down.jump && !prevJ) flashJump();
 }
@@ -1884,7 +1922,7 @@ addEventListener('contextmenu', e => { if(inGame) e.preventDefault(); });
 const laterRects = () => setTimeout(refreshBtnRects, 250);
 for(const type of ['resize','orientationchange']) addEventListener(type, laterRects, { passive:true });
 document.addEventListener('fullscreenchange', laterRects);
-function clearTouchButtons(){ activePointers.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
+function clearTouchButtons(){ activePointers.clear(); touchState.left=touchState.right=touchState.jump=false; touchState.axis=0; moveKnob(0, false); btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
 
 const left  = () => keys['a'] || keys['arrowleft'] || touchState.left || gpState.left;
 const right = () => keys['d'] || keys['arrowright'] || touchState.right || gpState.right;
@@ -2049,9 +2087,9 @@ function update(dt){
   const icy = T.ice && onStreet && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
   const dir = (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
-  if(dir !== 0){ P.facing = dir; P.vx += dir*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(icy?.25:1)*dt; }
+  const maxSpd = MAX_SPD*courier().speed*(rainActive?RAIN_SPEED_FACTOR:1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
+  if(dir !== 0 && !over){ P.facing = dir; P.vx += dir*pw*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
-  const maxSpd = MAX_SPD*courier().speed*(rainActive?RAIN_SPEED_FACTOR:1);
   const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
   if(onStreet && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
@@ -3086,6 +3124,7 @@ document.getElementById('toggleSoundBtn').onclick = () => { saveData.settings.so
 document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settings.music) startMusic(); else stopMusic(); persistSave(); applyTranslations(); };
 document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
 document.getElementById('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
+gid('toggleControlBtn').onclick = () => { saveData.settings.control = sliderOn() ? 'buttons' : 'slider'; clearTouchButtons(); persistSave(); applyTranslations(); };
 document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
 document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
