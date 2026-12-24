@@ -50,8 +50,10 @@ jobs:
           rm -rf www
           mkdir -p www
           cp index.html www/
-          cp manifest.json app_icon_512.png icon-192.png icon-512.png www/
           cp *.png *.jpeg *.webp *.mp3 www/
+          # manifest and home-screen icons are only used by the website
+          rm -f www/icon-512.png www/icon-192.png www/app_icon_512.png
+          sed -i '/rel="manifest"/d;/rel="icon"/d;/rel="apple-touch-icon"/d' www/index.html
 
       - name: Initialize Capacitor if android/ is missing
         run: |
@@ -59,6 +61,8 @@ jobs:
             npm init -y
             npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
             npx cap init "Globo Rush" "com.ddr14k.globorush" --web-dir=www
+            # dark start instead of a white flash, no bridge logging
+            node -e "const f='capacitor.config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.loggingBehavior='none';c.android={backgroundColor:'#0d0f15'};fs.writeFileSync(f,JSON.stringify(c,null,2))"
             npx cap add android
           else
             npm ci || npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
@@ -206,15 +210,33 @@ jobs:
               f.write_text(code[:i] + hook + "}\n", encoding="utf-8")
           EOF
 
-      - name: Build Debug APK
+      # A release build runs without the debugger attached, so it starts and scrolls faster than a debug one.
+      # It is signed with the runner's debug key, like the builds before it.
+      - name: Sign the release build with the debug key
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          f = pathlib.Path("android/app/build.gradle")
+          code = f.read_text(encoding="utf-8")
+          code = code.replace("minifyEnabled false", "minifyEnabled false\n            signingConfig signingConfigs.debug", 1)
+          if "signingConfigs.debug" not in code:
+              raise SystemExit("release build type not found in build.gradle")
+          code += "\nandroid { lint { checkReleaseBuilds false } }\n"
+          f.write_text(code, encoding="utf-8")
+          EOF
+
+      - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../GloboRush.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --verbose ../GloboRush.apk
+          ls -l ../GloboRush.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: globo-rush-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: globo-rush-apk
+          path: GloboRush.apk
           if-no-files-found: error

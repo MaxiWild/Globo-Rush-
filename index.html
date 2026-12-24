@@ -49,11 +49,9 @@
     font-size:14px;
     background:var(--panel);
     color:var(--text);
-    backdrop-filter:blur(6px);
-    transition:transform .08s, border-color .15s, background .15s;
     display:inline-flex; align-items:center; justify-content:center; gap:6px;
   }
-  button:hover { transform:scale(1.04); border-color:var(--accent); }
+  @media (hover:hover){ button:hover { transform:scale(1.04); border-color:var(--accent); } }      /* на телефоне наведение «залипает» после нажатия */
   button:active { transform:scale(0.95); }
   button.primary {
     background:var(--accent); color:#181a20; border-color:var(--accent);
@@ -73,7 +71,7 @@
   #hud { position:absolute; inset:0; pointer-events:none; color:#fff; z-index:4; }
   .panel {
     position:absolute; background:var(--panel); border:2px solid var(--border);
-    border-radius:14px; padding:8px 14px; backdrop-filter:blur(5px);
+    border-radius:14px; padding:8px 14px;
   }
   #stats {
     top:max(10px, env(safe-area-inset-top)); left:max(10px, env(safe-area-inset-left));
@@ -105,8 +103,7 @@
     width:78px; height:78px; border-radius:20px;
     background:var(--panel); border:2px solid var(--border);
     color:#fff; font-size:30px; font-weight:800;
-    display:flex; align-items:center; justify-content:center;
-    backdrop-filter:blur(6px); touch-action:none; pointer-events:auto;
+    display:flex; align-items:center; justify-content:center; touch-action:none; pointer-events:auto;
     box-shadow:0 4px 14px rgba(0,0,0,.35);
   }
   .tbtn.active { background:var(--accent); border-color:var(--accent); color:#181a20; transform:scale(0.94); }
@@ -152,23 +149,19 @@
     display:flex; z-index:60; background:radial-gradient(circle at center, #1d2230 0%, #0d0f15 100%);
     gap:18px;
   }
-  #splashLogo { width:clamp(160px, 34vw, 260px); filter:drop-shadow(0 6px 20px rgba(0,0,0,.55)); }
+  #splashLogo { width:clamp(160px, 34vw, 260px); }
   .loader-wrap {
     width:min(320px, 78vw); height:12px; background:rgba(255,255,255,.12);
     border:1px solid var(--border); border-radius:99px; overflow:hidden;
   }
-  #loaderBar { width:0%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transition:width .1s linear; }
+  #loaderBar { width:100%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transform:scaleX(0); transform-origin:0 50%; }
   #splashText { font-size:13px; letter-spacing:1.5px; opacity:.85; text-transform:uppercase; }
 
   /* ---------- Start Screen ---------- */
   #startScreen {
-    background:#0c0e14 url('background.jpeg') center / cover no-repeat;
     display:none;
     grid-template-rows:1fr 1fr;
     padding:0;
-  }
-  #startScreen .dim-overlay {
-    position:absolute; inset:0; z-index:0; background:rgba(12,14,20,.78); pointer-events:none;
   }
   .menu-corner-btn {
     position:absolute; top:max(14px, env(safe-area-inset-top)); z-index:5;
@@ -180,7 +173,7 @@
     position:relative; z-index:2;
     display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
   }
-  #startLogo { width:clamp(170px, 36vw, 290px); max-width:80%; filter:drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
+  #startLogo { width:clamp(170px, 36vw, 290px); max-width:80%; }
   #startBtn { font-size:clamp(16px, 2.4vw, 20px); padding:13px 32px; border-radius:16px; text-transform:uppercase; }
 
   /* ---------- Mode Cards ---------- */
@@ -215,11 +208,6 @@
   .ch-bar { height:7px; background:rgba(255,255,255,.14); border-radius:99px; overflow:hidden; }
   .ch-bar > div { height:100%; background:var(--accent); }
   .ch-item.done .ch-bar > div { background:var(--ok); }
-  #readmePre {
-    white-space:pre-wrap; font-family:ui-monospace, Consolas, monospace;
-    font-size:12px; line-height:1.5; max-height:55vh; overflow-y:auto;
-    color:#e6edf3; background:rgba(0,0,0,.35); padding:12px; border-radius:10px;
-  }
 
   #countdownScreen { z-index:30; background:rgba(8,10,16,.45); pointer-events:none; }
   #countdownNumber { font-size:clamp(88px,22vw,160px); line-height:1; font-weight:900; color:var(--accent); text-shadow:0 7px 0 #9b6b00; }
@@ -233,41 +221,38 @@
   @media (orientation: portrait) and (max-width: 768px) { #rotateWarning { display:flex; } }
   kbd { background:#333; border:1px solid #555; border-radius:4px; padding:1px 6px; font-size:12px; }
 
-  /* Screen transitions */
-  .screen{opacity:0;overscroll-behavior:none;transition:opacity .3s ease}
+  /* Переходы: только прозрачность и сдвиг, их видеокарта считает без перерисовки */
+  .screen{opacity:0;overscroll-behavior:none;transition:opacity .24s ease}
   .screen.active{opacity:1}
   .screen.leaving{opacity:1;pointer-events:none;z-index:19}
-  .screen.in-fwd{animation:inR .45s cubic-bezier(.22,1,.36,1) backwards}
-  .screen.in-back{animation:inL .45s cubic-bezier(.22,1,.36,1) backwards}
-  .screen.in-pop{animation:popIn .4s cubic-bezier(.22,1,.36,1) backwards}
-  .screen.out-fwd{animation:outL .3s ease-in forwards}
-  .screen.out-back{animation:outR .3s ease-in forwards}
-  .screen.out-fade{animation:fadeOut .3s ease forwards}
-  .screen.leaving.out-iris{z-index:60;animation:iris .85s cubic-bezier(.65,0,.35,1) forwards}
-  .out-iris #splashLogo{animation:logoOut .85s ease-in forwards}
-  .out-iris .loader-wrap,.out-iris #splashText{opacity:0;transition:opacity .2s}
-  .screen.enter > *:not(.dim-overlay){animation:rise .55s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--d0,120ms) + var(--i,0)*70ms)}
-  @keyframes inR{from{opacity:0;transform:translateX(9vw) scale(.97)}to{opacity:1;transform:none}}
-  @keyframes inL{from{opacity:0;transform:translateX(-9vw) scale(.97)}to{opacity:1;transform:none}}
-  @keyframes outL{to{opacity:0;transform:translateX(-9vw) scale(.97)}}
-  @keyframes outR{to{opacity:0;transform:translateX(9vw) scale(.97)}}
-  @keyframes popIn{from{opacity:0}to{opacity:1}}
+  .screen.in-fwd{animation:inR .32s cubic-bezier(.22,1,.36,1) backwards}
+  .screen.in-back{animation:inL .32s cubic-bezier(.22,1,.36,1) backwards}
+  .screen.out-fwd,.screen.out-back,.screen.out-fade{animation:fadeOut .18s ease forwards}
+  .pick-screen.in-fwd,.pick-screen.in-back{animation:none}                       /* у гаража свой фон на весь экран: он только проявляется */
+  .screen.leaving.out-iris{z-index:60;animation:fadeOut .5s ease-in forwards}
+  .out-iris #splashLogo{animation:logoOut .5s ease-in forwards}
+  .screen.enter > *{animation:rise .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(.3s + var(--i,0)*70ms)}
+  @keyframes inR{from{opacity:0;transform:translate3d(48px,0,0)}}
+  @keyframes inL{from{opacity:0;transform:translate3d(-48px,0,0)}}
   @keyframes fadeOut{to{opacity:0}}
-  @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
-  @keyframes iris{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
-  @keyframes logoOut{to{transform:scale(1.3);opacity:.6}}
+  @keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}}
+  @keyframes logoOut{to{transform:scale(1.3)}}
   @keyframes logoDrop{0%{opacity:0;transform:translateY(-60px) scale(.7)}100%{opacity:1;transform:none}}
   @keyframes floaty{50%{transform:translateY(-6px)}}
-  @keyframes pulseBtn{50%{box-shadow:0 4px 30px rgba(255,193,7,.6)}}
+  @keyframes glow{50%{opacity:1}}
   #splashLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) backwards}
-  #startLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) .35s backwards, floaty 4s ease-in-out 1.3s infinite}
-  #startBtn{animation:pulseBtn 2.4s ease-in-out 1.6s infinite}
+  #startLogo{animation:floaty 4s ease-in-out infinite}
+  #startScreen.enter #startLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) .35s backwards, floaty 4s ease-in-out 1.3s infinite}
+  #startBtn{position:relative}
+  #startBtn::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 4px 30px rgba(255,193,7,.75);opacity:0;pointer-events:none;animation:glow 2.4s ease-in-out infinite}
 
   /* Shared menu background (same photo as main menu, no game behind) */
-  .menu-bg{background:linear-gradient(rgba(12,14,20,.5),rgba(12,14,20,.82)),#0c0e14 url('background.jpeg') center / cover no-repeat}
-  .menu-bg .settings-box,.menu-bg .result-card{background:rgba(20,22,30,.72);backdrop-filter:blur(8px)}
+  .menu-bg .settings-box,.menu-bg .result-card{background:rgba(20,22,30,.88)}
 
-  #menuBackdrop{position:fixed;inset:0;z-index:18;background:linear-gradient(rgba(12,14,20,.5),rgba(12,14,20,.82)),#0c0e14 url('background.jpeg') center / cover no-repeat}
+  /* Одна неподвижная фотография под всеми меню: при переходах двигается только содержимое */
+  #menuBackdrop{position:fixed;inset:0;z-index:18;background:linear-gradient(180deg,rgba(8,11,17,.55),rgba(8,11,17,.32) 42%,rgba(8,11,17,.7)),#0c0e14 url('background.jpeg') center 52% / cover no-repeat}
+  #menuBackdrop::after{content:'';position:absolute;inset:0;background:rgba(8,11,17,.5);opacity:0;transition:opacity .3s ease}
+  #menuBackdrop.dim::after{opacity:1}
   body.in-game #menuBackdrop{display:none}
 
   /* HUD / controls slide in when the shift starts */
@@ -331,13 +316,12 @@
     .challenge-list{max-height:calc(100dvh - 105px);gap:6px}
     .ch-item{padding:5px 10px;gap:3px}
     .ch-head{font-size:clamp(11px,3vh,14px)} .ch-desc{font-size:clamp(9px,2.5vh,12px)} .ch-bar{height:5px}
-    #readmePre{max-height:calc(100dvh - 105px);font-size:clamp(9px,2.5vh,12px);padding:8px}
     #stats{font-size:clamp(10px,3vh,12px);min-height:0;padding:6px 10px} #stats b{font-size:clamp(13px,3.8vh,18px)}
     .tbtn{width:clamp(50px,17vh,78px);height:clamp(50px,17vh,78px);font-size:clamp(20px,6vh,30px);border-radius:16px}
     .tbtn.jump-btn{width:clamp(70px,23vh,104px);font-size:clamp(11px,3.4vh,16px)}
   }
   @media (max-height:520px) and (max-width:700px){ .mode-grid{grid-template-columns:repeat(2,1fr)} }
-  .map-btn{position:absolute;top:clamp(8px,2.4vh,18px);right:clamp(8px,2vw,18px);display:flex;align-items:center;gap:6px;padding:clamp(6px,1.6vh,10px) clamp(10px,2vw,16px);border-radius:999px;font-size:clamp(11px,3vh,15px);font-weight:800;background:rgba(20,22,30,.72);border:2px solid rgba(255,193,7,.55);backdrop-filter:blur(6px)}
+  .map-btn{position:absolute;top:clamp(8px,2.4vh,18px);right:clamp(8px,2vw,18px);display:flex;align-items:center;gap:6px;padding:clamp(6px,1.6vh,10px) clamp(10px,2vw,16px);border-radius:999px;font-size:clamp(11px,3vh,15px);font-weight:800;background:rgba(20,22,30,.72);border:2px solid rgba(255,193,7,.55)}
   .map-btn:active{transform:scale(.94)}
   .map-grid{grid-auto-rows:max-content;flex:0 1 auto;min-height:0;width:min(940px,94%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow-y:auto;touch-action:pan-y;padding:4px}
   .map-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;margin:0;padding:0 0 9px;min-height:0;border-radius:14px;overflow:hidden;text-align:left;color:#fff;background:rgba(14,19,28,.88);border:2px solid rgba(255,255,255,.18)}
@@ -363,10 +347,9 @@
     border:1px solid rgba(255,255,255,.2);
     border-radius:15px;
     box-shadow:0 7px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+    transition:transform .15s ease;
   }
-  button:hover,button:focus-visible{
+  button:focus-visible{
     border-color:rgba(255,198,41,.78);
     box-shadow:0 8px 26px rgba(0,0,0,.28),0 0 0 3px rgba(255,198,41,.1);
     outline:none;
@@ -382,20 +365,13 @@
     gap:clamp(10px,2.1vh,18px);
     padding:clamp(12px,2.8vw,30px);
     background:rgba(8,11,17,.91);
-    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   }
   .screen h1{
     font-size:clamp(23px,4.4vw,36px);font-weight:900;letter-spacing:.045em;
     color:#ffd044;text-shadow:0 3px 0 rgba(129,78,0,.8),0 8px 24px rgba(0,0,0,.38);
     margin-bottom:2px;
   }
-  .menu-bg{
-    background:linear-gradient(180deg,rgba(8,11,17,.56),rgba(8,11,17,.78)),url('background.jpeg') center/cover no-repeat;
-  }
-  .menu-bg:before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 38%,rgba(255,190,54,.08),transparent 58%);
-  }
+  .menu-bg,#startScreen{background:none}
   .menu-bg>*{position:relative;z-index:1}
   #modeScreen{gap:clamp(10px,2.4vh,20px)}
   #modeTitle{margin-top:clamp(2px,1vh,10px)}
@@ -414,27 +390,23 @@
     box-shadow:0 12px 30px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.13);
     white-space:normal;
   }
-  .mode-card:hover,.mode-card:focus-visible{
-    transform:translateY(-5px);border-color:rgba(255,202,61,.9);
+  .mode-card:focus-visible{
+    border-color:rgba(255,202,61,.9);
     background:linear-gradient(145deg,rgba(65,57,38,.88),rgba(23,26,33,.9));
     box-shadow:0 16px 34px rgba(0,0,0,.34),0 0 0 3px rgba(255,198,41,.12);
   }
-  .mode-card:active{transform:translateY(-1px) scale(.985)}
+  .mode-card:active{transform:scale(.97)}
   .mode-card .mode-icon{
     display:grid;place-items:center;width:clamp(46px,7vh,62px);height:clamp(46px,7vh,62px);
     border-radius:17px;font-size:clamp(27px,5.2vh,38px);
     background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.1);
-    filter:drop-shadow(0 5px 5px rgba(0,0,0,.22));
   }
   .mode-card .mode-title{font-size:clamp(14px,2.1vw,20px);line-height:1.15;font-weight:900;color:#ffd044;text-shadow:0 2px 8px rgba(0,0,0,.3)}
   .mode-card .mode-desc{max-width:25ch;font-size:clamp(11px,1.35vw,14px);line-height:1.35;color:rgba(255,255,255,.9);opacity:1}
   .mode-card .mode-best{font-size:clamp(10px,1.2vw,13px);font-weight:800;color:var(--ok);margin-top:2px}
   #modeBackBtn{min-width:132px;padding:10px 24px}
   .map-btn{z-index:3;background:rgba(14,19,28,.78);border-color:rgba(255,198,41,.52);box-shadow:0 8px 22px rgba(0,0,0,.25)}
-  #startScreen{background-position:center 52%}
-  #startScreen .dim-overlay{background:linear-gradient(180deg,rgba(8,11,17,.55),rgba(8,11,17,.32) 42%,rgba(8,11,17,.7))}
   #startTopHalf,#startBottomHalf{gap:clamp(10px,2vh,18px)}
-  #startLogo{filter:drop-shadow(0 9px 22px rgba(0,0,0,.68))}
   #startBtn{min-width:min(270px,72vw);letter-spacing:.045em}
   #startBottomHalf>button:not(#startBtn){min-width:190px;background:rgba(18,22,31,.76)}
   .menu-corner-btn{border-radius:17px}
@@ -442,7 +414,6 @@
     background:linear-gradient(145deg,rgba(34,39,50,.84),rgba(15,19,27,.88));
     border:1px solid rgba(255,255,255,.2);border-radius:22px;
     box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.1);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     padding:clamp(14px,2.5vh,22px) clamp(16px,2.6vw,26px);
   }
   .setting-row{min-height:35px;font-size:clamp(13px,1.5vw,15px)}
@@ -453,21 +424,20 @@
   .challenge-list{width:100%;padding:2px 5px 2px 0;scrollbar-width:thin;scrollbar-color:rgba(255,198,41,.5) transparent}
   .ch-item{border-radius:15px;background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.13);padding:12px 14px}
   .ch-item.done{box-shadow:inset 3px 0 0 var(--ok)}
-  #readmePre{border:1px solid rgba(255,255,255,.1);border-radius:14px}
-  #stats,#hint,#btns{border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(12,16,24,.76);box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(12px)}
+  #stats,#hint,#btns{border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(12,16,24,.76);box-shadow:0 8px 24px rgba(0,0,0,.22)}
   #stats{padding:10px 15px;line-height:1.5}
   #stats b{color:#ffd044}
   #btns{padding:6px;gap:7px}
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
-  .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25)}
   .tbtn.jump-btn{background:rgba(42,34,15,.78);border-color:rgba(255,198,41,.65);color:#ffd044}
-  #pauseScreen{background:rgba(7,10,16,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+  #pauseScreen{background:rgba(7,10,16,.8)}
   .pause-actions{gap:clamp(12px,2vw,22px)}
   .pause-icon-btn{width:clamp(88px,12vw,112px);height:clamp(88px,18vh,112px);border-radius:22px;background:rgba(25,30,40,.88)}
   .result-card{width:min(480px,92vw);text-align:center}
   .rate-highlight{color:#ffd044;text-shadow:0 4px 18px rgba(255,190,40,.18)}
   #endScreen{background:radial-gradient(ellipse at center,rgba(35,39,48,.94),rgba(8,11,17,.97))}
-  #countdownScreen{background:rgba(8,10,16,.32);backdrop-filter:blur(2px)}
+  #countdownScreen{background:rgba(8,10,16,.32)}
   #rotateWarning{background:radial-gradient(circle at center,#1d2431,#090c12)}
   @media (max-height:520px){
     #modeScreen{gap:clamp(5px,1.2vh,10px)}
@@ -503,9 +473,7 @@
     flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
   }
   .menu-bg>.settings-box>*{flex-shrink:0}
-  .menu-bg>.settings-box>.challenge-list,
-  .menu-bg>.settings-box>#readmePre{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto}
-  #profileScreen>.btn-row{display:contents}
+  .menu-bg>.settings-box>.challenge-list{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto}
 
   #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,
   #resetSaveBtn,#modeScreen>#mapBtn{
@@ -544,7 +512,6 @@
     background:#1e222d;border:2px solid var(--accent);font-size:15px;line-height:1.4;
   }
   #chInfo[hidden]{display:none}
-  .screen.menu-bg>#chInfo{animation:none;opacity:1}                /* подсказка открывается сразу, без очереди появления */
   #chInfo p{margin:0}
   #startScreen #startBtn{min-width:min(320px,76vw);min-height:62px;font-size:20px}
   #startScreen #openChallengesBtn{min-width:230px;min-height:54px;font-size:17px}
@@ -565,7 +532,6 @@
   #rainLayer i{position:absolute;top:-400px;left:0;width:calc(100% + 64px);height:calc(100% + 400px);background-size:64px 400px;will-change:transform;animation:rainFall .55s linear infinite}
   @keyframes rainFall{to{transform:translate3d(-64px,400px,0)}}
   body:not(.in-game) #rainLayer{display:none!important}
-  body.in-game #stats,body.in-game #hint,body.in-game #btns,body.in-game .tbtn{backdrop-filter:none;-webkit-backdrop-filter:none}
 
   #endScreen .result-card{position:relative}
   #recordStamp{position:absolute;top:2px;right:-62px;z-index:6;padding:8px 14px;border:4px double #ff3b3b;border-radius:10px;
@@ -579,6 +545,52 @@
   @keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
 
   /* Гараж и курьеры: выбранный курьер или транспорт стоит на полу гаража */
+  /* Плитки: один вид для профиля, настроек, челленджей и экрана итогов */
+  .tile,.tile-grid .setting-row,.tile-grid .ch-item,.owned,#endScreen .result-card{border:1px solid rgba(255,255,255,.18);border-radius:14px;background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .menu-bg>.tile-grid{width:min(900px,94%);padding:4px;border:0;background:none;box-shadow:none}
+  .settings-box.tile-grid,.tile-grid .challenge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,2vh,12px);align-content:start}
+  #challengesScreen .tile-grid{display:flex}
+  #readmeBody{grid-template-columns:minmax(0,1fr);width:min(720px,94%)}
+  #readmeBody ul{padding-left:18px;font-size:clamp(12px,1.6vw,15px);line-height:1.45}
+  .tile-grid .setting-row{min-height:clamp(46px,14vh,62px);padding:4px 14px;justify-content:flex-start}
+  .tile-grid .setting-row i{font-style:normal;font-size:20px}
+  .tile-grid .setting-row span{flex:1;text-align:left}
+  .tile-grid .toggle-btn{min-height:38px;min-width:86px}
+  .tile-grid .setting-row select{min-height:38px}
+  .tile-grid .ch-item{padding:clamp(6px,1.8vh,11px) 12px;justify-content:space-between}
+  .tile-grid .ch-item.done{border-color:var(--ok);background:rgba(26,54,38,.94)}
+  .toggle-btn.on{background:linear-gradient(135deg,#ffd54a,#ffad18);border-color:#ffe08a;color:#211b0d}
+  .toggle-btn:not(.on){background:rgba(8,12,19,.78);color:rgba(255,255,255,.7)}
+  #resetSaveBtn{color:#ff9d9d;border-color:rgba(255,107,107,.5)}
+
+  .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(940px,94%);display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
+  .pass{position:relative;flex:none;width:clamp(150px,25vw,250px);min-height:clamp(190px,56vh,340px);border-radius:18px;overflow:hidden;border:2px solid var(--accent);background:#2a2226 url('garage.webp') 50% 100%/auto 135% no-repeat}
+  .pass-art{position:absolute;left:50%;bottom:clamp(38px,11vh,52px);height:calc(100% - clamp(42px,12vh,58px));aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
+  .pass-name{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;height:clamp(38px,11vh,52px);padding:0 12px;background:linear-gradient(135deg,#ffd54a,#ffad18);color:#211b0d}
+  .pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:inherit;font:900 clamp(15px,4.2vh,20px)/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
+  .profile-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(6px,1.8vh,12px)}
+  .tiles{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.8vh,12px)}
+  .tile{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:clamp(5px,1.6vh,12px) 10px;text-align:left}
+  .tile b{font-size:clamp(14px,2vw,21px);font-weight:900;color:#ffd044;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tile i{font-style:normal;font-size:.85em;margin-right:5px}
+  .tile span{font-size:clamp(10px,1.35vw,13px);font-weight:600;line-height:1.2;opacity:.85}
+  .owned-row{display:grid;grid-template-columns:2fr 3fr;gap:clamp(6px,1.8vh,12px)}
+  .owned-row .owned{min-height:0;padding:clamp(5px,1.5vh,10px) 10px;gap:4px;align-items:stretch;border-radius:14px}
+  .owned-head{display:flex;justify-content:space-between;font-size:clamp(11px,1.5vw,14px)}
+  .owned-head b{color:#ffd044}
+  .owned-list{display:flex;justify-content:space-between;gap:4px}
+  .owned-list .thumb{flex:0 1 48px;min-width:0;height:clamp(34px,11vh,46px);border-radius:9px;border:1px solid transparent}
+  .owned-list .no{opacity:.5;filter:grayscale(1)}
+  .owned-list .now{border-color:#ffd044;background-color:rgba(255,198,41,.14)}
+  [data-open=garage] .thumb{background-size:400% auto;background-position:0 100%}
+  @media (orientation:portrait){
+    .menu-bg>.profile{flex-direction:column;align-items:center;justify-content:flex-start}
+    .pass{width:min(250px,70%);min-height:220px;flex:0 0 220px}
+    .profile-side{flex:none;width:100%}
+    .tiles,.owned-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .owned-row,.settings-box.tile-grid,.tile-grid .challenge-list{grid-template-columns:minmax(0,1fr)}
+  }
+
   .pick-screen{
     --foot:max(12px, env(safe-area-inset-bottom));      /* нижний край карточек = нижний край кнопки «Назад» */
     --row:calc(var(--foot) + 76px + clamp(8px,2.4vh,22px));
@@ -586,7 +598,6 @@
   }
   #garageScreen{background-image:linear-gradient(180deg,rgba(8,11,17,.42),rgba(8,11,17,.1) 34%,rgba(8,11,17,.34)),url('garage2.webp')}   /* то же помещение, другой ракурс */
   .screen.pick-screen{justify-content:flex-start;padding-bottom:0}
-  .pick-screen,.pick-screen button{backdrop-filter:none;-webkit-backdrop-filter:none}   /* фон непрозрачный, размывать нечего */
   .menu-bg>.showroom{position:absolute;left:0;right:0;bottom:var(--row);display:flex;gap:clamp(12px,3vw,40px);align-items:center;justify-content:center}
   .stage-box{position:relative;flex:none;height:min(calc(100dvh - var(--row) - 14px),76vh);aspect-ratio:3/4}
   #courierScreen .showroom{gap:clamp(12px,12vw,130px)}      /* поднятая рука не задевает заголовок */
@@ -598,7 +609,7 @@
   .hero .art.on{opacity:1;z-index:1;transition-delay:0s}      /* новая поза проявляется поверх старой, поэтому фигура не просвечивает */
   @keyframes breathe{50%{transform:scale(1.006,1.014)}}
   #garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
-  .lamp{position:absolute;width:0;height:0;opacity:0;mix-blend-mode:screen}
+  .lamp{position:absolute;width:0;height:0;opacity:0}
   .lamp::before,.lamp::after{content:'';position:absolute}
   .lamp::before{width:12vh;height:12vh;left:-6vh;top:-6vh;border-radius:50%;background:radial-gradient(closest-side,#fff6cf,rgba(255,214,110,.75) 28%,transparent)}
   .lamp::after{width:30vh;height:20vh;left:0;top:-10vh;clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);background:radial-gradient(circle at 0 50%,rgba(255,238,170,.85),rgba(255,222,130,.3) 55%,transparent 97%)}
@@ -656,6 +667,7 @@
   .spec-name small{font-size:.62em;font-weight:700;color:#fff;opacity:.75}
   .pick-row .price{display:none}
   .pick-row .locked .price{display:block;margin-top:2px;font-size:11px;line-height:1.2;font-weight:800;color:#8fe3ff;white-space:nowrap}
+  .pick-row .locked .price.zl{color:#ffd044}
   .pick-row .locked::after{content:'🔒';position:absolute;top:3px;right:4px;font-size:13px;line-height:1}
   .pick-row .mode-card{position:relative}
   .pick-row .locked .hp,.pick-row .locked .mode-title{display:none}
@@ -732,7 +744,6 @@
 
 <!-- START SCREEN -->
 <div class="screen" id="startScreen">
-  <div class="dim-overlay"></div>
   <button class="menu-corner-btn" id="openProfileBtn" title="Profile">👤</button>
   <button class="menu-corner-btn" id="openSettingsBtn" title="Settings">⚙️</button>
   <div id="startTopHalf">
@@ -741,8 +752,8 @@
   <div id="startBottomHalf">
     <button class="primary" id="startBtn">Start Delivery</button>
     <div class="btn-row">
-      <button id="openChallengesBtn">🏅 Challenges</button>
       <button id="openGarageBtn">🔧 Garage</button>
+      <button id="openChallengesBtn">🏅 Challenges</button>
       <button id="openCourierBtn">🧢 Courier</button>
     </div>
   </div>
@@ -811,29 +822,24 @@
 <!-- PROFILE SCREEN (Name + Full Stats) -->
 <div class="screen menu-bg" id="profileScreen">
   <h1 id="profileTitle">Profile</h1>
-  <div class="settings-box">
-    <div class="setting-row">
-      <span id="lblPlayerName">Rider Name</span>
-      <input type="text" id="playerNameInput" maxlength="20" placeholder="Courier">
+  <div class="profile">
+    <div class="pass">
+      <i class="pass-art"></i>
+      <label class="pass-name"><span aria-hidden="true">✏️</span><input type="text" id="playerNameInput" maxlength="20" placeholder="Courier"></label>
     </div>
-    <div style="height:1px;background:rgba(255,255,255,.15);"></div>
-    <div class="setting-row"><span id="lblTotalEarned">Total earned</span><b id="statTotalEarned" style="color:#7CFC90">0.00 zł</b></div>
-    <div class="setting-row"><span id="lblTotalDelivered">Total delivered</span><b id="statTotalDelivered" style="color:#FFC107">0</b></div>
-    <div class="setting-row"><span id="lblBestClassic">Best Classic time</span><b id="statBestClassic">—</b></div>
-    <div class="setting-row"><span id="lblBestRush">Best Rush Hour (zł)</span><b id="statBestRush">—</b></div>
-    <div class="setting-row"><span id="lblBestFree">Free Roam delivered</span><b id="statBestFree">0</b></div>
-    <div class="setting-row"><span id="lblNoFallShifts">Clean shifts (0 falls)</span><b id="statCleanShifts">0</b></div>
+    <div class="profile-side">
+      <div class="tiles" id="statTiles"></div>
+      <div class="owned-row" id="ownedRow"></div>
+    </div>
   </div>
-  <div class="btn-row">
-    <button class="ghost" id="resetSaveBtn" style="color:#ff8a8a;border-color:rgba(255,107,107,.4);">Reset Progress</button>
-    <button class="ghost" id="profileBackBtn">← Back</button>
-  </div>
+  <button class="ghost" id="resetSaveBtn">Reset Progress</button>
+  <button class="ghost" id="profileBackBtn">← Back</button>
 </div>
 
 <!-- CHALLENGES SCREEN -->
 <div class="screen menu-bg" id="challengesScreen">
   <h1 id="challengesTitle">Challenges</h1>
-  <div class="settings-box" style="width:min(520px,94vw);">
+  <div class="settings-box tile-grid">
     <div class="challenge-list" id="challengeList"></div>
   </div>
   <button class="ghost" id="challengesBackBtn">← Back</button>
@@ -845,9 +851,9 @@
 <!-- SETTINGS SCREEN -->
 <div class="screen menu-bg" id="settingsScreen">
   <h1 id="settingsTitle">Settings</h1>
-  <div class="settings-box">
+  <div class="settings-box tile-grid">
     <div class="setting-row">
-      <span id="lblLang">Language</span>
+      <i>🌐</i><span id="lblLang">Language</span>
       <select id="langSelect">
         <option value="uk">Українська</option>
         <option value="en">English</option>
@@ -856,26 +862,26 @@
       </select>
     </div>
     <div class="setting-row">
-      <span id="lblSound">Sound</span>
+      <i>🔊</i><span id="lblSound">Sound</span>
       <button class="toggle-btn on" id="toggleSoundBtn">ON</button>
     </div>
     <div class="setting-row">
-      <span id="lblMusic">Music</span>
+      <i>🎵</i><span id="lblMusic">Music</span>
       <button class="toggle-btn on" id="toggleMusicBtn">ON</button>
     </div>
     <div class="setting-row">
-      <span id="lblVibration">Vibration</span>
+      <i>📳</i><span id="lblVibration">Vibration</span>
       <button class="toggle-btn on" id="toggleVibBtn">ON</button>
     </div>
     <div class="setting-row">
-      <span id="lblHighHz">Refresh Rate</span>
+      <i>⚡</i><span id="lblHighHz">Refresh Rate</span>
       <button class="toggle-btn on" id="toggleHzBtn">120 Hz</button>
     </div>
     <div class="setting-row">
-      <span id="lblFps">Show FPS</span>
+      <i>📈</i><span id="lblFps">Show FPS</span>
       <button class="toggle-btn" id="toggleFpsBtn">OFF</button>
     </div>
-      </div>
+  </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
   <button class="ghost" id="aboutBtn"><span id="aboutLbl">About</span><small id="buildVersionBtn"></small></button>
 </div>
@@ -883,9 +889,7 @@
 <!-- README MODAL -->
 <div class="screen menu-bg" id="readmeScreen">
   <h1 id="readmeTitle">About</h1>
-  <div class="settings-box" style="width:min(620px,94vw);">
-    <pre id="readmePre"></pre>
-  </div>
+  <div class="settings-box tile-grid" id="readmeBody"></div>
   <button class="ghost" id="readmeBackBtn">← Back</button>
 </div>
 
@@ -945,9 +949,21 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.19.0.20261224';
+const BUILD_VERSION = 'v2.20.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.20.0
+- Транспорт за злотые: Furia 600, MK 1200, ZX-R 2500. Kor4 и Samic стоят 120 и 240 алмазов.
+- Курьеры за алмазы: WITT 30, EVG 80, VLADIMIR X 160. DAN и Kissbi даются со старта.
+- Курьер и транспорт изнашиваются в 2,5 раза медленнее, ремонт дороже.
+- «Обновить» челленджи всегда стоит 15 алмазов.
+- Новый профиль: пропуск курьера, показатели и коллекция. Настройки и челленджи собраны из таких же плиток.
+- Меню плавнее на Android: без размытия, движется только содержимое, фон стоит на месте.
+- «Гараж» и «Челленджи» поменялись местами.
+
+## Изменения v2.19.1
+- ZX-R нарисован в одном стиле с остальным транспортом: те же оттенки, светлые диски, подножка и зеркала крупнее.
 
 ## Изменения v2.19.0
 - Шесть новых карт с городами Польши, у каждой свой вид, погода и фишка.
@@ -958,21 +974,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Лёгкие челленджи платят 30 zł, остальные алмазы. Кнопка «Обновить» теперь стоит алмазы.
 
 ## Изменения v2.18.0
-- Обмен валют: нажми на злотые и алмазы слева вверху. 1 алмаз стоит 150 zł, обратно за него дают 50 zł.
-
-## Изменения v2.17.0
-- За алмазы теперь покупают курьеров EVG (40) и VLADIMIR X (80), Kor4 (60) и Samic (120). Посмотреть их характеристики можно до покупки.
-- Кнопка «Купить» после покупки становится «Ремонтом» или «Поесть».
-- У транспорта есть уровень: чем он выше, тем дороже ремонт.
-- Злотые и алмазы показаны слева вверху.
-- Новые виды челленджей. Задачи на то, что ещё не куплено, не выпадают.
-
-## Изменения v2.16.0
-- Вторая валюта: алмазы. Их дают только за челленджи. Злотые и алмазы видны во всех меню.
-- Челленджи дня: каждый день в 16:00 появляются 15 новых, на всех языках игры. Кнопка «Обновить» меняет их сразу за злотые, подсказка (I) теперь справа вверху.
-- Уставший курьер больше не стоит у двери. Чем хуже здоровье, тем чаще заказ не берётся или не отдаётся с первого раза, и к нему надо вернуться.
-- Описание курьера и транспорта сдвинуто ниже и правее.
-- Заработок начисляется за смену, доведённую до конца. Если выйти раньше, деньги сохраняются только в свободной езде.`;
+- Обмен валют: нажми на злотые и алмазы слева вверху. 1 алмаз стоит 150 zł, обратно за него дают 50 zł.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -985,9 +987,9 @@ const I18N = {
     settings: 'Налаштування', selectMode: 'Оберіть режим', classic: 'Класика', classicDesc: '10 замовлень на швидкість',
     rush: 'Година пік', rushDesc: '120 секунд, бонус ×1.35', freeRoam: 'Вільна їзда', freeRoamDesc: 'Без таймера і ворога',
     back: '← Назад', language: 'Мова', sound: 'Звук', music: 'Музика', vibration: 'Вібрація', refreshRate: 'Частота',
-    on: 'УВІМК', off: 'ВИМК', totalEarned: 'Всього зароблено', totalDelivered: 'Всього доставлено',
-    bestClassic: 'Найкращий час (Класика)', bestRush: 'Рекорд (Година пік)', bestFree: 'Доставлено (Вільна)',
-    cleanShifts: 'Чисті зміни (0 падінь)', resetProgress: 'Скинути прогрес', resetConfirm: 'Скинути весь прогрес?',
+    on: 'УВІМК', off: 'ВИМК',
+   
+    resetProgress: 'Скинути прогрес', resetConfirm: 'Скинути весь прогрес?',
     earned: 'Зароблено', delivered: 'Доставлено:', shift: 'Зміна:', left: 'Залишилось:', jump: 'СТРИБОК',
     getReady: 'ПРИГОТУЙТЕСЬ!', resume: 'Продовжити', finishShift: 'Завершити зміну', home: 'Додому',
     shiftComplete: '🏁 ЗМІНУ ЗАВЕРШЕНО', timeToComplete: 'ЧАС 10 ЗАМОВЛЕНЬ', rushResultLabel: 'ЗАРОБІТОК ЗА 120 СЕК',
@@ -1003,9 +1005,9 @@ const I18N = {
     settings: 'Settings', selectMode: 'Select Mode', classic: 'Classic', classicDesc: 'Deliver 10 orders as fast as you can',
     rush: 'Rush Hour', rushDesc: '120 seconds, ×1.35 payout bonus', freeRoam: 'Free Roam', freeRoamDesc: 'Relaxed riding, no timer or enemy',
     back: '← Back', language: 'Language', sound: 'Sound', music: 'Music', vibration: 'Vibration', refreshRate: 'Refresh Rate',
-    on: 'ON', off: 'OFF', totalEarned: 'Total earned', totalDelivered: 'Total delivered',
-    bestClassic: 'Best Classic time', bestRush: 'Best Rush Hour (zł)', bestFree: 'Free Roam delivered',
-    cleanShifts: 'Clean shifts (0 falls)', resetProgress: 'Reset Progress', resetConfirm: 'Reset all saved progress?',
+    on: 'ON', off: 'OFF',
+   
+    resetProgress: 'Reset Progress', resetConfirm: 'Reset all saved progress?',
     earned: 'Earned', delivered: 'Delivered:', shift: 'Shift:', left: 'Left:', jump: 'JUMP',
     getReady: 'GET READY!', resume: 'Resume', finishShift: 'Finish Shift', home: 'Home',
     shiftComplete: '🏁 SHIFT COMPLETE', timeToComplete: 'TIME TO COMPLETE 10 ORDERS', rushResultLabel: 'EARNED IN 120 SECONDS',
@@ -1021,9 +1023,9 @@ const I18N = {
     settings: 'Ustawienia', selectMode: 'Wybierz tryb', classic: 'Klasyczny', classicDesc: '10 zamówień na czas',
     rush: 'Godziny szczytu', rushDesc: '120 sekund, bonus ×1.35', freeRoam: 'Swobodna jazda', freeRoamDesc: 'Bez limitu czasu i wroga',
     back: '← Wstecz', language: 'Język', sound: 'Dźwięk', music: 'Muzyka', vibration: 'Wibracje', refreshRate: 'Odświeżanie',
-    on: 'WŁ', off: 'WYŁ', totalEarned: 'Łącznie zarobiono', totalDelivered: 'Łącznie dostarczono',
-    bestClassic: 'Najlepszy czas (Klasyczny)', bestRush: 'Rekord (Godziny szczytu)', bestFree: 'Dostarczono (Swobodna)',
-    cleanShifts: 'Czyste zmiany (0 upadków)', resetProgress: 'Resetuj postęp', resetConfirm: 'Zresetować cały postęp?',
+    on: 'WŁ', off: 'WYŁ',
+   
+    resetProgress: 'Resetuj postęp', resetConfirm: 'Zresetować cały postęp?',
     earned: 'Zarobiono', delivered: 'Dostarczono:', shift: 'Zmiana:', left: 'Pozostało:', jump: 'SKOK',
     getReady: 'GOTOWY!', resume: 'Wznów', finishShift: 'Zakończ zmianę', home: 'Strona główna',
     shiftComplete: '🏁 ZMIANA ZAKOŃCZONA', timeToComplete: 'CZAS 10 ZAMÓWIEŃ', rushResultLabel: 'ZAROBEK W 120 SEKUND',
@@ -1039,9 +1041,9 @@ const I18N = {
     settings: 'Настройки', selectMode: 'Выберите режим', classic: 'Классика', classicDesc: '10 заказов как можно быстрее',
     rush: 'Час пик', rushDesc: '120 секунд, бонус ×1.35 к оплате', freeRoam: 'Свободная езда', freeRoamDesc: 'Без таймера и врага',
     back: '← Назад', language: 'Язык', sound: 'Звук', music: 'Музыка', vibration: 'Вибрация', refreshRate: 'Частота экрана',
-    on: 'ВКЛ', off: 'ВЫКЛ', totalEarned: 'Всего заработано', totalDelivered: 'Всего доставлено',
-    bestClassic: 'Лучшее время (Классика)', bestRush: 'Рекорд (Час пик)', bestFree: 'Доставлено (Свободная)',
-    cleanShifts: 'Чистые смены (0 падений)', resetProgress: 'Сбросить прогресс', resetConfirm: 'Сбросить весь сохранённый прогресс?',
+    on: 'ВКЛ', off: 'ВЫКЛ',
+   
+    resetProgress: 'Сбросить прогресс', resetConfirm: 'Сбросить весь сохранённый прогресс?',
     earned: 'Заработано', delivered: 'Доставлено:', shift: 'Смена:', left: 'Осталось:', jump: 'ПРЫЖОК',
     getReady: 'ПРИГОТОВЬТЕСЬ!', resume: 'Продолжить', finishShift: 'Завершить смену', home: 'Домой',
     shiftComplete: '🏁 СМЕНА ЗАВЕРШЕНА', timeToComplete: 'ВРЕМЯ ВЫПОЛНЕНИЯ 10 ЗАКАЗОВ', rushResultLabel: 'ЗАРАБОТАНО ЗА 120 СЕКУНД',
@@ -1068,10 +1070,10 @@ const defaultSave = () => ({
   stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, compWins: 0, shifts: 0 },
   wallet: 0,          // злотые на ремонт и еду
   gems: 0,            // алмазы: покупки и обновление челленджей
-  daily: null,        // челленджи дня: { day, rerolls, list:[{ m: задача, n: цель, g: алмазы, v: прогресс, d: выполнено }] }
+  daily: null,        // челленджи дня: { day, list:[{ m: задача, n: цель, g: алмазы, v: прогресс, d: выполнено }] }
   wear: {},           // транспорт: { c: состояние %, e: заряд %, t: когда записан заряд }
   health: {},         // курьеры: здоровье %
-  owned: {}           // купленные за алмазы курьеры и транспорт
+  owned: {}           // купленные курьеры и транспорт
 });
 
 let saveData = defaultSave();
@@ -1100,7 +1102,7 @@ function t(key){
 }
 
 /* Челленджи дня: каждый день в 16:00 выпадают 15 новых. Лёгкие платят злотыми, остальные алмазами */
-const DAILY_HOUR = 16, DAILY_COUNT = 15, REROLL_PRICE = 3, EASY_PAY = 30;          // обновление стоит алмазы, каждое обновление до 16:00 вдвое дороже
+const DAILY_HOUR = 16, DAILY_COUNT = 15, REROLL_PRICE = 15, EASY_PAY = 30;         // обновление стоит алмазы
 // задача: ступени сложности [цель, алмазы], 1 = лёгкая, платит EASY_PAY злотых. По умолчанию прогресс копится; best = лучший результат за смену, time = уложиться в секунды
 const DAILY_POOL = {
   deliver:[[8,1],[20,2],[40,3]], earn:[[80,1],[200,2],[450,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
@@ -1118,16 +1120,16 @@ const DAILY_BEST = ['rush','row','kmrow'], DAILY_TIME = ['classic'];
 const DAILY_TX = {
   ru:{ deliver:'Доставить заказов: {n}', earn:'Заработать {n} zł', shift:'Закончить смены с 5+ заказами: {n}', clean:'Смены с 5+ заказами без падений: {n}', km:'Проехать {n} км', ekm:'Проехать {n} км на Kor4 или Samic', boost:'Проехать по ускорителям: {n}', jump:'Прыгнуть раз: {n}', rain:'Доставить под дождём: {n}', fast:'Доставить быстрее 12 секунд: {n}', high:'Доставить на высокие платформы: {n}', stun:'Оглушить соперника прыжком: {n}', win:'Выиграть соревнований: {n}', spend:'Потратить {n} zł на ремонт и еду', rush:'Заработать {n} zł за один «Час пик»', row:'Доставить за смену без падений: {n}', classic:'Пройти «Классику» быстрее {t}', mode:'Доставить в режиме «{x}»: {n}', pair:'Забрать заказ, пока везёшь другой: {n}', kmrow:'Проехать {n} км за смену без падений', map:'Доставить на карте «{x}»: {n}', who:'Доставить за {x}: {n}', on:'Доставить на {x}: {n}',
     refresh:'🔄 Обновить', ask:'Заменить все 15 челленджей на новые за {n}? Прогресс невыполненных пропадёт.', gems:'за челленджи',
-    info:'Каждый день в 16:00 появляются 15 новых челленджей. За лёгкие ты сразу получаешь 30 zł, за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 15 за алмазы. Каждое обновление до 16:00 вдвое дороже предыдущего.' },
+    info:'Каждый день в 16:00 появляются 15 новых челленджей. За лёгкие ты сразу получаешь 30 zł, за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 15 за {p} 💎.' },
   uk:{ deliver:'Доставити замовлень: {n}', earn:'Заробити {n} zł', shift:'Завершити зміни з 5+ замовленнями: {n}', clean:'Зміни з 5+ замовленнями без падінь: {n}', km:'Проїхати {n} км', ekm:'Проїхати {n} км на Kor4 або Samic', boost:'Проїхати по прискорювачах: {n}', jump:'Стрибнути разів: {n}', rain:'Доставити під дощем: {n}', fast:'Доставити швидше 12 секунд: {n}', high:'Доставити на високі платформи: {n}', stun:'Оглушити суперника стрибком: {n}', win:'Виграти змагань: {n}', spend:'Витратити {n} zł на ремонт і їжу', rush:'Заробити {n} zł за одну «Годину пік»', row:'Доставити за зміну без падінь: {n}', classic:'Пройти «Класику» швидше {t}', mode:'Доставити в режимі «{x}»: {n}', pair:'Забрати замовлення, поки везеш інше: {n}', kmrow:'Проїхати {n} км за зміну без падінь', map:'Доставити на карті «{x}»: {n}', who:'Доставити за {x}: {n}', on:'Доставити на {x}: {n}',
     refresh:'🔄 Оновити', ask:'Замінити всі 15 челенджів на нові за {n}? Прогрес невиконаних зникне.', gems:'за челенджі',
-    info:'Щодня о 16:00 з’являються 15 нових челенджів. За легкі ти одразу отримуєш 30 zł, за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 15 за алмази. Кожне оновлення до 16:00 удвічі дорожче за попереднє.' },
+    info:'Щодня о 16:00 з’являються 15 нових челенджів. За легкі ти одразу отримуєш 30 zł, за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 15 за {p} 💎.' },
   pl:{ deliver:'Dostarcz zamówienia: {n}', earn:'Zarób {n} zł', shift:'Ukończ zmiany z 5+ zamówieniami: {n}', clean:'Zmiany z 5+ zamówieniami bez upadku: {n}', km:'Przejedź {n} km', ekm:'Przejedź {n} km na Kor4 lub Samic', boost:'Przejedź po przyspieszaczach: {n}', jump:'Skocz razy: {n}', rain:'Dostarcz w deszczu: {n}', fast:'Dostarcz szybciej niż w 12 sekund: {n}', high:'Dostarcz na wysokie platformy: {n}', stun:'Ogłusz rywala skokiem: {n}', win:'Wygraj zawody: {n}', spend:'Wydaj {n} zł na naprawy i jedzenie', rush:'Zarób {n} zł w jednej „Godzinie szczytu”', row:'Dostarcz w jednej zmianie bez upadku: {n}', classic:'Ukończ „Klasykę” szybciej niż {t}', mode:'Dostarcz w trybie „{x}”: {n}', pair:'Odbierz zamówienie, wioząc inne: {n}', kmrow:'Przejedź {n} km w jednej zmianie bez upadku', map:'Dostarcz na mapie „{x}”: {n}', who:'Dostarcz jako {x}: {n}', on:'Dostarcz na {x}: {n}',
     refresh:'🔄 Odśwież', ask:'Wymienić wszystkie 15 wyzwań na nowe za {n}? Postęp nieukończonych przepadnie.', gems:'za wyzwania',
-    info:'Codziennie o 16:00 pojawia się 15 nowych wyzwań. Za łatwe od razu dostajesz 30 zł, za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 15 za diamenty. Każde odświeżenie przed 16:00 jest dwa razy droższe od poprzedniego.' },
+    info:'Codziennie o 16:00 pojawia się 15 nowych wyzwań. Za łatwe od razu dostajesz 30 zł, za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 15 za {p} 💎.' },
   en:{ deliver:'Deliver orders: {n}', earn:'Earn {n} zł', shift:'Finish shifts with 5+ orders: {n}', clean:'Shifts with 5+ orders and no falls: {n}', km:'Ride {n} km', ekm:'Ride {n} km on Kor4 or Samic', boost:'Ride over boost pads: {n}', jump:'Jump times: {n}', rain:'Deliver in the rain: {n}', fast:'Deliver in under 12 seconds: {n}', high:'Deliver to high platforms: {n}', stun:'Stun the rival with a jump: {n}', win:'Win competitions: {n}', spend:'Spend {n} zł on repairs and food', rush:'Earn {n} zł in one Rush Hour', row:'Deliver in one shift without falling: {n}', classic:'Finish Classic faster than {t}', mode:'Deliver in {x} mode: {n}', pair:'Pick up an order while carrying another: {n}', kmrow:'Ride {n} km in one shift without falling', map:'Deliver on the {x} map: {n}', who:'Deliver as {x}: {n}', on:'Deliver on {x}: {n}',
     refresh:'🔄 Refresh', ask:'Replace all 15 challenges with new ones for {n}? Unfinished progress will be lost.', gems:'from challenges',
-    info:'15 new challenges appear every day at 16:00. Easy ones pay 30 zł right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 15 at once for diamonds. Each refresh before 16:00 costs twice as much as the last.' }
+    info:'15 new challenges appear every day at 16:00. Easy ones pay 30 zł right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 15 at once for {p} 💎.' }
 };
 const dailyTx = () => DAILY_TX[saveData.settings.lang] || DAILY_TX.en;
 const fill = (str, o) => str.replace(/\{(\w)\}/g, (_, k) => o[k]);
@@ -1157,7 +1159,7 @@ function rollDaily(skip=[]){
 }
 function ensureDaily(){
   const day = dailyDay();                                       // перевод часов назад новых челленджей не даёт
-  if(!saveData.daily || day>saveData.daily.day){ saveData.daily = { day, rerolls:0, list:rollDaily() }; persistSave(); }
+  if(!saveData.daily || day>saveData.daily.day){ saveData.daily = { day, list:rollDaily() }; persistSave(); }
   const d = saveData.daily, stuck = c => !c.d && !canDo(c.m);
   if(d.list.some(stuck)){
     const fresh = rollDaily(d.list.map(c => c.m));
@@ -1166,6 +1168,7 @@ function ensureDaily(){
   return saveData.daily;
 }
 let shiftGems = 0, shiftBonus = 0;                       // награды за челленджи в этой смене
+const DAILY_ICON = { deliver:'📦', earn:'💰', shift:'🏁', clean:'✨', km:'🛣️', ekm:'🔋', boost:'🚀', jump:'🦘', rain:'🌧️', fast:'⏱️', high:'🏢', stun:'💫', win:'🏆', spend:'🔧', pair:'🎒', kmrow:'🛡️', rush:'⚡', row:'🔥', classic:'⏱️', g:'🎮', m:'🗺️', r:'🧢', v:'🛵' };
 const easy = c => c.g===1, prize = c => easy(c) ? `💰 ${EASY_PAY} zł` : `💎 ${c.g}`;
 function track(m, v){
   for(const c of saveData.daily?.list || []){
@@ -1179,11 +1182,10 @@ function track(m, v){
     if(running) popups.push({ x:P.x, y:P.y-190, txt:`${prize(c)}!`, t:2.2, c:easy(c) ? '#ffd54f' : '#8fe3ff' });
   }
 }
-const rerollPrice = () => REROLL_PRICE * 2**ensureDaily().rerolls;
 function rerollDaily(){
-  const d = ensureDaily(), price = rerollPrice();
+  const d = ensureDaily(), price = REROLL_PRICE;
   if(saveData.gems<price || !confirm(fill(dailyTx().ask, { n:price+' 💎' }))) return;
-  saveData.gems -= price; d.list = rollDaily(d.list.map(c => c.m)); d.rerolls++; persistSave(); renderChallenges(); updatePurse(true);
+  saveData.gems -= price; d.list = rollDaily(d.list.map(c => c.m)); persistSave(); renderChallenges(); updatePurse(true);
   gid('challengeList').scrollTop = 0;
 }
 function renderChallenges(){
@@ -1191,10 +1193,10 @@ function renderChallenges(){
   gid('challengeList').innerHTML = [...d.list].sort((a,b) => a.d-b.d).map(c => {
     const time = DAILY_TIME.includes(c.m), pct = c.d ? 100 : time ? 0 : Math.min(100, c.v/c.n*100);
     const state = c.d ? t('done') : time ? (c.v ? formatTime(c.v) : '—') : `${num(c.v)}/${c.n}`;
-    return `<div class="ch-item${c.d ? ' done' : ''}"><div class="ch-head"><span>${c.d ? '✅' : '🎯'} ${dailyText(c)}</span><span class="ch-side">${state}<b${easy(c) ? ' class="zl"' : ''}>${prize(c)}</b></span></div><div class="ch-bar"><div style="width:${pct}%"></div></div></div>`;
+    return `<div class="ch-item${c.d ? ' done' : ''}"><div class="ch-head"><span>${c.d ? '✅' : DAILY_ICON[c.m] || DAILY_ICON[c.m[0]]} ${dailyText(c)}</span><span class="ch-side">${state}<b${easy(c) ? ' class="zl"' : ''}>${prize(c)}</b></span></div><div class="ch-bar"><div style="width:${pct}%"></div></div></div>`;
   }).join('');
-  gid('chInfoText').textContent = `${tx.info} ${fill(tx.next, { h:Math.floor(left/60), m:left%60 })} ${tx.price}`;
-  const btn = gid('chRefreshBtn'), price = rerollPrice();
+  gid('chInfoText').textContent = `${tx.info} ${fill(tx.next, { h:Math.floor(left/60), m:left%60 })} ${fill(tx.price, { p:REROLL_PRICE })}`;
+  const btn = gid('chRefreshBtn'), price = REROLL_PRICE;
   btn.firstChild.textContent = tx.refresh; btn.disabled = saveData.gems<price; btn.lastChild.textContent = `${btn.disabled ? saveData.gems+' / ' : ''}${price} 💎`;
 }
 // Злотые и алмазы видны во всех меню до выбора режима
@@ -1273,9 +1275,9 @@ function applyTranslations(){
   document.getElementById('openChallengesBtn').textContent = t('challenges');
   renderCouriers();
   document.getElementById('profileTitle').textContent = t('profile');
-  document.getElementById('lblPlayerName').textContent = t('riderName');
+  document.getElementById('playerNameInput').setAttribute('aria-label', t('riderName'));
   document.getElementById('playerNameInput').value = saveData.profile.name || 'Courier';
-  document.getElementById('challengesTitle').textContent = t('challenges');
+  document.getElementById('challengesTitle').textContent = t('challenges').replace('🏅 ','');
   document.getElementById('modeTitle').textContent = t('selectMode');
   document.getElementById('modeClassicTitle').textContent = t('classic');
   document.getElementById('modeClassicDesc').textContent = t('classicDesc');
@@ -1298,12 +1300,6 @@ function applyTranslations(){
   document.getElementById('profileBackBtn').textContent = t('back');
   document.getElementById('challengesBackBtn').textContent = t('back');
   document.getElementById('readmeBackBtn').textContent = t('back');
-  document.getElementById('lblTotalEarned').textContent = t('totalEarned');
-  document.getElementById('lblTotalDelivered').textContent = t('totalDelivered');
-  document.getElementById('lblBestClassic').textContent = t('bestClassic');
-  document.getElementById('lblBestRush').textContent = t('bestRush');
-  document.getElementById('lblBestFree').textContent = t('bestFree');
-  document.getElementById('lblNoFallShifts').textContent = t('cleanShifts');
   document.getElementById('resetSaveBtn').textContent = t('resetProgress');
   document.getElementById('lblEarned').textContent = t('earned');
   document.getElementById('lblDelivered').textContent = t('delivered');
@@ -1323,7 +1319,6 @@ function applyTranslations(){
   const sel = saveData.settings.lang;
   document.getElementById('readmeTitle').textContent = document.getElementById('aboutLbl').textContent = {uk:'Про гру',en:'About',pl:'O grze',ru:'Об игре'}[sel] || 'About';
   updatePurse();
-  document.getElementById('readmePre').textContent = README_TEXT;
 
   document.getElementById('langSelect').value = saveData.settings.lang;
   const setToggle = (id, on, txt) => {
@@ -1347,12 +1342,6 @@ function updateSaveUI(){
   document.getElementById('modeRushBest').textContent = s.bestRushEarned > 0 ? `${t('bestPrefix')} ${formatPLN(s.bestRushEarned)}` : '';
   document.getElementById('modeCompBest').textContent = (s.compWins||0) > 0 ? `${t('compWinsLbl')} ${s.compWins}` : '';
   document.getElementById('modeFreeBest').textContent = s.freeDelivered > 0 ? `${t('delivered')} ${s.freeDelivered}` : '';
-  document.getElementById('statTotalEarned').textContent = formatPLN(s.totalEarned);
-  document.getElementById('statTotalDelivered').textContent = `${s.totalDelivered}`;
-  document.getElementById('statBestClassic').textContent = s.bestClassicTime !== null ? formatTime(s.bestClassicTime) : '—';
-  document.getElementById('statBestRush').textContent = s.bestRushEarned > 0 ? formatPLN(s.bestRushEarned) : '—';
-  document.getElementById('statBestFree').textContent = `${s.freeDelivered}`;
-  document.getElementById('statCleanShifts').textContent = `${s.cleanShifts || 0}`;
 }
 
 /* ---------- [1] Canvas & Level ---------- */
@@ -1548,23 +1537,24 @@ function fitCanvas(){
 /* ---------- [1.5] Sprites ---------- */
 // Транспорт: вместимость и ходовые качества. wear = скорость износа, fix = цена ремонта за 1%, range = км на одном заряде (только электро)
 const VEHICLES = {
-  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1, wear:.8, lvl:1, fix:.5 },
-  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:.7 },
-  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1, wear:.8, lvl:3, fix:.9 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,209], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:1.2 },
-  kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25, wear:1, lvl:5, fix:1.5, range:45, gems:60 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1, wear:1.1, lvl:6, fix:2, range:60, gems:120 }  // jump = множитель гравитации в полёте
+  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1, wear:.8, lvl:1, fix:1.5 },
+  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:2.1, zl:600 },
+  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1, wear:.8, lvl:3, fix:2.7, zl:1200 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:3.6, zl:2500 },
+  kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25, wear:1, lvl:5, fix:4.5, range:45, gems:120 },
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1, wear:1.1, lvl:6, fix:6, range:60, gems:240 }  // jump = множитель гравитации в полёте
 };
 // lamp = фара на кадре 320×320 листа
 // Курьеры: у каждого один перк. poses = жесты для меню [кадр, сдвиг в px, чтобы совпасть с первым кадром], fit = во сколько раз эти кадры мельче первого
 const RIDERS = {
   dan: { name:'DAN',        file:'Dan', poses:[[2,13],[3,11]], fit:1.17, bust:[109,10],       pay:1.15, push:1,  patience:1,   boost:1 },
-  witt:{ name:'WITT',       file:'Witt', poses:[[3,14]], fit:1.12, bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1 },
-  evg: { name:'EVG',        file:'Evg', poses:[[2,14],[3,10]], fit:1, bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1, gems:40 },
-  x:   { name:'VLADIMIR X', file:'VladimirX', poses:[[1,10],[3,11]], fit:1, bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6, gems:80 }
+  witt:{ name:'WITT',       file:'Witt', poses:[[3,14]], fit:1.12, bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1, gems:30 },
+  evg: { name:'EVG',        file:'Evg', poses:[[2,14],[3,10]], fit:1, bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1, gems:80 },
+  x:   { name:'VLADIMIR X', file:'VladimirX', poses:[[1,10],[3,11]], fit:1, bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6, gems:160 }
 };
-// gems = цена в алмазах, без неё доступен сразу. fix = цена ремонта за 1%, растёт с уровнем
-const owns = id => !(RIDERS[id] || VEHICLES[id]).gems || !!saveData.owned[id];
+// gems = цена в алмазах, zl = в злотых, без цены доступен сразу. fix = цена ремонта за 1%, растёт с уровнем
+const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' zł', have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
+const owns = id => !costOf(RIDERS[id] || VEHICLES[id]).n || !!saveData.owned[id];
 function dropLocked(){                                   // выбранным может быть только своё
   const st = saveData.settings;
   if(!RIDERS[st.courier] || !owns(st.courier)) st.courier = 'dan';
@@ -1985,7 +1975,7 @@ function finishShift(){
   gid('endGems').textContent = won && `${won} ${dailyTx().gems}`; gid('endGems').style.display = won ? '' : 'none';
   document.getElementById('finalEarnings').textContent = formatPLN(earningsPLN);
   document.getElementById('averageEarnings').textContent = formatPLN(earningsPLN / Math.max(1, delivered));
-  showScreen('endScreen','flex','pop');
+  showScreen('endScreen');
   sfx.finish(); updateHUD();
   if(newRecord) celebrateRecord(); else clearRecord();
 }
@@ -2049,9 +2039,9 @@ function addMoney(v){ saveData.wallet = Math.max(0, +(saveData.wallet+v).toFixed
 let wearTicks = 0, kmPart = 0, rowCount = 0, rowKm = 0;           // row* = доставки и км без падений в этой смене
 function wearTick(dt){
   const v = vehicle(), id = ride(), w = wearOf(id.v), px = Math.abs(P.vx)*dt;
-  if(P.onGround) w.c = clamp100(w.c - px/1000*.35*v.wear);
+  if(P.onGround) w.c = clamp100(w.c - px/1000*.14*v.wear);
   if(v.range) w.e = clamp100(w.e - px/KM/v.range*100);
-  saveData.health[id.r] = clamp100(healthOf(id.r) - (rainActive ? .1 : .06)*dt);          // под дождём силы уходят быстрее
+  saveData.health[id.r] = clamp100(healthOf(id.r) - (rainActive ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
   if(++wearTicks%8===0){ RS = rideStats(); track('km',kmPart); if(v.range) track('ekm',kmPart); track('kmrow', rowKm += kmPart); kmPart = 0; }
   if(wearTicks%600===0) saveRide();
@@ -2112,7 +2102,7 @@ function update(dt){
   if(P.landT>0) P.landT-=dt;
   if(P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<0.5) cp={x:P.x, y:P.y};
   if(P.y > H+200){
-    sfx.fall(); fallsThisShift++; rowCount = 0; rowKm = 0; damage(3); hurt(6);
+    sfx.fall(); fallsThisShift++; rowCount = 0; rowKm = 0; damage(1.5); hurt(2.5);
     P.x=Math.max(30,Math.min(WORLD_W-30,cp.x)); P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0;
     const lost = Math.min(earningsPLN, FALL_PENALTY_PLN); earningsPLN = Math.max(0, +(earningsPLN-FALL_PENALTY_PLN).toFixed(2));
     if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} zł`, t:1.4, c:'#ff6b6b'});
@@ -2227,7 +2217,7 @@ function updateEnemy(dt){
   }
   // bump the player
   if(!racing && Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
-    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(1); hurt(3); sfx.bump();
+    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(.5); hurt(1.2); sfx.bump();
   }
 }
 
@@ -2258,7 +2248,7 @@ function updateOrders(dt){
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
       if(fumbled(o, tg.x, tg.y, 'missGive')) continue;
       const pay = +((BASE_PAY_PLN + MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/patience()))*currentMode.payoutMult*courier().pay).toFixed(2);
-      earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++; hurt(.5);
+      earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++; hurt(.2);
       const id = ride();
       for(const m of ['deliver','m_'+curMap,'g_'+currentMode.id.split('_')[0],'r_'+id.r,'v_'+id.v]) track(m,1);
       track('row',++rowCount);
@@ -2297,7 +2287,7 @@ function updateFeatures(dt, onStreet){
     T.dragons.forEach(([x,dir],i) => {
       const age = fireAge(i), d = (P.x-x)*dir; if(age>=FIRE_ON && age-dt<FIRE_ON && Math.abs(P.x-x)<700) tone(110,.9,'sawtooth',.1,-60);
       if(age<FIRE_ON+.1 || burnT>0 || d<FIRE_NEAR-20 || d>FIRE_FAR+20 || P.y<GROUND_Y-78) return;
-      burnT = 1.2; P.vx = (d>(FIRE_NEAR+FIRE_FAR)/2 ? dir : -dir)*430; P.vy = -300; P.onGround = false; P.standOn = null; damage(2); hurt(5); sfx.bump(); vibrate(80,.6);
+      burnT = 1.2; P.vx = (d>(FIRE_NEAR+FIRE_FAR)/2 ? dir : -dir)*430; P.vy = -300; P.onGround = false; P.standOn = null; damage(1); hurt(2); sfx.bump(); vibrate(80,.6);
       popups.push({ x:P.x, y:P.y-120, txt:'🔥', t:1.2, c:'#ffb02e' }); for(let k=0;k<8;k++) spawnParticle(P.x, P.y-40, '#ff8a2e', 180);
     });
   }
@@ -2853,31 +2843,28 @@ function updateHUD(){
 }
 const gid = id => document.getElementById(id);
 const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
-const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','in-pop','out-fwd','out-back','out-fade','out-iris'];
+const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','out-fade','out-iris'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
 function hideAllScreens(){ ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
-// anim: fwd | back | pop | iris | fade (plain crossfade)
+// anim: fwd | back | iris (с заставки) | fade
 function showScreen(id, displayMode='flex', anim='fade'){
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
   ALL_SCREENS.forEach(s => { const e = gid(s); if(e!==el && e!==prev) hardHide(e); });
   hardHide(el);
   if(prev){
     prev.classList.add('leaving', anim==='fwd'?'out-fwd' : anim==='back'?'out-back' : anim==='iris'?'out-iris' : 'out-fade');
-    scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 900 : 340);
+    scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 520 : 200);
   }
-  if(anim!=='fade'){
-    [...el.children].forEach((c,i) => c.style.setProperty('--i', i));
-    el.style.setProperty('--d0', anim==='iris' ? '400ms' : '120ms');
-    el.classList.add('enter');
-    if(anim!=='iris') el.classList.add('in-'+anim);
-  }
+  if(anim==='iris'){ [...el.children].forEach((c,i) => c.style.setProperty('--i', i)); el.classList.add('enter'); }
+  else if(anim!=='fade') el.classList.add('in-'+anim);
+  gid('menuBackdrop').classList.toggle('dim', id!=='startScreen' && id!=='splashScreen');
   el.style.display = displayMode; curScreen = id; updatePurse();
   requestAnimationFrame(() => el.classList.add('active'));
 }
 function dismissScreen(id){
   const e = gid(id); e.classList.add('leaving','out-fade');
-  scrTimers[id] = setTimeout(() => hardHide(e), 300);
+  scrTimers[id] = setTimeout(() => hardHide(e), 200);
   if(curScreen===id) curScreen = null;
 }
 function goHome(anim){ clearRecord();
@@ -2888,14 +2875,14 @@ function goHome(anim){ clearRecord();
   showScreen('startScreen','grid',anim); updateSaveUI();
   musicAllowed = true; startMusic();
 }
-function togglePause(){ paused=!paused; if(paused) showScreen('pauseScreen','flex','pop'); else dismissScreen('pauseScreen'); }
+function togglePause(){ paused=!paused; if(paused) showScreen('pauseScreen'); else dismissScreen('pauseScreen'); }
 // Shutter curtain: covers the screen, runs mid() unseen, then lifts
 function curtain(mid){
   if(busy) return; busy = true;
   const c = gid('curtain'); c.className = 'on cover';
   setTimeout(() => { mid(); c.className = 'on reveal'; setTimeout(() => { c.className = ''; busy = false; }, 760); }, 900);
 }
-function exitToHome(){ if(busy) return; curtain(() => goHome('pop')); }
+function exitToHome(){ if(busy) return; curtain(() => goHome('fade')); }
 
 document.getElementById('pauseBtn').onclick = () => { if(running) togglePause(); };
 document.getElementById('resumeBtn').onclick = togglePause;
@@ -2907,24 +2894,24 @@ document.getElementById('startBtn').onclick = () => { updateSaveUI(); showScreen
 document.getElementById('modeBackBtn').onclick = goHome;
 document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); });
 
-document.getElementById('openProfileBtn').onclick = () => { updateSaveUI(); showScreen('profileScreen','flex','fwd'); };
+document.getElementById('openProfileBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','fwd'); };
 document.getElementById('profileBackBtn').onclick = goHome;
 document.getElementById('playerNameInput').oninput = e => { saveData.profile.name = e.target.value.trim() || 'Courier'; persistSave(); };
 
 const PICK_TX = {
-  ru:{order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n} 💎?',fix:'🔧 Ремонт',eat:'🍔 Поесть',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
+  ru:{order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поесть',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
     garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
     kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Самый быстрый, с цепкими тормозами. Разгоняется не сразу',kor4:'Электровелосипед с резким разгоном. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
     dan:'Щедрые чаевые: +15% к оплате',witt:'Крепыш: толчки соперника слабее',evg:'Душа компании: клиенты ждут на 40% дольше',x:'Форсаж: буст на 60% дольше'},
-  uk:{order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n} 💎?',fix:'🔧 Ремонт',eat:'🍔 Поїсти',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
+  uk:{order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поїсти',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
     garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
     kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Найшвидший, із чіпкими гальмами. Розганяється не одразу',kor4:'Електровелосипед із різким розгоном. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
     dan:'Щедрі чайові: +15% до оплати',witt:'Міцний: поштовхи суперника слабші',evg:'Душа компанії: клієнти чекають на 40% довше',x:'Форсаж: буст на 60% довший'},
-  pl:{order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n} 💎?',fix:'🔧 Naprawa',eat:'🍔 Zjedz',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
+  pl:{order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n}?',fix:'🔧 Naprawa',eat:'🍔 Zjedz',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
     garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
     kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Najszybszy, z mocnymi hamulcami. Rozpędza się nie od razu',kor4:'Rower elektryczny z mocnym zrywem. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
     dan:'Hojne napiwki: +15% do wypłaty',witt:'Twardziel: słabsze pchnięcia rywala',evg:'Urok osobisty: klienci czekają 40% dłużej',x:'Dopalacz: boost trwa 60% dłużej'},
-  en:{order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n} 💎?',fix:'🔧 Repair',eat:'🍔 Eat',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
+  en:{order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n}?',fix:'🔧 Repair',eat:'🍔 Eat',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
     garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
     kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'The fastest, with strong brakes. Takes a while to pick up speed',kor4:'E-bike with sharp acceleration. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
     dan:'Big tips: +15% pay',witt:'Tough: rival pushes are weaker',evg:'Charmer: customers wait 40% longer',x:'Afterburner: boost lasts 60% longer'}
@@ -2980,8 +2967,10 @@ function fix(k){
 let looking = null;                                     // запертый товар, который сейчас рассматривают
 function buy(k, id){
   const { list, key } = PICKS[k], o = list[id];
-  if(owns(id) || saveData.gems<o.gems || !confirm(fill(pickTx().askBuy, { x:o.name, n:o.gems }))) return;
-  saveData.gems -= o.gems; saveData.owned[id] = true; saveData.settings[key] = id; looking = null; persistSave(); vibrate(60,.5);
+  const cost = costOf(o);
+  if(owns(id) || cost.have<cost.n || !confirm(fill(pickTx().askBuy, { x:o.name, n:cost.txt }))) return;
+  if(o.zl) addMoney(-cost.n); else saveData.gems -= cost.n;
+  saveData.owned[id] = true; saveData.settings[key] = id; looking = null; persistSave(); vibrate(60,.5);
   [784,988,1175,1568].forEach((f,i) => setTimeout(() => tone(f,.16,'triangle',.13), i*90));
   renderPick(k); updatePurse(true);
 }
@@ -2996,7 +2985,7 @@ function renderPick(k){
   if(!row.children.length) for(const n in list){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
     b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title">${list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
-    if(list[n].gems) b.insertAdjacentHTML('beforeend', `<span class="price">${list[n].gems} 💎</span>`);
+    if(costOf(list[n]).n) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}">${costOf(list[n]).txt}</span>`);
     b.onclick = () => { if(owns(n)){ looking = null; saveData.settings[key] = n; persistSave(); } else looking = n; vibrate(20,.3); renderPick(k); };
     row.appendChild(b);
   }
@@ -3022,8 +3011,8 @@ function renderPick(k){
   // одна кнопка: «Купить», а после покупки «Ремонт» / «Поесть»
   const btn = gid(k+'FixBtn'); btn.classList.toggle('buy', locked);
   if(locked){
-    const short = saveData.gems<o.gems;
-    btn.firstChild.textContent = '🔓 '+tx.buy; btn.lastChild.textContent = `${short ? saveData.gems+' / ' : ''}${o.gems} 💎`;
+    const cost = costOf(o), short = cost.have<cost.n;
+    btn.firstChild.textContent = '🔓 '+tx.buy; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`;
     btn.disabled = short; return;
   }
   const cost = fixCost(k), need = cost>=.01;
@@ -3031,13 +3020,42 @@ function renderPick(k){
   btn.lastChild.textContent = !need ? (k==='garage' ? tx.fixed : tx.fed) : saveData.wallet>=.01 && saveData.wallet<cost ? `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}` : formatPLN(cost);
   btn.disabled = !need || saveData.wallet<.01;
 }
+// «Об игре»: каждая версия на своей плитке
+function renderReadme(){
+  gid('readmeBody').innerHTML = README_TEXT.split('\n## ').slice(1).map(part => {
+    const [head, ...lines] = part.split('\n').filter(Boolean);
+    return `<div class="tile"><b>${head}</b><ul>${lines.map(l => `<li>${l.slice(2)}</li>`).join('')}</ul></div>`;
+  }).join('');
+}
+// Профиль: пропуск курьера, показатели и купленное
+const PROFILE_TX = {
+  ru:['Заработано всего','Доставлено заказов','Классика: лучшее время','Час пик: рекорд','Заказов в свободной езде','Смен без падений','Побед над соперником','Закончено смен','Курьеры','Транспорт'],
+  uk:['Зароблено всього','Доставлено замовлень','Класика: найкращий час','Година пік: рекорд','Замовлень у вільній їзді','Змін без падінь','Перемог над суперником','Завершено змін','Кур’єри','Транспорт'],
+  pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy'],
+  en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles']
+};
+function renderProfile(){
+  const zl = v => v<100 ? formatPLN(v) : Math.floor(v)+' zł';                  // длинная сумма с копейками не влезает в плитку
+  const s = saveData.stats, tx = PROFILE_TX[saveData.settings.lang] || PROFILE_TX.en;
+  const vals = [['💰',zl(s.totalEarned)], ['📦',s.totalDelivered], ['⏱️',s.bestClassicTime!==null ? formatTime(s.bestClassicTime) : '—'], ['⚡',s.bestRushEarned>0 ? zl(s.bestRushEarned) : '—'],
+    ['🛵',s.freeDelivered], ['✨',s.cleanShifts || 0], ['🏆',s.compWins || 0], ['🏁',s.shifts || 0]];
+  gid('statTiles').innerHTML = vals.map(([icon, v], i) => `<div class="tile"><b><i>${icon}</i>${v}</b><span>${tx[i]}</span></div>`).join('');
+  gid('profileScreen').querySelector('.pass-art').style.backgroundImage = `url(${rider().file}.webp)`;
+  gid('ownedRow').innerHTML = ['courier','garage'].map((k, i) => {
+    const { list, key } = PICKS[k], ids = Object.keys(list);
+    return `<button class="mode-card owned" data-open="${k}"><span class="owned-head">${tx[8+i]} <b>${ids.filter(owns).length}/${ids.length}</b></span><span class="owned-list">${
+      ids.map(id => `<i class="thumb${owns(id) ? '' : ' no'}${saveData.settings[key]===id ? ' now' : ''}" style="${thumbStyle(list[id])}"></i>`).join('')}</span></button>`;
+  }).join('');
+}
+gid('ownedRow').onclick = e => { const b = e.target.closest('button'); if(b) openPick(b.dataset.open); };
+function openPick(k){ looking = null; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
 }
 rideSheet();
 for(const k in PICKS){
-  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => { looking = null; showScreen(k+'Screen','flex','fwd'); renderPick(k); };
+  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k);
   gid(k+'BackBtn').onclick = goHome;
   gid(k+'FixBtn').onclick = () => looking ? buy(k, looking) : fix(k);
 }
@@ -3063,9 +3081,9 @@ document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.mu
 document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
 document.getElementById('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
 document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
-document.getElementById('aboutBtn').onclick = () => { showScreen('readmeScreen','flex','fwd'); };
+document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
-document.getElementById('resetSaveBtn').onclick = () => { if(confirm(t('resetConfirm'))){ const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.owned=d.owned; dropLocked(); persistSave(); updateSaveUI(); renderChallenges(); updatePurse(); } };
+document.getElementById('resetSaveBtn').onclick = () => { if(confirm(t('resetConfirm'))){ const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.owned=d.owned; dropLocked(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); } };
 
 let countdownInterval = null;
 function clearShiftTimers(){
@@ -3109,7 +3127,7 @@ function handleAppBackground(){
   clearTouchButtons();
   if(running && !paused){
     paused = true; if(freeRide()) bank(); saveRide();
-    showScreen('pauseScreen','flex','pop');
+    showScreen('pauseScreen');
   }
 }
 document.addEventListener('visibilitychange', () => {
@@ -3142,7 +3160,7 @@ const loaderBar = document.getElementById('loaderBar');
 const splashText = document.getElementById('splashText');
 const splashTick = setInterval(() => {
   const pct = Math.min(100, Math.round(((performance.now() - splashStart) / SPLASH_MS) * 100));
-  loaderBar.style.width = `${pct}%`;
+  loaderBar.style.transform = `scaleX(${pct/100})`;
   splashText.textContent = `${t('loading')} ${pct}%`;
   if(pct >= 100){
     clearInterval(splashTick);
@@ -3170,7 +3188,7 @@ function countFps(tnow, drawn){
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; });
 function frame(tnow){
-  requestAnimationFrame(frame);
+  if(inGame) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
   pollGamepad();
   const ft = Math.min((tnow - last)/1000, 0.1); last = tnow;
   if(running && !paused){
@@ -3182,7 +3200,7 @@ function frame(tnow){
     if(slowF > 90 && renderScale > 0.6){ renderScale = Math.max(0.6, renderScale*0.85); slowF = 0; fitCanvas(); }
   }
   else muteScooterSound();
-  const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
+  const fps = curScreen==='endScreen' ? 5 : paused ? 15 : (saveData.settings.highHz ? 120 : 60);
   const drawn = inGame && tnow - lastRender >= 1000/fps - 1;
   if(drawn){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
   countFps(tnow, drawn);
