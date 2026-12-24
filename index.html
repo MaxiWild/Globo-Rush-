@@ -574,6 +574,13 @@
   #confetti{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
   #confetti i{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:confettiFall linear both}
   @keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+
+  /* Bigger controls, kept clear of the Android gesture strips at the bottom and sides */
+  .touch-group{bottom:calc(env(safe-area-inset-bottom, 0px) + clamp(32px,10vh,52px))}
+  .touch-left{left:max(30px, env(safe-area-inset-left))}
+  .touch-right{right:max(30px, env(safe-area-inset-right))}
+  #touchControls .tbtn{width:clamp(60px,20vh,92px);height:clamp(60px,20vh,92px);font-size:clamp(24px,7vh,36px)}
+  #touchControls .tbtn.jump-btn{width:clamp(96px,30vh,136px);font-size:clamp(13px,4vh,19px)}
 </style>
 </head>
 <body>
@@ -812,9 +819,12 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.11.0.20261224';
+const BUILD_VERSION = 'v2.12.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.12.0
+- Кнопки управления крупнее и выше, зона нажатия прыжка больше.
 
 ## Изменения v2.11.0
 - Сенсорное управление заменено на более надёжное. Один нажим кнопки прыжка даёт один прыжок.
@@ -1477,7 +1487,7 @@ function refreshBtnRects(){
 function distToRect(r, x, y){ return r ? Math.hypot(Math.max(r.left-x,0,x-r.right), Math.max(r.top-y,0,y-r.bottom)) : Infinity; }
 // Touch control taken from the second project: one entry per finger (pointerId),
 // the nearest button wins, the current one gets a small bonus so the thumb does not flicker
-const TOUCH_PAD = { jump:100, left:70, right:70 }, HIT_HYSTERESIS = 18;
+const TOUCH_PAD = { jump:150, left:70, right:70 }, HIT_HYSTERESIS = 18;
 let rectsAt = 0;
 function hitTestButton(x, y, held){
   if(!btnRects || performance.now()-rectsAt > 250){ rectsAt = performance.now(); refreshBtnRects(); }
@@ -1504,8 +1514,10 @@ function recomputeTouchState(){
 function onPointerDown(e){
   if(e.pointerType === 'mouse' || e.target.closest?.('button,select,input,.screen')) return;
   e.preventDefault();
-  activePointers.set(e.pointerId, { x:e.clientX, y:e.clientY, btn:null });
+  const ptr = { x:e.clientX, y:e.clientY, btn:null };
+  activePointers.set(e.pointerId, ptr);
   recomputeTouchState();
+  if(ptr.btn === 'jump' && P) P.jumpBuf = JUMP_BUFFER;
 }
 function onPointerMove(e){
   const ptr = activePointers.get(e.pointerId); if(!ptr) return;
