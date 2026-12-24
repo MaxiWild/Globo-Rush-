@@ -604,10 +604,12 @@
   #garageScreen .stage-box{height:auto;width:min(46vw,92vh);aspect-ratio:320/236}
   .stage-box::before{content:'';position:absolute;left:12%;right:12%;bottom:-2%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,12,.72),transparent)}
   .art{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% auto}
-  .hero{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 4.8s ease-in-out infinite}
-  .hero .art{left:50%;transform:translateX(calc(var(--dx,0%) - 50%)) scale(var(--s,1));transform-origin:50% 98.75%;opacity:0;transition:opacity .55s ease-in-out .3s}
-  .hero .art.on{opacity:1;z-index:1;transition-delay:0s}      /* новая поза проявляется поверх старой, поэтому фигура не просвечивает */
-  @keyframes breathe{50%{transform:scale(1.006,1.014)}}
+  /* Дыхание: ноги стоят, а корпус от пояса плавно приподнимается. Половины сходятся на поясе, поэтому шва нет */
+  .hero .art{left:50%;margin-left:calc(var(--h)/-2);width:var(--h)}
+  .hero{--h:min(calc(100dvh - var(--row) - 14px),76vh);position:absolute;inset:0}
+  .hero .legs{clip-path:inset(54% 0 0 0)}
+  .hero .body{clip-path:inset(0 0 45% 0);transform-origin:50% 55%;will-change:transform;animation:breathe 4.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:none}42%,52%{transform:scale(1.004,1.013)}}
   #garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
   .lamp{position:absolute;width:0;height:0;opacity:0}
   .lamp::before,.lamp::after{content:'';position:absolute}
@@ -704,6 +706,7 @@
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
     #garageScreen .stage-box{width:min(88vw,56vh)}
+    .hero{--h:min(46vh,110vw)}
     .spec,#courierScreen .spec{width:min(250px,80%)}
   }
 </style>
@@ -958,9 +961,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.21.0.20261224';
+const BUILD_VERSION = 'v2.21.1.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.21.1
+- Курьер больше не дёргается при езде: транспорт стоит ровно, позы меняются только со скоростью.
+- Управление на Android: касания не обрываются во время смены, потерянный палец подхватывается снова, жест «Назад» у края экрана не мешает кнопкам.
+- Кнопка «Назад» на телефоне ставит смену на паузу, а в меню возвращает на шаг назад.
+- В «Курьере» герой больше не меняет позы: он спокойно стоит и плавно дышит.
 
 ## Изменения v2.21.0
 - Энергетик Monstr: подержи кнопку «Поесть», и она сменится на Monstr. За 3 алмаза здоровье становится полным и сверху добавляется такой же запас сил.
@@ -977,15 +986,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - «Гараж» и «Челленджи» поменялись местами.
 
 ## Изменения v2.19.1
-- ZX-R нарисован в одном стиле с остальным транспортом: те же оттенки, светлые диски, подножка и зеркала крупнее.
-
-## Изменения v2.19.0
-- Шесть новых карт с городами Польши, у каждой свой вид, погода и фишка.
-- Варшава: ночь и трамвай, на крыше которого можно ехать. Краков: туман и огнедышащий дракон.
-- Гданьск: шторм, порывы ветра и вода вместо ям. Закопане: горы и трамплины на высокие крыши.
-- Вроцлав: золотая осень и гномы, за каждого +3 zł. Катовице: гроза и конвейеры.
-- Карта выбирается на отдельном экране с картинками. Для новых карт добавлены челленджи.
-- Лёгкие челленджи платят 30 zł, остальные алмазы. Кнопка «Обновить» теперь стоит алмазы.`;
+- ZX-R нарисован в одном стиле с остальным транспортом: те же оттенки, светлые диски, подножка и зеркала крупнее.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1268,6 +1269,7 @@ function vibrate(ms=25, strong=0.35){
 }
 
 function tryImmersiveFullscreen(){
+  if(window.Capacitor) return;                                   // в приложении экран и так полный, а WebView на такой запрос обрывает касания
   try {
     const el = document.documentElement;
     if(!document.fullscreenElement && el.requestFullscreen){
@@ -1557,12 +1559,12 @@ const VEHICLES = {
   samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1, wear:1.1, lvl:6, fix:6, range:60, gems:240 }  // jump = множитель гравитации в полёте
 };
 // lamp = фара на кадре 320×320 листа
-// Курьеры: у каждого один перк. poses = жесты для меню [кадр, сдвиг в px, чтобы совпасть с первым кадром], fit = во сколько раз эти кадры мельче первого
+// Курьеры: у каждого один перк. bust = где на картинке голова и плечи для карточки
 const RIDERS = {
-  dan: { name:'DAN',        file:'Dan', poses:[[2,13],[3,11]], fit:1.17, bust:[109,10],       pay:1.15, push:1,  patience:1,   boost:1 },
-  witt:{ name:'WITT',       file:'Witt', poses:[[3,14]], fit:1.12, bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1, gems:30 },
-  evg: { name:'EVG',        file:'Evg', poses:[[2,14],[3,10]], fit:1, bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1, gems:80 },
-  x:   { name:'VLADIMIR X', file:'VladimirX', poses:[[1,10],[3,11]], fit:1, bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6, gems:160 }
+  dan: { name:'DAN',        file:'Dan', bust:[109,10],       pay:1.15, push:1,  patience:1,   boost:1 },
+  witt:{ name:'WITT',       file:'Witt', bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1, gems:30 },
+  evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1, gems:80 },
+  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6, gems:160 }
 };
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. fix = цена ремонта за 1%, растёт с уровнем
 const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' zł', have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
@@ -1622,6 +1624,14 @@ const HEADS = {
        zxr:[126,51,126,52,131,51,131,52,141,52,141,53,142,52,142,53,114,46,99,40,137,48,133,54],
        kor4:[126,38,130,38,128,38,126,38,132,39,144,41,150,41,150,42,126,39,124,22,144,38,132,37],
        samic:[116,42,118,46,134,47,132,48,134,47,132,48,124,46,128,47,120,40,128,44,136,52,136,52] }
+};
+// В листах транспорт стоит не на одном месте: сдвиг по x кадров 2, 4, 8, 9, 10, 11 относительно кадра 0. Без поправки курьер дёргается при смене кадра
+const POSES = [2,4,8,9,10,11];
+const RIDE_DX = {
+  dan:{ kissbi:[-1,-1,-1,3,1,0], mk:[-1,1,-2,2,11,8], zxr:[2,8,-3,-8,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] },
+  witt:{ kissbi:[-1,0,0,3,8,6], mk:[0,1,0,4,11,9], zxr:[2,8,-3,-9,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] },
+  evg:{ kissbi:[-1,-1,-1,2,9,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-8,6,4], kor4:[-1,0,-1,4,11,13], samic:[0,1,-1,6,10,13] },
+  x:{ kissbi:[-1,-1,-1,2,11,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-9,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] }
 };
 const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8 };
 // Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
@@ -1809,7 +1819,8 @@ function pollGamepad(){
   const rd = !!gp.buttons[8]?.pressed; if(rd && !gpState.prevRestart && running) startGameCountdown(); gpState.prevRestart = rd;
 }
 
-addEventListener('pointerdown', () => { initAudio(); tryImmersiveFullscreen(); }, { passive:true });
+addEventListener('pointerdown', initAudio, { passive:true });
+addEventListener('click', () => { if(!inGame) tryImmersiveFullscreen(); });          // во время смены нельзя: переход в полный экран отменяет касания под пальцами
 const KEY_BY_CODE = { KeyA:'a', KeyD:'d', KeyW:'w', KeyR:'r', KeyP:'p' };
 const keyName = e => KEY_BY_CODE[e.code] || e.key.toLowerCase();
 addEventListener('keydown', e => {
@@ -1879,7 +1890,11 @@ function onPointerDown(e){
   if(ptr.btn === 'jump' && P){ P.jumpBuf = JUMP_BUFFER; flashJump(); }
 }
 function onPointerMove(e){
-  const ptr = activePointers.get(e.pointerId); if(!ptr) return;
+  let ptr = activePointers.get(e.pointerId);
+  if(!ptr){                                                      // палец на экране, но был потерян: подхватить его снова
+    if(!running || paused || e.pointerType==='mouse' || !e.buttons || e.target.closest?.('button,select,input,.screen')) return;
+    activePointers.set(e.pointerId, ptr = { btn:null });
+  }
   ptr.x = e.clientX; ptr.y = e.clientY; recomputeTouchState();
 }
 function onPointerUp(e){ if(activePointers.delete(e.pointerId)) recomputeTouchState(); }
@@ -2784,14 +2799,18 @@ function drawSanta(){
   santaHat(-4,-22,16);
   ctx.restore();
 }
+let pose = 0;
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
   ctx.save(); ctx.translate(P.x,P.y); ctx.scale(P.facing,1);
   const sheet = rideSheet();
   if(sheet.complete && sheet.naturalWidth){
-    const spd=Math.abs(P.vx), i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : spd>210 ? 4+Math.floor(P.animT*7)%4 : spd>15 ? 2+Math.floor(P.animT*5)%2 : Math.floor(shiftT*5)%2;
-    const { r, v } = ride(), head = HEADS[r][v==='furia' ? 'kissbi' : v];
-    drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128,252,head[i*2],head[i*2+1]], HAT_W[r]);
+    // На каждую скорость одна поза, а не мелькание кадров: стоит 0, едет 2, пригнулся 4. Границы с запасом, чтобы поза не прыгала туда-сюда
+    const spd = Math.abs(P.vx); pose = spd<15 ? 0 : pose===4 ? (spd<180 ? 2 : 4) : spd>230 ? 4 : 2;
+    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : pose;
+    const { r, v } = ride(), k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], dx = RIDE_DX[r][k][POSES.indexOf(i)] || 0;
+    if(P.onGround) ctx.scale(1, 1+.006*Math.sin(P.animT*9));          // лёгкая плавная тряска на подвеске, колёса на месте
+    drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128+dx,252,head[i*2],head[i*2+1]], HAT_W[r]);
   }
   ctx.restore();
 }
@@ -2897,6 +2916,15 @@ function curtain(mid){
 }
 function exitToHome(){ if(busy) return; curtain(() => goHome('fade')); }
 
+// Кнопка и жест «Назад» в приложении: пауза в смене, в меню шаг назад, на главном экране приложение сворачивается
+window.onAndroidBack = () => {
+  if(busy || curScreen==='splashScreen' || curScreen==='countdownScreen') return '';
+  if(running){ if(!paused) togglePause(); return ''; }
+  if(!gid('exchange').hidden){ openExchange(false); return ''; }
+  if(curScreen==='endScreen'){ exitToHome(); return ''; }
+  if(curScreen==='startScreen') return 'exit';
+  gid(curScreen)?.querySelector('[id$=BackBtn]')?.click(); return '';
+};
 document.getElementById('pauseBtn').onclick = () => { if(running) togglePause(); };
 document.getElementById('resumeBtn').onclick = togglePause;
 document.getElementById('pauseHomeBtn').onclick = exitToHome;
@@ -2933,34 +2961,19 @@ const pickTx = () => PICK_TX[saveData.settings.lang] || PICK_TX.en;
 const PICKS = { garage:{list:VEHICLES,key:'vehicle'}, courier:{list:RIDERS,key:'courier'} };
 // Картинки меню грузятся заранее, чтобы экраны открывались сразу
 const menuImgs = ['garage', 'garage2', ...Object.values(PICKS).flatMap(p => Object.values(p.list).map(o => o.file))].map(f => { const i = new Image(); i.src = f+'.webp'; return i; });
-let poseTimer = 0;
-const artBox = (o, n, dx=0, cls='') => `<i class="art ${cls}" style="background-image:url(${o.file}.webp);background-position:${n*100/3}% 100%${n ? `;--s:${o.fit};--dx:${dx/3.2}%` : ''}"></i>`;
+const artBox = (o, cls='') => `<i class="art ${cls}" style="background-image:url(${o.file}.webp);background-position:0 100%"></i>`;
 function thumbStyle(o){
   const img = `background-image:url(${o.file}.webp)`;
   if(!o.bust) return img;
   const [x,y] = o.bust, s = 132;                       // курьер на карточке виден только по грудь
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
 }
-// Курьер спокойно стоит и время от времени плавно показывает жест
-function playPoses(stage){
-  const arts = stage.querySelectorAll('.hero .art'); let step = 0;
-  const show = n => arts.forEach((a,i) => a.classList.toggle('on', i===n));
-  const next = () => {
-    if(curScreen!=='courierScreen') return;
-    step++; const gesture = step%2;
-    show(gesture ? 1+((step-1)/2)%(arts.length-1) : 0);
-    poseTimer = setTimeout(next, gesture ? 2600 : 3600);
-  };
-  poseTimer = setTimeout(next, 900);
-}
 function drawStage(k, stage, o){
-  clearTimeout(poseTimer);
   if(k==='garage'){
     const [x,y] = o.lamp;
-    stage.innerHTML = artBox(o,0)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+    stage.innerHTML = artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
   } else {
-    stage.innerHTML = '<div class="hero">'+artBox(o,0,0,'on')+o.poses.map(([n,dx]) => artBox(o,n,dx)).join('')+'</div>';
-    playPoses(stage);
+    stage.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
 }
 function setLevel(b, v){ b.style.width = v+'%'; b.classList.toggle('ok', v>=FIT); b.classList.toggle('low', v<30); b.classList.toggle('mid', v>=30 && v<FIT); }
