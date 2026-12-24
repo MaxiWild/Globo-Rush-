@@ -945,9 +945,12 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.19.0.20261224';
+const BUILD_VERSION = 'v2.19.1.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.19.1
+- ZX-R нарисован в одном стиле с остальным транспортом: те же оттенки, светлые диски, подножка и зеркала крупнее.
 
 ## Изменения v2.19.0
 - Шесть новых карт с городами Польши, у каждой свой вид, погода и фишка.
@@ -965,14 +968,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Кнопка «Купить» после покупки становится «Ремонтом» или «Поесть».
 - У транспорта есть уровень: чем он выше, тем дороже ремонт.
 - Злотые и алмазы показаны слева вверху.
-- Новые виды челленджей. Задачи на то, что ещё не куплено, не выпадают.
-
-## Изменения v2.16.0
-- Вторая валюта: алмазы. Их дают только за челленджи. Злотые и алмазы видны во всех меню.
-- Челленджи дня: каждый день в 16:00 появляются 15 новых, на всех языках игры. Кнопка «Обновить» меняет их сразу за злотые, подсказка (I) теперь справа вверху.
-- Уставший курьер больше не стоит у двери. Чем хуже здоровье, тем чаще заказ не берётся или не отдаётся с первого раза, и к нему надо вернуться.
-- Описание курьера и транспорта сдвинуто ниже и правее.
-- Заработок начисляется за смену, доведённую до конца. Если выйти раньше, деньги сохраняются только в свободной езде.`;
+- Новые виды челленджей. Задачи на то, что ещё не куплено, не выпадают.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1551,7 +1547,7 @@ const VEHICLES = {
   kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1, wear:.8, lvl:1, fix:.5 },
   furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:.7 },
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1, wear:.8, lvl:3, fix:.9 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,209], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:1.2 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:1.2 },
   kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25, wear:1, lvl:5, fix:1.5, range:45, gems:60 },
   samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1, wear:1.1, lvl:6, fix:2, range:60, gems:120 }  // jump = множитель гравитации в полёте
 };
