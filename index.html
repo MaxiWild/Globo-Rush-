@@ -614,9 +614,20 @@
   .bar b.low{background:#ff5a4f}
   .bar span{white-space:nowrap}
   .spec-note.warn{color:#ffb39a}
-  #purse{position:fixed;z-index:25;top:max(12px, env(safe-area-inset-top));left:max(14px, env(safe-area-inset-left));display:flex;gap:12px;padding:7px 14px;border-radius:999px;pointer-events:none;
+  #purse{position:fixed;z-index:27;top:max(12px, env(safe-area-inset-top));left:max(14px, env(safe-area-inset-left));display:flex;gap:12px;padding:7px 14px;border-radius:999px;pointer-events:none;
     background:rgba(14,19,28,.84);border:1px solid rgba(255,198,41,.5);font-size:14px;font-weight:800;color:#ffd044;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .3s ease}
-  #purse.on{opacity:1}
+  #purse.on{opacity:1;pointer-events:auto;cursor:pointer}
+  #purse::after{content:'⇄';color:#fff;opacity:.7}
+  #purse::before{content:'';position:absolute;inset:-9px -8px}            /* пальцем легче попасть */
+  #exchange{position:fixed;z-index:26;top:50%;left:50%;transform:translate(-50%,-50%);width:min(292px,calc(100vw - 28px));padding:10px 14px 14px;border-radius:16px;
+    background:#1e222d;border:2px solid var(--accent);box-shadow:0 0 0 100vmax rgba(5,8,14,.55);color:#fff;font-size:14px;font-weight:700}
+  #exchange[hidden]{display:none}
+  #exchange::before{content:'';position:absolute;inset:-100vmax;z-index:-1}      /* нажатие мимо меню только закрывает его */
+  #exchange .ex-title{text-align:center;font-size:16px;font-weight:900;color:#ffd044}
+  #exchange .ex-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+  #exchange .ex-row span{flex:1;text-align:left;white-space:nowrap}
+  #exchange button{margin:0;min-width:52px;min-height:44px;padding:4px 10px;font-size:15px;border-radius:12px}
+  #exchange button:disabled{opacity:.35;cursor:default}
   #purse span:last-child{color:#8fe3ff}
   #purse[data-at=startScreen]{left:calc(max(14px, env(safe-area-inset-left)) + 62px)}      /* в самом углу кнопка профиля */
   #purse.pop{animation:walletPop .4s ease}
@@ -905,7 +916,12 @@
 </div>
 
 <div id="menuBackdrop"></div>
-<div id="purse"><span></span><span></span></div>
+<div id="purse" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="exchange"><span></span><span></span></div>
+<div id="exchange" role="dialog" aria-labelledby="exTitle" hidden>
+  <div class="ex-title" id="exTitle"></div>
+  <div class="ex-row" data-way="buy"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
+  <div class="ex-row" data-way="sell"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
+</div>
 <div id="confetti" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
@@ -914,9 +930,12 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.17.0.20261224';
+const BUILD_VERSION = 'v2.18.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.18.0
+- Обмен валют: нажми на злотые и алмазы слева вверху. 1 алмаз стоит 150 zł, обратно за него дают 50 zł.
 
 ## Изменения v2.17.0
 - За алмазы теперь покупают курьеров EVG (40) и VLADIMIR X (80), Kor4 (60) и Samic (120). Посмотреть их характеристики можно до покупки.
@@ -937,14 +956,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Kor4 и Samic ездят на батарее: 45 и 60 км на одном заряде. В гараже заряжаются сами (около 10 минут) или сразу при ремонте. Звук у них теперь электрический, дыма нет.
 - «Курьер»: у каждого своё здоровье, шкала видна на карточке. У уставшего курьера слабее перк. Кнопка «Поесть» восстанавливает силы.
 - Кошелёк: заработанное тратится на ремонт и еду.
-- Город стал живее: деревья, фонари, скамейки, новые магазины и дома. Меньше расход памяти.
-
-## Изменения v2.14.0
-- «Гараж» и «Курьер»: новый фон с гаражом, герой и транспорт крупнее и без рамки, карточки выбора на уровне кнопки «Назад».
-- Герой плавно меняет позы, у транспорта при выборе мигает фара.
-- Новый скутер ZX-R: самый быстрый, с лучшими тормозами, 3 заказа, но медленный разгон.
-- Карта «Рождество»: шапка точно сидит на голове у каждого курьера на любом транспорте.
-- Удалены неиспользуемые картинки и код: игра легче и быстрее загружается.`;
+- Город стал живее: деревья, фонари, скамейки, новые магазины и дома. Меньше расход памяти.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1172,8 +1184,35 @@ function renderChallenges(){
 }
 // Злотые и алмазы видны во всех меню до выбора режима
 const PURSE_ON = ['startScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen'];
+// Обмен валют: алмаз покупают дороже, чем продают, чтобы челленджи оставались выгоднее
+const GEM_BUY = 150, GEM_SELL = 50;
+const EX_TX = {
+  ru:{ title:'Обмен валют', ask:'Обменять {a} на {b}?' }, uk:{ title:'Обмін валют', ask:'Обміняти {a} на {b}?' },
+  pl:{ title:'Wymiana walut', ask:'Wymienić {a} na {b}?' }, en:{ title:'Currency exchange', ask:'Exchange {a} for {b}?' }
+};
+const exTx = () => EX_TX[saveData.settings.lang] || EX_TX.en;
+function renderExchange(){
+  gid('exTitle').textContent = exTx().title;
+  gid('exchange').querySelectorAll('.ex-row').forEach(row => {
+    const buying = row.dataset.way==='buy';
+    row.firstElementChild.textContent = buying ? `💰 ${GEM_BUY} zł → 💎 1` : `💎 1 → 💰 ${GEM_SELL} zł`;
+    row.querySelectorAll('button').forEach(b => { b.disabled = buying ? saveData.wallet < GEM_BUY*b.dataset.n : saveData.gems < +b.dataset.n; });
+  });
+}
+function openExchange(open){ if(open) renderExchange(); gid('exchange').hidden = !open; gid('purse').setAttribute('aria-expanded', !!open); }
+function exchange(way, n){
+  const buying = way==='buy', zl = n*(buying ? GEM_BUY : GEM_SELL);
+  if(buying ? saveData.wallet<zl : saveData.gems<n) return;
+  const a = `${zl} zł`, b = `${n} 💎`;
+  if(n>1 && !confirm(fill(exTx().ask, buying ? { a, b } : { a:b, b:a }))) return;
+  addMoney(buying ? -zl : zl); saveData.gems += buying ? n : -n; persistSave(); vibrate(30,.3);
+  [988,1319].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.12), i*80));
+  updatePurse(true); renderExchange();
+  // цены и кнопки на открытом экране зависят от кошелька
+  const pick = curScreen.replace('Screen',''); if(PICKS[pick]) renderPick(pick); else if(curScreen==='challengesScreen') renderChallenges();
+}
 function updatePurse(pop){
-  const el = gid('purse'); el.classList.toggle('on', PURSE_ON.includes(curScreen)); if(curScreen) el.dataset.at = curScreen;
+  const el = gid('purse'); if(el.dataset.at!==curScreen) openExchange(false); el.classList.toggle('on', PURSE_ON.includes(curScreen)); if(curScreen) el.dataset.at = curScreen;
   el.firstChild.textContent = '💰 '+formatPLN(saveData.wallet); el.lastChild.textContent = '💎 '+saveData.gems;
   if(pop===true){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
@@ -2700,6 +2739,13 @@ for(const k in PICKS){
 document.getElementById('openChallengesBtn').onclick = () => { renderChallenges(); showScreen('challengesScreen','flex','fwd'); };
 document.getElementById('challengesBackBtn').onclick = () => { document.getElementById('chInfo').hidden = true; goHome(); };
 gid('chRefreshBtn').onclick = rerollDaily;
+gid('purse').onclick = () => openExchange(gid('exchange').hidden);
+gid('purse').onkeydown = e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openExchange(gid('exchange').hidden); } };
+gid('exchange').onclick = e => {
+  const b = e.target.closest('button'), r = gid('exchange').getBoundingClientRect();
+  if(b) exchange(b.parentNode.dataset.way, +b.dataset.n);
+  else if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) openExchange(false);
+};
 setInterval(() => { if(curScreen==='challengesScreen') renderChallenges(); }, 20000);      // время до 16:00 и сама смена челленджей
 document.getElementById('chInfoBtn').onclick = () => { const b = document.getElementById('chInfo'); b.hidden = !b.hidden; };
 document.getElementById('chInfo').onclick = e => { e.currentTarget.hidden = true; };
