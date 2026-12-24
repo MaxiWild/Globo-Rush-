@@ -212,7 +212,11 @@
   .screen.in-fwd{animation:inR .32s cubic-bezier(.22,1,.36,1) backwards}
   .screen.in-back{animation:inL .32s cubic-bezier(.22,1,.36,1) backwards}
   .screen.out-fwd,.screen.out-back,.screen.out-fade{animation:fadeOut .18s ease forwards}
-  .pick-screen.in-fwd,.pick-screen.in-back{animation:none}                       /* у гаража свой фон на весь экран: он только проявляется */
+  /* у гаража и «Курьера» свой фон на весь экран: он проявляется поверх меню и растворяется над ним, меню под ним неподвижно */
+  .screen.in-under{animation:none;transition:none;opacity:1}
+  .screen.pick-screen.in-fwd{animation:none;transition:opacity .28s ease}
+  .screen.leaving.out-under{animation:none}
+  .screen.leaving.out-over{z-index:21;animation:fadeOut .28s ease forwards}
   .screen.leaving.out-iris{z-index:60;animation:fadeOut .5s ease-in forwards}
   .out-iris #splashLogo{animation:logoOut .5s ease-in forwards}
   .screen.enter > *{animation:rise .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(.3s + var(--i,0)*70ms)}
@@ -290,7 +294,7 @@
     .challenge-list{max-height:calc(100dvh - 105px);gap:6px}
     .ch-item{padding:5px 10px;gap:3px}
     .ch-head{font-size:clamp(11px,3vh,14px)} .ch-desc{font-size:clamp(9px,2.5vh,12px)} .ch-bar{height:5px}
-    #stats{font-size:clamp(10px,3vh,12px);min-height:0;padding:6px 10px} #stats b{font-size:clamp(13px,3.8vh,18px)}
+    #stats{font-size:clamp(10px,3vh,12px);min-height:0;}
     .tbtn{width:clamp(58px,20.5vh,90px);height:clamp(58px,20.5vh,90px);font-size:clamp(23px,7vh,34px);border-radius:19px}
     .tbtn.jump-btn{width:clamp(82px,28vh,120px);font-size:clamp(12px,4vh,18px)}
   }
@@ -367,6 +371,8 @@
   #startTopHalf,#startBottomHalf{gap:clamp(10px,2vh,18px)}
   #startBtn{min-width:min(270px,72vw);letter-spacing:.045em}
   #startBottomHalf>button:not(#startBtn){min-width:190px;background:rgba(18,22,31,.76)}
+  #startScreen .menu-corner-btn{top:max(12px, env(safe-area-inset-top));width:44px!important;height:44px!important;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044}
+  .menu-corner-btn svg{width:24px;height:24px;display:block}
   .menu-corner-btn{border-radius:17px}
   .settings-box{
     background:linear-gradient(145deg,rgba(34,39,50,.84),rgba(15,19,27,.88));
@@ -386,8 +392,13 @@
   #stats{padding:10px 15px;line-height:1.5}
   #stats b{color:#ffd044}
   #btns{padding:6px;gap:7px}
-  #stats{gap:2px;min-height:0}
-  #vitals{gap:12px;font-variant-numeric:tabular-nums}
+  #stats{gap:3px;min-height:0;padding:7px 14px 7px 11px;font-size:13px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums}
+  #stats .stats-row{gap:12px}
+  #stats i{display:inline-block;width:1.25em;margin-right:5px;font-style:normal;font-size:13px;text-align:center}
+  #stats .stats-row>i{margin-right:-7px}
+  #stats b{font-size:18px;line-height:1.2}
+  #stats #rivalRow{gap:6px}
+  #stats #rivalCount{font-size:13px}
   #vitals span:empty{display:none}
   #score{top:max(8px, env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 20px;border-radius:999px;
     border:1px solid rgba(255,198,41,.55);background:rgba(12,16,24,.8);font-size:clamp(17px,5.4vh,24px);line-height:1.25;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -398,11 +409,11 @@
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
   .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25)}
   /* Второй режим управления: ползунок слева, прыжок по всей правой половине */
-  #slider{display:none;position:relative;width:clamp(200px,31vw,290px);height:clamp(58px,18vh,80px);align-items:center;justify-content:space-between;padding:0 16px;border-radius:999px;
-    background:rgba(13,18,27,.7);border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto;touch-action:none;color:rgba(255,255,255,.55);font-size:24px;font-weight:800}
+  #slider{display:none;position:relative;width:clamp(150px,22vw,210px);height:clamp(50px,15.5vh,70px);align-items:center;justify-content:space-between;padding:0 12px;border-radius:999px;
+    background:rgba(13,18,27,.28);border:1px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none;color:rgba(255,255,255,.6);font-size:20px;font-weight:800}
   #slider i{font-style:normal}
-  #knob{position:absolute;top:4px;bottom:4px;left:50%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(135deg,#ffd54a,#ffad18);box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .16s ease-out}
-  #slider.held #knob{transition:none}
+  #knob{position:absolute;top:4px;bottom:4px;left:50%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(135deg,#ffd54a,#ffad18);opacity:.6;transition:transform .16s ease-out,opacity .16s ease}
+  #slider.held #knob{transition:opacity .16s ease;opacity:.8}
   body.ctl-slider #slider{display:flex}
   body.ctl-slider #btnLeft,body.ctl-slider #btnRight{display:none}
   body.ctl-slider .jump-btn:not(.active){opacity:.45}
@@ -475,7 +486,7 @@
   #startBottomHalf .btn-row button{background:rgba(18,22,31,.76)}
   .pick-screen .back-btn{position:absolute;margin:0;z-index:5;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom));min-height:54px;padding:6px 24px;font-size:15px}
 
-  #fpsBox{margin-left:auto;padding-left:10px;font-size:10px;font-weight:600;opacity:.45;font-variant-numeric:tabular-nums}
+  #fpsBox{position:absolute;top:calc(max(8px, env(safe-area-inset-top)) + 66px);right:max(14px, env(safe-area-inset-right));font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7)}
   #fpsBox[hidden]{display:none}
   #rainLayer{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
   #rainLayer i{position:absolute;top:-400px;left:0;width:calc(100% + 64px);height:calc(100% + 400px);background-size:64px 400px;will-change:transform;animation:rainFall .55s linear infinite}
@@ -524,7 +535,12 @@
   .mode-best.none{color:rgba(255,255,255,.45)}
 
   /* Итоги смены: главный результат и плитки */
-  #endScreen{background:radial-gradient(ellipse at 50% 40%,#2a3040,#0b0e15 75%)}
+  #endScreen{background:#0b0e15}
+  #endBlur{position:absolute;inset:0;width:100%;height:100%;background:none;pointer-events:none}
+  #endScreen>:not(#endBlur){position:relative}
+  #endScreen .tile{background:rgba(12,16,24,.46);border-color:rgba(255,255,255,.26);box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+  #endScreen .tile span{opacity:1}
+  #endHomeBtn{background:rgba(12,16,24,.5)}
   .result{width:min(760px,92%);display:flex;flex-direction:column;gap:clamp(6px,2vh,12px)}
   .result .tile{align-items:center;text-align:center}
   .result-main{position:relative;padding:clamp(8px,2.6vh,20px) 16px}
@@ -614,8 +630,8 @@
   .bar b.low{background:#ff5a4f}
   .bar span{white-space:nowrap}
   .spec-note.warn{color:#ffb39a}
-  #purse{position:fixed;z-index:27;top:max(12px, env(safe-area-inset-top));left:max(14px, env(safe-area-inset-left));display:flex;gap:12px;padding:7px 14px;border-radius:999px;pointer-events:none;
-    background:rgba(14,19,28,.84);border:1px solid rgba(255,198,41,.5);font-size:14px;font-weight:800;color:#ffd044;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .3s ease}
+  #purse{position:fixed;z-index:27;top:max(12px, env(safe-area-inset-top));left:max(14px, env(safe-area-inset-left));display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;border-radius:999px;pointer-events:none;
+    background:rgba(14,19,28,.84);border:1px solid rgba(255,198,41,.5);font-size:14px;font-weight:800;color:#ffd044;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .3s ease,translate .3s ease}
   #purse.on{opacity:1;pointer-events:auto;cursor:pointer}
   #purse::after{content:'⇄';color:#fff;opacity:.7}
   #purse::before{content:'';position:absolute;inset:-9px -8px}            /* пальцем легче попасть */
@@ -629,7 +645,7 @@
   #exchange button{margin:0;min-width:52px;min-height:44px;padding:4px 10px;font-size:15px;border-radius:12px}
   #exchange button:disabled{opacity:.35;cursor:default}
   #purse span:last-child{color:#8fe3ff}
-  #purse[data-at=startScreen]{left:calc(max(14px, env(safe-area-inset-left)) + 62px)}      /* в самом углу кнопка профиля */
+  #purse[data-at=startScreen]{translate:54px 0}      /* в самом углу кнопка профиля */
   #purse.pop{animation:walletPop .4s ease}
   @keyframes walletPop{40%{transform:scale(1.12);color:#fff}}
   .ch-side{display:flex;align-items:center;gap:8px;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}
@@ -703,10 +719,11 @@
 
   <div id="hud">
     <div class="panel" id="stats">
-      <div class="stats-row">💰 <b id="earnings">0.00 zł</b><span id="fpsBox" hidden></span></div>
+      <div class="stats-row"><i>💰</i><b id="earnings">0.00 zł</b></div>
       <div class="stats-row" id="rivalRow" style="display:none"><span id="lblRival">Rival:</span> <b id="rivalCount">0/10</b></div>
       <div class="stats-row" id="vitals"><span id="vCond"></span><span id="vCharge"></span><span id="vHp"></span></div>
     </div>
+    <div id="fpsBox" hidden></div>
     <div class="panel" id="score"><span id="delivered">0/10</span><i></i><span id="shiftTime">0:00</span></div>
     <div class="panel" id="btns">
       <button class="icon-btn" id="pauseBtn" title="Pause"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13,19V5h6V19H13ZM5,19V5h6V19H5Z"/></svg></button>
@@ -736,8 +753,8 @@
 
 <!-- START SCREEN -->
 <div class="screen" id="startScreen">
-  <button class="menu-corner-btn" id="openProfileBtn" title="Profile">👤</button>
-  <button class="menu-corner-btn" id="openSettingsBtn" title="Settings">⚙️</button>
+  <button class="menu-corner-btn" id="openProfileBtn" title="Profile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.200-8-5.2Z"/></svg></button>
+  <button class="menu-corner-btn" id="openSettingsBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
   <div id="startTopHalf">
     <img src="logo.png" alt="Globo Rush" id="startLogo">
   </div>
@@ -912,6 +929,7 @@
 </div>
 
 <div class="screen" id="endScreen">
+  <canvas id="endBlur" width="320" height="160" aria-hidden="true"></canvas>
   <h1 id="endTitle">🏁 SHIFT COMPLETE</h1>
   <div class="result">
     <div class="tile result-main"><span id="endTimeLabel"></span><b id="completionTime">00:00</b><div id="recordStamp" aria-live="polite">NEW RECORD</div></div>
@@ -938,9 +956,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.22.0.20261224';
+const BUILD_VERSION = 'v2.22.1.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.22.1
+- Ползунок короче и прозрачнее. Плашка с деньгами в смене и верх главного меню выровнены, фон меню без тёмных полос по краям.
+- Плавный переход из гаража и «Курьера» в главное меню.
+- После смены прозрачные плитки на фоне размытой игры.
+- Баланс: каждый следующий курьер приносит больше (+5, +10, +15, +25% к оплате), DAN и Kissbi стали скромнее, MK, Kor4 и Samic быстрее, ZX-R резвее на старте.
 
 ## Изменения v2.22.0
 - Второй режим управления в настройках: слева ползунок, чем дальше его сдвинуть, тем сильнее разгон. Отпустил, и скутер тормозит. Прыжок: нажатие на правую половину экрана.
@@ -956,12 +980,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Курьер больше не дёргается при езде: транспорт стоит ровно, позы меняются только со скоростью.
 - Управление на Android: касания не обрываются во время смены, потерянный палец подхватывается снова, жест «Назад» у края экрана не мешает кнопкам.
 - Кнопка «Назад» на телефоне ставит смену на паузу, а в меню возвращает на шаг назад.
-- В «Курьере» герой больше не меняет позы: он спокойно стоит и плавно дышит.
-
-## Изменения v2.21.0
-- Энергетик Monstr: подержи кнопку «Поесть», и она сменится на Monstr. За 3 алмаза здоровье становится полным и сверху добавляется такой же запас сил.
-- Новые цены за злотые: Furia 6000, MK 12000, ZX-R 25000.
-- Названия разделов «Гараж» и «Курьер» стоят над блоком с характеристиками.`;
+- В «Курьере» герой больше не меняет позы: он спокойно стоит и плавно дышит.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1526,20 +1545,20 @@ function fitCanvas(){
 /* ---------- [1.5] Sprites ---------- */
 // Транспорт: вместимость и ходовые качества. wear = скорость износа, fix = цена ремонта за 1%, range = км на одном заряде (только электро)
 const VEHICLES = {
-  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:1,    accel:1,   brake:1,   jump:1,    push:1, wear:.8, lvl:1, fix:1.5 },
-  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.1,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:2.1, zl:6000 },
-  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:.85,  accel:.65, brake:.6,  jump:1,    push:1, wear:.8, lvl:3, fix:2.7, zl:12000 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:3, speed:1.25, accel:.8,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:3.6, zl:25000 },
-  kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:.95,  accel:1.8, brake:1,   jump:1,    push:1.25, wear:1, lvl:5, fix:4.5, range:45, gems:120 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.15, accel:1.25,brake:1.1, jump:.8,   push:1, wear:1.1, lvl:6, fix:6, range:60, gems:240 }  // jump = множитель гравитации в полёте
+  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:1.5 },
+  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:2.1, zl:6000 },
+  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:2.7, zl:12000 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:3, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:3.6, zl:25000 },
+  kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:4.5, range:45, gems:120 },
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:6, range:60, gems:240 }  // jump = множитель гравитации в полёте
 };
 // lamp = фара на кадре 320×320 листа
-// Курьеры: у каждого один перк. bust = где на картинке голова и плечи для карточки
+// Курьеры: чем дороже, тем больше прибавка к оплате (pay), и ещё у каждого платного свой перк. bust = где на картинке голова и плечи для карточки
 const RIDERS = {
-  dan: { name:'DAN',        file:'Dan', bust:[109,10],       pay:1.15, push:1,  patience:1,   boost:1 },
-  witt:{ name:'WITT',       file:'Witt', bust:[108,10],      pay:1,    push:.5, patience:1,   boost:1, gems:30 },
-  evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1,    push:1,  patience:1.4, boost:1, gems:80 },
-  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[104,12], pay:1,    push:1,  patience:1,   boost:1.6, gems:160 }
+  dan: { name:'DAN',        file:'Dan', bust:[109,10],       pay:1.05, push:1,  patience:1,   boost:1 },
+  witt:{ name:'WITT',       file:'Witt', bust:[108,10],      pay:1.1,  push:.5, patience:1,   boost:1, gems:30 },
+  evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1.15, push:1,  patience:1.5, boost:1, gems:80 },
+  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[104,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160 }
 };
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. fix = цена ремонта за 1%, растёт с уровнем
 const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' zł', have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
@@ -1994,9 +2013,21 @@ function finishShift(){
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
     ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems]]
     .filter(Boolean).map(([icon, v, label]) => `<div class="tile"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
-  showScreen('endScreen');
+  blurGame(); showScreen('endScreen');
   sfx.finish(); updateHUD();
   if(newRecord) celebrateRecord(); else clearRecord();
+}
+// Последний кадр смены, размытый один раз: дальше это обычная картинка, она не нагружает телефон
+function blurGame(){
+  const src = gid('c'), out = gid('endBlur'), g = out.getContext('2d');
+  out.width = 320; out.height = Math.max(1, Math.round(320*src.height/src.width));
+  const w = out.width, h = out.height, tiny = document.createElement('canvas'), q = tiny.getContext('2d');
+  g.drawImage(src, 0, 0, w, h);
+  for(const k of [2, 4, 8, 6]){                          // уменьшить и растянуть: размывает и там, где нет ctx.filter
+    tiny.width = Math.ceil(w/k); tiny.height = Math.ceil(h/k); q.imageSmoothingQuality = g.imageSmoothingQuality = 'high';
+    q.drawImage(out, 0, 0, tiny.width, tiny.height); g.drawImage(tiny, 0, 0, w, h);
+  }
+  g.fillStyle = 'rgba(8,11,17,.38)'; g.fillRect(0, 0, w, h);
 }
 let recordTimers = [];
 function clearRecord(){
@@ -2850,7 +2881,7 @@ function drawIndicator(){
 const hudCache = {};
 function setTxt(id, v){ if(hudCache[id] !== v){ hudCache[id] = v; document.getElementById(id).textContent = v; } }
 function setVital(id, icon, v){
-  setTxt(id, v===null ? '' : `${icon} ${Math.ceil(v)}%`);
+  const html = v===null ? '' : `<i>${icon}</i>${Math.ceil(v)}%`; if(hudCache[id] !== html){ hudCache[id] = html; document.getElementById(id).innerHTML = html; }
   const low = v!==null && v<30; if(hudCache[id+'L'] !== low){ hudCache[id+'L'] = low; document.getElementById(id).classList.toggle('low', low); }
 }
 function updateHUD(){
@@ -2867,7 +2898,7 @@ function updateHUD(){
 }
 const gid = id => document.getElementById(id);
 const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
-const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','out-fade','out-iris'];
+const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','out-fade','out-iris','out-over','out-under','in-under'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
 function hideAllScreens(){ ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
@@ -2876,12 +2907,13 @@ function showScreen(id, displayMode='flex', anim='fade'){
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
   ALL_SCREENS.forEach(s => { const e = gid(s); if(e!==el && e!==prev) hardHide(e); });
   hardHide(el);
+  const isPick = e => !!e && e.classList.contains('pick-screen'), over = isPick(prev) && anim==='back', under = isPick(el) && anim==='fwd';
   if(prev){
-    prev.classList.add('leaving', anim==='fwd'?'out-fwd' : anim==='back'?'out-back' : anim==='iris'?'out-iris' : 'out-fade');
-    scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 520 : 200);
+    prev.classList.add('leaving', over ? 'out-over' : under ? 'out-under' : anim==='fwd'?'out-fwd' : anim==='back'?'out-back' : anim==='iris'?'out-iris' : 'out-fade');
+    scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 520 : over || under ? 300 : 200);
   }
   if(anim==='iris'){ [...el.children].forEach((c,i) => c.style.setProperty('--i', i)); el.classList.add('enter'); }
-  else if(anim!=='fade') el.classList.add('in-'+anim);
+  else if(anim!=='fade') el.classList.add(over ? 'in-under' : 'in-'+anim);
   gid('menuBackdrop').classList.toggle('dim', id!=='startScreen' && id!=='splashScreen');
   el.style.display = displayMode; curScreen = id; updatePurse();
   requestAnimationFrame(() => el.classList.add('active'));
@@ -2935,19 +2967,19 @@ const PICK_TX = {
   ru:{order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поесть',energy:'запас сил',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
     garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
     kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Самый быстрый, с цепкими тормозами. Разгоняется не сразу',kor4:'Электровелосипед с резким разгоном. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
-    dan:'Щедрые чаевые: +15% к оплате',witt:'Крепыш: толчки соперника слабее',evg:'Душа компании: клиенты ждут на 40% дольше',x:'Форсаж: буст на 60% дольше'},
+    dan:'Щедрые чаевые: +5% к оплате',witt:'Крепыш: +10% к оплате, толчки соперника вдвое слабее',evg:'Душа компании: +15% к оплате, клиенты ждут на 50% дольше',x:'Форсаж: +25% к оплате, буст на 60% дольше'},
   uk:{order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поїсти',energy:'запас сил',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
     garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
     kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Найшвидший, із чіпкими гальмами. Розганяється не одразу',kor4:'Електровелосипед із різким розгоном. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
-    dan:'Щедрі чайові: +15% до оплати',witt:'Міцний: поштовхи суперника слабші',evg:'Душа компанії: клієнти чекають на 40% довше',x:'Форсаж: буст на 60% довший'},
+    dan:'Щедрі чайові: +5% до оплати',witt:'Міцний: +10% до оплати, поштовхи суперника вдвічі слабші',evg:'Душа компанії: +15% до оплати, клієнти чекають на 50% довше',x:'Форсаж: +25% до оплати, буст на 60% довший'},
   pl:{order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n}?',fix:'🔧 Naprawa',eat:'🍔 Zjedz',energy:'zapas sił',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
     garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
     kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Najszybszy, z mocnymi hamulcami. Rozpędza się nie od razu',kor4:'Rower elektryczny z mocnym zrywem. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
-    dan:'Hojne napiwki: +15% do wypłaty',witt:'Twardziel: słabsze pchnięcia rywala',evg:'Urok osobisty: klienci czekają 40% dłużej',x:'Dopalacz: boost trwa 60% dłużej'},
+    dan:'Hojne napiwki: +5% do wypłaty',witt:'Twardziel: +10% do wypłaty, pchnięcia rywala o połowę słabsze',evg:'Urok osobisty: +15% do wypłaty, klienci czekają 50% dłużej',x:'Dopalacz: +25% do wypłaty, boost trwa 60% dłużej'},
   en:{order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n}?',fix:'🔧 Repair',eat:'🍔 Eat',energy:'energy left',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
     garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
     kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'The fastest, with strong brakes. Takes a while to pick up speed',kor4:'E-bike with sharp acceleration. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
-    dan:'Big tips: +15% pay',witt:'Tough: rival pushes are weaker',evg:'Charmer: customers wait 40% longer',x:'Afterburner: boost lasts 60% longer'}
+    dan:'Big tips: +5% pay',witt:'Tough: +10% pay, rival pushes are half as strong',evg:'Charmer: +15% pay, customers wait 50% longer',x:'Afterburner: +25% pay, boost lasts 60% longer'}
 };
 const pickTx = () => PICK_TX[saveData.settings.lang] || PICK_TX.en;
 const PICKS = { garage:{list:VEHICLES,key:'vehicle'}, courier:{list:RIDERS,key:'courier'} };
