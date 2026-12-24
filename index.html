@@ -812,9 +812,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.9.1.20261223';
+const BUILD_VERSION = 'v2.10.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.10.0
+- Игра быстрее загружается и после подвисаний не делает рывок вперёд.
+- Клавиши A/D/W/R/P работают и в русской раскладке.
 
 ## Изменения v2.9.0
 - «Классика»: соперника нет. «Час пик»: соперник мешает, но заказы не берёт. «Соревнование»: соперник только развозит заказы.
@@ -1440,17 +1444,20 @@ function pollGamepad(){
 }
 
 addEventListener('pointerdown', () => { initAudio(); tryImmersiveFullscreen(); }, { passive:true });
+const KEY_BY_CODE = { KeyA:'a', KeyD:'d', KeyW:'w', KeyR:'r', KeyP:'p' };
+const keyName = e => KEY_BY_CODE[e.code] || e.key.toLowerCase();
 addEventListener('keydown', e => {
-  const k = e.key.toLowerCase();
+  const k = keyName(e);
   const isJump = k==='w'||k==='arrowup'||k===' '||e.code==='ArrowUp'||e.code==='KeyW'||e.code==='Space';
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
   if(!keys[k] && isJump && P) P.jumpBuf = JUMP_BUFFER;
   keys[k] = true;
+  if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if(k==='r' && running) startGameCountdown();
   if(k==='p' && running) togglePause();
 });
 addEventListener('keyup', e => {
-  const k = e.key.toLowerCase(); keys[k] = false;
+  const k = keyName(e); keys[k] = false;
   if((k==='w'||k==='arrowup'||k===' '||e.code==='Space') && P && P.vy < 0) P.vy *= 0.45;
 });
 
@@ -1505,6 +1512,9 @@ addEventListener('touchmove',  e => { if(inGame && e.cancelable && !e.target.clo
 addEventListener('touchend',    syncTouches, { passive:true });
 addEventListener('touchcancel', syncTouches, { passive:true });
 addEventListener('contextmenu', e => { if(inGame) e.preventDefault(); });
+const laterRects = () => setTimeout(refreshBtnRects, 250);
+for(const type of ['resize','orientationchange']) addEventListener(type, laterRects, { passive:true });
+document.addEventListener('fullscreenchange', laterRects);
 function clearTouchButtons(){ activePointers.clear(); heldButtons.clear(); touchState.left=touchState.right=touchState.jump=false; btnLeftEl?.classList.remove('active'); btnRightEl?.classList.remove('active'); btnJumpEl?.classList.remove('active'); }
 
 const left  = () => keys['a'] || keys['arrowleft'] || touchState.left || gpState.left;
@@ -2339,12 +2349,15 @@ function countFps(tnow, drawn){
   if(drawn) fpsFrames++;
   if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS`; fpsFrames = 0; fpsSince = tnow; }
 }
+document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; });
 function frame(tnow){
   requestAnimationFrame(frame);
   pollGamepad();
   const ft = Math.min((tnow - last)/1000, 0.1); last = tnow;
   if(running && !paused){
-    acc += ft; while(acc >= STEP && running){ snapshot(); update(STEP); acc -= STEP; }
+    acc += ft; let steps = 0;
+    while(acc >= STEP && running && steps < 8){ snapshot(); update(STEP); acc -= STEP; steps++; }
+    if(acc >= STEP) acc = 0;
     // adaptive quality: if the device keeps missing frames, lower the render resolution a little
     if(ft > 0.0205) slowF++; else if(slowF > 0) slowF--;
     if(slowF > 90 && renderScale > 0.6){ renderScale = Math.max(0.6, renderScale*0.85); slowF = 0; fitCanvas(); }
