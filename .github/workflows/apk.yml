@@ -16,6 +16,7 @@ on:
       - '**.wav'
       - '**.ogg'
       - '.github/workflows/apk.yml'
+      - '.github/scripts/sign-apk.sh'
 
 jobs:
   build-apk:
@@ -242,7 +243,7 @@ jobs:
           EOF
 
       # A release build runs without the debugger attached, so it starts and scrolls faster than a debug one.
-      # It is signed with the runner's debug key, like the builds before it.
+      # Gradle signs it with the runner's throwaway debug key; "Sign with the permanent key" replaces that signature.
       - name: Sign the release build with the debug key
         run: |
           python3 - <<'EOF'
@@ -256,14 +257,42 @@ jobs:
           f.write_text(code, encoding="utf-8")
           EOF
 
+      # Android refuses to install a lower version code over a higher one, so it follows the game version: 2.22.1 -> 2022001
+      - name: Set the app version from BUILD_VERSION
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re
+          m = re.search(r"BUILD_VERSION\s*=\s*['\"]v?(\d+)\.(\d+)\.(\d+)", pathlib.Path("index.html").read_text(encoding="utf-8"))
+          if not m:
+              raise SystemExit("BUILD_VERSION not found in index.html")
+          major, minor, patch = map(int, m.groups())
+          version = f"{major}.{minor}.{patch}"
+          number = major * 1000000 + minor * 1000 + patch
+          f = pathlib.Path("android/app/build.gradle")
+          code = f.read_text(encoding="utf-8")
+          code, a = re.subn(r"versionCode \d+", f"versionCode {number}", code)
+          code, b = re.subn(r'versionName "[^"]*"', f'versionName "{version}"', code)
+          if a != 1 or b != 1:
+              raise SystemExit("versionCode or versionName not found in build.gradle")
+          f.write_text(code, encoding="utf-8")
+          print(version, number)
+          EOF
+
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
           cp app/build/outputs/apk/release/app-release.apk ../GloboRush.apk
-          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --verbose ../GloboRush.apk
-          ls -l ../GloboRush.apk
+
+      # Without the ANDROID_SIGNING_KEY secret the APK keeps the throwaway signature and the build still succeeds
+      - name: Sign with the permanent key
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+        run: |
+          .github/scripts/sign-apk.sh GloboRush.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --verbose GloboRush.apk
+          ls -l GloboRush.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
