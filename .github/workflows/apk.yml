@@ -11,6 +11,7 @@ on:
       - '**.png'
       - '**.jpg'
       - '**.jpeg'
+      - '**.webp'
       - '**.mp3'
       - '**.wav'
       - '**.ogg'
@@ -50,7 +51,7 @@ jobs:
           mkdir -p www
           cp index.html www/
           cp manifest.json app_icon_512.png icon-192.png icon-512.png www/
-          cp *.png *.jpeg *.mp3 www/
+          cp *.png *.jpeg *.webp *.mp3 www/
 
       - name: Initialize Capacitor if android/ is missing
         run: |
