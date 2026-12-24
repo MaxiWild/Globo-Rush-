@@ -457,9 +457,20 @@
   #resetSaveBtn,#modeScreen>#mapBtn{right:max(14px, env(safe-area-inset-right));left:auto}
 
   .screen.menu-bg{padding-bottom:calc(max(12px, env(safe-area-inset-bottom)) + 70px)}
-  #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,
-  #resetSaveBtn,#modeScreen>#mapBtn,#aboutBtn{min-height:54px;padding:6px 24px;font-size:15px}
-  #settingsScreen>#aboutBtn{
+  #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
+  #resetSaveBtn,#modeScreen>#mapBtn,#aboutBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
+  #guideScreen{gap:clamp(8px,2.4vh,18px)}
+  #guideCard{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(14px,3vw,30px);width:min(700px,92%);min-height:clamp(118px,38vh,230px);padding:clamp(10px,3vh,24px) clamp(16px,3vw,32px)}
+  #guideCard #guideIcon{flex:none;margin:0;font-size:clamp(46px,16vh,84px);line-height:1}
+  #guideText{margin:0;font-size:clamp(14px,4.1vh,20px);line-height:1.4;font-weight:600;white-space:pre-line}
+  #guideCard .toggle-btn{margin-top:clamp(6px,2vh,12px);min-height:44px;padding:4px 18px;font-size:14px}
+  #guideCard [hidden]{display:none}
+  #guideDots{display:flex;gap:8px}
+  #guideDots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}
+  #guideDots i.on{background:#ffd044}
+  #guideScreen>#guideBackBtn{position:absolute;z-index:5;margin:0;left:max(14px, env(safe-area-inset-left));bottom:max(12px, env(safe-area-inset-bottom))}
+  #guideScreen>#guideSkipBtn{position:absolute;z-index:5;margin:0;top:max(12px, env(safe-area-inset-top));right:max(14px, env(safe-area-inset-right));min-height:44px;padding:4px 16px;font-size:14px}
+  #settingsScreen>#aboutBtn,#readmeScreen>#howBtn,#guideScreen>#guideNextBtn{
     position:absolute;z-index:5;margin:0;
     right:max(14px, env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom));
   }
@@ -904,6 +915,16 @@
   <h1 id="readmeTitle">About</h1>
   <div class="settings-box tile-grid" id="readmeBody"></div>
   <button class="ghost" id="readmeBackBtn">← Back</button>
+  <button class="ghost" id="howBtn"></button>
+</div>
+
+<div class="screen menu-bg" id="guideScreen">
+  <h1 id="guideTitle"></h1>
+  <div class="tile" id="guideCard"><i id="guideIcon"></i><div><p id="guideText"></p><button id="guideCtlBtn" class="toggle-btn on"></button></div></div>
+  <div id="guideDots"></div>
+  <button class="ghost" id="guideBackBtn"></button>
+  <button class="ghost" id="guideSkipBtn"></button>
+  <button class="primary" id="guideNextBtn"></button>
 </div>
 
 <div class="screen" id="countdownScreen" aria-live="assertive">
@@ -956,9 +977,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.22.1.20261224';
+const BUILD_VERSION = 'v2.23.0.20261224';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.23.0
+- Обучение для новичка перед первой сменой: управление, заказы, ремонт, здоровье, челленджи. Открыть его снова: Настройки, «Об игре», «Как играть».
+- За заказ платят вдвое больше, лёгкий челлендж даёт 60 zł.
+- Чем больше багажник, тем чаще приходят заказы: дорогой транспорт теперь окупается. ZX-R возит 4 заказа.
+- Толчки соперника меньше ломают транспорт. Алмаз при обмене стоит 300 zł.
 
 ## Изменения v2.22.1
 - Ползунок короче и прозрачнее. Плашка с деньгами в смене и верх главного меню выровнены, фон меню без тёмных полос по краям.
@@ -974,13 +1001,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.21.2
 - В игре заказы и время стоят сверху по центру: 0/10 | 1:23. Последние 10 секунд время краснеет. Слева остались деньги, соперник, состояние и здоровье.
 - Экран режимов: ровные карточки в один ряд, рекорд всегда внизу карточки.
-- Экран после смены: крупный результат и плитки с заказами, заработком и кошельком. В соревновании сразу виден счёт.
-
-## Изменения v2.21.1
-- Курьер больше не дёргается при езде: транспорт стоит ровно, позы меняются только со скоростью.
-- Управление на Android: касания не обрываются во время смены, потерянный палец подхватывается снова, жест «Назад» у края экрана не мешает кнопкам.
-- Кнопка «Назад» на телефоне ставит смену на паузу, а в меню возвращает на шаг назад.
-- В «Курьере» герой больше не меняет позы: он спокойно стоит и плавно дышит.`;
+- Экран после смены: крупный результат и плитки с заказами, заработком и кошельком. В соревновании сразу виден счёт.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1076,7 +1097,8 @@ const defaultSave = () => ({
   wear: {},           // транспорт: { c: состояние %, e: заряд %, t: когда записан заряд }
   health: {},         // курьеры: здоровье %
   energy: {},         // курьеры: запас сил от Monstr %, тратится раньше здоровья
-  owned: {}           // купленные курьеры и транспорт
+  owned: {},          // купленные курьеры и транспорт
+  guided: false       // обучение уже показано
 });
 
 let saveData = defaultSave();
@@ -1094,6 +1116,7 @@ function loadSave(){
     saveData.wallet = parsed.wallet ?? saveData.stats.totalEarned;   // раньше деньги было не на что тратить: всё заработанное остаётся
     saveData.gems = parsed.gems || 0; saveData.daily = parsed.daily || null;
     saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {};
+    saveData.guided = parsed.guided ?? !!(saveData.stats.shifts || saveData.stats.totalDelivered);
   } catch(e){}
 }
 function persistSave(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch(e){} }
@@ -1105,15 +1128,15 @@ function t(key){
 }
 
 /* Челленджи дня: каждый день в 16:00 выпадают 15 новых. Лёгкие платят злотыми, остальные алмазами */
-const DAILY_HOUR = 16, DAILY_COUNT = 15, REROLL_PRICE = 15, EASY_PAY = 30;         // обновление стоит алмазы
+const DAILY_HOUR = 16, DAILY_COUNT = 15, REROLL_PRICE = 15, EASY_PAY = 60;         // обновление стоит алмазы
 // задача: ступени сложности [цель, алмазы], 1 = лёгкая, платит EASY_PAY злотых. По умолчанию прогресс копится; best = лучший результат за смену, time = уложиться в секунды
 const DAILY_POOL = {
-  deliver:[[8,1],[20,2],[40,3]], earn:[[80,1],[200,2],[450,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
+  deliver:[[8,1],[20,2],[40,3]], earn:[[160,1],[400,2],[900,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
   km:[[15,1],[40,2],[90,3]], ekm:[[12,1],[30,2]], boost:[[4,1],[12,2]], jump:[[40,1],[120,2]], rain:[[2,1],[6,2]],
   fast:[[3,1],[8,2],[15,3]], high:[[5,1],[15,2]], stun:[[2,1],[6,2]], win:[[1,2],[3,3]], spend:[[20,1],[60,2]],
   g_classic:[[8,1],[20,2]], g_rush:[[8,1],[20,2]], g_free:[[10,1],[25,2]], g_competition:[[6,1],[15,2]],
   pair:[[4,1],[12,2]], kmrow:[[3,1],[6,2],[10,3]],
-  rush:[[60,1],[110,2],[160,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
+  rush:[[120,1],[220,2],[320,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
   m_city:[[8,1],[18,2]], m_winter:[[8,1],[18,2]], m_xmas:[[8,1],[18,2]],
   m_warszawa:[[8,1],[18,2]], m_krakow:[[8,1],[18,2]], m_gdansk:[[8,1],[18,2]], m_zakopane:[[8,1],[18,2]], m_wroclaw:[[8,1],[18,2]], m_katowice:[[8,1],[18,2]],
   r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]],
@@ -1123,16 +1146,16 @@ const DAILY_BEST = ['rush','row','kmrow'], DAILY_TIME = ['classic'];
 const DAILY_TX = {
   ru:{ deliver:'Доставить заказов: {n}', earn:'Заработать {n} zł', shift:'Закончить смены с 5+ заказами: {n}', clean:'Смены с 5+ заказами без падений: {n}', km:'Проехать {n} км', ekm:'Проехать {n} км на Kor4 или Samic', boost:'Проехать по ускорителям: {n}', jump:'Прыгнуть раз: {n}', rain:'Доставить под дождём: {n}', fast:'Доставить быстрее 12 секунд: {n}', high:'Доставить на высокие платформы: {n}', stun:'Оглушить соперника прыжком: {n}', win:'Выиграть соревнований: {n}', spend:'Потратить {n} zł на ремонт и еду', rush:'Заработать {n} zł за один «Час пик»', row:'Доставить за смену без падений: {n}', classic:'Пройти «Классику» быстрее {t}', mode:'Доставить в режиме «{x}»: {n}', pair:'Забрать заказ, пока везёшь другой: {n}', kmrow:'Проехать {n} км за смену без падений', map:'Доставить на карте «{x}»: {n}', who:'Доставить за {x}: {n}', on:'Доставить на {x}: {n}',
     refresh:'🔄 Обновить', ask:'Заменить все 15 челленджей на новые за {n}? Прогресс невыполненных пропадёт.', gems:'за челленджи',
-    info:'Каждый день в 16:00 появляются 15 новых челленджей. За лёгкие ты сразу получаешь 30 zł, за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 15 за {p} 💎.' },
+    info:'Каждый день в 16:00 появляются 15 новых челленджей. За лёгкие ты сразу получаешь 60 zł, за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 15 за {p} 💎.' },
   uk:{ deliver:'Доставити замовлень: {n}', earn:'Заробити {n} zł', shift:'Завершити зміни з 5+ замовленнями: {n}', clean:'Зміни з 5+ замовленнями без падінь: {n}', km:'Проїхати {n} км', ekm:'Проїхати {n} км на Kor4 або Samic', boost:'Проїхати по прискорювачах: {n}', jump:'Стрибнути разів: {n}', rain:'Доставити під дощем: {n}', fast:'Доставити швидше 12 секунд: {n}', high:'Доставити на високі платформи: {n}', stun:'Оглушити суперника стрибком: {n}', win:'Виграти змагань: {n}', spend:'Витратити {n} zł на ремонт і їжу', rush:'Заробити {n} zł за одну «Годину пік»', row:'Доставити за зміну без падінь: {n}', classic:'Пройти «Класику» швидше {t}', mode:'Доставити в режимі «{x}»: {n}', pair:'Забрати замовлення, поки везеш інше: {n}', kmrow:'Проїхати {n} км за зміну без падінь', map:'Доставити на карті «{x}»: {n}', who:'Доставити за {x}: {n}', on:'Доставити на {x}: {n}',
     refresh:'🔄 Оновити', ask:'Замінити всі 15 челенджів на нові за {n}? Прогрес невиконаних зникне.', gems:'за челенджі',
-    info:'Щодня о 16:00 з’являються 15 нових челенджів. За легкі ти одразу отримуєш 30 zł, за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 15 за {p} 💎.' },
+    info:'Щодня о 16:00 з’являються 15 нових челенджів. За легкі ти одразу отримуєш 60 zł, за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 15 за {p} 💎.' },
   pl:{ deliver:'Dostarcz zamówienia: {n}', earn:'Zarób {n} zł', shift:'Ukończ zmiany z 5+ zamówieniami: {n}', clean:'Zmiany z 5+ zamówieniami bez upadku: {n}', km:'Przejedź {n} km', ekm:'Przejedź {n} km na Kor4 lub Samic', boost:'Przejedź po przyspieszaczach: {n}', jump:'Skocz razy: {n}', rain:'Dostarcz w deszczu: {n}', fast:'Dostarcz szybciej niż w 12 sekund: {n}', high:'Dostarcz na wysokie platformy: {n}', stun:'Ogłusz rywala skokiem: {n}', win:'Wygraj zawody: {n}', spend:'Wydaj {n} zł na naprawy i jedzenie', rush:'Zarób {n} zł w jednej „Godzinie szczytu”', row:'Dostarcz w jednej zmianie bez upadku: {n}', classic:'Ukończ „Klasykę” szybciej niż {t}', mode:'Dostarcz w trybie „{x}”: {n}', pair:'Odbierz zamówienie, wioząc inne: {n}', kmrow:'Przejedź {n} km w jednej zmianie bez upadku', map:'Dostarcz na mapie „{x}”: {n}', who:'Dostarcz jako {x}: {n}', on:'Dostarcz na {x}: {n}',
     refresh:'🔄 Odśwież', ask:'Wymienić wszystkie 15 wyzwań na nowe za {n}? Postęp nieukończonych przepadnie.', gems:'za wyzwania',
-    info:'Codziennie o 16:00 pojawia się 15 nowych wyzwań. Za łatwe od razu dostajesz 30 zł, za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 15 za {p} 💎.' },
+    info:'Codziennie o 16:00 pojawia się 15 nowych wyzwań. Za łatwe od razu dostajesz 60 zł, za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 15 za {p} 💎.' },
   en:{ deliver:'Deliver orders: {n}', earn:'Earn {n} zł', shift:'Finish shifts with 5+ orders: {n}', clean:'Shifts with 5+ orders and no falls: {n}', km:'Ride {n} km', ekm:'Ride {n} km on Kor4 or Samic', boost:'Ride over boost pads: {n}', jump:'Jump times: {n}', rain:'Deliver in the rain: {n}', fast:'Deliver in under 12 seconds: {n}', high:'Deliver to high platforms: {n}', stun:'Stun the rival with a jump: {n}', win:'Win competitions: {n}', spend:'Spend {n} zł on repairs and food', rush:'Earn {n} zł in one Rush Hour', row:'Deliver in one shift without falling: {n}', classic:'Finish Classic faster than {t}', mode:'Deliver in {x} mode: {n}', pair:'Pick up an order while carrying another: {n}', kmrow:'Ride {n} km in one shift without falling', map:'Deliver on the {x} map: {n}', who:'Deliver as {x}: {n}', on:'Deliver on {x}: {n}',
     refresh:'🔄 Refresh', ask:'Replace all 15 challenges with new ones for {n}? Unfinished progress will be lost.', gems:'from challenges',
-    info:'15 new challenges appear every day at 16:00. Easy ones pay 30 zł right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 15 at once for {p} 💎.' }
+    info:'15 new challenges appear every day at 16:00. Easy ones pay 60 zł right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 15 at once for {p} 💎.' }
 };
 const dailyTx = () => DAILY_TX[saveData.settings.lang] || DAILY_TX.en;
 const fill = (str, o) => str.replace(/\{(\w)\}/g, (_, k) => o[k]);
@@ -1205,7 +1228,7 @@ function renderChallenges(){
 // Злотые и алмазы видны во всех меню до выбора режима
 const PURSE_ON = ['startScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen'];
 // Обмен валют: алмаз покупают дороже, чем продают, чтобы челленджи оставались выгоднее
-const GEM_BUY = 150, GEM_SELL = 50;
+const GEM_BUY = 300, GEM_SELL = 50;
 const EX_TX = {
   ru:{ title:'Обмен валют', ask:'Обменять {a} на {b}?' }, uk:{ title:'Обмін валют', ask:'Обміняти {a} на {b}?' },
   pl:{ title:'Wymiana walut', ask:'Wymienić {a} na {b}?' }, en:{ title:'Currency exchange', ask:'Exchange {a} for {b}?' }
@@ -1277,6 +1300,46 @@ const CONTROL_TX = {
   pl:['Sterowanie',['Przyciski','Suwak'],['Strzałki po lewej, przycisk skoku po prawej','Po lewej gaz i hamulec, skok na prawej połowie ekranu']],
   en:['Controls',['Buttons','Slider'],['Arrows on the left, jump button on the right','Throttle and brake on the left, jump on the right half']]
 };
+// Обучение: пять карточек перед первой сменой, потом их можно открыть в «Об игре»
+const GUIDE_TX = {
+  ru:{ how:'Как играть', skip:'Пропустить', next:'Дальше', go:'Поехали!', done:'Понятно', way:'Режим: ', steps:[
+    ['🎮','Управление',['Слева стрелки, справа прыжок.\nПерепрыгивай ямы и забирайся на платформы.','Слева ползунок: чем дальше, тем сильнее газ. Отпустишь, и скутер тормозит.\nПрыжок: нажми справа.']],
+    ['📦','Заказы','Жёлтая стрелка ведёт к ресторану, зелёная к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nЕсли выйти из смены раньше времени, заработок сохранится только в свободной езде.'],
+    ['🔧','Гараж','Транспорт изнашивается. Ниже 70% он едет хуже, тогда нажми «Ремонт».\nKor4 и Samic работают от батареи, она заряжается сама, пока ты не в смене.'],
+    ['❤️','Здоровье','Курьер устаёт, и заказ может не отдаться сразу. Накорми его кнопкой «Поесть».\nЕсли подержать эту кнопку, появится Monstr: 100% здоровья и ещё запас сил.'],
+    ['💎','Челленджи','Каждый день в 16:00 приходят 15 заданий. За них дают злотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.']] },
+  uk:{ how:'Як грати', skip:'Пропустити', next:'Далі', go:'Поїхали!', done:'Зрозуміло', way:'Режим: ', steps:[
+    ['🎮','Керування',['Ліворуч стрілки, праворуч стрибок.\nПерестрибуй ями й забирайся на платформи.','Ліворуч повзунок: що далі, то сильніший газ. Відпустиш, і скутер гальмує.\nСтрибок: натисни праворуч.']],
+    ['📦','Замовлення','Жовта стрілка веде до ресторану, зелена до клієнта. Що швидше привезеш, то більші чайові.\nЯкщо вийти зі зміни раніше, заробіток збережеться лише у вільній їзді.'],
+    ['🔧','Гараж','Транспорт зношується. Нижче 70% він їде гірше, тоді натисни «Ремонт».\nKor4 і Samic працюють від батареї, вона заряджається сама, поки ти не на зміні.'],
+    ['❤️','Здоров’я','Кур’єр втомлюється, і замовлення може не віддатися одразу. Нагодуй його кнопкою «Поїсти».\nЯкщо потримати цю кнопку, з’явиться Monstr: 100% здоров’я і ще запас сил.'],
+    ['💎','Челенджі','Щодня о 16:00 приходять 15 завдань. За них дають злоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.']] },
+  pl:{ how:'Jak grać', skip:'Pomiń', next:'Dalej', go:'Jedziemy!', done:'Jasne', way:'Tryb: ', steps:[
+    ['🎮','Sterowanie',['Strzałki po lewej, skok po prawej.\nPrzeskakuj dziury i wskakuj na platformy.','Suwak po lewej: im dalej, tym więcej gazu. Puść, a skuter hamuje.\nSkok: dotknij po prawej.']],
+    ['📦','Zamówienia','Żółta strzałka prowadzi do restauracji, zielona do klienta. Im szybciej dowieziesz, tym większy napiwek.\nJeśli wyjdziesz ze zmiany przed czasem, zarobek zostanie tylko w swobodnej jeździe.'],
+    ['🔧','Garaż','Pojazd się zużywa. Poniżej 70% jeździ gorzej, wtedy naciśnij „Naprawa”.\nKor4 i Samic mają baterię, która ładuje się sama, gdy nie jesteś na zmianie.'],
+    ['❤️','Zdrowie','Kurier się męczy i może nie oddać zamówienia od razu. Nakarm go przyciskiem „Zjedz”.\nPrzytrzymaj ten przycisk, a pojawi się Monstr: 100% zdrowia i dodatkowy zapas sił.'],
+    ['💎','Wyzwania','Codziennie o 16:00 pojawia się 15 zadań. Dają złote i diamenty na kurierów i pojazdy elektryczne.\nNaciśnij swój portfel, żeby wymienić walutę.']] },
+  en:{ how:'How to play', skip:'Skip', next:'Next', go:"Let's go!", done:'Got it', way:'Mode: ', steps:[
+    ['🎮','Controls',['Arrows on the left, jump on the right.\nJump over gaps and climb the platforms.','Slider on the left: the further, the more throttle. Let go to brake.\nJump: tap on the right.']],
+    ['📦','Orders','The yellow arrow leads to a restaurant, the green one to a customer. Faster delivery means a bigger tip.\nIf you leave a shift early, you keep the money only in free ride.'],
+    ['🔧','Garage','Your ride wears out. Below 70% it gets worse, so press Repair.\nKor4 and Samic run on a battery that recharges on its own between shifts.'],
+    ['❤️','Health','A tired courier may not hand over an order right away. Press Eat to feed them.\nHold that button and Monstr appears: 100% health plus extra energy.'],
+    ['💎','Challenges','15 tasks arrive every day at 16:00. They pay złoty and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.']] }
+};
+const guideTx = () => GUIDE_TX[saveData.settings.lang] || GUIDE_TX.en;
+let guideStep = 0, guideFirst = false;
+function renderGuide(){
+  const tx = guideTx(), [icon, title, text] = tx.steps[guideStep], ctl = sliderOn() ? 1 : 0, btn = gid('guideCtlBtn');
+  gid('guideIcon').textContent = icon; gid('guideTitle').textContent = title;
+  gid('guideText').textContent = Array.isArray(text) ? text[ctl] : text;
+  btn.hidden = guideStep>0; btn.textContent = '⇄ '+tx.way+(CONTROL_TX[saveData.settings.lang] || CONTROL_TX.en)[1][ctl];
+  gid('guideDots').innerHTML = tx.steps.map((_, i) => `<i${i===guideStep ? ' class="on"' : ''}></i>`).join('');
+  gid('guideNextBtn').textContent = guideStep<tx.steps.length-1 ? tx.next : guideFirst ? tx.go : tx.done;
+  gid('guideSkipBtn').hidden = !guideFirst;
+}
+function openGuide(first){ guideStep = 0; guideFirst = first; renderGuide(); showScreen('guideScreen','flex','fwd'); }
+function endGuide(){ saveData.guided = true; persistSave(); guideFirst ? showScreen('modeScreen','flex','fwd') : showScreen('readmeScreen','flex','back'); }
 function applyTranslations(){
   document.documentElement.lang = saveData.settings.lang;
   document.getElementById('rotateMsg').textContent = t('rotateMsg');
@@ -1309,7 +1372,8 @@ function applyTranslations(){
   document.getElementById('settingsBackBtn').textContent = t('back');
   document.getElementById('profileBackBtn').textContent = t('back');
   document.getElementById('challengesBackBtn').textContent = t('back');
-  document.getElementById('readmeBackBtn').textContent = t('back');
+  document.getElementById('readmeBackBtn').textContent = gid('guideBackBtn').textContent = t('back');
+  gid('howBtn').textContent = '❓ '+guideTx().how; gid('guideSkipBtn').textContent = guideTx().skip;
   document.getElementById('resetSaveBtn').textContent = t('resetProgress');
   document.getElementById('btnJump').textContent = t('jump');
   document.getElementById('countdownCaption').textContent = t('getReady');
@@ -1548,7 +1612,7 @@ const VEHICLES = {
   kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:1.5 },
   furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:2.1, zl:6000 },
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:2.7, zl:12000 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:3, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:3.6, zl:25000 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1.25, lvl:4, fix:3.6, zl:25000 },
   kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:4.5, range:45, gems:120 },
   samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:6, range:60, gems:240 }  // jump = множитель гравитации в полёте
 };
@@ -1950,7 +2014,7 @@ const right = () => keys['d'] || keys['arrowright'] || touchState.right || gpSta
 const STEP = 1/120, GRAV = 1500, JUMP_V = 650, MAX_SPD = 340, BOOST_MULT = 2.3, BOOST_TIME = 1.5,
       ACCEL = 900, BRAKE = 1500, FRICTION = 650, AIR_ACCEL = 520,
       COYOTE = 0.15, JUMP_BUFFER = 0.20, CAPACITY = 3, PATIENCE = 90,
-      BASE_PAY_PLN = 7.5, MAX_TIP_PLN = 6.0, FALL_PENALTY_PLN = 2.5;
+      BASE_PAY_PLN = 15, MAX_TIP_PLN = 12, FALL_PENALTY_PLN = 5;
 
 const P = { x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 };
 let shopsRT = shops.map(s => ({x:s.x, pending:[]}));
@@ -2073,6 +2137,8 @@ function resetGame(preview){
   updateHUD();
 }
 
+// Чем больше багажник, тем чаще приходят заказы: иначе дорогой транспорт ждёт работу и не окупается
+const orderGap = () => Math.min(currentMode.rival ? 5 : 8, 16/courier().capacity);
 function spawnOrder(){
   if(totalPendingCount + orders.length + enemy.carried.length >= courier().capacity+(currentMode.rival?5:2)) return false;
   const cand = shopsRT.filter(s => s.pending.length < 2); if(!cand.length) return false;
@@ -2266,7 +2332,7 @@ function updateEnemy(dt){
   }
   // bump the player
   if(!racing && Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
-    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(.5); hurt(1.2); sfx.bump();
+    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(.25); hurt(.8); sfx.bump();
   }
 }
 
@@ -2287,7 +2353,7 @@ function updateOrders(dt){
       if(fumbled(s, s.x, GROUND_Y, 'missTake')) continue;
       const tg = pickCustomerForShop(s.x); if(!tg) continue;
       const o = s.pending.shift(); totalPendingCount--; o.target=tg; o.takenAt=shiftT; orders.push(o); if(orders.length>1) track('pair',1);
-      recalcTargetedCustomers(); recalcCustomerOrdersMap(); orderTimer=8; sfx.pickup();
+      recalcTargetedCustomers(); recalcCustomerOrdersMap(); orderTimer=orderGap(); sfx.pickup();
       popups.push({x:s.x, y:GROUND_Y-145, txt:`${pickTx().order} (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107'});
     }
   }
@@ -2309,7 +2375,7 @@ function updateOrders(dt){
   }
   if(orders.length===0 && totalPendingCount===0){ if(!noOrdersSoundPlayed){ noOrdersTimer+=dt; if(noOrdersTimer>=3){ playMp3(noOrdersMp3); noOrdersSoundPlayed=true; } } }
   else { noOrdersTimer=0; noOrdersSoundPlayed=false; }
-  orderTimer -= dt; if(orderTimer<=0) orderTimer = spawnOrder()?(currentMode.rival?5:8):3;
+  orderTimer -= dt; if(orderTimer<=0) orderTimer = spawnOrder() ? orderGap() : 3;
 }
 
 function spawnParticle(x,y,c,spd,ex=false){ particles.push({x,y,vx:(Math.random()-0.5)*spd,vy:-Math.random()*spd*0.7-(ex?25:10),life:0.5+Math.random()*0.4,maxLife:0.9,color:c,r:ex?4+Math.random()*4:2+Math.random()*3,exhaust:ex}); }
@@ -2897,7 +2963,7 @@ function updateHUD(){
   if(r) setTxt('rivalCount', `${rivalDelivered}/${currentMode.goalDeliveries}`);
 }
 const gid = id => document.getElementById(id);
-const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
+const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','challengesScreen','settingsScreen','readmeScreen','guideScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','out-fade','out-iris','out-over','out-under','in-under'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
@@ -2955,7 +3021,7 @@ document.getElementById('pauseHomeBtn').onclick = exitToHome;
 document.getElementById('pauseEndShiftBtn').onclick = finishShift;
 document.getElementById('endHomeBtn').onclick = exitToHome;
 
-document.getElementById('startBtn').onclick = () => { updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
+document.getElementById('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
 document.getElementById('modeBackBtn').onclick = goHome;
 document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); });
 
@@ -3156,11 +3222,15 @@ document.getElementById('toggleSoundBtn').onclick = () => { saveData.settings.so
 document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settings.music) startMusic(); else stopMusic(); persistSave(); applyTranslations(); };
 document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
 document.getElementById('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
-gid('toggleControlBtn').onclick = () => { saveData.settings.control = sliderOn() ? 'buttons' : 'slider'; clearTouchButtons(); persistSave(); applyTranslations(); };
+gid('toggleControlBtn').onclick = gid('guideCtlBtn').onclick = () => { saveData.settings.control = sliderOn() ? 'buttons' : 'slider'; clearTouchButtons(); persistSave(); applyTranslations(); renderGuide(); };
+gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ guideStep++; renderGuide(); } else endGuide(); };
+gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); } else if(guideFirst) goHome(); else showScreen('readmeScreen','flex','back'); };
+gid('guideSkipBtn').onclick = endGuide;
+gid('howBtn').onclick = () => openGuide(false);
 document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
 document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
-document.getElementById('resetSaveBtn').onclick = () => { if(confirm(t('resetConfirm'))){ const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; dropLocked(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); } };
+document.getElementById('resetSaveBtn').onclick = () => { if(confirm(t('resetConfirm'))){ const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.guided=false; dropLocked(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); } };
 
 let countdownInterval = null;
 function clearShiftTimers(){
