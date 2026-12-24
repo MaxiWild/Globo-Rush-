@@ -688,7 +688,12 @@
   .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
   .thumb{display:block;width:48px;height:48px;background-repeat:no-repeat}
   #garageScreen .thumb{width:62px;height:46px;background-size:400% auto;background-position:0 100%}
-  @media (orientation:landscape) and (max-height:520px){.pick-screen h1{margin-left:9vw}}   /* на телефоне зеркала и руки не закрывают заголовок */
+  /* Заголовок стоит по центру над блоком с информацией: половина (сцена + отступ) и сдвиг самого блока */
+  @media (orientation:landscape){
+    .pick-screen h1{position:relative;left:calc((var(--stage-w) + var(--gap))/2 + clamp(14px,3.2vw,44px))}
+    #garageScreen{--stage-w:min(46vw,92vh);--gap:clamp(12px,3vw,40px)}
+    #courierScreen{--stage-w:calc(min(100dvh - var(--row) - 14px,76vh)*.75);--gap:clamp(12px,12vw,130px)}
+  }
   @media (orientation:portrait){
     .screen.menu-bg{padding-top:60px}
     .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
@@ -960,6 +965,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.21.0
 - Энергетик Monstr: подержи кнопку «Поесть», и она сменится на Monstr. За 3 алмаза здоровье становится полным и сверху добавляется такой же запас сил.
 - Новые цены за злотые: Furia 6000, MK 12000, ZX-R 25000.
+- Названия разделов «Гараж» и «Курьер» стоят над блоком с характеристиками.
 
 ## Изменения v2.20.0
 - Транспорт за злотые: Furia 600, MK 1200, ZX-R 2500. Kor4 и Samic стоят 120 и 240 алмазов.
