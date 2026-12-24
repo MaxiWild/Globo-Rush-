@@ -210,6 +210,37 @@ jobs:
               f.write_text(code[:i] + hook + "}\n", encoding="utf-8")
           EOF
 
+      - name: Keep the back gesture away from the on-screen controls
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          f = next(pathlib.Path("android/app/src/main/java").rglob("MainActivity.java"))
+          code = f.read_text(encoding="utf-8")
+          if "setSystemGestureExclusionRects" not in code:
+              hook = """
+            // The steering buttons sit at the screen edges, where Android 10+ listens for the back swipe and cancels the touch
+            @Override
+            public void onAttachedToWindow() {
+              super.onAttachedToWindow();
+              if (android.os.Build.VERSION.SDK_INT < 29) return;
+              final int edge = Math.round(64 * getResources().getDisplayMetrics().density);
+              getWindow().getDecorView().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                v.setSystemGestureExclusionRects(java.util.Arrays.asList(
+                  new android.graphics.Rect(0, (b - t) / 2, edge, b - t),
+                  new android.graphics.Rect(r - l - edge, (b - t) / 2, r - l, b - t))));
+            }
+
+            // Back pauses the shift instead of closing the game
+            @Override
+            public void onBackPressed() {
+              getBridge().getWebView().evaluateJavascript("window.onAndroidBack ? onAndroidBack() : 'exit'",
+                res -> { if (res != null && res.contains("exit")) moveTaskToBack(true); });
+            }
+          """
+              i = code.rfind("}")
+              f.write_text(code[:i] + hook + "}\n", encoding="utf-8")
+          EOF
+
       # A release build runs without the debugger attached, so it starts and scrolls faster than a debug one.
       # It is signed with the runner's debug key, like the builds before it.
       - name: Sign the release build with the debug key
