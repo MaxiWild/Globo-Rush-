@@ -1103,9 +1103,12 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.0.20261225';
+const BUILD_VERSION = 'v2.27.1.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.1
+- За заказ платят примерно на 16% меньше: 8 zł и до 8 zł чаевых. Ремонт Samic чуть дешевле, челленджи на заработок легче.
 
 ## Изменения v2.27.0
 - Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
@@ -1120,10 +1123,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.26.3
 - Надпись Globo на жёлтых сумках крупная и чёткая: у DAN, WITT и VLADIMIR X в «Курьере» она идёт вдоль сумки, рука её не закрывает. В езде слово тоже крупнее.
-- Картинки курьеров и Samic в меню вдвое чётче.
-
-## Изменения v2.26.2
-- iPhone: управление снова работает, когда телефон держат вертикально. Автоповорот игры в браузере убран, вместо него подсказка повернуть телефон.`;
+- Картинки курьеров и Samic в меню вдвое чётче.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1334,12 +1334,12 @@ function takeGift(){
 const DAILY_HOUR = 16, DAILY_COUNT = 16, EASY_COUNT = 6, REROLL_PRICE = 15, EASY_PAY = 40;         // обновление стоит алмазы
 // задача: ступени [цель, сложность]: 1 = лёгкая, платит EASY_PAY злотых, 2 и 3 платят 1 и 2 алмаза. По умолчанию прогресс копится; best = лучший результат за смену, time = уложиться в секунды
 const DAILY_POOL = {
-  deliver:[[8,1],[20,2],[40,3]], earn:[[160,1],[400,2],[900,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
+  deliver:[[8,1],[20,2],[40,3]], earn:[[130,1],[330,2],[750,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
   km:[[15,1],[40,2],[90,3]], ekm:[[12,1],[30,2]], boost:[[4,1],[12,2]], jump:[[40,1],[120,2]], rain:[[2,1],[6,2]],
   fast:[[3,1],[8,2],[15,3]], high:[[5,1],[15,2]], stun:[[2,1],[5,2]], pit:[[5,3]], efree:[[500,2],[700,3]], win:[[1,2],[3,3]], spend:[[20,1],[60,2]],
   g_classic:[[8,1],[20,2]], g_rush:[[8,1],[20,2]], g_free:[[10,1],[25,2],[40,3]], g_competition:[[6,1],[15,2]],
   pair:[[4,1],[12,2]], kmrow:[[3,1],[6,2],[10,3]],
-  rush:[[120,1],[220,2],[320,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
+  rush:[[100,1],[180,2],[270,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
   m_city:[[8,1],[18,2]], m_winter:[[8,1],[18,2]], m_xmas:[[8,1],[18,2]],
   m_warszawa:[[8,1],[18,2]], m_krakow:[[8,1],[18,2]], m_gdansk:[[8,1],[18,2]], m_zakopane:[[8,1],[18,2]], m_wroclaw:[[8,1],[18,2]], m_katowice:[[8,1],[18,2]],
   r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]],
@@ -1857,7 +1857,7 @@ const VEHICLES = {
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:20, zl:12000, rank:8 },
   zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:4, fix:24, zl:25000, rank:6 },
   kor4:  { name:'Kor4',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:45, range:60, gems:240, rank:1 }  // jump = множитель гравитации в полёте
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:38, range:60, gems:240, rank:1 }  // jump = множитель гравитации в полёте
 };
 // lamp = фара на кадре 320×320 листа
 // Курьеры: чем дороже, тем больше прибавка к оплате (pay), и ещё у каждого платного свой перк. bust = где на картинке голова и плечи для карточки
@@ -2269,7 +2269,7 @@ const right = () => keys['d'] || keys['arrowright'] || touchState.right || gpSta
 const STEP = 1/120, GRAV = 1500, JUMP_V = 650, MAX_SPD = 340, BOOST_MULT = 2.3, BOOST_TIME = 1.5,
       ACCEL = 900, BRAKE = 1500, FRICTION = 650, AIR_ACCEL = 520,
       COYOTE = 0.15, JUMP_BUFFER = 0.20, CAPACITY = 3, PATIENCE = 90,
-      BASE_PAY_PLN = 9, MAX_TIP_PLN = 10, FALL_PENALTY_PLN = 5;
+      BASE_PAY_PLN = 8, MAX_TIP_PLN = 8, FALL_PENALTY_PLN = 5;
 
 const P = { x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 };
 let shopsRT = shops.map(s => ({x:s.x, pending:[]}));
@@ -2642,7 +2642,7 @@ function updateOrders(dt){
     const o = orders[i], tg = o.target;
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
       if(fumbled(o, tg.x, tg.y, 'missGive')) continue;
-      // чаевые тают за половину терпения клиента: сразу 10 zł, через 45 секунд ничего
+      // чаевые тают за половину терпения клиента: сразу 8 zł, через 45 секунд ничего
       const k = currentMode.payoutMult*courier().pay, tip = +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
       earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++; hurt(.2);
       const id = ride();
