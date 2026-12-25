@@ -800,7 +800,6 @@
     background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
   .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
   .pick-row .mode-title{font-size:11px;white-space:nowrap}
-  .pick-row .mode-title.long{font-size:clamp(9px,1.25vw,10.5px)}   /* длинное название помещается в карточку */
   #garageScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/6 - 7px),78px)}      /* шесть карточек не задевают «Назад» */
   #garageScreen .thumb{max-width:100%}
   .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
@@ -819,7 +818,6 @@
     .pick-row .mode-card{width:clamp(58px,17vw,78px)}
     #garageScreen .mode-card{width:calc((100vw - 24px)/6 - 5px);max-width:78px}
     .pick-row .mode-title{font-size:10px}
-    .pick-row .mode-title.long{font-size:clamp(8px,1.4vw,10px)}
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
     #garageScreen .stage-box{width:min(88vw,56vh)}
@@ -1872,7 +1870,7 @@ const VEHICLES = {
   furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:14, zl:6000, rank:10 },
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:20, zl:12000, rank:8 },
   zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:4, fix:24, zl:25000, rank:6 },
-  kor4:  { name:'Broiller 747',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
+  kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
   samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:45, range:60, gems:240, rank:1 }  // jump = множитель гравитации в полёте
 };
 // lamp = фара на кадре 320×320 листа
@@ -3578,7 +3576,7 @@ function renderPick(k){
   gid(k+'Title').textContent = tx[k]; gid(k+'BackBtn').textContent = tx.back;
   if(!row.children.length) for(const n in list){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
-    b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title${list[n].name.length>8 ? ' long' : ''}">${list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
+    b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title">${list[n].short || list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
     if(costOf(list[n]).n) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
     b.onclick = () => { monstr = false; if(owns(n)){ looking = null; saveData.settings[key] = n; persistSave(); } else looking = n; vibrate(20,.3); renderPick(k); };
     row.appendChild(b);
