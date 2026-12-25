@@ -1,0 +1,354 @@
+"use strict";
+/* Онлайн: гонка с живым соперником. Соперник виден как призрак, столкнуться с ним или отобрать заказ нельзя.
+   Сервер: Firebase Realtime Database, доступ описан в database.rules.json.
+   Игра (index.html) вызывает методы объекта online только в режиме GAME_MODES.online.
+   ONLINE_VER повышать, когда меняются карты, физика или порядок заказов: разные версии не встречаются в одной гонке. */
+{
+const FB_CONFIG = {
+  apiKey: 'AIzaSyC9KowLU-nyvIwN3ZrA7k4KXI4TOhXtJKY', authDomain: 'globorush.firebaseapp.com',
+  databaseURL: 'https://globorush-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'globorush',
+  storageBucket: 'globorush.firebasestorage.app', messagingSenderId: '639957826931', appId: '1:639957826931:web:452ff78178af0879319906'
+};
+const ONLINE_VER = 1, GOAL = 10, RACE_MS = 150e3, SEND_MS = 200, LAG_MS = 300, GONE_MS = 10e3, FAR = 200;
+
+const TX = {
+  ru:{ title:'Онлайн', desc:'Гонка с живым соперником до 10 заказов', wins:'Побед:', quick:'Быстрая гонка', quickD:'Игра сама найдёт того, кто тоже ищет соперника', find:'Найти соперника', friend:'С другом', friendD:'Создайте код и отправьте его другу или введите его код',
+    make:'Создать код', enter:'Ввести код', back:'← Назад', cancel:'Отмена', connect:'Подключаемся...', search:'Ищем соперника...', here:'Сейчас в онлайне:', alone:'Пока никого нет. Можно подождать, позвать друга или сыграть с ботом', bot:'Играть с ботом',
+    code:'Ваш код', wait:'Отправьте код другу. Гонка начнётся, когда он его введёт', share:'Отправить код', copied:'Код скопирован', shareTx:'Погнали в Globo Rush! Онлайн → С другом → Ввести код:', codeQ:'Введите код друга', join:'Поехали',
+    noRoom:'Такой код не найден. Проверьте цифры', oldVer:'У вас разные версии игры. Обновите игру на обоих телефонах', noNet:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз', noAns:'Соперник не ответил', found:'Соперник найден!', rank:'Ранг', to10:'до 10 заказов', equal:'Транспорт едет одинаково у обоих',
+    lost:'нет связи', left:'Соперник вышел', again:'Реванш', waitAgain:'Ждём ответа...', wantsAgain:'Реванш? Соперник ждёт', surrender:'Выйти', runs:'Гонка идёт!', me:'Вы' },
+  uk:{ title:'Онлайн', desc:'Перегони з живим суперником до 10 замовлень', wins:'Перемог:', quick:'Швидкі перегони', quickD:'Гра сама знайде того, хто теж шукає суперника', find:'Знайти суперника', friend:'З другом', friendD:'Створіть код і надішліть його другові або введіть його код',
+    make:'Створити код', enter:'Ввести код', back:'← Назад', cancel:'Скасувати', connect:'Підключаємося...', search:'Шукаємо суперника...', here:'Зараз в онлайні:', alone:'Поки нікого немає. Можна зачекати, покликати друга або зіграти з ботом', bot:'Грати з ботом',
+    code:'Ваш код', wait:'Надішліть код другові. Перегони почнуться, коли він його введе', share:'Надіслати код', copied:'Код скопійовано', shareTx:'Погнали в Globo Rush! Онлайн → З другом → Ввести код:', codeQ:'Введіть код друга', join:'Поїхали',
+    noRoom:'Такий код не знайдено. Перевірте цифри', oldVer:'У вас різні версії гри. Оновіть гру на обох телефонах', noNet:'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз', noAns:'Суперник не відповів', found:'Суперника знайдено!', rank:'Ранг', to10:'до 10 замовлень', equal:'Транспорт їде однаково в обох',
+    lost:'немає зв’язку', left:'Суперник вийшов', again:'Реванш', waitAgain:'Чекаємо відповіді...', wantsAgain:'Реванш? Суперник чекає', surrender:'Вийти', runs:'Перегони тривають!', me:'Ви' },
+  pl:{ title:'Online', desc:'Wyścig z żywym rywalem do 10 zamówień', wins:'Wygrane:', quick:'Szybki wyścig', quickD:'Gra sama znajdzie kogoś, kto też szuka rywala', find:'Znajdź rywala', friend:'Ze znajomym', friendD:'Utwórz kod i wyślij go znajomemu albo wpisz jego kod',
+    make:'Utwórz kod', enter:'Wpisz kod', back:'← Wstecz', cancel:'Anuluj', connect:'Łączymy...', search:'Szukamy rywala...', here:'Teraz online:', alone:'Na razie nikogo nie ma. Możesz poczekać, zaprosić znajomego albo zagrać z botem', bot:'Graj z botem',
+    code:'Twój kod', wait:'Wyślij kod znajomemu. Wyścig ruszy, gdy go wpisze', share:'Wyślij kod', copied:'Kod skopiowany', shareTx:'Jedziemy w Globo Rush! Online → Ze znajomym → Wpisz kod:', codeQ:'Wpisz kod znajomego', join:'Jedziemy',
+    noRoom:'Nie ma takiego kodu. Sprawdź cyfry', oldVer:'Macie różne wersje gry. Zaktualizujcie grę na obu telefonach', noNet:'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie', noAns:'Rywal nie odpowiedział', found:'Rywal znaleziony!', rank:'Ranga', to10:'do 10 zamówień', equal:'Pojazdy obu graczy jadą tak samo',
+    lost:'brak połączenia', left:'Rywal wyszedł', again:'Rewanż', waitAgain:'Czekamy na odpowiedź...', wantsAgain:'Rewanż? Rywal czeka', surrender:'Wyjdź', runs:'Wyścig trwa!', me:'Ty' },
+  en:{ title:'Online', desc:'Race a live rival to 10 orders', wins:'Wins:', quick:'Quick race', quickD:'The game finds someone who is looking for a rival too', find:'Find a rival', friend:'With a friend', friendD:'Create a code and send it to a friend, or enter their code',
+    make:'Create code', enter:'Enter code', back:'← Back', cancel:'Cancel', connect:'Connecting...', search:'Looking for a rival...', here:'Online now:', alone:'Nobody is here yet. You can wait, invite a friend or play a bot', bot:'Play a bot',
+    code:'Your code', wait:'Send the code to a friend. The race starts when they enter it', share:'Send code', copied:'Code copied', shareTx:'Race me in Globo Rush! Online → With a friend → Enter code:', codeQ:'Enter your friend’s code', join:'Go',
+    noRoom:'No such code. Check the digits', oldVer:'You have different game versions. Update the game on both phones', noNet:'Cannot reach the server. Check your internet and try again', noAns:'The rival did not answer', found:'Rival found!', rank:'Rank', to10:'to 10 orders', equal:'Both vehicles ride the same',
+    lost:'no connection', left:'The rival left', again:'Rematch', waitAgain:'Waiting for an answer...', wantsAgain:'Rematch? Rival is waiting', surrender:'Leave', runs:'The race is on!', me:'You' }
+};
+const tx = () => TX[saveData.settings.lang] || TX.en;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text!==undefined) e.textContent = text; return e; };   // имена соперников только через textContent
+const btn = (text, fn, cls='') => { const b = el('button', cls, text); b.onclick = fn; return b; };
+const lehmer = seed => { let s = (Math.abs(Math.floor(seed))%2147483646)+1; for(let i=0;i<4;i++) s = s*16807%2147483647; return () => (s = s*16807%2147483647)/2147483647; };
+
+/* ---------- Связь ---------- */
+let db = null, uid = null, offset = 0, linked = false, loading = null, wanted = false;
+const at = path => FB.ref(db, path), srvNow = () => Date.now()+offset;
+const later = (ms, fn) => new Promise((_, no) => setTimeout(() => { fn?.(); no(new Error('timeout')); }, ms));
+function load(){
+  return loading ||= (async () => {
+    if(!window.FB) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'firebase.js'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('load')); }; document.head.append(s); });
+    const app = FB.initializeApp(FB_CONFIG);
+    const auth = FB.initializeAuth(app, { persistence:[FB.indexedDBLocalPersistence, FB.browserLocalPersistence, FB.inMemoryPersistence] });
+    db = FB.getDatabase(app); FB.goOffline(db);
+    FB.onValue(at('.info/serverTimeOffset'), s => { offset = s.val() || 0; });
+    FB.onValue(at('.info/connected'), s => { linked = !!s.val(); if(linked && wanted) relink(); });
+    return auth;
+  })().catch(e => { loading = null; throw e; });
+}
+async function connect(){
+  wanted = true;
+  await Promise.race([later(12e3), (async () => {
+    const auth = await load(); await auth.authStateReady();
+    if(!auth.currentUser) await FB.signInAnonymously(auth);
+    uid = auth.currentUser.uid; if(!wanted) throw new Error('left');
+    FB.goOnline(db); while(!linked && wanted) await new Promise(r => setTimeout(r, 60));
+  })()]);
+}
+// После каждого (пере)подключения: отметка «в онлайне» и что сделать серверу, если связь оборвётся
+function relink(){
+  if(!uid) return;
+  FB.onDisconnect(at('online/'+uid)).remove(); FB.set(at('online/'+uid), true).catch(()=>{});
+  if(room){ FB.onDisconnect(at(`rooms/${room.id}/gone/${room.side}`)).set(FB.serverTimestamp()); FB.remove(at(`rooms/${room.id}/gone/${room.side}`)).catch(()=>{}); }
+}
+function disconnect(){
+  wanted = false; stopCount?.(); stopCount = null; if(!db) return;
+  if(uid && linked) FB.remove(at('online/'+uid)).catch(()=>{});
+  setTimeout(() => { if(!wanted) FB.goOffline(db); }, 400);         // дать последним записям уйти
+}
+
+/* ---------- Подбор пары ---------- */
+let room = null, step = 0, stopQueue = null, stopCount = null, timers = [];      // step меняется при каждом новом действии: ответы на старое игнорируются
+const after = (ms, fn) => timers.push(setTimeout(fn, ms));
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const card = () => ({ uid, name:(saveData.profile.name || 'Courier').slice(0,20), rank:rankNow(), r:ride().r, v:ride().v });
+const fresh = (map, quick) => ({ host:card(), map, seed:Math.floor(Math.random()*2147483646), t:FB.serverTimestamp(), ver:ONLINE_VER, quick });
+function leaveRoom(){
+  if(!room) return; const { id, side, off, data, over } = room; off?.(); room = null;
+  const path = 'rooms/'+id; FB.onDisconnect(at(`${path}/gone/${side}`)).cancel();
+  const other = side==='host' ? 'guest' : 'host';
+  if(data?.start && !over && !data.win) FB.set(at(path+'/win'), other).catch(()=>{});            // вышел из гонки: победа соперника
+  if(!data?.[other] || data.gone?.[other]) FB.remove(at(path)).catch(()=>{}); else FB.set(at(`${path}/gone/${side}`), FB.serverTimestamp()).catch(()=>{});
+}
+function stopSearch(){
+  step++; clearTimers(); stopQueue?.(); stopQueue = null;
+  if(db && uid && linked) FB.remove(at('queue/'+uid)).catch(()=>{});
+  leaveRoom();
+}
+function enter(id, side){
+  room = { id, side, data:null, samples:[], over:false };
+  relink(); const mine = room;
+  room.off = FB.onValue(at('rooms/'+id), s => { if(room===mine) roomChanged(s.val()); }, () => {});
+}
+async function begin(fn){
+  stopSearch(); const my = step; initAudio(); showWait(tx().connect);
+  try { await connect(); if(my!==step) return; await fn(my); }
+  catch(e){ if(my===step){ stopSearch(); showMenu(/permission/i.test(e?.message||e?.code||'') ? tx().noAns : tx().noNet); } }
+}
+const quick = () => begin(async my => {
+  const id = FB.push(at('rooms')).key;
+  await FB.set(at('rooms/'+id), fresh('city', true)); if(my!==step) return FB.remove(at('rooms/'+id));
+  await FB.onDisconnect(at('queue/'+uid)).remove();
+  enter(id, 'host');
+  await FB.set(at('queue/'+uid), { room:id, t:FB.serverTimestamp(), ver:ONLINE_VER }); if(my!==step) return FB.remove(at('queue/'+uid));
+  showWait(tx().search, true);
+  after(15e3, () => { if(curPart==='wait') showAlone(); });
+  let trying = false; const failed = new Set();
+  // Самый ранний в очереди ждёт, остальные приходят к тем, кто раньше. Занять место можно только один раз, за этим следит сервер
+  const look = async list => {
+    const me = list[uid]; if(!me || trying || my!==step || room?.data?.guest) return;
+    const first = Object.entries(list).filter(([k,q]) => k!==uid && q.ver===ONLINE_VER && !failed.has(q.room) && (q.t<me.t || (q.t===me.t && k<uid))).sort((a,b) => a[1].t-b[1].t || (a[0]<b[0] ? -1 : 1))[0];
+    if(!first) return; trying = true;
+    const [host, q] = first, old = room;
+    try {
+      await FB.update(at('/'), { [`rooms/${q.room}/guest`]:card(), ['queue/'+host]:null, ['queue/'+uid]:null });
+      if(my!==step){ FB.set(at(`rooms/${q.room}/gone/guest`), FB.serverTimestamp()).catch(()=>{}); return; }
+      stopQueue?.(); stopQueue = null; clearTimers(); old.off?.(); FB.onDisconnect(at(`rooms/${old.id}/gone/host`)).cancel(); FB.remove(at('rooms/'+old.id)).catch(()=>{});
+      enter(q.room, 'guest');
+    } catch(e){ failed.add(q.room); trying = false; const s = await FB.get(at('queue')).catch(()=>null); if(s) look(s.val() || {}); }
+  };
+  stopQueue = FB.onValue(at('queue'), s => look(s.val() || {}));
+});
+const makeCode = () => begin(async my => {
+  for(let i=0;i<6;i++){
+    const code = String(10000+Math.floor(Math.random()*90000));
+    try { await FB.set(at('rooms/'+code), fresh(owns(curMap) ? curMap : 'city', false)); } catch(e){ if(i<5) continue; throw e; }       // код занят: берём другой
+    if(my!==step) return FB.remove(at('rooms/'+code));
+    enter(code, 'host'); showCode(code); return;
+  }
+});
+const joinCode = code => begin(async my => {
+  const s = await FB.get(at('rooms/'+code)), r = s.val(); if(my!==step) return;
+  if(!r || !r.host || r.guest || r.quick || r.gone?.host || srvNow()-r.t>3600e3) return showEnter(tx().noRoom, code);
+  if(r.ver!==ONLINE_VER || !MAPS[r.map]) return showEnter(tx().oldVer, code);
+  try { await FB.set(at(`rooms/${code}/guest`), card()); } catch(e){ if(my===step) showEnter(tx().noRoom, code); return; }
+  if(my!==step){ FB.set(at(`rooms/${code}/gone/guest`), FB.serverTimestamp()).catch(()=>{}); return; }
+  enter(code, 'guest');
+});
+
+/* ---------- Комната ---------- */
+const ghostImg = new Image();
+const foe = () => room?.data?.[room.side==='host' ? 'guest' : 'host'];
+const foeSide = () => room.side==='host' ? 'guest' : 'host';
+const foeName = () => String(foe()?.name || t('rivalLabel')).slice(0,20);
+function roomChanged(d){
+  const R = room, was = R.data;
+  if(!d){ if(!was) return; d = { ...was, gone:{ ...was.gone, [foeSide()]:1 } }; }               // соперник вышел последним и убрал комнату
+  R.data = d; const o = foeSide();
+  if(!d.host || !d.guest) return;
+  if(!was?.guest || !was?.host){                                      // пара собралась
+    stopQueue?.(); stopQueue = null; clearTimers(); if(linked) FB.onDisconnect(at('queue/'+uid)).cancel();
+    const f = foe(), r = RIDERS[f.r] ? f.r : 'dan', v = VEHICLES[f.v] ? f.v : 'kissbi'; R.look = { r, v };
+    ghostImg.src = `ride_${r}_${v}.webp`; showFound(); vibrate(60,.5); [659,880,1175].forEach((f,i) => setTimeout(() => tone(f,.16,'triangle',.14), i*110));
+    const ready = () => { if(room===R) FB.set(at(`rooms/${R.id}/ready/${R.side}`), true).catch(()=>{}); };
+    Promise.race([ghostImg.decode().catch(()=>{}), new Promise(ok => setTimeout(ok, 3e3))]).then(ready);
+    after(12e3, () => { if(room===R && !R.data.start) failed(tx().noAns); });
+  }
+  if(!d.start){
+    if(d.gone?.[o]) return failed(tx().left);
+    if(R.side==='host' && d.ready?.host && d.ready?.guest && !R.starting){ R.starting = true; FB.set(at(`rooms/${R.id}/start`), Math.round(srvNow())+7000).catch(()=>{ R.starting = false; }); }
+    return;
+  }
+  if(!was?.start){ R.start = d.start; clearTimers(); after(Math.max(0, d.start-srvNow()-4100), () => { if(room===R) launch(); }); }
+  const pos = d.pos?.[o]; if(pos && pos!==was?.pos?.[o]) takePos(pos);
+  const n = d.n?.[o] || 0; if(n!==rivalDelivered && currentMode.live && inGame && !R.over){
+    if(n>rivalDelivered && R.at) popups.push({ x:R.at.x, y:R.at.y-165, txt:`${foeName()} +1`, t:1.4, c:'#4dd0ff' });
+    rivalDelivered = n;
+  }
+  if(d.gone?.[o]) R.goneAt ||= srvNow(); else R.goneAt = 0;
+  if(d.win && !R.claiming && !R.over && running) finish(d.win===R.side ? 'win' : 'lose');
+  if(R.over) rematchChanged();
+}
+function toMenu(){ if(inGame){ inGame = false; RS = null; document.body.classList.remove('in-game'); clearRecord(); } }
+function failed(msg){ const inRace = inGame; stopSearch(); if(!inRace) showMenu(msg); }
+function launch(){
+  currentMode = GAME_MODES.online; applyMap(MAPS[room.data.map] ? room.data.map : 'city');
+  startGameCountdown(true);
+}
+
+/* ---------- Гонка: эти методы вызывает игра ---------- */
+let rndOrder = Math.random, lastShops = [], lastHomes = [];
+let sentAt = 0, sentPos = '';
+function finish(res){
+  if(!room || room.over) return; room.over = true; room.res = res; paused = false;
+  if(res==='win' && delivered>=3){ saveData.stats.onlineWins = (saveData.stats.onlineWins||0)+1; }
+  dismissScreen('pauseScreen'); finishShift();
+}
+function claim(){                                         // первым записал победу на сервер: он и победил
+  const R = room; if(R.claimed) return; R.claimed = R.claiming = true;      // пока сервер не ответил, своя запись видна только нам
+  FB.set(at(`rooms/${R.id}/win`), R.side).then(() => { R.claiming = false; if(room===R) finish('win'); }, () => { R.claiming = false; setTimeout(() => { R.claimed = false; }, 1000); });
+}
+function takePos(str){
+  const [ms, x, up, face, i, bag] = String(str).split(',').map(Number); if([ms,x,up,face,i,bag].some(v => !Number.isFinite(v))) return;
+  const S = room.samples, prev = S.at(-1); if(prev && ms<=prev.ms) return;
+  if(prev && ms-prev.ms>600) S.push({ ...prev, ms:ms-SEND_MS });              // стоял на месте и ничего не слал
+  S.push({ ms, x, up, face, i:Math.max(0, Math.min(11, i|0)), bag:Math.max(0, Math.min(2, bag|0)) }); if(S.length>12) S.splice(0, S.length-12);
+}
+function ghostNow(){
+  const S = room.samples; if(!S.length) return { x:150, up:0, face:1, i:0, bag:0 };
+  const ms = srvNow()-room.start-LAG_MS; let k = S.length-1; while(k>0 && S[k].ms>ms) k--;
+  const a = S[k], b = S[k+1]; if(!b || ms<=a.ms) return a;
+  if(Math.abs(b.x-a.x)>400 || b.up-a.up>250) return a;                        // упал в овраг и вернулся: без плавного переезда
+  const f = Math.min(1, (ms-a.ms)/(b.ms-a.ms)); return { ...a, x:a.x+(b.x-a.x)*f, up:a.up+(b.up-a.up)*f };
+}
+Object.assign(online, {
+  // Одинаковые ходовые качества у обоих: Kissbi и DAN без износа и усталости
+  stats: () => ({ capacity:VEHICLES.kissbi.cap, jump:1, speed:1, accel:1, brake:1, push:1, pay:RIDERS.dan.pay, patience:1, boost:1, miss:0 }),
+  reset(){
+    if(!room?.data) return; const seed = room.data.seed;
+    rndOrder = lehmer(seed); online.rnd = lehmer(seed+7919); lastShops = []; lastHomes = []; sentAt = 0; sentPos = ''; room.samples = []; room.at = null;
+    gid('lblRival').textContent = foeName()+':';
+  },
+  // Общий список заказов: заказ номер N у обоих в одном ресторане и по одному адресу
+  nextOrder(){
+    const pick = a => a[Math.floor(rndOrder()*a.length)], S = shops.map((s,i) => i).filter(i => !lastShops.includes(i)), si = pick(S.length ? S : [0]);
+    const far = i => Math.abs(customers[i].x-shops[si].x), free = customers.map((c,i) => i).filter(i => !lastHomes.includes(i)), good = free.filter(i => far(i)>=600 && far(i)<=2700);
+    const ci = good.length ? pick(good) : free.sort((a,b) => far(b)-far(a))[0];
+    lastShops = [...lastShops, si].slice(-2); lastHomes = [...lastHomes, ci].slice(-3);
+    return { shop:si, to:ci };
+  },
+  go(start){                                              // оба стартуют в одну и ту же секунду
+    const R = room; if(!R) return; const wait = R.start-srvNow();
+    if(wait>20) setTimeout(() => { if(room===R && inGame) start(); }, Math.min(wait, 8000)); else start();
+  },
+  left: () => room ? Math.max(0, Math.min(RACE_MS, room.start+RACE_MS-srvNow()))/1000 : 0,
+  tick(){                                                 // true: гонка закончилась
+    const R = room; if(!R) return true;
+    const now = srvNow();
+    if(R.data.win && !R.claiming){ finish(R.data.win===R.side ? 'win' : 'lose'); return true; }
+    if(now>R.start+RACE_MS+800){ finish(delivered>rivalDelivered ? 'win' : delivered<rivalDelivered ? 'lose' : 'draw'); return true; }
+    if(now>R.start+RACE_MS) return true;                  // время вышло: ждём последние доставки соперника
+    if(R.goneAt && now-R.goneAt>GONE_MS && linked) claim();
+    if(delivered>=GOAL && !R.claimed) claim();
+    if(now-sentAt>=SEND_MS && linked){
+      const pos = [Math.round(P.x), Math.round(GROUND_Y-P.y), P.facing, poseNow, Math.min(2, orders.length)].join();
+      if(pos!==sentPos){ sentPos = pos; sentAt = now; FB.set(at(`rooms/${R.id}/pos/${R.side}`), Math.round(now-R.start)+','+pos).catch(()=>{}); }
+    }
+    return false;
+  },
+  delivered(n){ const R = room; if(R) FB.set(at(`rooms/${R.id}/n/${R.side}`), Math.min(GOAL, n)).then(() => { if(n>=GOAL && room===R) claim(); }).catch(()=>{}); },
+  draw(){
+    if(!room || !room.look) return; const g = ghostNow(), { r, v } = room.look, y = GROUND_Y-g.up, k = v==='furia' ? 'kissbi' : v; room.at = { x:g.x, y };
+    if(g.x<camX-120 || g.x>camX+W+120) return;
+    const head = HEADS[r][k], dx = RIDE_DX[r][k][POSES.indexOf(g.i)] || 0;
+    ctx.save(); ctx.globalAlpha = room.goneAt ? .3 : .6; ctx.translate(g.x, y); ctx.scale(g.face<0 ? -1 : 1, 1);
+    if(ghostImg.complete && ghostImg.naturalWidth) drawCharacter(ghostImg, g.i%4*256, Math.floor(g.i/4)*256, 256, 256, 104/216, [128+dx,252,head[g.i*2],head[g.i*2+1]], HAT_W[r]);
+    ctx.restore();
+  },
+  marks(){
+    if(!room?.at) return; const g = room.at, name = room.goneAt ? `${foeName()}: ${tx().lost}` : foeName();
+    if(g.x>camX-120 && g.x<camX+W+120){
+      ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; const w = ctx.measureText(name).width+20, y = g.y-128;
+      rr(g.x-w/2, y-15, w, 22, 11); ctx.fillStyle = 'rgba(12,20,32,.8)'; ctx.fill(); ctx.strokeStyle = '#4dd0ff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#4dd0ff'; ctx.fillText(name, g.x, y+1);
+      drawSlots(g.x, y-34, ghostNow().bag, '#4dd0ff', 2);
+    }
+    if(Math.abs(g.x-P.x)>=FAR){
+      const dir = Math.sign(g.x-P.x), ax = P.x+dir*FAR, ay = P.y-115;
+      ctx.fillStyle = '#4dd0ff'; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
+    }
+  },
+  result: () => room?.res || 'lose',
+  rivalName: foeName,
+  ended(){ rematchChanged(); },
+  again(){
+    const R = room; if(!R || R.data.gone?.[foeSide()]){ stopSearch(); online.open(); return; }
+    if(R.asked) return; R.asked = true; FB.set(at(`rooms/${R.id}/again/${R.side}`), true).catch(()=>{ R.asked = false; }); rematchChanged();
+  },
+  leave(){                                                // домой: из гонки, с итогов или из меню
+    stopSearch(); disconnect(); if(currentMode.live) currentMode = GAME_MODES.classic;
+    if(curMap!==saveData.settings.map) applyMap(saveData.settings.map);
+    gid('lblRival').textContent = t('rivalLabel')+':'; gid('playAgainBtn').textContent = t('playAgain'); gid('playAgainBtn').disabled = false; gid('restartBtn').style.display = '';
+  },
+  open(){ toMenu(); showMenu(); showScreen('onlineScreen','flex','fwd'); connect().then(countOnline).catch(()=>{}); },
+  translate(){
+    gid('modeOnlineTitle').textContent = tx().title; gid('modeOnlineDesc').textContent = tx().desc; gid('onlineBackBtn').textContent = tx().back;
+    if(curPart==='menu') showMenu();
+  },
+  wins: n => n>0 ? `${tx().wins} ${n}` : ''
+});
+function lonely(){ leaveRoom(); const b = gid('playAgainBtn'); b.textContent = tx().title; b.disabled = false; }      // соперник ушёл: кнопка ведёт в «Онлайн»
+function rematchChanged(){
+  const R = room, b = gid('playAgainBtn'); if(!R || !R.over || curScreen!=='endScreen') return; const d = R.data, o = foeSide();
+  if(d.next && !R.moving){                                // оба согласны: новая комната, те же игроки
+    R.moving = true; R.off?.(); FB.onDisconnect(at(`rooms/${R.id}/gone/${R.side}`)).cancel();
+    if(R.side==='host'){ enter(d.next, 'host'); after(10e3, () => { if(room && !room.data?.guest) lonely(); }); }
+    else FB.set(at(`rooms/${d.next}/guest`), card()).then(() => { if(room!==R) return; FB.remove(at('rooms/'+R.id)).catch(()=>{}); enter(d.next, 'guest'); }).catch(lonely);
+    return;
+  }
+  if(d.gone?.[o]){ b.textContent = tx().title; b.disabled = false; return; }
+  b.textContent = R.asked ? tx().waitAgain : d.again?.[o] ? tx().wantsAgain : tx().again; b.disabled = !!R.asked;
+  if(R.side==='host' && d.again?.host && d.again?.guest && !R.making){
+    R.making = true; const id = FB.push(at('rooms')).key;
+    FB.set(at('rooms/'+id), fresh(d.map, false)).then(() => FB.set(at(`rooms/${R.id}/next`), id)).catch(()=>{ R.making = false; });
+  }
+}
+
+/* ---------- Экран «Онлайн» ---------- */
+let curPart = 'menu';
+function part(name, title, ...nodes){ curPart = name; gid('onlineTitle').textContent = title; gid('onlineBody').replaceChildren(...nodes.filter(Boolean)); gid('onlineBackBtn').hidden = name==='found'; }
+const note = text => text ? el('p', 'on-note', text) : null;
+const row = (...b) => { const r = el('div', 'on-row'); r.append(...b); return r; };
+let hereN = 0;
+const hereText = () => hereN>1 ? `${tx().here} ${hereN}` : '';
+function countOnline(){ stopCount?.(); stopCount = FB.onValue(at('online'), s => { hereN = s.size; const e = gid('onlineHere'); if(e) e.textContent = hereText(); }, ()=>{}); }
+function showMenu(msg){
+  const X = tx(), box = (icon, title, desc, ...b) => { const c = el('div', 'tile on-card'); c.append(el('div','mode-icon',icon), el('div','mode-title',title), el('div','mode-desc',desc), row(...b)); return c; };
+  const grid = el('div', 'on-grid'); grid.append(box('⚡', X.quick, X.quickD, btn(X.find, quick, 'primary')), box('🤝', X.friend, X.friendD, btn(X.make, makeCode), btn(X.enter, () => showEnter())));
+  const here = el('p', 'on-here', hereText()); here.id = 'onlineHere';
+  part('menu', '🌐 '+X.title, grid, note(msg) || here);
+}
+const spin = () => el('div', 'on-spin');
+function showWait(text){ part('wait', text, spin(), row(btn(tx().cancel, () => { stopSearch(); showMenu(); }, 'ghost'))); }
+function playBot(){ stopSearch(); disconnect(); currentMode = GAME_MODES.competition; startGameCountdown(true); }
+function showAlone(){ part('wait', tx().search, spin(), note(tx().alone), row(btn(tx().bot, playBot), btn(tx().cancel, () => { stopSearch(); showMenu(); }, 'ghost'))); }
+function showCode(code){
+  const text = `${tx().shareTx} ${code}`, b = btn(tx().share, () => {
+    if(navigator.share) navigator.share({ text }).catch(()=>{});
+    else navigator.clipboard?.writeText(text).then(() => { b.textContent = tx().copied; }).catch(()=>{});
+  }, 'primary');
+  part('code', tx().code, el('div', 'on-code', code), note(tx().wait), row(b));
+}
+function showEnter(msg, was=''){
+  const i = el('input', 'on-code'); i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 5; i.autocomplete = 'off'; i.placeholder = '·····'; i.value = was;
+  const go = () => { if(/^\d{5}$/.test(i.value)){ i.blur(); joinCode(i.value); } else i.focus(); };
+  i.oninput = () => { i.value = i.value.replace(/\D/g,''); }; i.onkeydown = e => { if(e.key==='Enter') go(); };
+  part('enter', tx().codeQ, i, note(msg), row(btn(tx().join, go, 'primary'))); if(!msg) i.focus();
+}
+function showFound(){
+  toMenu();
+  const X = tx(), vs = el('div', 'on-vs'), who = (c, cls) => {
+    const d = el('div', 'tile on-player '+cls), k = el('canvas'), img = new Image(), r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] ? c.v : 'kissbi'; k.width = k.height = 256;
+    img.onload = () => k.getContext('2d').drawImage(img, 0, 0, 256, 256, 0, 0, 256, 256); img.src = `ride_${r}_${v}.webp`;
+    d.append(k, el('b', '', String(c.name).slice(0,20)), el('small', '', `${X.rank} ${+c.rank||12}`)); return d;
+  };
+  vs.append(who(room.data[room.side], 'me'), el('em', '', 'VS'), who(foe(), 'foe'));
+  const m = MAPS[room.data.map] ? room.data.map : 'city';
+  part('found', X.found, vs, note(`${THEMES[m].icon} ${mapTx(m)[0]} · ${X.to10} · ${X.equal}`));
+  if(curScreen!=='onlineScreen') showScreen('onlineScreen','flex','fade');
+}
+
+gid('modeOnlineCard').onclick = () => online.open();
+gid('onlineBackBtn').onclick = () => {
+  if(curPart!=='menu'){ stopSearch(); showMenu(); return; }
+  online.leave(); updateSaveUI(); showScreen('modeScreen','flex','back');
+};
+document.addEventListener('visibilitychange', () => { if(document.hidden && !inGame && curPart==='wait' && curScreen==='onlineScreen'){ stopSearch(); showMenu(); } });      // свернул во время поиска: не держим чужое место
+online.translate(); updateSaveUI();
+}

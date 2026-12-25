@@ -460,18 +460,18 @@ if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMe
   .menu-bg>.settings-box>*{flex-shrink:0}
   .menu-bg>.settings-box>.challenge-list{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto}
 
-  #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,
+  #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,
   #resetSaveBtn,#modeScreen>#mapBtn{
     position:absolute;top:auto;margin:0;z-index:5;
     bottom:max(12px, var(--safe-bottom));
   }
-  #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn{
+  #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn{
     left:max(14px, var(--safe-left));right:auto;
   }
   #resetSaveBtn,#modeScreen>#mapBtn{right:max(14px, var(--safe-right));left:auto}
 
   .screen.menu-bg{padding-bottom:calc(max(12px, var(--safe-bottom)) + 70px)}
-  #modeBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
+  #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
   #resetSaveBtn,#modeScreen>#mapBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
   #guideScreen{gap:clamp(8px,2.4vh,18px)}
   #guideCard{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(14px,3vw,30px);width:min(700px,92%);min-height:clamp(118px,38vh,230px);padding:clamp(10px,3vh,24px) clamp(16px,3vw,32px)}
@@ -560,14 +560,35 @@ if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMe
   .toggle-btn:not(.on){background:rgba(8,12,19,.78);color:rgba(255,255,255,.7)}
   #resetSaveBtn{color:#ff9d9d;border-color:rgba(255,107,107,.5)}
 
-  .menu-bg>.mode-grid{flex:0 1 auto;min-height:0;width:min(940px,94%);padding:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,14px);overflow-y:auto;touch-action:pan-y}
+  .menu-bg>.mode-grid{flex:0 1 auto;min-height:0;width:min(940px,94%);padding:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.1vw,12px);overflow-y:auto;touch-action:pan-y}
   .mode-grid .mode-card{min-height:clamp(170px,50vh,300px);flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.6vh,12px);padding:clamp(10px,3vh,22px) 10px clamp(8px,2vh,14px);border-radius:16px;
     background:linear-gradient(145deg,rgba(38,44,57,.94),rgba(15,19,28,.96));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .mode-icon{font-size:clamp(32px,12vh,56px);line-height:1.1}
-  .mode-grid .mode-title{font-size:clamp(14px,2.1vw,21px)}
+  .mode-grid .mode-title{font-size:clamp(12px,1.72vw,18px)}
   .mode-desc{font-size:clamp(11px,1.5vw,15px);line-height:1.35;font-weight:600;color:rgba(255,255,255,.85)}
   .mode-best{margin-top:auto;width:100%;padding-top:clamp(5px,1.6vh,10px);border-top:1px solid rgba(255,255,255,.14);font-size:clamp(11px,1.5vw,14px);font-weight:800;color:var(--ok);white-space:nowrap}
   .mode-best.none{color:rgba(255,255,255,.45)}
+  .mode-grid #modeOnlineCard{border-color:rgba(255,198,41,.75)}
+
+  /* Онлайн: поиск соперника, код для друга, пара */
+  #onlineBody{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.8vh,16px);width:min(680px,94%);min-height:0;overflow-y:auto;touch-action:pan-y;padding:4px}
+  .on-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+  .tile.on-card{align-items:center;text-align:center;gap:clamp(4px,1.6vh,10px);padding:clamp(8px,2.6vh,18px) 12px}
+  .on-card .mode-title{font-size:clamp(15px,2.3vw,21px);font-weight:900;color:#ffd044}
+  .on-row{display:flex;gap:8px;justify-content:center;width:100%;margin-top:auto}
+  .on-row button{margin:0;min-height:46px;padding:6px 16px;font-size:14px;font-weight:800;border-radius:13px}
+  .on-card .on-row button{flex:1;padding:6px 8px}
+  .on-note,.on-here{margin:0;max-width:520px;font-size:clamp(13px,1.9vw,16px);font-weight:700;line-height:1.35;text-align:center}
+  .on-here{min-height:1.35em;color:var(--ok)}
+  .on-code{margin:0;font-size:clamp(38px,14vh,64px);line-height:1.1;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#ffd044;user-select:text;-webkit-user-select:text}
+  input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius:16px;border:2px solid var(--accent);background:rgba(12,16,24,.92)}
+  .on-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:onSpin 1s linear infinite}
+  @keyframes onSpin{to{transform:rotate(360deg)}}
+  .on-vs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,26px)}
+  .on-vs em{font-style:normal;font-size:clamp(24px,5vw,38px);font-weight:900}
+  .tile.on-player{width:clamp(140px,23vw,200px);align-items:center;text-align:center;border-color:#ffc629}
+  .on-player canvas{display:block;width:auto;height:clamp(80px,29vh,130px);background:none}
+  .tile.on-player.foe{border-color:#4dd0ff} .on-player.foe b{color:#4dd0ff}
 
   /* Итоги смены: главный результат и плитки */
   #endScreen{background:#0b0e15}
@@ -911,8 +932,21 @@ if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMe
       <div class="mode-desc" id="modeCompDesc">Beat a rival courier to 10 orders</div>
       <div class="mode-best" id="modeCompBest"></div>
     </button>
+    <button class="mode-card" id="modeOnlineCard">
+      <div class="mode-icon">🌐</div>
+      <div class="mode-title" id="modeOnlineTitle">Online</div>
+      <div class="mode-desc" id="modeOnlineDesc"></div>
+      <div class="mode-best" id="modeOnlineBest"></div>
+    </button>
   </div>
   <button class="ghost" id="modeBackBtn">← Back</button>
+</div>
+
+<!-- Online: rival search and friend codes, filled in by online.js -->
+<div class="screen menu-bg" id="onlineScreen">
+  <h1 id="onlineTitle"></h1>
+  <div id="onlineBody"></div>
+  <button class="ghost" id="onlineBackBtn">← Back</button>
 </div>
 
 <!-- PROFILE SCREEN (Name + Full Stats) -->
@@ -1063,9 +1097,15 @@ if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMe
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.25.1.20261225';
+const BUILD_VERSION = 'v2.26.0.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.26.0
+- Новый режим «Онлайн»: гонка с живым соперником до 10 заказов. Он едет полупрозрачным, мешать друг другу нельзя.
+- «Быстрая гонка» сама ищет соперника, «С другом» соединяет двоих по коду из пяти цифр.
+- Заказы, погода и ходовые качества транспорта у обоих одинаковые, на паузу гонку не поставить.
+- После гонки можно взять реванш.
 
 ## Изменения v2.25.1
 - Новая Познань: Старый рынок с цветными домами в снегу, ратуша, собор, Императорский замок, Окронгляк и Варта со льдинами. Улицы, платформы и адреса расставлены заново.
@@ -1091,18 +1131,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Свободная езда: заказы попадают в профиль и при выходе через «Домой».
 - На телефонах с ограничением до 30 кадров картинка больше не остаётся размытой.
 - На компьютере в имени курьера работают пробел и стрелки, клавиши не залипают после переключения окна.
-- Под экраном итогов игра больше не рисуется: телефон отдыхает.
-
-## Изменения v2.24.0
-- Ранги от 12 (новичок) до 1 (король улиц). Опыт дают за заказы, законченные смены, победы и челленджи. Все ранги: нажми на курьера в профиле.
-- Карты, курьеры и транспорт открываются по рангам, на каждом закрытом предмете написан нужный ранг. Купленное раньше остаётся.
-- Карты теперь покупают: Оструда своя сразу, Рождество 300 zł, дальше от 800 до 9000 zł, Варшава за 150 алмазов.
-- Опыт за прошлые смены уже засчитан.
-- За каждый новый ранг поздравление на весь экран и алмазы.
-- Бонус за вход: 6 дней подряд злотые, на седьмой 2 алмаза.
-- Чаевые за скорость видны отдельно: чем быстрее довёз, тем больше.
-- Новая экономика: за заказ, соревнование и лёгкий челлендж (40 zł) платят меньше, трудные челленджи дают 1–2 алмаза. Гном во Вроцлаве +2 zł.
-- Челленджей теперь 16, шесть из них за злотые. Карточки стали выше.`;
+- Под экраном итогов игра больше не рисуется: телефон отдыхает.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1445,9 +1474,12 @@ const GAME_MODES = {
   classic: { id:'classic', goalDeliveries:10, timeLimit:null, payoutMult:1.0 },
   rush: { id:'rush', goalDeliveries:null, timeLimit:120, payoutMult:1.35 },
   free_roam: { id:'free_roam', goalDeliveries:null, timeLimit:null, payoutMult:0.75 },
-  competition: { id:'competition', goalDeliveries:10, timeLimit:150, payoutMult:1.05, rival:true }
+  competition: { id:'competition', goalDeliveries:10, timeLimit:150, payoutMult:1.05, rival:true },
+  online: { id:'online', goalDeliveries:10, timeLimit:null, payoutMult:1.05, live:true }       // живой соперник, правила гонки в online.js
 };
 let currentMode = GAME_MODES.classic;
+const online = { rnd:Math.random };                       // методы добавляет online.js
+const live = () => !!currentMode.live, rnd = () => live() ? online.rnd() : Math.random();      // погода в онлайне одинакова у обоих
 
 let padSeen = false;                                      // геймпад опрашивается, только если его подключали
 addEventListener('gamepadconnected', () => { padSeen = true; });
@@ -1569,7 +1601,7 @@ function applyTranslations(){
   document.getElementById('lblFinishShift').textContent = t('finishShift');
   document.getElementById('lblHome').textContent = t('home');
   document.getElementById('endTitle').textContent = t('shiftComplete');
-  document.getElementById('playAgainBtn').textContent = t('playAgain');
+  document.getElementById('playAgainBtn').textContent = t('playAgain'); online.translate?.();
   document.getElementById('endHomeBtn').textContent = t('home');
   document.getElementById('hint').innerHTML = t('hint');
   document.getElementById('buildVersionBtn').textContent = BUILD_VERSION;
@@ -1602,6 +1634,7 @@ function updateSaveUI(){
   best('modeClassicBest', s.bestClassicTime !== null ? `${t('bestPrefix')} ${formatTime(s.bestClassicTime)}` : '');
   best('modeRushBest', s.bestRushEarned > 0 ? `${t('bestPrefix')} ${formatPLN(s.bestRushEarned)}` : '');
   best('modeCompBest', (s.compWins||0) > 0 ? `${t('compWinsLbl')} ${s.compWins}` : '');
+  best('modeOnlineBest', online.wins?.(s.onlineWins||0));
   best('modeFreeBest', s.freeDelivered > 0 ? `${t('delivered')} ${s.freeDelivered}` : '');
 }
 
@@ -1861,6 +1894,7 @@ function hurt(v){ const r = ride().r, e = energyOf(r), used = Math.min(e, v); if
 function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear); }
 // Характеристики пары «курьер + транспорт» с учётом состояния. В смене пересчитываются 15 раз в секунду
 function rideStats(){
+  if(live()) return online.stats();
   const r = rider(), v = vehicle(), id = ride(), k = fitness(wearOf(id.v).c), h = fitness(healthOf(id.r)), flat = v.range && chargeOf(id.v)<=0;
   return {
     capacity: v.cap, jump: v.jump,
@@ -2282,9 +2316,9 @@ function finishShift(){
   if(currentMode.id==='rush') track('rush', earningsPLN);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries) track('classic', shiftT);
   let compRes = null;
-  if(currentMode.rival){
-    compRes = delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
-    if(compRes==='win'){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(XP.win); }
+  if(currentMode.rival || live()){
+    compRes = live() ? online.result() : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
+    if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(XP.win); }
   }
   const newRecord = (currentMode.id==='classic' && delivered>=currentMode.goalDeliveries && (saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime))
     || (currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned);
@@ -2295,7 +2329,7 @@ function finishShift(){
   }
   persistSave(); updateSaveUI(); renderChallenges();
 
-  gid('endTimeLabel').textContent = compRes ? `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete');
+  gid('endTimeLabel').textContent = compRes ? `${saveData.profile.name} : ${live() ? online.rivalName() : t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete');
   gid('completionTime').textContent = compRes ? `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
   const won = [shiftBonus && `+${shiftBonus} zł`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
@@ -2305,7 +2339,7 @@ function finishShift(){
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
-  blurGame(); showScreen('endScreen');
+  blurGame(); showScreen('endScreen'); if(live()) online.ended();
   sfx.finish(); updateHUD();
   if(newRecord) celebrate(true); else clearRecord();
   if(up) setTimeout(nextGift, newRecord ? 2200 : 900);
@@ -2353,8 +2387,9 @@ function resetGame(preview){
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
   earningsPLN=0; delivered=0; rivalDelivered=0; rivalT=14; banked=0; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
   for(const p of pads) p.wasInside=false;
+  if(live()) online.reset();
   noOrdersSoundPlayed=false; noOrdersTimer=0;
-  rainActive=false; rainEndAt=0; rainNextAt=(20+Math.random()*40)*(T.rain||1); rainDrops=[]; rainTransition=0; rainTransitionDir=0;
+  rainActive=false; rainEndAt=0; rainNextAt=(20+rnd()*40)*(T.rain||1); rainDrops=[]; rainTransition=0; rainTransitionDir=0;
   enemy.active=false; enemy.carried=[]; enemy.stunT=0; enemy.stunImm=0; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=hasEnemy()?0:999999;
   resetFeatures(); if(T.land) popups.push({ x:270, y:GROUND_Y-215, txt:`${T.icon} ${mapTx(curMap)[1]}`, t:5, c:'#ffd54f', still:1 }, { x:270, y:GROUND_Y-190, txt:mapTx(curMap)[2], t:5, c:'#fff', still:1 });
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
@@ -2363,14 +2398,16 @@ function resetGame(preview){
   camX=0;
   paused=false; inGame=true; document.body.classList.add('in-game');
   if(!preview){ running=true; hideAllScreens(); }
+  gid('restartBtn').style.display = live() ? 'none' : '';
   document.getElementById('pauseEndShiftBtn').style.display = currentMode.id==='free_roam' ? 'inline-flex' : 'none';
   updateHUD();
 }
 
 // Чем больше багажник, тем чаще приходят заказы: иначе дорогой транспорт ждёт работу и не окупается
-const orderGap = () => Math.min(currentMode.rival ? 5 : 8, 16/courier().capacity);
+const orderGap = () => Math.min(currentMode.rival || live() ? 5 : 8, 16/courier().capacity);
 function spawnOrder(){
   if(totalPendingCount + orders.length + enemy.carried.length >= courier().capacity+(currentMode.rival?5:2)) return false;
+  if(live()){ const { shop, to } = online.nextOrder(); shopsRT[shop].pending.push({ born:shiftT, color:ORDER_COLORS[0], to }); totalPendingCount++; return true; }
   const cand = shopsRT.filter(s => s.pending.length < 2); if(!cand.length) return false;
   cand[(Math.random()*cand.length)|0].pending.push({ born:shiftT, color:ORDER_COLORS[(Math.random()*ORDER_COLORS.length)|0] });
   totalPendingCount++; return true;
@@ -2409,6 +2446,7 @@ function bookShift(done){
   saveData.stats.totalDelivered += delivered; if(freeRide()) saveData.stats.freeDelivered += delivered; saveRide();
 }
 function update(dt){
+  if(live() && online.tick()) return;
   shiftT += dt; wearTick(dt);
   if(currentMode.timeLimit && shiftT >= currentMode.timeLimit){ shiftT = currentMode.timeLimit; finishShift(); return; }
   updateRain(dt); updateFeatures(dt, P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1);
@@ -2592,14 +2630,14 @@ function updateOrders(dt){
   for(const s of shopsRT){
     if(Math.abs(P.x-s.x)<62 && Math.abs(P.y-GROUND_Y)<42 && orders.length<courier().capacity && s.pending.length){
       if(fumbled(s, s.x, GROUND_Y, 'missTake')) continue;
-      const tg = pickCustomerForShop(s.x); if(!tg) continue;
+      const tg = live() ? customers[s.pending[0].to] : pickCustomerForShop(s.x); if(!tg) continue;
       const o = s.pending.shift(); totalPendingCount--; o.target=tg; o.takenAt=shiftT; orders.push(o); if(orders.length>1) track('pair',1);
       recalcTargetedCustomers(); recalcCustomerOrdersMap(); orderTimer=orderGap(); sfx.pickup();
       popups.push({x:s.x, y:GROUND_Y-145, txt:`${pickTx().order} (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107'});
     }
   }
-  for(const s of shopsRT) for(let i=s.pending.length-1;i>=0;i--) if(shiftT-s.pending[i].born>=patience()){ s.pending.splice(i,1); totalPendingCount--; }
-  for(let i=orders.length-1;i>=0;i--){
+  if(!live()) for(const s of shopsRT) for(let i=s.pending.length-1;i>=0;i--) if(shiftT-s.pending[i].born>=patience()){ s.pending.splice(i,1); totalPendingCount--; }
+  if(!live() || delivered<currentMode.goalDeliveries) for(let i=orders.length-1;i>=0;i--){
     const o = orders[i], tg = o.target;
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
       if(fumbled(o, tg.x, tg.y, 'missGive')) continue;
@@ -2613,6 +2651,7 @@ function updateOrders(dt){
       popups.push({x:tg.x, y:tg.y-145, txt:`+${pay.toFixed(2)} zł`, t:1.6, c:'#7CFC90'});
       if(tip>=.01) popups.push({x:tg.x, y:tg.y-168, txt:`⚡ ${giftTx().tip} ${tip.toFixed(2)} zł`, t:1.6, c:'#ffd54f'});
       orders.splice(i,1); recalcTargetedCustomers(); recalcCustomerOrdersMap(); sfx.deliver();
+      if(live()){ online.delivered(delivered); if(delivered>=currentMode.goalDeliveries) return; continue; }
       if(currentMode.goalDeliveries && delivered>=currentMode.goalDeliveries){ delivered=currentMode.goalDeliveries; finishShift(); return; }
     }
   }
@@ -2633,7 +2672,7 @@ const springAt = x => (T.springs||[]).some(s => Math.abs(x-s)<55);
 function resetFeatures(){ hotT = 0; butts = 0; rollAt = (T.rolls||[]).map(() => 0); windK = 0; windOn = false; windAt = 5; windDir = 1; flocks = (T.pigeons||[]).map(() => ({ up:-1, hit:false })); boltT = 0; boltAt = 0; gnomesLeft = T.gnomes ? T.gnomes.map((_,i) => i) : []; }
 function updateFeatures(dt, onStreet){
   if(T.wind){                                            // порыв за порывом, в воздухе сносит сильнее
-    if(shiftT>=windAt){ windOn = !windOn; windAt = shiftT+(windOn ? 4+Math.random()*2 : 6+Math.random()*6); if(windOn) windDir = Math.random()<.5 ? -1 : 1; }
+    if(shiftT>=windAt){ windOn = !windOn; windAt = shiftT+(windOn ? 4+rnd()*2 : 6+rnd()*6); if(windOn) windDir = rnd()<.5 ? -1 : 1; }
     windK += ((windOn ? 1 : 0)-windK)*Math.min(1, dt*2);
     if(!P.onGround) P.vx += windDir*windK*240*dt; else if(Math.abs(P.vx)>20) P.vx += windDir*windK*110*dt;
   }
@@ -2853,7 +2892,7 @@ function render(){
   const tm = performance.now()/1000, fdt = Math.min(.1, tm-(lastDraw||tm)); lastDraw = tm;
   drawLayer(layerFar,0.15); drawLayer(layerNear,0.4); drawBackWeather(tm, paused ? 0 : fdt);
   ctx.save(); ctx.translate(-camX, 0);
-  drawWorld(); drawParticles(); drawRider(); drawEnemy(); drawMarks(); drawPopups(); drawIndicator();
+  drawWorld(); drawParticles(); if(live()) online.draw(); drawRider(); drawEnemy(); drawMarks(); if(live()) online.marks(); drawPopups(); drawIndicator();
   ctx.restore(); drawWeather(tm); drawRain(); drawSnow();
 }
 let snowFlakes=[], snowK=0, snowTarget=0, snowNextAt=0, snowEndAt=0, snowLast=0;
@@ -2886,13 +2925,13 @@ function updateRain(dt){
   if(rainTransitionDir===1){ rainTransition=Math.min(1,rainTransition+dt/3); if(rainTransition>=1) rainTransitionDir=0; }
   if(!rainActive){
     if(shiftT>=rainNextAt){
-      rainActive=true; rainEndAt=shiftT+15+Math.random()*25; rainTransition=0; rainTransitionDir=1;
+      rainActive=true; rainEndAt=shiftT+15+rnd()*25; rainTransition=0; rainTransitionDir=1;
             playMp3(Math.random()<0.5?rainMp3A:rainMp3B);
     }
     return;
   }
   if(shiftT>=rainEndAt && rainTransitionDir!==-1) rainTransitionDir=-1;
-  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/3); if(rainTransition<=0){ rainActive=false; rainNextAt=shiftT+(35+Math.random()*70)*T.rain; rainDrops=[]; rainTransitionDir=0; return; } }
+  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/3); if(rainTransition<=0){ rainActive=false; rainNextAt=shiftT+(35+rnd()*70)*T.rain; rainDrops=[]; rainTransitionDir=0; return; } }
   
 }
 // The rain is a repeating picture moved by CSS on the GPU: it costs the game canvas nothing
@@ -3222,7 +3261,7 @@ function drawSanta(){
   santaHat(-4,-22,16);
   ctx.restore();
 }
-let pose = 0;
+let pose = 0, poseNow = 0;                               // poseNow = кадр листа, его видит соперник в онлайне
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
   ctx.save(); ctx.translate(P.x,P.y); ctx.scale(P.facing,1);
@@ -3230,7 +3269,7 @@ function drawRider(){
   if(sheet.complete && sheet.naturalWidth){
     // На каждую скорость одна поза, а не мелькание кадров: стоит 0, едет 2, пригнулся 4. Границы с запасом, чтобы поза не прыгала туда-сюда
     const spd = Math.abs(P.vx); pose = spd<15 ? 0 : pose===4 ? (spd<180 ? 2 : 4) : spd>230 ? 4 : 2;
-    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : pose;
+    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : pose; poseNow = i;
     const { r, v } = ride(), k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], dx = RIDE_DX[r][k][POSES.indexOf(i)] || 0;
     if(P.onGround) ctx.scale(1, 1+.006*Math.sin(P.animT*9));          // лёгкая плавная тряска на подвеске, колёса на месте
     drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128+dx,252,head[i*2],head[i*2+1]], HAT_W[r]);
@@ -3293,17 +3332,17 @@ function setVital(id, icon, v){
 function updateHUD(){
   setTxt('earnings', formatPLN(earningsPLN));
   setTxt('delivered', currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`);
-  const left = currentMode.timeLimit ? currentMode.timeLimit-shiftT : null, hurry = left!==null && left<=10;
+  const left = live() ? online.left() : currentMode.timeLimit ? currentMode.timeLimit-shiftT : null, hurry = left!==null && left<=10;
   setTxt('shiftTime', formatTime(left ?? shiftT));
   if(hudCache.hurry !== hurry){ hudCache.hurry = hurry; document.getElementById('score').classList.toggle('hurry', hurry); }
-  const r = !!currentMode.rival;
+  const r = !!currentMode.rival || live();
   if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('rivalRow').style.display = r ? 'flex' : 'none'; }
   const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = vehicle().range ? wearOf(id.v).e : null;
   setVital('vCond','🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
   if(r) setTxt('rivalCount', `${rivalDelivered}/${currentMode.goalDeliveries}`);
 }
 const gid = id => document.getElementById(id);
-const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','ranksScreen','challengesScreen','settingsScreen','readmeScreen','guideScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
+const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','ranksScreen','challengesScreen','settingsScreen','readmeScreen','guideScreen','onlineScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','out-fade','out-iris','out-over','out-under','in-under'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
@@ -3332,13 +3371,17 @@ function dismissScreen(id){
 function goHome(anim){ clearRecord();
   if(typeof anim!=='string') anim = 'back';
   clearShiftTimers(); bookShift();
+  if(live()) online.leave();
   running=false; paused=false; inGame=false; RS = null; document.body.classList.remove('in-game');
   enemy.active=false; stopAllMp3(); muteScooterSound(); clearTouchButtons();
   showScreen('startScreen','grid',anim); updateSaveUI();
   musicAllowed = true; startMusic();
   setTimeout(nextGift, 700);
 }
-function togglePause(){ paused=!paused; if(paused) showScreen('pauseScreen'); else dismissScreen('pauseScreen'); }
+function togglePause(){
+  if(live()){ if(curScreen==='pauseScreen') dismissScreen('pauseScreen'); else { clearTouchButtons(); showScreen('pauseScreen'); } return; }      // живого соперника на паузу не поставить
+  paused=!paused; if(paused) showScreen('pauseScreen'); else dismissScreen('pauseScreen');
+}
 // Shutter curtain: covers the screen, runs mid() unseen, then lifts
 function curtain(mid){
   if(busy) return; busy = true;
@@ -3629,12 +3672,12 @@ function runCountdown(){
     sec--;
     if(sec > 0){ tick(); return; }
     clearInterval(countdownInterval); countdownInterval = null;
-    startRun();
-    const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run');
+    const run = () => { startRun(); const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run'); };
+    live() ? online.go(run) : run();
   }, 1000);
 }
 document.getElementById('restartBtn').onclick = startGameCountdown;
-document.getElementById('playAgainBtn').onclick = startGameCountdown;
+document.getElementById('playAgainBtn').onclick = () => live() ? online.again() : startGameCountdown();
 document.getElementById('rotateSkipBtn').onclick = () => { document.getElementById('rotateWarning').style.display='none'; tryImmersiveFullscreen(); };
 
 function handleAppBackground(){
@@ -3642,7 +3685,7 @@ function handleAppBackground(){
   stopAllMp3();
   muteScooterSound();
   clearTouchButtons(); dropKeys(); sleepAudio();
-  if(running && !paused){
+  if(running && !paused && !live()){
     paused = true; if(freeRide()) bank(); saveRide();
     showScreen('pauseScreen');
   }
@@ -3733,5 +3776,6 @@ function frame(tnow){
 }
 requestAnimationFrame(frame);
 </script>
+<script src="online.js"></script>
 </body>
 </html>
