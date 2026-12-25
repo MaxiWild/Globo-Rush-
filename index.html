@@ -1097,9 +1097,12 @@ if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMe
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.26.1.20261225';
+const BUILD_VERSION = 'v2.26.2.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.26.2
+- Управление: в повёрнутой игре на вертикальном телефоне касания больше не теряются.
 
 ## Изменения v2.26.1
 - Карты стоят символически, как билет до города: Рождество 300 zł, дальше до 1200 zł, Варшава 10 алмазов вместо 150.
@@ -1113,17 +1116,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.25.1
 - Новая Познань: Старый рынок с цветными домами в снегу, ратуша, собор, Императорский замок, Окронгляк и Варта со льдинами. Улицы, платформы и адреса расставлены заново.
 - На ратуше каждые 18 секунд выходят два козлика и бодаются 12 раз, как настоящие в полдень.
-- Горячий рогаль: подбери его, и 8 секунд лёд и сугробы не мешают.
-
-## Изменения v2.25.0
-- Новые челленджи: заработать 500 или 700 zł и доставить 40 заказов в свободной езде, оглушить соперника 5 раз, столкнуть его в овраг 5 раз.
-- Оглушённого соперника теперь можно толкать: прыгни ему на голову, потом наезжай и вези к краю.
-- Бонус за вход вдвое больше: от 30 до 100 zł, на седьмой день 5 алмазов.
-- Ресторан, где ждёт заказ, обведён жёлтой рамкой, как дом клиента зелёной.
-- Ползунок управления стоит выше, рамка с деньгами меньше.
-- Игра в браузере сразу открывается горизонтально, даже если телефон держат вертикально или поворот экрана выключен.
-- Музыка меню: приглушён шум в середине трека, убраны перегруженные пики.
-- Оструда и Рождество: высокая платформа с домом у третьего ресторана стоит ближе, до неё допрыгивает и Kissbi.`;
+- Горячий рогаль: подбери его, и 8 секунд лёд и сугробы не мешают.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -2204,10 +2197,19 @@ function flashJump(){
   btnJumpEl?.classList.add('active'); clearTimeout(jumpFlash);
   jumpFlash = setTimeout(() => btnJumpEl?.classList.remove('active'), 140);
 }
+// В повёрнутой рамке (phone.html) некоторые браузеры отдают координаты касания без учёта поворота.
+// Видно это по кнопке: палец на ней, а координаты мимо. Тогда поворачиваем их сами
+let turned = false;
+const turnXY = (x, y) => ({ x:y, y:innerHeight-x }), touchXY = e => turned ? turnXY(e.clientX, e.clientY) : { x:e.clientX, y:e.clientY };
+function checkTurn(e){
+  const el = self!==top && e.target.closest?.('.tbtn,#slider'); if(!el) return;
+  const r = el.getBoundingClientRect(), on = p => distToRect(r, p.x, p.y)<12;
+  if(on({ x:e.clientX, y:e.clientY })) turned = false; else if(on(turnXY(e.clientX, e.clientY))) turned = true;
+}
 function onPointerDown(e){
   if(e.pointerType === 'mouse' || e.target.closest?.('button,select,input,.screen')) return;
   e.preventDefault();
-  const ptr = { x:e.clientX, y:e.clientY, btn:null };
+  checkTurn(e); const ptr = { ...touchXY(e), btn:null };
   activePointers.set(e.pointerId, ptr);
   recomputeTouchState();
   if(ptr.btn === 'jump' && P){ P.jumpBuf = JUMP_BUFFER; flashJump(); }
@@ -2218,7 +2220,7 @@ function onPointerMove(e){
     if(!running || paused || e.pointerType==='mouse' || !e.buttons || e.target.closest?.('button,select,input,.screen')) return;
     activePointers.set(e.pointerId, ptr = { btn:null });
   }
-  ptr.x = e.clientX; ptr.y = e.clientY; recomputeTouchState();
+  Object.assign(ptr, touchXY(e)); recomputeTouchState();
 }
 function onPointerUp(e){ if(activePointers.delete(e.pointerId)) recomputeTouchState(); }
 addEventListener('pointerdown', onPointerDown, { passive:false });
@@ -2228,13 +2230,15 @@ addEventListener('pointercancel', onPointerUp, { passive:true });
 // Safety net: if a lift was lost, drop every finger that the screen no longer reports.
 // Each real touch can confirm only one stored finger.
 function reconcile(e){
+  if(e.touches.length >= activePointers.size) return;       // все пальцы на месте. По координатам не судим: в рамке браузеры считают их по-разному
   const free = Array.from(e.touches);
-  let changed = false;
+  const lost = []; let changed = false;
   for(const [id, p] of activePointers){
     let best = -1, bestD = 80;
-    free.forEach((t,i) => { const d = Math.hypot(t.clientX-p.x, t.clientY-p.y); if(d < bestD){ best = i; bestD = d; } });
-    if(best < 0){ activePointers.delete(id); changed = true; } else free.splice(best,1);
+    free.forEach((t,i) => { const q = touchXY(t), d = Math.hypot(q.x-p.x, q.y-p.y); if(d < bestD){ best = i; bestD = d; } });
+    if(best < 0) lost.push(id); else free.splice(best,1);
   }
+  for(const id of lost) if(activePointers.size > e.touches.length){ activePointers.delete(id); changed = true; }      // лишние, начиная со старых
   if(changed) recomputeTouchState();
 }
 // no scrolling or zooming under the thumbs, otherwise the browser cancels the pointer
