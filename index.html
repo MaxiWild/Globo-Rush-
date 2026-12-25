@@ -1160,9 +1160,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.3.20261225';
+const BUILD_VERSION = 'v2.27.5.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.5
+- Игра легче для слабых телефонов: чёткость сама подстраивается под видеокарту, а найденное значение запоминается для следующих смен.
+- Если телефон не тянет 120 кадров, игра держит ровные 60.
+- Гирлянды, сугробы, листья и облака рисуются быстрее, а то, что закрыто дорогой, больше не рисуется.
+- Счётчик FPS показывает и чёткость, если она снижена.
 
 ## Изменения v2.27.3
 - Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
@@ -1186,12 +1192,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
 - Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
 - В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.
-
-## Изменения v2.27.0
-- Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
-- Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
-- Карта выбирается случайно из тех, что открыты у вас или у соперника.
-- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.`;
+`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1925,13 +1926,37 @@ function rebuildLevelHeights(){
   collisionSurfaces.sort((a,b) => a.x - b.x);
   for(let i=0;i<customers.length;i++){ customers[i].x = CUSTOMER_SPECS[i].x; customers[i].y = GROUND_Y - CUSTOMER_SPECS[i].dy; }
 }
-let renderScale = 1;
+/* Чёткость под телефон: слабая видеокарта начинает с меньшего разрешения, остальные снижают его сами, если не успевают.
+   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = не больше 60 кадров, top = выше не поднимать, good = ровных смен подряд */
+function weakGpu(){
+  try{
+    const g = document.createElement('canvas').getContext('webgl'), i = g.getExtension('WEBGL_debug_renderer_info'), name = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER));
+    g.getExtension('WEBGL_lose_context')?.loseContext(); return slowChip(name);
+  }catch(e){ return false; }
+}
+function slowChip(name){                                   // Snapdragon 6xx и 7xx, Helio, младшие Dimensity и Exynos
+  const a = +(/Adreno\D*(\d{3})/i.exec(name)||[])[1];
+  if(a) return a<640 || (a>=642 && a<=644) || (a>=700 && a<=723) || (a>=800 && a<=819);
+  return /Mali-(T|G[3-5]\d\b|G6[18]\b|G61[05])|PowerVR/i.test(name);
+}
+const GFX_KEY = 'globo_rush_gfx';
+let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){}
+if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
+const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); }catch(e){} };
+let renderScale = gfx.s, baseScale = gfx.s, lite = gfx.s<.9;      // baseScale = чёткость домов и предметов, меняется только между сменами; lite = меньше снега, листьев и тумана
+let tried = 0, dropped = false, playT = 0;
+function tuneGfx(){                                        // перед сменой, под шторкой
+  if(playT>40 && !dropped && gfx.s<gfx.top && ++gfx.good>=5){ tried = gfx.s; gfx.s = Math.min(gfx.top, gfx.s/.85); gfx.good = 0; renderScale = gfx.s; }
+  if(playT) saveGfx();
+  playT = 0; dropped = false; slowT = 0; paceWas = 0; if(!scaleLock) pace = 1/60; lite = renderScale<.9;
+  if(baseScale!==renderScale){ baseScale = renderScale; fitCanvas(); }
+}
 function fitCanvas(){
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
-  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH)));
-  const k = dpr*renderScale;                               // домам и предметам хватает прежних картинок: перерисовка посреди смены заметна как рывок
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH)))*baseScale;
+  const k = dpr*renderScale/baseScale;                               // домам и предметам хватает прежних картинок: перерисовка посреди смены заметна как рывок
   W = logicalW; H = logicalH;
   cvs.width = Math.round(W*k); cvs.height = Math.round(H*k);
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -2504,6 +2529,7 @@ function celebrate(record){
 }
 
 function resetGame(preview){
+  tuneGfx();
   bookShift(); clearRecord(); ensureDaily(); shiftGems = shiftBonus = 0; shiftXp0 = saveData.xp; rowCount = 0; rowKm = 0;
   wearOf(ride().v).e = chargeOf(ride().v); RS = null; shiftBooked = false;
   rebuildLevelHeights(); clearTouchButtons();
@@ -2914,9 +2940,9 @@ function drawFeatures(tm){
       ctx.save(); ctx.translate(bx,by); if(flip) ctx.scale(-1,1); stamp('pigeon'+wing, 0, wing ? 14 : 0, 70, 70, g => { if(wing) g.translate(0,-14); g.scale(1.25,1.25); g.lineWidth = 1.8; pigeon(g, wing); }); ctx.restore();
     }
   });
-  (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; ctx.fillStyle = 'rgba(255,205,110,.35)'; ctx.beginPath(); ctx.arc(x,y-dy-30,28,0,7); ctx.fill();
+  (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowR', x, y-dy, 60, 60, g => { g.fillStyle = 'rgba(255,205,110,.35)'; g.beginPath(); g.arc(0,-30,28,0,7); g.fill(); });
     stamp('roll', x, y-dy-12-b, 48, 36, croissant); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(const k of [-7,7]){ const q = Math.sin(tm*4+k)*3; ctx.moveTo(x+k,y-dy-46); ctx.quadraticCurveTo(x+k+q,y-dy-53,x+k,y-dy-60); } ctx.stroke(); });
-  for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; ctx.fillStyle = 'rgba(255,220,110,.28)'; ctx.beginPath(); ctx.arc(x,y-dy-26,30,0,7); ctx.fill(); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
+  for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
 }
 // Трамвай, гондола и ящик вместо обычной подвижной платформы
 function drawMover(s, tm){
@@ -2945,13 +2971,14 @@ function drawWeather(tm){
     if(!fogTile){ fogTile = document.createElement('canvas'); fogTile.width = 640; fogTile.height = 160; const g = fogTile.getContext('2d');
       for(let i=0;i<46;i++){ const x = (i*197)%640, y = 40+(i*53)%90, r = 40+(i*31)%46; for(const o of [-640,0,640]){ const q = g.createRadialGradient(x+o,y,4,x+o,y,r); q.addColorStop(0,'rgba(240,232,215,.34)'); q.addColorStop(1,'rgba(240,232,215,0)'); g.fillStyle = q; g.fillRect(x+o-r,y-r,2*r,2*r); } } }
     ctx.globalAlpha = .5+.4*Math.sin(shiftT*.16-1);
-    for(const [v,y,h,p] of [[14,GROUND_Y-290,300,.5],[-22,GROUND_Y-150,240,.9]]){ const w = 1100; let x = -(((camX*p-tm*v)%w)+w)%w; for(;x<W;x+=w) ctx.drawImage(fogTile,x,y,w,h); }
+    for(const [v,y,h,p] of [[14,GROUND_Y-290,300,.5],[-22,GROUND_Y-150,240,.9]].slice(lite ? 1 : 0)){ const w = 1100; let x = -(((camX*p-tm*v)%w)+w)%w; for(;x<W;x+=w) ctx.drawImage(fogTile,x,y,w,h); }
     ctx.globalAlpha = 1;
   }
-  const n = T.leaves ? 34 : T.wind ? 30 : 0; if(!n) return;
+  const n = T.leaves ? (lite ? 20 : 34) : T.wind ? (lite ? 18 : 30) : 0; if(!n) return;
   while(airBits.length<n) airBits.push({ x:Math.random(), y:Math.random(), v:.5+Math.random(), p:Math.random()*6.28 });
   if(T.leaves) for(let i=0;i<n;i++){ const b = airBits[i], y = ((b.y+tm*.05*b.v)%1)*(H-60), x = (((b.x*W+tm*26*b.v+Math.sin(tm*1.6+b.p)*26-camX*.6)%(W+40))+W+40)%(W+40)-20;
-    ctx.fillStyle = ['#d9782c','#f0ae42','#b5482c'][i%3]; ctx.beginPath(); ctx.ellipse(x,y,6,2.2+Math.abs(Math.sin(tm*2+b.p))*2,tm*1.2+b.p,0,7); ctx.fill(); }
+    ctx.save(); ctx.translate(x,y); ctx.rotate(tm*1.2+b.p); ctx.scale(1,.55+Math.abs(Math.sin(tm*2+b.p))*.5);
+    stamp('leaf'+i%3, 0, 6, 16, 12, g => { g.translate(0,-6); g.fillStyle = ['#d9782c','#f0ae42','#b5482c'][i%3]; g.beginPath(); g.ellipse(0,0,6,4,0,0,7); g.fill(); }); ctx.restore(); }
   else if(windK>.05){ ctx.strokeStyle = `rgba(255,255,255,${.55*windK})`; ctx.lineWidth = 2; ctx.beginPath();
     for(let i=0;i<n;i++){ const b = airBits[i], x = (((b.x*W+windDir*shiftT*620*b.v)%(W+160))+W+160)%(W+160)-80, y = b.y*(H-90)+Math.sin(tm*2+b.p)*5, l = 34+b.v*30; ctx.moveTo(x,y); ctx.quadraticCurveTo(x+windDir*l*.5,y-5,x+windDir*l,y); } ctx.stroke(); }
 }
@@ -3051,7 +3078,7 @@ function drawSnow(){
   else if(snowTarget===0 && now>=snowNextAt){ snowTarget=1; snowEndAt=now+12+Math.random()*10; }
   else if(snowTarget===1 && now>=snowEndAt){ snowTarget=0; snowNextAt=now+30+Math.random()*40; }
   snowK += (snowTarget-snowK)*Math.min(1,dt*0.6);
-  const n=T.snow==='light' ? (T.snowy ? 130 : 70) : Math.round(110+snowK*300), wind=18+snowK*140, fall=45+snowK*150;
+  const n=T.snow==='light' ? (T.snowy ? 130 : 70) : Math.round(110+snowK*(lite ? 120 : 300)), wind=18+snowK*140, fall=45+snowK*150;
   ctx.save();
   if(snowK>0.02){ ctx.fillStyle=`rgba(225,236,248,${.2*snowK})`; ctx.fillRect(0,0,W,H); }
   ctx.fillStyle='#fff';
@@ -3113,13 +3140,13 @@ function paintSky(){
 function drawSky(){
   const key = `${curMap}:${cvs.width}x${cvs.height}`, dark = T.rain ? rainEase() : 0;
   if(!skyGrad || key!==skyKey){ paintSky(); skyKey=key; }
-  ctx.drawImage(skyCache,0,0,W,H);
-  if(dark){ ctx.fillStyle = `rgba(15,25,45,${(.4*dark).toFixed(4)})`; ctx.fillRect(0,0,W,H); }      // темнеет каждый кадр понемногу, без ступенек
+  const low = lowEdge(), pw = cvs.width, ph = Math.round(low*cvs.height/H);
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(skyCache,0,0,pw,ph,0,0,pw,ph); ctx.restore();
+  if(dark){ ctx.fillStyle = `rgba(15,25,45,${(.4*dark).toFixed(4)})`; ctx.fillRect(0,0,W,low); }      // темнеет каждый кадр понемногу, без ступенек
   const tm=performance.now()/1000;
-  ctx.fillStyle=T.cloud;
   for(const [fx,y,r] of [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]]){
     const x=(((fx*W-camX*.05+tm*6)%(W+300))+W+300)%(W+300)-150;
-    ctx.beginPath(); ctx.arc(x,y,r*.5,0,7); ctx.arc(x+r*.5,y+4,r*.4,0,7); ctx.arc(x-r*.5,y+6,r*.35,0,7); ctx.fill();
+    stamp('cloud'+r, x, y+r*.55, r*2, r*1.1, g => { g.translate(0,-r*.55); g.fillStyle = T.cloud; g.beginPath(); g.arc(0,0,r*.5,0,7); g.arc(r*.5,4,r*.4,0,7); g.arc(-r*.5,6,r*.35,0,7); g.fill(); });
   }
 }
 let layerFar=null, layerNear=null, layersKey='';
@@ -3158,12 +3185,18 @@ function mkLayer(layer, baseY, haze, win, sc, land){
   return c;
 }
 function buildLayers(dpr){ layersKey=`${curMap}:${dpr}:${H}`; const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
+// Небо и дома ниже этой линии всё равно закроет дорога или вода, рисуем их только там, где видна яма
+function lowEdge(){
+  const px = cvs.height/H;                                 // ровно по пикселям, чтобы картинка копировалась без пересчёта
+  if(T.water) return Math.ceil((GROUND_Y+31)*px)/px;
+  return grounds.some(g => g.x<=camX && g.x+g.w>=camX+W) ? Math.ceil((GROUND_Y+1)*px)/px : H;
+}
 function drawLayer(cv,f){
   if(!cv) return;
-  const k=cv.width/2200, off=(camX*f)%2200;
+  const k=cv.width/2200, off=(camX*f)%2200, low=lowEdge(), kh=cv.height/(H-cv.top0);
   for(const start of [-off, 2200-off]){
     const x0=Math.max(0,start), x1=Math.min(W,start+2200);
-    if(x1>x0) ctx.drawImage(cv, (x0-start)*k, 0, (x1-x0)*k, cv.height, x0, cv.top0, x1-x0, H-cv.top0);
+    if(x1>x0) ctx.drawImage(cv, (x0-start)*k, 0, (x1-x0)*k, (low-cv.top0)*kh, x0, cv.top0, x1-x0, low-cv.top0);
   }
 }
 /* Предметы улицы рисуются один раз в маленькие картинки, в кадре они только копируются */
@@ -3312,9 +3345,8 @@ function drawWorld(){
       for(let k=0;k<3;k++){ ctx.fillStyle=k%2?INK:'#ffc629'; ctx.fillRect(d>0?e+3+k*8:e-11-k*8,GROUND_Y+1,8,12); }
     }
     if(wn){
-      ctx.fillStyle='#f6f9fc';
       const x0=Math.max(g.x,Math.floor((camX-60)/90)*90), x1=Math.min(g.x+g.w,camX+W+60);
-      for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; ctx.beginPath(); ctx.ellipse(x+k*6,GROUND_Y+1,26+k*3,7+k,0,Math.PI,0); ctx.fill(); }
+      for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; stamp('mound'+k, x+k*6, GROUND_Y+1, 80, 13, g => { g.fillStyle='#f6f9fc'; g.beginPath(); g.ellipse(0,0,26+k*3,7+k,0,Math.PI,0); g.fill(); }); }
     }
   }
   if(T.hall) drawHall();
@@ -3386,10 +3418,11 @@ function warmUp(){
   for(const type of ['square','triangle','sawtooth','sine']) tone(440, .02, type, .0002);      // неслышно: первый звук каждого вида браузер готовит дольше остальных
   if(saveData.settings.sound && AC){ initScooterSound(); const g = AC.createGain(), src = AC.createBufferSource(); g.gain.value = 0; src.buffer = AC.createBuffer(1, 1, AC.sampleRate); src.connect(g).connect(AC.destination); src.start(); }
 }
+const BULBS = document.createElement('canvas'); { BULBS.width = 128; BULBS.height = 32; const g = BULBS.getContext('2d'); ['#ff4d4d','#ffd54f','#4dd0ff','#7CFC90'].forEach((c,i) => { g.fillStyle = c; g.beginPath(); g.arc(i*32+16,16,12,0,7); g.fill(); }); }   // лампочки гирлянд
 function garland(g,x1,x2,y1,y2=y1){
-  const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/14)), tick=Math.floor(performance.now()/450), col=['#ff4d4d','#ffd54f','#4dd0ff','#7CFC90'];
+  const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/14)), tick=Math.floor(performance.now()/450);
   g.strokeStyle='#1f4d2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
-  for(let i=0;i<=n;i++){ g.fillStyle=col[(i+tick)%4]; g.beginPath(); g.arc(x1+(x2-x1)*i/n, y1+(y2-y1)*i/n+4, 3, 0, 7); g.fill(); }
+  for(let i=0;i<=n;i++)g.drawImage(BULBS, (i+tick)%4*32, 0, 32, 32, x1+(x2-x1)*i/n-4, y1+(y2-y1)*i/n, 8, 8);
 }
 // Hat sized to the head: (x,y) is the middle of the brim, w its width; the tip hangs behind
 function santaHat(x,y,w){
@@ -3848,7 +3881,7 @@ gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ 
 gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
-document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
+document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; gfx.cap=false; saveGfx(); persistSave(); applyTranslations(); };
 document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
 document.getElementById('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };
@@ -3938,8 +3971,8 @@ const splashTick = setInterval(() => {
   }
 }, 80);
 
-let last = performance.now(), acc = 0, lastRender = 0, slowF = 0;
-let pace = 1/60, paceWas = 0, scaleWas = 1, scaleLock = false;      // средний кадр сейчас и до последнего снижения чёткости
+let last = performance.now(), acc = 0, lastRender = 0, slowT = 0, quick = 0, is120 = false;
+let pace = 1/60, paceWas = 0, scaleWas = renderScale, scaleLock = false;      // средний кадр сейчас и до последнего снижения чёткости
 let before = null;
 const snapshot = () => { before = [P.x, P.y, camX, enemy.x, enemy.y, mover.x]; };
 function renderSmooth(a){
@@ -3955,29 +3988,37 @@ function countFps(tnow, drawn){
   if(box.hidden === on){ box.hidden = !on; fpsFrames = 0; fpsSince = tnow; }
   if(!on) return;
   if(drawn) fpsFrames++;
-  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS`; fpsFrames = 0; fpsSince = tnow; }
+  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS${renderScale<1 ? ` · ${Math.round(renderScale*100)}%` : ''}`; fpsFrames = 0; fpsSince = tnow; }
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; });
 function frame(tnow){
   if(inGame) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
   pollGamepad();
-  const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow;      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
+  const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow; if(inGame && !is120){ quick += ((ft<.0095)-quick)*.02; is120 = quick>.35; }      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
   if(running && !paused){
     acc += ft; let steps = 0;
     while(acc >= STEP && running && steps < (fair ? 64 : 8)){ snapshot(); update(STEP); acc -= STEP; steps++; }
     if(acc >= STEP) acc = 0;
-    // adaptive quality: if the device keeps missing frames, lower the render resolution a little.
-    // If that did not make frames faster (a phone capped at 30 fps to save power), bring the sharp picture back
-    pace += (Math.min(ft, .1)-pace)*.02; if(pace < .018) scaleLock = false;
-    if(ft > 0.0205) slowF++; else if(slowF > 0) slowF--;
-    if(slowF > 90 && !scaleLock){
-      slowF = 0;
-      if(paceWas && pace > paceWas*.93){ renderScale = scaleWas; paceWas = 0; scaleLock = true; fitCanvas(); }
-      else if(renderScale > 0.6){ paceWas = pace; scaleWas = renderScale; renderScale = Math.max(0.6, renderScale*0.85); fitCanvas(); }
+    // Если телефон не успевает: сначала 60 кадров вместо 120, потом меньше чёткость.
+    // Если и на самой низкой кадры не ускорились (телефон держит 30 кадров ради батареи), чёткость возвращается
+    pace += (Math.min(ft, .1)-pace)*.02; playT += ft; if(pace < .0175){ scaleLock = false; paceWas = 0; }
+    const late = pace > .0185, hot = is120 && saveData.settings.highHz && !gfx.cap && pace > .0115;
+    slowT = late || hot ? slowT+ft : Math.max(0, slowT-ft);
+    if(slowT > 1.5){
+      slowT = 0;
+      if(hot){ gfx.cap = true; saveGfx(); }
+      else if(!scaleLock){
+        if(renderScale > .6){                              // вниз до ровных кадров: один шаг бывает не виден, потому что экран ждёт целый кадр
+          if(!paceWas){ paceWas = pace; scaleWas = renderScale; }
+          renderScale = tried || Math.max(.6, renderScale*(pace > .026 ? .7 : .8)); if(tried){ gfx.top = tried; tried = 0; }      // проба выше не удалась, возвращаемся
+          lite = renderScale<.9; dropped = true; gfx.good = 0; fitCanvas();
+        } else if(paceWas && pace > paceWas*.93){ renderScale = scaleWas; paceWas = 0; scaleLock = true; fitCanvas(); }
+        gfx.s = renderScale; saveGfx();
+      }
     }
   }
   else muteScooterSound();
-  const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
+  const fps = paused ? 15 : (saveData.settings.highHz && !gfx.cap ? 120 : 60);
   const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= 1000/fps - 1;
   if(drawn){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
   countFps(tnow, drawn);
