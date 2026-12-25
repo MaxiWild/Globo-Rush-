@@ -1063,9 +1063,14 @@ if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMe
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.25.0.20261225';
+const BUILD_VERSION = 'v2.25.1.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.25.1
+- Новая Познань: Старый рынок с цветными домами в снегу, ратуша, собор, Императорский замок, Окронгляк и Варта со льдинами. Улицы, платформы и адреса расставлены заново.
+- На ратуше каждые 18 секунд выходят два козлика и бодаются 12 раз, как настоящие в полдень.
+- Горячий рогаль: подбери его, и 8 секунд лёд и сугробы не мешают.
 
 ## Изменения v2.25.0
 - Новые челленджи: заработать 500 или 700 zł и доставить 40 заказов в свободной езде, оглушить соперника 5 раз, столкнуть его в овраг 5 раз.
@@ -1097,13 +1102,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Бонус за вход: 6 дней подряд злотые, на седьмой 2 алмаза.
 - Чаевые за скорость видны отдельно: чем быстрее довёз, тем больше.
 - Новая экономика: за заказ, соревнование и лёгкий челлендж (40 zł) платят меньше, трудные челленджи дают 1–2 алмаза. Гном во Вроцлаве +2 zł.
-- Челленджей теперь 16, шесть из них за злотые. Карточки стали выше.
-
-## Изменения v2.23.2
-- У EVG на кепке и сумке теперь Walt, на всех жёлтых сумках и на Samic написано Globo.
-- Настройки: слева звук, вибрация и музыка, справа управление, FPS и частота экрана. Язык внизу по центру. Ползунок чуть левее.
-- Краков: вместо дракона голуби. Въедешь в стаю на скорости и притормозишь, перепрыгнешь и поедешь дальше.
-- Рождество: снег на улице и крышах, звёзды, снеговики, подарки и ярмарочные домики с пряниками.`;
+- Челленджей теперь 16, шесть из них за злотые. Карточки стали выше.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1632,14 +1631,14 @@ let curMap = 'city', curDpr = 0;
 const MAPS = {
   city: { grounds: grounds.map(g=>({x:g.x,w:g.w})), pads: pads.map(q=>({x:q.x,w:q.w})), shops: shops.map(q=>q.x),
           plats: PLAT_SPECS.map(q=>({...q})), mover: {...MOVER_SPEC}, customers: CUSTOMER_SPECS.map(q=>({...q})) },
-  winter: {
-    grounds: [{x:-200,w:1300},{x:1280,w:1500},{x:2940,w:1200},{x:4330,w:900},{x:5380,w:1100}],
-    pads: [{x:700,w:110},{x:3600,w:110},{x:5700,w:110}],
-    shops: [320,1700,3300,5560],
-    plats: [{x:860,dy:114,w:160},{x:1920,dy:110,w:170},{x:2180,dy:196,w:160},{x:2400,dy:112,w:150},{x:2960,dy:108,w:160},
-            {x:3450,dy:108,w:160},{x:3700,dy:200,w:160},{x:4480,dy:110,w:170},{x:4760,dy:204,w:160},{x:5800,dy:112,w:170}],
-    mover: {x:4170,baseX:4170,dy:82,w:120,range:60,speed:1.1,dx:0,y:378},
-    customers: [{x:2260,dy:196},{x:2640,dy:0},{x:3780,dy:200},{x:4050,dy:0},{x:4840,dy:204},{x:6250,dy:0}]
+  winter: {                                              // Познань: Старый рынок, Варта, Тумский остров
+    grounds: [{x:-200,w:1300},{x:1270,w:1700},{x:3140,w:1150},{x:4480,w:900},{x:5530,w:950}],
+    pads: [{x:480,w:110},{x:4560,w:110},{x:5830,w:110}],
+    shops: [320,1480,3330,5670],
+    plats: [{x:700,dy:112,w:170},{x:930,dy:198,w:150},{x:2140,dy:110,w:170},{x:2380,dy:198,w:160},{x:3560,dy:110,w:170},
+            {x:3800,dy:200,w:170},{x:4850,dy:110,w:170},{x:5090,dy:200,w:160},{x:5990,dy:112,w:170}],
+    mover: {x:4325,baseX:4325,dy:82,w:120,range:60,speed:1.1,dx:0,y:378},
+    customers: [{x:1005,dy:198},{x:2460,dy:198},{x:2800,dy:0},{x:3885,dy:200},{x:4130,dy:0},{x:5170,dy:200},{x:6270,dy:0}]
   }
 };
 // Праздничная карта: false прячет её до следующих праздников
@@ -1650,16 +1649,17 @@ const MAP_SHOP = {
   city:{}, xmas:{ zl:300 }, winter:{ zl:800, rank:11 }, krakow:{ zl:1500, rank:9 }, wroclaw:{ zl:2500, rank:7 }, gdansk:{ zl:4000, rank:5 },
   katowice:{ zl:6000, rank:4 }, zakopane:{ zl:9000, rank:3 }, warszawa:{ gems:150, rank:2 }
 };
-/* Вид карты: небо, застройка, цвета улицы, погода. Фишки: ice, drifts, tram, pigeons, wind, springs, gnomes, belts */
+/* Вид карты: небо, застройка, цвета улицы, погода. Фишки: ice, drifts, rolls, tram, pigeons, wind, springs, gnomes, belts */
 const STREET = { road:'#4a4c57', walk:'#a99f98', edge:'#cfc4ba', curb:'#7c7378', dash:'#f0e6cf' };
 const SNOWY = { road:'#565c66', walk:'#dfe8f0', edge:'#ffffff', curb:'#aebccb', dash:'#d5dde3' };
 const DAY_SKY = [[0,'#86bfe6'],[.5,'#cfe3ea'],[.8,'#ffdfb4'],[1,'#ffd3a0']];
 const THEMES = {
   city: { icon:'🏙️', sky:DAY_SKY, sun:['255,244,200','255,236,170','#fff6d0'], cloud:'rgba(255,255,255,.55)', street:STREET, rain:1,
     far:[1234,16,120,260,['#7fa8c9','#8fb4d2','#749dc0']], near:[9876,14,160,330,['#5d7f9e','#6b8aa8','#527492','#75939f']], haze:['#efe0cf','#d9cfc6'] },
-  winter: { icon:'❄️', sky:[[0,'#aebfd1'],[.72,'#dfe8f0'],[1,'#f3f5f7']], sun:['240,246,252','235,242,250','#f4f8fc'], cloud:'rgba(238,243,248,.85)', street:SNOWY, lit:true, snowy:true, snow:'blizzard',
-    far:[4321,16,120,260,['#a3b6c9','#b0c2d3','#98adc2']], near:[6789,14,160,330,['#8196ae','#8da2b8','#778ba2','#93a5b6']], haze:['#e8eff6','#d9e4ee'],
-    ice:[[440,220],[2000,300],[3860,130],[5000,200],[5860,240]], drifts:[2480,4620,6050] },
+  winter: { icon:'🐐', sky:[[0,'#5b97c9'],[.5,'#b4d8ea'],[.8,'#ffe6c6'],[1,'#ffd2ac']], sun:['255,240,208','255,226,176','#fff6dc'], cloud:'rgba(255,255,255,.7)', street:SNOWY, lit:true, snowy:true, snow:'blizzard', water:'#2f6484', floes:true,
+    far:[4321,14,40,95,['#9db6cc','#a9c0d3','#93adc5']], near:[6789,21,105,185,['#d9785f','#e3b45a','#6fa597','#d99a86','#7f9cc4','#c9675a','#e8cf9a']], haze:['#efe3da','#dfe6ee'], roof:'#f3f6fa', land:'poznan', row:'tenement', hall:1890,
+    wall:'#b8584a', trim:'#6f3a34', house:'arcade', cust:['#e2654f','#efb845','#4fa08a','#e58f7c','#5f8fc9','#b86fa3'], decor:['lamp','rogale','tree','bench','lamp','goats','tree','bin','lamp','pine'],
+    ice:[[2130,250],[3560,230],[4860,230],[5985,190]], drifts:[1690,2620,4010,5300], rolls:[[785,112],[1890,0],[2225,110],[3645,110],[4935,110],[6075,112]] },
   xmas: { icon:'🎄', sky:[[0,'#152447'],[.72,'#3d5484'],[1,'#8a86a8']], sun:['255,244,200','255,236,170','#fff6d0'], cloud:'rgba(190,205,235,.45)', street:SNOWY, lit:true, snowy:true, snow:'light', stars:true,
     far:[1234,16,120,260,['#4c6b8c','#56769a','#436180']], near:[9876,14,160,330,['#304660','#3a526d','#2a3f57','#425a72']], garland:true, haze:['#7d92ad','#647a95'], drifts:[2450,5600],
     decor:['tree','lamp','snowman','tree','xstall','lamp','gifts','tree','bench','lamp','snowman','gifts'] },
@@ -1691,16 +1691,16 @@ const THEMES = {
 let T = THEMES.city;
 const mapTx = id => (MAP_TX[saveData.settings.lang] || MAP_TX.en)[id];        // [название, погода, фишка]
 const MAP_TX = {
-  ru:{ city:['Оструда','Солнце и ливни','Спокойные улицы, удобно начинать'], winter:['Познань','Снег и метели','Скользкий лёд и сугробы'], xmas:['Рождество','Лёгкий снег','Гирлянды, Санта и сугробы'],
+  ru:{ city:['Оструда','Солнце и ливни','Спокойные улицы, удобно начинать'], winter:['Познань','Мороз и метели','Горячий рогаль спасает ото льда'], xmas:['Рождество','Лёгкий снег','Гирлянды, Санта и сугробы'],
     warszawa:['Варшава','Ночь, дожди','Прокатись на крыше трамвая'], krakow:['Краков','Густой туман','Голуби взлетают из-под колёс'], gdansk:['Гданьск','Шторм с моря','Порывы ветра сносят в прыжке'],
     zakopane:['Закопане','Снег в горах','Прыгай с трамплина на высокие крыши'], wroclaw:['Вроцлав','Золотая осень','Собирай гномов: +2 zł за каждого'], katowice:['Катовице','Гроза','Конвейеры несут вперёд или назад'] },
-  uk:{ city:['Оструда','Сонце і зливи','Спокійні вулиці, зручно починати'], winter:['Познань','Сніг і хуртовини','Слизький лід і замети'], xmas:['Різдво','Легкий сніг','Гірлянди, Санта і замети'],
+  uk:{ city:['Оструда','Сонце і зливи','Спокійні вулиці, зручно починати'], winter:['Познань','Мороз і хуртовини','Гарячий рогаль рятує від льоду'], xmas:['Різдво','Легкий сніг','Гірлянди, Санта і замети'],
     warszawa:['Варшава','Ніч, дощі','Прокотися на даху трамвая'], krakow:['Краків','Густий туман','Голуби злітають з-під коліс'], gdansk:['Гданськ','Шторм з моря','Пориви вітру зносять у стрибку'],
     zakopane:['Закопане','Сніг у горах','Стрибай з трампліна на високі дахи'], wroclaw:['Вроцлав','Золота осінь','Збирай гномів: +2 zł за кожного'], katowice:['Катовіце','Гроза','Конвеєри несуть уперед або назад'] },
-  pl:{ city:['Ostróda','Słońce i ulewy','Spokojne ulice, dobre na start'], winter:['Poznań','Śnieg i zamiecie','Śliski lód i zaspy'], xmas:['Święta','Lekki śnieg','Girlandy, Mikołaj i zaspy'],
+  pl:{ city:['Ostróda','Słońce i ulewy','Spokojne ulice, dobre na start'], winter:['Poznań','Mróz i zamiecie','Gorący rogal ratuje na lodzie'], xmas:['Święta','Lekki śnieg','Girlandy, Mikołaj i zaspy'],
     warszawa:['Warszawa','Noc, deszcze','Przejedź się na dachu tramwaju'], krakow:['Kraków','Gęsta mgła','Gołębie zrywają się spod kół'], gdansk:['Gdańsk','Sztorm od morza','Porywy wiatru znoszą w skoku'],
     zakopane:['Zakopane','Śnieg w górach','Skacz ze skoczni na wysokie dachy'], wroclaw:['Wrocław','Złota jesień','Zbieraj krasnale: +2 zł za każdego'], katowice:['Katowice','Burza','Taśmociągi niosą w przód lub w tył'] },
-  en:{ city:['Ostroda','Sun and showers','Calm streets, good for a start'], winter:['Poznan','Snow and blizzards','Slippery ice and snowdrifts'], xmas:['Christmas','Light snow','Garlands, Santa and snowdrifts'],
+  en:{ city:['Ostroda','Sun and showers','Calm streets, good for a start'], winter:['Poznan','Frost and blizzards','A hot croissant beats the ice'], xmas:['Christmas','Light snow','Garlands, Santa and snowdrifts'],
     warszawa:['Warsaw','Night, rain','Ride on the roof of a tram'], krakow:['Krakow','Thick fog','Pigeons fly up from under your wheels'], gdansk:['Gdansk','Sea storm','Gusts of wind push you in the air'],
     zakopane:['Zakopane','Mountain snow','Jump off ramps to reach high roofs'], wroclaw:['Wroclaw','Golden autumn','Collect gnomes: +2 zł each'], katowice:['Katowice','Thunderstorm','Conveyor belts carry you along or back'] }
 };
@@ -1741,7 +1741,7 @@ function applyMap(id){
   CUSTOMER_SPECS.length=0; M.customers.forEach(c => CUSTOMER_SPECS.push({...c}));
   Object.assign(MOVER_SPEC, M.mover); Object.assign(mover, M.mover);
   customers.length=0; CUSTOMER_SPECS.forEach(c => customers.push({x:c.x, y:GROUND_Y-c.dy, dy:c.dy}));
-  bldFar = genLayer(...T.far); bldNear = genLayer(...T.near);
+  bldFar = genLayer(...T.far); bldNear = T.row ? genRow(T.near) : genLayer(...T.near);
   shopSprites.clear();
   skyGrad = null; rebuildLevelHeights(); if(curDpr) buildLayers(curDpr);
 }
@@ -1752,8 +1752,9 @@ function mapThumb(id){
   g.fillStyle = T.sun[2]; g.beginPath(); g.arc(w*.86,44,20,0,7); g.fill();
   const row = (list, y, f, off) => { for(const b of list){ const x = b.x*f-off; if(x>w || x+b.w*f<0) continue; g.fillStyle = b.c; g.fillRect(x,y-b.h*f,b.w*f,b.h*f+60); if(T.roof && f<.5){ g.fillStyle = T.roof; g.beginPath(); g.moveTo(x-2,y-b.h*f+1); g.lineTo(x+b.w*f/2,y-b.h*f-12); g.lineTo(x+b.w*f+2,y-b.h*f+1); g.fill(); } } };
   if(T.land){ g.save(); g.translate(T.pines ? -430 : -260,0); g.scale(.72,.72); LANDMARKS[T.land](g,330); g.restore(); } else row(genLayer(...T.far),238,.7,120);
-  row(genLayer(...T.near),240,.45,60);
-  if(T.water){ g.fillStyle = T.water; g.fillRect(0,240,w,34); g.fillStyle = 'rgba(255,255,255,.5)'; for(let x=6;x<w;x+=46) g.fillRect(x,250+(x%3)*5,22,2.5); }
+  row(T.row ? genRow(T.near) : genLayer(...T.near),240,.45,60);
+  if(T.hall){ g.save(); g.translate(w/2,243); g.scale(.6,.6); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 2.5; paintHall(g); g.restore(); }
+  if(T.water && !T.hall){ g.fillStyle = T.water; g.fillRect(0,240,w,34); g.fillStyle = 'rgba(255,255,255,.5)'; for(let x=6;x<w;x+=46) g.fillRect(x,250+(x%3)*5,22,2.5); }
   else { g.fillStyle = T.street.edge; g.fillRect(0,238,w,7); g.fillStyle = T.street.road; g.fillRect(0,245,w,30); g.fillStyle = T.street.dash; for(let x=10;x<w;x+=56) g.fillRect(x,257,28,4); }
   if(T.snow){ g.fillStyle = '#fff'; for(let i=0;i<60;i++) g.fillRect((i*131)%w,(i*67)%230,3,3); }
   if(T.leaves){ g.fillStyle = '#d9782c'; for(let i=0;i<16;i++) g.fillRect((i*151)%w,(i*71)%220,7,4); }
@@ -2253,6 +2254,12 @@ function genLayer(seed, count, minH, maxH, colors){
   for(let i=0;i<count;i++) arr.push({x:rnd()*2200, w:70+rnd()*90, h:minH+rnd()*(maxH-minH), c:colors[(rnd()*colors.length)|0], win:rnd()>0.3});
   return arr.sort((a,b)=>a.x-b.x);
 }
+// Дома вплотную, с редкими переулками: ряд старого города
+function genRow([seed,,minH,maxH,colors]){
+  let s = seed, x = 0, k = 0, arr = []; const rnd = () => (s = (s*16807)%2147483647)/2147483647;
+  while(x<2130){ const w = Math.min(2200-x, 74+rnd()*42); arr.push({ x, w, h:minH+rnd()*(maxH-minH), c:colors[(k+=1+(rnd()*2|0))%colors.length], win:true }); x += w+(rnd()>.8 ? 34 : 2); }
+  return arr;
+}
 let bldFar = genLayer(1234, 16, 120, 260, ['#7fa8c9','#8fb4d2','#749dc0']);
 let bldNear = genLayer(9876, 14, 160, 330, ['#5d7f9e','#6b8aa8','#527492','#75939f']);
 
@@ -2406,7 +2413,7 @@ function update(dt){
   if(currentMode.timeLimit && shiftT >= currentMode.timeLimit){ shiftT = currentMode.timeLimit; finishShift(); return; }
   updateRain(dt); updateFeatures(dt, P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1);
   const onStreet = P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1;
-  const icy = T.ice && onStreet && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
+  const icy = T.ice && hotT<=0 && onStreet && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
   const dir = (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
   const maxSpd = MAX_SPD*courier().speed*(rainActive?RAIN_SPEED_FACTOR:1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
@@ -2414,7 +2421,7 @@ function update(dt){
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
   const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
-  if(onStreet && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
+  if(onStreet && hotT<=0 && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){
     const ins = P.onGround && P.x>pad.x && P.x<pad.x+pad.w;
@@ -2621,9 +2628,9 @@ function updateParticles(dt){
 }
 
 /* ---------- Фишки городов ---------- */
-let windK = 0, windDir = 1, windOn = false, windAt = 6, flocks = [], gnomesLeft = [], boltT = 0, boltAt = 0, boltX = 0;
+let windK = 0, windDir = 1, windOn = false, windAt = 6, flocks = [], gnomesLeft = [], hotT = 0, rollAt = [], butts = 0, boltT = 0, boltAt = 0, boltX = 0;
 const springAt = x => (T.springs||[]).some(s => Math.abs(x-s)<55);
-function resetFeatures(){ windK = 0; windOn = false; windAt = 5; windDir = 1; flocks = (T.pigeons||[]).map(() => ({ up:-1, hit:false })); boltT = 0; boltAt = 0; gnomesLeft = T.gnomes ? T.gnomes.map((_,i) => i) : []; }
+function resetFeatures(){ hotT = 0; butts = 0; rollAt = (T.rolls||[]).map(() => 0); windK = 0; windOn = false; windAt = 5; windDir = 1; flocks = (T.pigeons||[]).map(() => ({ up:-1, hit:false })); boltT = 0; boltAt = 0; gnomesLeft = T.gnomes ? T.gnomes.map((_,i) => i) : []; }
 function updateFeatures(dt, onStreet){
   if(T.wind){                                            // порыв за порывом, в воздухе сносит сильнее
     if(shiftT>=windAt){ windOn = !windOn; windAt = shiftT+(windOn ? 4+Math.random()*2 : 6+Math.random()*6); if(windOn) windDir = Math.random()<.5 ? -1 : 1; }
@@ -2638,12 +2645,60 @@ function updateFeatures(dt, onStreet){
     if(!f.hit && f.up<.7 && d<40 && onStreet && v>170){ f.hit = true; P.vx *= .5; vibrate(25,.3); for(let k=0;k<6;k++) spawnParticle(P.x+P.facing*30, P.y-40, '#e8ecf2', 120); }
     if(f.up>8 && d>700) f.up = -1;                          // вернулись, пока игрок далеко
   });
+  if(hotT>0){ hotT = Math.max(0, hotT-dt); if(onStreet && Math.abs(P.vx)>60 && driftList().some(x => Math.abs(P.x-x)<30)) spawnParticle(P.x, P.y-6, '#f6f9fc', 160); }
+  if(T.rolls) T.rolls.forEach(([x,dy],i) => {                // горячий рогаль: HOT_TIME секунд лёд и сугробы не мешают
+    if(shiftT<rollAt[i] || Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) return;
+    rollAt[i] = shiftT+ROLL_BACK; hotT = HOT_TIME; [660,880,1100].forEach((f,k) => setTimeout(() => tone(f,.1,'triangle',.12), k*70)); vibrate(25,.3);
+    popups.push({ x, y:P.y-130, txt:ROLL_TX[saveData.settings.lang]||ROLL_TX.en, t:1.6, c:'#ffd54f' });
+  });
+  if(T.hall){ const n = goatHits(); if(n>butts && Math.abs(P.x-T.hall)<520) tone(190,.07,'square',.05,-60); butts = n; }
   if(T.gnomes){
     for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) continue;
       gnomesLeft = gnomesLeft.filter(k => k!==i); earningsPLN = +(earningsPLN+2).toFixed(2); [880,1175].forEach((f,k) => setTimeout(() => tone(f,.1,'triangle',.12), k*70));
       popups.push({ x, y:P.y-130, txt:'+2.00 zł', t:1.4, c:'#ffd54f' }); break; }
     if(!gnomesLeft.length) gnomesLeft = T.gnomes.map((_,i) => i).filter(i => Math.abs(T.gnomes[i][0]-P.x)>900);       // собраны все: появляются новые, но не под колёсами
   }
+}
+// Козлики на ратуше: каждые GOAT_EVERY секунд выходят над часами и бодаются 12 раз, как настоящие в полдень
+const HOT_TIME = 8, ROLL_BACK = 25, GOAT_EVERY = 18, GOAT_HIT = .6;
+const ROLL_TX = { ru:'Горячий рогаль! Лёд не страшен', uk:'Гарячий рогаль! Лід не страшний', pl:'Gorący rogal! Lód niestraszny', en:'Hot croissant! Ice is no problem' };
+const goatT = () => shiftT%GOAT_EVERY-3;                   // меньше 0: ещё внутри, 0..1 выходят, затем удары
+const goatHits = () => Math.max(0, Math.min(12, Math.floor((goatT()-1)/GOAT_HIT+.5)));
+function goat(g){                                         // смотрит вправо, копыта на y = 0
+  g.lineWidth = 1.6; for(const x of [-8,-4,4,7]) box(g,x,-7,2.6,7,'#e9e4da');
+  shape(g,[[-11,-15],[6,-16],[10,-12],[8,-6],[-10,-6]],'#ffffff'); shape(g,[[-11,-15],[-15,-18],[-12,-11]],'#ffffff');
+  shape(g,[[5,-14],[9,-22],[16,-19],[17,-14],[12,-12],[9,-9]],'#ffffff'); g.lineWidth = 2; g.strokeStyle = '#8a5a2c'; g.beginPath(); g.moveTo(10,-21); g.quadraticCurveTo(7,-29,1,-27); g.stroke(); g.strokeStyle = INK; disc(g,12,-18,1,INK,false);
+}
+function croissant(g){
+  g.beginPath(); g.moveTo(-19,-4); g.quadraticCurveTo(-17,-27,0,-27); g.quadraticCurveTo(17,-27,19,-4); g.quadraticCurveTo(12,-3,9,-9); g.quadraticCurveTo(0,-16,-9,-9); g.quadraticCurveTo(-12,-3,-19,-4); g.closePath(); g.fillStyle = '#d98a35'; g.fill(); g.stroke();
+  g.lineWidth = 1.6; g.beginPath(); for(const [a,b,c,d] of [[-8,-25,-6,-13],[8,-25,6,-13],[-16,-16,-10,-9],[16,-16,10,-9]]){ g.moveTo(a,b); g.lineTo(c,d); } g.stroke();
+  g.lineWidth = 5; g.strokeStyle = '#fffaf0'; g.beginPath(); g.moveTo(-12,-18); g.quadraticCurveTo(0,-26,12,-18); g.stroke(); g.strokeStyle = INK; for(const [x,y] of [[-8,-21],[-1,-23],[6,-21],[10,-18]]) disc(g,x,y,1.3,'#8a5a2c',false);
+}
+// Познанская ратуша: лоджии, аттик с башенками, часы и башня
+function paintHall(g){
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-122,-3,244,6);
+  box(g,-30,-318,60,130,'#efe6d6'); box(g,-34,-322,68,8,'#c9a878'); for(const x of [-20,8]) pane(g,x,-306,12,26,true);                     // башня за аттиком
+  shape(g,[[-32,-322],[-22,-346],[22,-346],[32,-322]],'#5f9a86'); box(g,-11,-362,22,16,'#efe6d6'); shape(g,[[-14,-362],[0,-392],[14,-362]],'#5f9a86'); disc(g,0,-394,3,'#ffd54f');
+  shape(g,[[-26,-331],[-20,-346],[20,-346],[26,-331],[10,-335],[0,-331],[-12,-336]],'#f6f9fc');
+  box(g,-110,-168,220,168,'#ecd2a8'); g.fillStyle = 'rgba(120,60,30,.16)'; g.fillRect(92,-167,17,166);
+  const arches = (y,h,n,top) => { const w = 204/n; for(let i=0;i<n;i++){ const x = -102+i*w+w*.17, a = w*.66; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y-h+a/2); g.arc(x+a/2,y-h+a/2,a/2,Math.PI,0); g.lineTo(x+a,y); g.closePath(); g.fillStyle = top; g.fill(); g.lineWidth = 2; g.stroke(); } g.lineWidth = 2.5; };
+  arches(0,50,5,'#5a3a34'); arches(-64,42,5,'#ffdf94'); arches(-116,34,10,'#ffdf94');
+  for(const y of [-62,-114]){ box(g,-113,y,226,7,'#c0694f'); g.fillStyle = '#fff6e6'; for(let x=-104;x<108;x+=13) g.fillRect(x,y+2,6,3); }
+  for(let i=1;i<5;i++) box(g,-104.5+i*41.6,-50,5,50,'#d9b888');
+  g.fillStyle = '#5a3a34'; g.fillRect(-9,-34,18,33);
+  box(g,-114,-204,228,37,'#c0694f'); for(let i=0;i<9;i++) if(i!==4){ const x = -98+i*24.5; box(g,x-8,-198,16,25,['#5f8fc9','#efb845','#4fa08a'][i%3]); disc(g,x,-190,3.6,'#ffd9b8',false); shape(g,[[x-5,-174],[x-3,-186],[x+3,-186],[x+5,-174]],'#fff6e6'); }       // короли на аттике
+  for(let x=-104;x<108;x+=16) if(Math.abs(x+5)>34 && Math.abs(x+5)<82) shape(g,[[x,-204],[x+5,-218],[x+10,-204]],'#ecd2a8');
+  for(const x of [-97,97]){ box(g,x-13,-236,26,34,'#ecd2a8'); pane(g,x-5,-228,10,16,true); shape(g,[[x-16,-236],[x,-264],[x+16,-236]],'#5f9a86'); shape(g,[[x-8,-250],[x,-264],[x+8,-250],[x,-254]],'#f6f9fc'); }
+  box(g,-27,-272,54,104,'#ecd2a8'); disc(g,0,-192,15,'#fffaf0'); disc(g,0,-192,11,'#23355c'); g.strokeStyle = '#ffd54f'; g.lineWidth = 2; g.beginPath(); g.moveTo(0,-201); g.lineTo(0,-192); g.lineTo(0,-199); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;      // на часах полдень
+  box(g,-22,-258,44,38,'#4a2f2a'); box(g,-40,-220,80,6,'#c9a878'); shape(g,[[-31,-272],[0,-300],[31,-272]],'#5f9a86'); shape(g,[[-15,-286],[0,-300],[15,-286],[5,-289],[-4,-285]],'#f6f9fc');
+  snowCap(g,-114,-204,78); snowCap(g,36,-204,78);
+}
+function drawHall(){
+  const x = T.hall, y = GROUND_Y; if(x<camX-140 || x>camX+W+140) return;
+  stamp('hall', x, y, 256, 402, paintHall);
+  const a = goatT(), end = 1+12*GOAT_HIT; if(a<0 || a>end+1) return;
+  const out = Math.min(1, a, end+1-a), beat = a>1 && a<end ? Math.pow(Math.abs(Math.cos(Math.PI*(a-1)/GOAT_HIT)),3) : 0;      // удар каждые GOAT_HIT
+  for(const d of [-1,1]) { ctx.save(); ctx.translate(x+d*(8+out*(22-beat*5)), y-220); ctx.scale(-d*1.3,1.3); stamp('goat', 0, 0, 42, 34, goat); ctx.restore(); }
 }
 // Голубь смотрит вправо, wing: 0 сложено, 1 вверх, -1 вниз
 function pigeon(g, wing){
@@ -2676,6 +2731,8 @@ function drawFeatures(tm){
       ctx.save(); ctx.translate(bx,by); if(flip) ctx.scale(-1,1); stamp('pigeon'+wing, 0, wing ? 14 : 0, 70, 70, g => { if(wing) g.translate(0,-14); g.scale(1.25,1.25); g.lineWidth = 1.8; pigeon(g, wing); }); ctx.restore();
     }
   });
+  (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; ctx.fillStyle = 'rgba(255,205,110,.35)'; ctx.beginPath(); ctx.arc(x,y-dy-30,28,0,7); ctx.fill();
+    stamp('roll', x, y-dy-12-b, 48, 36, croissant); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(const k of [-7,7]){ const q = Math.sin(tm*4+k)*3; ctx.moveTo(x+k,y-dy-46); ctx.quadraticCurveTo(x+k+q,y-dy-53,x+k,y-dy-60); } ctx.stroke(); });
   for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; ctx.fillStyle = 'rgba(255,220,110,.28)'; ctx.beginPath(); ctx.arc(x,y-dy-26,30,0,7); ctx.fill(); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
 }
 // Трамвай, гондола и ящик вместо обычной подвижной платформы
@@ -2730,6 +2787,15 @@ const LAND_H = 330, tri = (g,x1,x2,y,h,c) => { g.fillStyle = c; g.beginPath(); g
 function rect(g,x,y,w,h,c){ g.fillStyle = c; g.fillRect(x,y-h,w,h); }
 function lights(g,x,y,w,h,c='rgba(255,226,140,.8)'){ g.fillStyle = c; for(let r=8;r<h-6;r+=11) for(let k=5;k<w-5;k+=9) if((k*5+r*3)%7<3) g.fillRect(x+k,y-h+r,4,5); }
 const LANDMARKS = {
+  poznan(g,y){
+    const b = '#b0705c', d = '#8a5246', s = '#5f8f86', w = '#f6f9fc';
+    rect(g,430,y,200,125,b); tri(g,484,576,y-125,58,b); for(const x of [424,576]){ rect(g,x,y,60,205,b); rect(g,x+48,y,12,205,d); g.fillStyle = s; g.beginPath(); g.moveTo(x-4,y-205); g.quadraticCurveTo(x+4,y-236,x+20,y-240); g.lineTo(x+40,y-240); g.quadraticCurveTo(x+56,y-236,x+64,y-205); g.fill(); rect(g,x+22,y-238,16,20,b); tri(g,x+18,x+42,y-257,46,s); rect(g,x-4,y-203,68,5,w); }      // собор на Тумском острове
+    g.fillStyle = 'rgba(60,26,22,.45)'; for(const x of [442,594]) for(let k=0;k<4;k++) g.fillRect(x,y-186+k*40,14,24); g.beginPath(); g.arc(530,y-104,15,0,7); g.fill();
+    const c = '#a9a59c', e = '#8b877f'; rect(g,900,y,300,96,c); rect(g,896,y-96,308,7,w); rect(g,1000,y,70,215,c); rect(g,1058,y,12,215,e); for(const x of [996,1052]) tri(g,x,x+22,y-213,30,e); tri(g,1006,1064,y-215,62,e); tri(g,1022,1048,y-249,28,w); disc(g,1035,y-172,14,'#f3ecd8',false); rect(g,1034,y-172,2.5,11,'#3a3a44');       // Императорский замок
+    rect(g,1160,y,46,140,c); tri(g,1156,1210,y-140,40,e); lights(g,904,y,90,84); lights(g,1074,y,82,84);
+    rect(g,1450,y,130,170,'#dfe3e6'); rect(g,1562,y,18,170,'#b9c2ca'); rect(g,1472,y-170,86,16,'#cfd6db'); rect(g,1448,y-170,134,5,w); for(let r=0;r<8;r++) for(let x=1456;x<1574;x+=11) rect(g,x,y-150+r*20,7,12,(x+r*3)%4?'#7f95a8':'#ffdf94');      // Окронгляк
+    rect(g,1830,y,210,110,'#a5503f'); for(let k=0;k<4;k++) tri(g,1830+k*52,1882+k*52,y-110,30,'#a5503f'); rect(g,1826,y-108,218,5,w); lights(g,1832,y,206,104); rect(g,1990,y,26,235,'#8f4336'); rect(g,1986,y-228,34,7,w);                 // Старый Бровар
+  },
   warszawa(g,y){
     const c = '#51447f', d = '#2a2350';
     for(const [w,b,h] of [[190,0,130],[120,130,40],[74,170,70],[48,240,26],[26,266,18]]){ rect(g,520-w/2,y-b,w,h,c); lights(g,520-w/2,y-b,w,h); rect(g,520+w/2-7,y-b,7,h,d); }      // Дворец культуры
@@ -2871,6 +2937,17 @@ function drawSky(){
   }
 }
 let layerFar=null, layerNear=null;
+// Дом Старого рынка: цветной фасад, белые наличники, фронтон в снегу
+function paintTenement(g,x,top,b,haze){
+  const w = b.w, k = (b.x|0)%3, gr = g.createLinearGradient(0,top,0,H), up = Math.min(34,w*.36); gr.addColorStop(0,b.c); gr.addColorStop(1,haze);
+  const crown = k===0 ? [[0,0],[w/2,-up],[w,0]] : k===1 ? [[0,0],[0,-6],[w*.18,-6],[w*.18,-up*.5],[w*.34,-up*.5],[w*.34,-up],[w*.66,-up],[w*.66,-up*.5],[w*.82,-up*.5],[w*.82,-6],[w,-6],[w,0]] : [[0,0],[0,-10],[w,-10],[w,0]];
+  g.strokeStyle = 'rgba(24,30,52,.5)'; g.lineWidth = 2; g.fillStyle = gr; g.beginPath(); g.moveTo(x,H+4); for(const [a,q] of crown) g.lineTo(x+a,top+q); g.lineTo(x+w,H+4); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(15,25,45,.13)'; g.fillRect(x+w-8,top,7,H-top); g.strokeStyle = '#f6f9fc'; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath();
+  if(k===0){ g.moveTo(x-1,top); g.lineTo(x+w/2,top-up); g.lineTo(x+w+1,top); } else for(let i=1;i<crown.length-1;i+=2){ g.moveTo(x+crown[i][0]-1,top+crown[i][1]-2); g.lineTo(x+crown[i+1][0]+1,top+crown[i+1][1]-2); } g.stroke();
+  g.fillStyle = 'rgba(255,250,240,.75)'; g.fillRect(x+1,top+4,w-2,3); if(k<2){ g.beginPath(); g.arc(x+w/2,top-up*.42,4.5,0,7); g.fill(); }
+  const n = Math.max(2,Math.round(w/26)), s = w/n;
+  for(let y=top+16,r=0;y<GROUND_Y-50;y+=34,r++) for(let i=0;i<n;i++){ const a = x+i*s+s/2; g.fillStyle = 'rgba(255,250,240,.85)'; g.fillRect(a-7,y-2,14,22); g.fillStyle = ((b.x|0)+i*5+r*3)%4<2 ? '#ffd98a' : '#7f9bb5'; g.fillRect(a-5,y,10,18); g.fillStyle = 'rgba(255,250,240,.85)'; g.fillRect(a-.8,y,1.6,18); }
+}
 function mkLayer(layer, baseY, haze, win, sc, land){
   const c=document.createElement('canvas'), top0=Math.max(0, Math.floor(baseY-Math.max(land ? LAND_H : 0, ...layer.map(b=>b.h+(T.roof ? 46 : 0)))-32));   // no empty sky in the bitmap
   c.width=Math.round(2200*sc); c.height=Math.round((H-top0)*sc); c.top0=top0;
@@ -2880,6 +2957,7 @@ function mkLayer(layer, baseY, haze, win, sc, land){
   if(win && T.pines) for(let x=8,k=0;x<2200;x+=31,k++) for(let q=0;q<3;q++){ const h = 70+(k*29)%60; tri(g,x-26+q*6,x+26-q*6,baseY+40-q*h*.28,h*.62,k%3?'#33555a':'#3d6266'); if(k%2) tri(g,x-9+q*2,x+9-q*2,baseY+40-q*h*.28-h*.42,h*.2,'#f4f0fa'); }
   for(const ox of [0,-2200]) for(const b of layer){
     const x=b.x+ox, top=baseY-b.h, gr=g.createLinearGradient(0,top,0,H);
+    if(win && T.row){ paintTenement(g,x,top,b,haze); continue; }
     gr.addColorStop(0,b.c); gr.addColorStop(1,haze);
     g.fillStyle=gr; g.fillRect(x,top,b.w,H-top);
     g.fillStyle='rgba(15,25,45,.16)'; g.fillRect(x+b.w-8,top,8,H-top);
@@ -2939,6 +3017,13 @@ function paintShop(g, wn){
 }
 function paintHouse(g, col, wn){
   g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-46,-3,92,6);
+  if(T.house==='arcade'){                                 // домик будника со Старого рынка: аркада внизу, снег на крыше
+    box(g,-38,-92,76,92,col); g.fillStyle = 'rgba(30,10,30,.16)'; g.fillRect(27,-91,10,90); shape(g,[[-44,-90],[-30,-118],[30,-118],[44,-90]],'#8a4636');
+    g.beginPath(); g.moveTo(-46,-89); g.lineTo(-31,-122); g.lineTo(31,-122); g.lineTo(46,-89); g.quadraticCurveTo(36,-98,24,-95); g.quadraticCurveTo(8,-104,-6,-96); g.quadraticCurveTo(-24,-103,-46,-89); g.closePath(); g.fillStyle = '#f6f9fc'; g.fill(); g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2.5;
+    for(const x of [-31,-8,15]) pane(g,x,-82,16,22,true); g.fillStyle = '#fff6e6'; g.fillRect(-37,-55,74,4);
+    for(const x of [-34,-10,14]){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,-32); g.arc(x+10,-32,10,Math.PI,0); g.lineTo(x+20,0); g.closePath(); g.fillStyle = '#4a3040'; g.fill(); g.stroke(); }
+    box(g,-7,-32,14,32,'#8a5636'); disc(g,3,-15,1.8,'#ffd54f',false); box(g,-15,-4,30,5,'#aebccb'); return;
+  }
   if(T.house==='gable'){                                  // узкий портовый дом со ступенчатым фронтоном
     shape(g,[[-36,0],[-36,-88],[-26,-88],[-26,-100],[-16,-100],[-16,-111],[-7,-111],[-7,-121],[7,-121],[7,-111],[16,-111],[16,-100],[26,-100],[26,-88],[36,-88],[36,0]],col);
     g.fillStyle = '#fff6e6'; g.fillRect(-34,-87,68,3); g.fillRect(-34,-50,68,3);
@@ -2980,6 +3065,9 @@ const DECOR = {
   xstall: [130,130,g => { box(g,-46,-44,92,44,'#8a5a3a'); g.fillStyle='rgba(0,0,0,.18)'; for(let x=-34;x<46;x+=12) g.fillRect(x,-43,2,42); box(g,-40,-84,80,40,'#ffe39a'); for(const x of [-28,-10,8,26]){ disc(g,x,-54,6,'#b9743f'); disc(g,x-2,-55,1.2,'#fff',false); disc(g,x+2,-53,1.2,'#fff',false); }
     box(g,-48,-86,6,42,'#6b4630'); box(g,42,-86,6,42,'#6b4630'); shape(g,[[-58,-84],[0,-118],[58,-84]],'#c03a32'); snowCap(g,-44,-94,88); box(g,-34,-38,68,16,'#2f6a4a'); g.fillStyle='#fff'; g.font='900 11px Arial'; g.textAlign='center'; g.fillText('PIERNIKI',0,-26); }],
   // приметы городов
+  rogale: [120,124,g => { for(const x of [-30,30]) disc(g,x,-9,9,'#4a3a34'); box(g,-44,-48,88,34,'#7a2f3a'); g.fillStyle='#fff'; g.font='900 14px Arial'; g.textAlign='center'; g.fillText('ROGALE',0,-26); for(const x of [-40,37]) box(g,x,-94,4,46,'#8f8790');
+    for(const x of [-24,0,24]){ g.save(); g.translate(x,-48); g.scale(.55,.55); croissant(g); g.restore(); } awning(g,-52,-110,104,16,7,'#efb845'); snowCap(g,-49,-110,98); }],
+  goats: [100,90,g => { box(g,-38,-20,76,20,'#9aa3ad'); box(g,-42,-25,84,7,'#b4bcc5'); for(const d of [-1,1]){ g.save(); g.translate(d*18,-25); g.scale(-d*1.25,1.25); goat(g); g.restore(); } g.lineWidth=2.5; snowCap(g,-40,-24,22); snowCap(g,18,-24,22); }],
   stop: [70,130,g => { box(g,-3,-112,6,112,'#5b6472'); box(g,-22,-122,44,30,'#ffc629'); g.fillStyle='#d8342c'; g.fillRect(-15,-114,30,14); g.fillStyle='#fff'; g.fillRect(-11,-111,8,6); g.fillRect(3,-111,8,6); box(g,-17,-78,34,26,'#e8ecf4'); g.fillStyle='#8a90a0'; for(const y of [-72,-66,-60]) g.fillRect(-12,y,24,2); }],
   stall: [110,120,g => { for(const x of [-30,30]) disc(g,x,-9,9,'#4a3a34'); box(g,-42,-46,84,32,'#2f6fb0'); g.fillStyle='#fff'; g.font='900 11px Arial'; g.textAlign='center'; g.fillText('OBWARZANKI',0,-25); for(const x of [-38,35]) box(g,x,-92,4,46,'#8f8790'); awning(g,-50,-108,100,16,7,'#d8402f'); g.lineWidth=4; for(let x=-28;x<=28;x+=14){ g.strokeStyle='#b9743f'; g.beginPath(); g.arc(x,-54,5.5,0,7); g.stroke(); } g.lineWidth=2.5; g.strokeStyle=INK; }],
   bollard: [80,66,g => { g.lineWidth=7; g.beginPath(); g.moveTo(0,-52); g.lineTo(0,-8); g.moveTo(-14,-42); g.lineTo(14,-42); g.stroke(); g.beginPath(); g.arc(0,-28,22,.3,Math.PI-.3); g.stroke(); g.strokeStyle='#5f7f95'; g.lineWidth=3; g.beginPath(); g.moveTo(0,-52); g.lineTo(0,-8); g.moveTo(-14,-42); g.lineTo(14,-42); g.stroke(); g.beginPath(); g.arc(0,-28,22,.3,Math.PI-.3); g.stroke(); g.strokeStyle=INK; g.lineWidth=2.5; disc(g,0,-56,5,'#5f7f95'); }],
@@ -2990,7 +3078,7 @@ const DECOR = {
 let decor = [], decorKey = null;
 function placeDecor(){
   decor = []; let n = 7; const rnd = () => (n = (n*16807)%2147483647)/2147483647, kinds = T.decor || ['lamp','tree','bench','lamp','bush','tree','hydrant','lamp','bin','tree'];
-  const busy = [...shops.map(s => [s.x,125]), ...customers.filter(c => c.dy===0).map(c => [c.x,95]), ...pads.map(p => [p.x+p.w/2,p.w/2+45]), ...driftList().map(x => [x,60]), ...(T.springs||[]).map(x => [x,95]), ...(T.belts||[]).map(([x,w]) => [x+w/2,w/2+25]), ...(T.pigeons||[]).map(([x]) => [x,75])];
+  const busy = [...shops.map(s => [s.x,125]), ...customers.filter(c => c.dy===0).map(c => [c.x,95]), ...pads.map(p => [p.x+p.w/2,p.w/2+45]), ...driftList().map(x => [x,60]), ...(T.hall ? [[T.hall,185]] : []), ...(T.springs||[]).map(x => [x,95]), ...(T.belts||[]).map(([x,w]) => [x+w/2,w/2+25]), ...(T.pigeons||[]).map(([x]) => [x,75])];
   let i = 0;
   for(const g of grounds) for(let x=Math.max(60,g.x+70); x<Math.min(WORLD_W-20,g.x+g.w-60); x+=120+rnd()*70)
     if(!busy.some(([bx,r]) => Math.abs(bx-x)<r)) decor.push({ x, kind:kinds[i++%kinds.length] });
@@ -3005,6 +3093,10 @@ function drawWorld(){
   if(T.water){
     const y=GROUND_Y+30; ctx.fillStyle=T.water; ctx.fillRect(camX-2,y,W+4,H-y); ctx.fillStyle='rgba(255,255,255,.45)';
     for(let x=Math.floor((camX-20)/38)*38;x<camX+W+20;x+=38) for(let r=0;r<2;r++) ctx.fillRect(x+r*17+Math.sin(tm*1.8+x)*6,y+2+r*17+Math.sin(tm*2.4+x*.3)*2,20,2.5);
+  }
+  if(T.floes) for(let k=0;k<grounds.length-1;k++){          // льдины на Варте
+    const a=grounds[k].x+grounds[k].w, w=grounds[k+1].x-a; if(a+w<camX || a>camX+W) continue;
+    for(let q=0;q<3;q++){ const x=a+w*(.2+q*.3)+Math.sin(tm*.7+q*2+k)*9, y=GROUND_Y+(q%2?54:42)+Math.sin(tm*1.6+q)*2, r=18+q*5; ctx.fillStyle='#9fc6dc'; ctx.fillRect(x-r+2,y,2*r-4,7); ctx.fillStyle='#f3f8fc'; ctx.beginPath(); ctx.ellipse(x,y,r,5,0,0,7); ctx.fill(); }
   }
   for(let i=0;i<grounds.length;i++){
     const g=grounds[i];
@@ -3028,6 +3120,7 @@ function drawWorld(){
       for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; ctx.beginPath(); ctx.ellipse(x+k*6,GROUND_Y+1,26+k*3,7+k,0,Math.PI,0); ctx.fill(); }
     }
   }
+  if(T.hall) drawHall();
   drawDecor();
   for(let pi=0; pi<=plats.length; pi++){
     const s = pi<plats.length ? plats[pi] : mover;
@@ -3167,6 +3260,10 @@ function drawStar(x,y,r){
   ctx.closePath(); ctx.fillStyle='#ffd54f'; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle='#b8860b'; ctx.stroke();
 }
 function drawMarks(){
+  if(hotT>0){                                             // сколько ещё греет рогаль
+    const y = P.y-166, l = hotT/HOT_TIME; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(20,22,30,.55)'; ctx.beginPath(); ctx.arc(P.x,y,19,0,7); ctx.fill(); stamp('rollS', P.x, y+10, 36, 26, g => { g.scale(.68,.68); croissant(g); });
+    ctx.strokeStyle = '#ffb02e'; ctx.beginPath(); ctx.arc(P.x,y,19,-Math.PI/2,-Math.PI/2+l*2*Math.PI); ctx.stroke();
+  }
   drawSlots(P.x, P.y-138, orders.length, '#7CFC90', courier().capacity);
   if(!enemy.active) return;
   if(currentMode.rival) drawSlots(enemy.x, enemy.y-142, enemy.carried.length, '#ff6b6b');
