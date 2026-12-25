@@ -1109,9 +1109,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.1.20261225';
+const BUILD_VERSION = 'v2.27.2.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.2
+- «Соревнование»: соперник стал сильнее. Он быстрее берёт и отдаёт заказы, заезжает к клиентам на крыши и реже падает в овраги.
+- Чем выше уровень вашего транспорта, тем быстрее соперник. В «Часе пик» он тоже немного прибавляет.
+- В «Соревновании» больше нет предела времени: побеждает тот, кто первым доставит 10 заказов.
 
 ## Изменения v2.27.1
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
@@ -1127,11 +1132,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.26.4
 - Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
 - Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
-- Ранги растут медленнее. Уже полученный ранг сохраняется.
-
-## Изменения v2.26.3
-- Надпись Globo на жёлтых сумках крупная и чёткая: у DAN, WITT и VLADIMIR X в «Курьере» она идёт вдоль сумки, рука её не закрывает. В езде слово тоже крупнее.
-- Картинки курьеров и Samic в меню вдвое чётче.`;
+- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1482,7 +1483,7 @@ const GAME_MODES = {
   classic: { id:'classic', goalDeliveries:10, timeLimit:null, payoutMult:1.0 },
   rush: { id:'rush', goalDeliveries:null, timeLimit:120, payoutMult:1.35 },
   free_roam: { id:'free_roam', goalDeliveries:null, timeLimit:null, payoutMult:0.75 },
-  competition: { id:'competition', goalDeliveries:10, timeLimit:150, payoutMult:1.05, rival:true },
+  competition: { id:'competition', goalDeliveries:10, timeLimit:null, payoutMult:1.05, rival:true },
   online: { id:'online', goalDeliveries:10, timeLimit:null, payoutMult:1.05, live:true }       // живой соперник, правила гонки в online.js
 };
 let currentMode = GAME_MODES.classic;
@@ -2285,7 +2286,7 @@ let orders = [], particles = [], popups = [];
 let earningsPLN = 0, delivered = 0, fallsThisShift = 0, shiftT = 0, camX = 0, running = false, paused = false;
 let orderTimer = 8, exhaustTimer = 0, cp = {x:150, y:GROUND_Y};
 let rainActive = false, rainNextAt = 0, rainEndAt = 0, rainDrops = [], rainTransition = 0, rainTransitionDir = 0;
-const ENEMY_SPD = 320;
+const ENEMY_SPD = 320, RACE_SPD = 260, RACE_SPD_LVL = 12;
 const hasEnemy = () => currentMode.id==='rush' || !!currentMode.rival;   // none in classic and free ride
 const enemy = { active:false, x:0, y:0, vx:0, vy:0, facing:-1, onGround:true, animT:0, nextSpawnAt:25, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0 };
 let rivalDelivered = 0, rivalT = 14;
@@ -2513,14 +2514,30 @@ function spawnEnemy(){
   // competition: the rival starts in the middle of the map; after a fall he respawns at the far end
   const re = (currentMode.rival && shiftT < 1) ? shopsRT[shopsRT.length>>1].x + 150 : WORLD_W-60; let sx = re;
   for(const g of grounds) if(g.x<re && g.x+g.w>re){ sx=Math.max(g.x+40,Math.min(g.x+g.w-40,re)); break; }
-  Object.assign(enemy, {active:true, x:sx, y:GROUND_Y, vx:0, vy:0, facing:-1, onGround:true, animT:0, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0, dashT:0, dashWait:5, dropT:0, shovedAt:-9, nextSpawnAt:shiftT+20});
+  Object.assign(enemy, {active:true, x:sx, y:GROUND_Y, vx:0, vy:0, facing:-1, onGround:true, animT:0, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0, busyT:0, goal:null, dashT:0, dashWait:5, dropT:0, shovedAt:-9, nextSpawnAt:shiftT+20});
 }
 function pickEnemyTarget(sx){
-  const ok = c => c.dy<=210 && !targetedCustomers.has(c) && !enemy.carried.some(o => o.target===c) && Math.abs(c.x-sx)>=500 && Math.abs(c.x-sx)<=2400;
-  let pool = customers.filter(c => ok(c) && (isBiker() || c.y>=GROUND_Y-6));   // prefer street-level houses he can actually reach
-  if(!pool.length) pool = customers.filter(ok);
+  const ok = c => !targetedCustomers.has(c) && !enemy.carried.some(o => o.target===c) && Math.abs(c.x-sx)>=500 && Math.abs(c.x-sx)<=2400;
+  let pool = customers.filter(ok);
   if(!pool.length) pool = customers;
   return pool[(Math.random()*pool.length)|0];
+}
+// Соперник сильнее, если у игрока транспорт выше уровнем: в гонке это скорость, в «Часе пик» прибавка к ней
+const rivalSpeed = () => RACE_SPD + RACE_SPD_LVL*(vehicle().lvl-1);
+const rushK = () => 1+.03*(vehicle().lvl-1);
+const roadAt = x => grounds.some(g => x>g.x+10 && x<g.x+g.w-10);
+// Куда ехать в гонке: ближайший из ресторанов с заказом и своих клиентов. Выбранного держится, пока рядом не появится цель заметно ближе
+const goalNow = { at:null, x:0, y:0, d:0 };              // один объект на всю игру: 120 раз в секунду мусор не нужен
+function aim(at, y, d){ if(at===enemy.goal) d -= 250; if(d<goalNow.d){ goalNow.at = at; goalNow.x = at.x; goalNow.y = y; goalNow.d = d; } }
+function rivalGoal(){
+  const e = enemy, room = e.carried.length<CAPACITY, mine = orders.length<courier().capacity; goalNow.at = null; goalNow.d = Infinity;
+  for(const o of e.carried) aim(o.target, o.target.y, Math.abs(o.target.x-e.x));
+  if(room) for(const s of shopsRT) if(s.pending.length){
+    const d = Math.abs(s.x-e.x), lost = mine && s.pending.length<2 && Math.abs(P.x-s.x)<d*.6;      // игрок заберёт его раньше
+    aim(s, GROUND_Y, d + (e.carried.length ? 150 : 0) + (lost ? 1500 : 0));
+  }
+  if(!goalNow.at) for(const s of shopsRT) aim(s, GROUND_Y, Math.abs(s.x-e.x) + (Math.abs(s.x-P.x)>700 ? 0 : 9000));      // заказов нет: ждёт у ближайшего ресторана, где игрока нет рядом
+  e.goal = goalNow.at; return goalNow;
 }
 function updateEnemy(dt){
   if(!enemy.active){ if(shiftT>=enemy.nextSpawnAt) spawnEnemy(); return; }
@@ -2539,18 +2556,16 @@ function updateEnemy(dt){
     for(let i=0;i<8;i++) spawnParticle(enemy.x, enemy.y-95, '#ffd54f', 160);
     return;
   }
-  // goal: nearest shop with an order, or the customer of the order he carries, otherwise chase the player
-  const racing = !!currentMode.rival;
-  let nearS=null, md = racing && !carried.length ? Infinity : 900;
-  const thief = !!currentMode.rival;      // in rush hour he only gets in the way
-  if(thief && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length){ const d=Math.abs(sh.x-enemy.x); if(d<md){ md=d; nearS=sh; } }
+  // in the race he works: shops and customers. In rush hour he only gets in the way
+  const racing = !!currentMode.rival, goal = racing ? rivalGoal() : null;
   const floorH = GROUND_Y - (P.floorY ?? GROUND_Y);
   const biker = isBiker();
   const hunt = racing ? false : biker ? floorH>60 && Math.abs(P.x-enemy.x)<700 : floorH>60 && floorH<=130 && Math.abs(P.x-enemy.x)<450;
-  const tx = hunt ? P.x : (carried.length && (carried.length>=CAPACITY || !nearS)) ? carried[0].target.x : (nearS ? nearS.x : racing ? shopsRT.reduce((a,b) => Math.abs(b.x-P.x)>Math.abs(a.x-P.x) ? b : a).x : P.x);
+  const tx = goal ? goal.x : P.x;
   const tdx = tx - enemy.x;
-  if(!stunned && Math.abs(tdx)>10) enemy.facing = Math.sign(tdx);
-  enemy.vx += (((!stunned && !(racing && enemy.busyT>0) && Math.abs(tdx)>14) ? enemy.facing*(biker ? (enemy.dashT>0 ? 540 : 380) : ENEMY_SPD)*(racing ? (biker ? .6 : .68) : 1) : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
+  if(!stunned && Math.abs(tdx)>10 && !(racing && !enemy.onGround && !roadAt(enemy.x))) enemy.facing = Math.sign(tdx);      // над оврагом не разворачивается
+  const pace = racing ? (enemy.onGround ? Math.min(rivalSpeed(), Math.abs(tdx)*6) : rivalSpeed()) : (biker ? (enemy.dashT>0 ? 540 : 380) : ENEMY_SPD)*rushK();      // к цели притормаживает, чтобы не проскочить
+  enemy.vx += (((!stunned && !(racing && enemy.onGround && enemy.busyT>0) && Math.abs(tdx)>14) ? enemy.facing*pace : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
   // оглушённого можно толкать колесом, пока едешь на него: так он попадает в овраг
   const side = Math.sign(enemy.x-P.x);
   if(stunned && Math.abs(enemy.x-P.x)<50 && Math.abs(enemy.y-P.y)<40 && P.vx*side>60){
@@ -2558,14 +2573,16 @@ function updateEnemy(dt){
     enemy.vx = P.vx; enemy.shovedAt = shiftT;
   }
   if(!stunned && enemy.onGround && !collisionSurfaces.some(c => c.y>=enemy.y-6 && c.y<=(enemy.y<GROUND_Y-6 ? GROUND_Y : enemy.y+6) && (enemy.x+enemy.facing*35)>c.x && (enemy.x+enemy.facing*35)<c.x+c.w) && Math.abs(enemy.vx)>30){
-    enemy.vy=-JUMP_V; enemy.onGround=false;
+    enemy.vy=-JUMP_V; enemy.onGround=false; if(racing) enemy.vx = enemy.facing*Math.max(rivalSpeed(), Math.abs(enemy.vx));      // через овраг только с разгона
   }
+  // с платформы прямо в овраг: перепрыгивает его
+  if(racing && !stunned && enemy.onGround && enemy.y<GROUND_Y-6 && Math.abs(enemy.vx)>30 && !collisionSurfaces.some(c => Math.abs(c.y-enemy.y)<6 && enemy.x+enemy.facing*25>c.x-20 && enemy.x+enemy.facing*25<c.x+c.w+20)
+    && !roadAt(enemy.x+enemy.facing*(25+rivalSpeed()*Math.sqrt(2*(GROUND_Y-enemy.y)/GRAV)))){ enemy.vy=-JUMP_V; enemy.onGround=false; enemy.vx=enemy.facing*rivalSpeed(); }
   if(!biker && !stunned && hunt && enemy.onGround && enemy.y>=GROUND_Y-6 && collisionSurfaces.some(c => Math.abs(c.y-P.floorY)<2 && P.x>c.x-20 && P.x<c.x+c.w+20 && enemy.x>c.x-30 && enemy.x<c.x+c.w+30)){
     enemy.vy=-JUMP_V; enemy.onGround=false;
   }
-  if(biker){
-    const delivering = !hunt && carried.length && (carried.length>=CAPACITY || !nearS);
-    const gy = delivering ? carried[0].target.y : (!hunt && (nearS || racing) ? GROUND_Y : (P.floorY ?? GROUND_Y));
+  if(biker || racing){
+    const gy = goal ? goal.y : (P.floorY ?? GROUND_Y);
     enemy.dropT = Math.max(0, (enemy.dropT||0)-dt);
     enemy.dashT = Math.max(0, (enemy.dashT||0)-dt);
     enemy.dashWait = (enemy.dashWait ?? 5) - dt;
@@ -2588,7 +2605,7 @@ function updateEnemy(dt){
     if(enemy.driftSeen===x && Math.abs(x-enemy.x)>170) enemy.driftSeen=null;
     if(street && !stunned && enemy.driftSeen!==x && ahead>40 && ahead<90 && Math.abs(enemy.vx)>100){
       enemy.driftSeen=x;                                       // one decision per approach
-      if(Math.random()<.7){ enemy.vy=-JUMP_V*.7; enemy.onGround=false; }
+      if(Math.random()<(racing ? .9 : .7) && (!racing || roadAt(enemy.x+enemy.facing*Math.abs(enemy.vx)*1.4*JUMP_V/GRAV))){ enemy.vy=-JUMP_V*.7; enemy.onGround=false; }
     }
     if(street && enemy.onGround && Math.abs(x-enemy.x)<30) enemy.vx = Math.max(-ENEMY_SPD*.55, Math.min(ENEMY_SPD*.55, enemy.vx));
   }
@@ -2597,21 +2614,24 @@ function updateEnemy(dt){
   if(enemy.vy>=0) for(const c of collisionSurfaces){ if(enemy.x+20<c.x||enemy.x-20>c.x+c.w || (enemy.dropT>0 && !c.ground)) continue; if(enemy.prevY<=c.y+6 && enemy.y>=c.y){ enemy.y=c.y; enemy.vy=0; enemy.onGround=true; break; } }
   if(enemy.y>H+200){
     if(enemy.stunT>0 || shiftT-enemy.shovedAt<1.5){ track('pit',1); popups.push({ x:enemy.x, y:GROUND_Y-90, txt:'🕳️ 💥', t:1.4, c:'#ffd54f' }); }
-    spawnEnemy(); return;
+    const kept = racing && shiftT-enemy.shovedAt>=1.5 && enemy.stunT<=0 ? { x:enemy.safeX, carried } : null;
+    spawnEnemy(); if(kept) Object.assign(enemy, kept, { busyT:1 });      // сорвался сам: возвращается на край с заказами, как игрок
+    return;
   }
+  if(enemy.onGround && enemy.y===GROUND_Y) enemy.safeX = enemy.x;
   if(stunned) return;
   // pick up an order (he really takes it with him now)
-  if(thief && enemy.onGround && enemy.stealTimer<=0 && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length && Math.abs(enemy.x-sh.x)<58){
+  if(racing && enemy.onGround && enemy.stealTimer<=0 && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length && Math.abs(enemy.x-sh.x)<58){
     const o = sh.pending.shift(); totalPendingCount=Math.max(0,totalPendingCount-1);
-    o.target = pickEnemyTarget(sh.x); carried.push(o); enemy.stealTimer=1; enemy.attackT=0.45; if(racing) enemy.busyT=1.2; sfx.steal(); break;
+    o.target = pickEnemyTarget(sh.x); carried.push(o); enemy.stealTimer=.4; enemy.attackT=0.45; enemy.busyT=.4; sfx.steal(); break;
   }
   // deliver
   if(enemy.onGround) for(let i=carried.length-1;i>=0;i--){
     const tg = carried[i].target;
-    if(Math.abs(enemy.x-tg.x)<58 && (!biker || Math.abs(enemy.y-tg.y)<48)){
+    if(Math.abs(enemy.x-tg.x)<58 && Math.abs(enemy.y-tg.y)<48){
       carried.splice(i,1);
       if(currentMode.rival){
-        enemy.busyT=1.8;
+        enemy.busyT=.6;
         rivalDelivered++; popups.push({x:tg.x, y:tg.y-145, txt:`${t('rivalLabel')} +1`, t:1.4, c:'#ff6b6b'});
         if(rivalDelivered>=currentMode.goalDeliveries){ finishShift(); return; }
       }
