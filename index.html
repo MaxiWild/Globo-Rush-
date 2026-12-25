@@ -1057,9 +1057,20 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.24.0.20261225';
+const BUILD_VERSION = 'v2.24.1.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.24.1
+- Варшава: курьер больше не проваливается сквозь крышу трамвая и платформы рядом с ним.
+- Заказ в ресторане всегда можно забрать, если в багажнике есть место: раньше большой багажник иногда оставался без адресов.
+- Соревнование: если соперник закончил смену в тот же миг, что и ты, она засчитывается один раз.
+- Окно нового ранга не всплывает поверх новой смены и не стирает печать рекорда.
+- Свернул игру во время отсчёта: она ждёт на паузе. В фоне звук полностью спит и не тратит батарею.
+- Свободная езда: заказы попадают в профиль и при выходе через «Домой».
+- На телефонах с ограничением до 30 кадров картинка больше не остаётся размытой.
+- На компьютере в имени курьера работают пробел и стрелки, клавиши не залипают после переключения окна.
+- Под экраном итогов игра больше не рисуется: телефон отдыхает.
 
 ## Изменения v2.24.0
 - Ранги от 12 (новичок) до 1 (король улиц). Опыт дают за заказы, законченные смены, победы и челленджи. Все ранги: нажми на курьера в профиле.
@@ -1081,13 +1092,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.23.1
 - «Как играть» теперь прямо в настройках, справа внизу. «Об игре» открывает кнопка (i) справа вверху.
 - Описание версий набрано мельче.
-- APK подписывается постоянным ключом: следующие версии ставятся поверх этой, прогресс остаётся.
-
-## Изменения v2.23.0
-- Обучение для новичка перед первой сменой: управление, заказы, ремонт, здоровье, челленджи. Открыть его снова: Настройки, «Как играть».
-- За заказ платят вдвое больше, лёгкий челлендж даёт 60 zł.
-- Чем больше багажник, тем чаще приходят заказы: дорогой транспорт теперь окупается. ZX-R возит 4 заказа.
-- Толчки соперника меньше ломают транспорт. Алмаз при обмене стоит 300 zł.`;
+- APK подписывается постоянным ключом: следующие версии ставятся поверх этой, прогресс остаётся.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1264,6 +1269,7 @@ const today = () => Math.floor(Date.now()/864e5 - new Date().getTimezoneOffset()
 let giftTake = null;
 function nextGift(){
   if(giftTake || running || !['startScreen','endScreen'].includes(curScreen)) return;
+  if(busy){ setTimeout(nextGift, 300); return; }               // шторка закрывает экран: окно не должно всплыть поверх новой смены
   const tx = giftTx(), r = rankNow(), was = saveData.rankSeen, { day, n } = saveData.login; let html;
   if(r<was){
     let gems = 0; for(let i=r;i<was;i++) gems += RANK_GEMS(i);
@@ -1430,9 +1436,12 @@ const GAME_MODES = {
 };
 let currentMode = GAME_MODES.classic;
 
+let padSeen = false;                                      // геймпад опрашивается, только если его подключали
+addEventListener('gamepadconnected', () => { padSeen = true; });
 function vibrate(ms=25, strong=0.35){
   if(!saveData.settings.vibration) return;
   try { if(navigator.vibrate) navigator.vibrate(ms); } catch(e){}
+  if(!padSeen) return;
   try {
     const padsList = navigator.getGamepads ? navigator.getGamepads() : [];
     for(const gp of padsList){
@@ -1786,7 +1795,7 @@ function fitCanvas(){
   skyGrad = null; ctx.imageSmoothingQuality = 'low'; if(curDpr!==dpr) shopSprites.clear(); curDpr = dpr; rebuildLevelHeights(); buildLayers(dpr);
   if(typeof P !== 'undefined' && P.y !== undefined){
     P.y = P.onGround ? (P.standOn ? mover.y : (P.y === prevGround ? GROUND_Y : P.y + (GROUND_Y - prevGround))) : P.y + (GROUND_Y - prevGround);
-    P.prevY = P.y;
+    P.prevY = P.y; enemy.y += GROUND_Y - prevGround;
   }
   if(typeof cp !== 'undefined' && cp) cp.y = GROUND_Y;
   if(typeof refreshBtnRects === 'function') refreshBtnRects();
@@ -1916,12 +1925,12 @@ const ENEMY_FRAMES = {
 let AC = null;
 function initAudio(){
   if(!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
-  if(AC && AC.state === 'suspended') AC.resume().catch(()=>{});
+  if(AC && AC.state !== 'running') AC.resume().catch(()=>{});
   if(saveData.settings.music) startMusic();
 }
 const SFX_MASTER_VOL = 0.65;
 function tone(freq, dur, type='square', vol=0.12, slide=0){
-  if(!saveData.settings.sound || !AC) return;
+  if(!saveData.settings.sound || !AC || document.hidden) return;
   const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq+slide), t+dur);
@@ -2043,6 +2052,12 @@ function updateScooterSound(ratio, onGround){
   s.filter.frequency.setTargetAtTime(E ? 700 + spd*1800 : 360 + spd*900, t, 0.08);
   s.master.gain.setTargetAtTime(E ? (flat ? 0 : Math.min(1, spd*3)*(E.vol + spd*.02)) : (0.02 + spd*0.06) * (onGround?1:0.85), t, 0.1);      // электромотор на месте молчит
 }
+// Приложение свёрнуто: звуковой движок спит и не тратит батарею
+function sleepAudio(){
+  if(!AC) return;
+  if(scooterSound){ const g = scooterSound.master.gain; g.cancelScheduledValues(AC.currentTime); g.setValueAtTime(0, AC.currentTime); }
+  AC.suspend().catch(()=>{});
+}
 function muteScooterSound(){ if(scooterSound && AC) scooterSound.master.gain.setTargetAtTime(0, AC.currentTime, 0.05); }
 
 /* ---------- [3] Input (Keyboard + Larger Touch + Gamepad) ---------- */
@@ -2051,6 +2066,7 @@ const touchState = { left:false, right:false, jump:false, axis:0 };          // 
 const gpState = { left:false, right:false, jump:false, prevJump:false, prevPause:false, prevRestart:false };
 
 function pollGamepad(){
+  if(!padSeen) return;
   const padsList = navigator.getGamepads ? navigator.getGamepads() : [];
   let gp = null; for(const p of padsList) if(p && p.connected){ gp = p; break; }
   if(!gp){ gpState.left=gpState.right=gpState.jump=gpState.prevJump=gpState.prevPause=gpState.prevRestart=false; return; }
@@ -2068,11 +2084,13 @@ function pollGamepad(){
 addEventListener('pointerdown', initAudio, { passive:true });
 addEventListener('click', () => { if(!inGame) tryImmersiveFullscreen(); });          // во время смены нельзя: переход в полный экран отменяет касания под пальцами
 const KEY_BY_CODE = { KeyA:'a', KeyD:'d', KeyW:'w', KeyR:'r', KeyP:'p' };
-const keyName = e => KEY_BY_CODE[e.code] || e.key.toLowerCase();
+const keyName = e => KEY_BY_CODE[e.code] || (e.key||'').toLowerCase();
+function dropKeys(){ for(const k in keys) keys[k] = false; }
 addEventListener('keydown', e => {
+  if(e.target.closest?.('input,select')) return;           // в имени курьера нужны пробел и стрелки
   const k = keyName(e);
   const isJump = k==='w'||k==='arrowup'||k===' '||e.code==='ArrowUp'||e.code==='KeyW'||e.code==='Space';
-  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k) && (running && !paused || curScreen==='countdownScreen')) e.preventDefault();      // в меню пробел нажимает выбранную кнопку
   if(!keys[k] && isJump && P) P.jumpBuf = JUMP_BUFFER;
   keys[k] = true;
   if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2253,8 +2271,6 @@ function finishShift(){
     if(saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime) saveData.stats.bestClassicTime = shiftT;
   } else if(currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned){
     saveData.stats.bestRushEarned = earningsPLN;
-  } else if(currentMode.id==='free_roam'){
-    saveData.stats.freeDelivered += delivered;
   }
   persistSave(); updateSaveUI(); renderChallenges();
 
@@ -2267,6 +2283,7 @@ function finishShift(){
     ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
+  gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
   blurGame(); showScreen('endScreen');
   sfx.finish(); updateHUD();
   if(newRecord) celebrate(true); else clearRecord();
@@ -2291,7 +2308,8 @@ function clearRecord(){
   document.getElementById('confetti').replaceChildren();
 }
 function celebrate(record){
-  clearRecord();
+  const stamp = gid('recordStamp'), kept = !record && stamp.classList.contains('show');
+  clearRecord(); if(kept) stamp.classList.add('show');      // поздравление с рангом не стирает печать рекорда
   const later = (ms, fn) => recordTimers.push(setTimeout(fn, ms));
   later(700, () => {
     if(record) document.getElementById('recordStamp').classList.add('show');
@@ -2337,8 +2355,10 @@ function spawnOrder(){
   totalPendingCount++; return true;
 }
 function pickCustomerForShop(sx){
-  const pool = customers.filter(c => !targetedCustomers.has(c) && Math.abs(c.x-sx)>=600 && Math.abs(c.x-sx)<=2700);
-  return pool.length ? pool[(Math.random()*pool.length)|0] : null;
+  const far = c => Math.abs(c.x-sx), free = customers.filter(c => !targetedCustomers.has(c)), pool = free.filter(c => far(c)>=600 && far(c)<=2700);
+  if(pool.length) return pool[(Math.random()*pool.length)|0];
+  free.sort((a,b) => far(a)-far(b));                        // подходящие заняты: ближайший из дальних, иначе самый дальний из близких
+  return free.find(c => far(c)>=600) || free.at(-1) || null;
 }
 
 function addMoney(v){ saveData.wallet = Math.max(0, +(saveData.wallet+v).toFixed(2)); }
@@ -2365,7 +2385,7 @@ const freeRide = () => currentMode.id==='free_roam';
 function bookShift(done){
   if(shiftBooked) return; shiftBooked = true;
   if(done || freeRide()){ bank(); addXp(delivered*(freeRide() ? XP.free : XP.order)); }
-  saveData.stats.totalDelivered += delivered; saveRide();
+  saveData.stats.totalDelivered += delivered; if(freeRide()) saveData.stats.freeDelivered += delivered; saveRide();
 }
 function update(dt){
   shiftT += dt; wearTick(dt);
@@ -2398,7 +2418,7 @@ function update(dt){
   const oldMX = mover.x; mover.x = mover.baseX + Math.sin(shiftT*mover.speed)*mover.range; mover.dx = mover.x - oldMX;
   const wasG = P.onGround; P.onGround=false; P.standOn=null;
   for(const s of collisionSurfaces){
-    if(s.x > P.x+20) break; if(P.x+20<s.x || P.x-20>s.x+s.w) continue;
+    if(P.x+20<s.x || P.x-20>s.x+s.w) continue;             // без выхода по порядку: трамвай проезжает мимо соседних платформ
     if(P.vy>=0 && P.prevY<=s.y+6 && P.y>=s.y){ P.y=s.y; P.vy=0; P.onGround=true; P.standOn=(s===mover)?mover:null; break; }
   }
   if(P.standOn) P.x += P.standOn.dx;
@@ -2416,7 +2436,7 @@ function update(dt){
   const sr = Math.abs(P.vx)/MAX_SPD; if((soundTick = (soundTick+1)%8) === 0) updateScooterSound(sr, P.onGround); P.animT += dt*(1+sr*1.6);
   exhaustTimer -= dt;
   if(exhaustTimer<=0 && P.onGround && !vehicle().range){ exhaustTimer = dir!==0 ? 0.1 : 0.35; spawnParticle(P.x-45*P.facing, P.y-14, 'rgba(90,90,95,0.45)', 30, true); }
-  if(hasEnemy()) updateEnemy(dt);
+  if(hasEnemy()){ updateEnemy(dt); if(!running) return; }      // соперник мог только что закончить смену
   updateOrders(dt); if(!running) return;
   updateParticles(dt); if(soundTick===0) updateHUD();
   camX += (Math.max(0, Math.min(Math.max(0, WORLD_W-W), P.x - W*0.42)) - camX) * Math.min(1, 8*dt);
@@ -2804,7 +2824,7 @@ function drawRain(){
 const skyCache = document.createElement('canvas');
 let skyKey = '';
 function paintSky(dark){
-  skyCache.width=cvs.width; skyCache.height=cvs.height;
+  if(skyCache.width!==cvs.width || skyCache.height!==cvs.height){ skyCache.width=cvs.width; skyCache.height=cvs.height; }
   const g=skyCache.getContext('2d'); g.setTransform(cvs.width/W,0,0,cvs.height/H,0,0);
   skyGrad=g.createLinearGradient(0,0,0,H); for(const [p,c] of T.sky) skyGrad.addColorStop(p,c);
   g.fillStyle=skyGrad; g.fillRect(0,0,W,H);
@@ -3474,7 +3494,7 @@ function beginShift(){
   running=false; paused=false; enemy.active=false; clearTouchButtons(); hideAllScreens();
   stopMusic(); runCountdown();
 }
-function startRun(){ running=true; paused=false; hideAllScreens(); updateHUD(); }
+function startRun(){ running=true; paused=false; hideAllScreens(); updateHUD(); if(document.hidden) handleAppBackground(); }      // свернули во время отсчёта: ждём на паузе
 function runCountdown(){
   const num = gid('countdownNumber'); let sec = 3;
   resetGame(true);                            // build the scene so it is visible during the countdown
@@ -3497,7 +3517,7 @@ function handleAppBackground(){
   stopMusic();
   stopAllMp3();
   muteScooterSound();
-  clearTouchButtons();
+  clearTouchButtons(); dropKeys(); sleepAudio();
   if(running && !paused){
     paused = true; if(freeRide()) bank(); saveRide();
     showScreen('pauseScreen');
@@ -3505,19 +3525,21 @@ function handleAppBackground(){
 }
 document.addEventListener('visibilitychange', () => {
   if(document.hidden) handleAppBackground();
-  else if(!running && saveData.settings.music) startMusic();
+  else { if(AC) AC.resume().catch(()=>{}); if(!running && saveData.settings.music) startMusic(); }
 });
 window.addEventListener('pagehide', handleAppBackground);
 window.addEventListener('blur', () => {
+  dropKeys();                                              // отпускание клавиши в другом окне сюда не придёт
   if(document.hidden) handleAppBackground();
 });
 
 let lastSize = `${innerWidth}x${innerHeight}`;
-addEventListener('resize', () => setTimeout(() => {          // Android fires resize without a real change
+function refit(){                                          // Android fires resize without a real change, and a turn fires both events
   const size = `${innerWidth}x${innerHeight}`;
   if(size !== lastSize){ lastSize = size; fitCanvas(); }
-}, 100));
-addEventListener('orientationchange', () => setTimeout(fitCanvas, 120));
+}
+addEventListener('resize', () => setTimeout(refit, 100));
+addEventListener('orientationchange', () => setTimeout(refit, 120));
 applyMap(saveData.settings.map);
 fitCanvas(); applyTranslations();
 gid('mapBtn').onclick = () => { renderMaps(); showScreen('mapScreen','flex','fwd'); gid('mapGrid').querySelector('.selected').scrollIntoView({ block:'nearest' }); };
@@ -3542,6 +3564,7 @@ const splashTick = setInterval(() => {
 }, 80);
 
 let last = performance.now(), acc = 0, lastRender = 0, slowF = 0;
+let pace = 1/60, paceWas = 0, scaleWas = 1, scaleLock = false;      // средний кадр сейчас и до последнего снижения чёткости
 let before = null;
 const snapshot = () => { before = [P.x, P.y, camX, enemy.x, enemy.y, mover.x]; };
 function renderSmooth(a){
@@ -3568,13 +3591,19 @@ function frame(tnow){
     acc += ft; let steps = 0;
     while(acc >= STEP && running && steps < 8){ snapshot(); update(STEP); acc -= STEP; steps++; }
     if(acc >= STEP) acc = 0;
-    // adaptive quality: if the device keeps missing frames, lower the render resolution a little
+    // adaptive quality: if the device keeps missing frames, lower the render resolution a little.
+    // If that did not make frames faster (a phone capped at 30 fps to save power), bring the sharp picture back
+    pace += (ft-pace)*.02; if(pace < .018) scaleLock = false;
     if(ft > 0.0205) slowF++; else if(slowF > 0) slowF--;
-    if(slowF > 90 && renderScale > 0.6){ renderScale = Math.max(0.6, renderScale*0.85); slowF = 0; fitCanvas(); }
+    if(slowF > 90 && !scaleLock){
+      slowF = 0;
+      if(paceWas && pace > paceWas*.93){ renderScale = scaleWas; paceWas = 0; scaleLock = true; fitCanvas(); }
+      else if(renderScale > 0.6){ paceWas = pace; scaleWas = renderScale; renderScale = Math.max(0.6, renderScale*0.85); fitCanvas(); }
+    }
   }
   else muteScooterSound();
-  const fps = curScreen==='endScreen' ? 5 : paused ? 15 : (saveData.settings.highHz ? 120 : 60);
-  const drawn = inGame && tnow - lastRender >= 1000/fps - 1;
+  const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
+  const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= 1000/fps - 1;
   if(drawn){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
   countFps(tnow, drawn);
 }
