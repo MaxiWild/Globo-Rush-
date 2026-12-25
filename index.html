@@ -1159,9 +1159,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.2.20261225';
+const BUILD_VERSION = 'v2.27.3.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.3
+- Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
+- Небо перед дождём и после него меняется плавно.
 
 ## Изменения v2.27.2
 - Онлайн «2 на 2»: вы с напарником против двух ботов, до 20 заказов на команду. Прыгните боту на голову, и он уронит заказ. За серию побед заработок до +50%. Нет напарника, за него поедет бот.
@@ -1184,12 +1188,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
 - Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
 - Карта выбирается случайно из тех, что открыты у вас или у соперника.
-- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.
-
-## Изменения v2.26.4
-- Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
-- Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
-- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
+- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -2151,7 +2150,7 @@ const noOrdersMp3 = clip('nu_ego_nahuj.mp3');
 const fallMp3 = clip('gandony.mp3');
 const rainMp3A = clip('jebany_doszcz.mp3');
 const rainMp3B = clip('gospadi_szo_delaetsa.mp3');
-const RAIN_SPEED_FACTOR = 0.9;
+const RAIN_SPEED_FACTOR = 0.9, RAIN_FADE = 4;      // за сколько секунд небо темнеет и светлеет
 let noOrdersSoundPlayed = false, noOrdersTimer = 0, currentMp3 = null;
 function stopAllMp3(){ if(currentMp3) stopClip(currentMp3); currentMp3 = null; }
 function playMp3(c){
@@ -2814,7 +2813,7 @@ const springAt = x => (T.springs||[]).some(s => Math.abs(x-s)<55);
 function resetFeatures(){ hotT = 0; butts = 0; rollAt = (T.rolls||[]).map(() => 0); windK = 0; windOn = false; windAt = 5; windDir = 1; flocks = (T.pigeons||[]).map(() => ({ up:-1, hit:false })); boltT = 0; boltAt = 0; gnomesLeft = T.gnomes ? T.gnomes.map((_,i) => i) : []; }
 function updateFeatures(dt, onStreet){
   if(T.wind){                                            // порыв за порывом, в воздухе сносит сильнее
-    if(shiftT>=windAt){ windOn = !windOn; windAt = shiftT+(windOn ? 4+rnd()*2 : 6+rnd()*6); if(windOn) windDir = rnd()<.5 ? -1 : 1; }
+    if(shiftT>=windAt){ windOn = !windOn; windAt += (windOn ? 4+rnd()*2 : 6+rnd()*6); if(windOn) windDir = rnd()<.5 ? -1 : 1; }
     windK += ((windOn ? 1 : 0)-windK)*Math.min(1, dt*2);
     if(!P.onGround) P.vx += windDir*windK*240*dt; else if(Math.abs(P.vx)>20) P.vx += windDir*windK*110*dt;
   }
@@ -3064,22 +3063,23 @@ function drawSnow(){
 }
 function updateRain(dt){
   if(!T.rain) return;
-  if(rainTransitionDir===1){ rainTransition=Math.min(1,rainTransition+dt/3); if(rainTransition>=1) rainTransitionDir=0; }
+  if(rainTransitionDir===1){ rainTransition=Math.min(1,rainTransition+dt/RAIN_FADE); if(rainTransition>=1) rainTransitionDir=0; }
   if(!rainActive){
     if(shiftT>=rainNextAt){
-      rainActive=true; rainEndAt=shiftT+15+rnd()*25; rainTransition=0; rainTransitionDir=1;
+      rainActive=true; rainEndAt=rainNextAt+15+rnd()*25; rainTransition=0; rainTransitionDir=1;
             playMp3(Math.random()<0.5?rainMp3A:rainMp3B);
     }
     return;
   }
   if(shiftT>=rainEndAt && rainTransitionDir!==-1) rainTransitionDir=-1;
-  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/3); if(rainTransition<=0){ rainActive=false; rainNextAt=shiftT+(35+rnd()*70)*T.rain; rainDrops=[]; rainTransitionDir=0; return; } }
+  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/RAIN_FADE); if(rainTransition<=0){ rainActive=false; rainNextAt=rainEndAt+RAIN_FADE+(35+rnd()*70)*T.rain; rainDrops=[]; rainTransitionDir=0; return; } }
   
 }
 // The rain is a repeating picture moved by CSS on the GPU: it costs the game canvas nothing
+const rainEase = () => { const k = Math.min(1, Math.max(0, rainTransition)); return k*k*(3-2*k); };      // плавно в начале и в конце
 let rainShown = '';
 function drawRain(){
-  const k = (rainActive || rainTransition>0) ? Math.round(Math.min(1, Math.max(0, rainTransition))*20)/20 : 0;
+  const k = Math.round(rainEase()*100)/100;
   const state = `${k}:${paused}`; if(state===rainShown) return; rainShown = state;
   const layer = document.getElementById('rainLayer'), drops = layer.firstElementChild;
   layer.style.display = k ? 'block' : 'none'; layer.style.opacity = k;
@@ -3096,7 +3096,7 @@ function paintRain(){                                      // рисунок д�
 }
 const skyCache = document.createElement('canvas');
 let skyKey = '';
-function paintSky(dark){
+function paintSky(){
   if(skyCache.width!==cvs.width || skyCache.height!==cvs.height){ skyCache.width=cvs.width; skyCache.height=cvs.height; }
   const g=skyCache.getContext('2d'); g.setTransform(cvs.width/W,0,0,cvs.height/H,0,0);
   skyGrad=g.createLinearGradient(0,0,0,H); for(const [p,c] of T.sky) skyGrad.addColorStop(p,c);
@@ -3106,13 +3106,12 @@ function paintSky(dark){
   const [halo,ring,ball]=T.sun, sx=W*.78, sg=g.createRadialGradient(sx,84,10,sx,84,95);
   sg.addColorStop(0,`rgba(${halo},.9)`); sg.addColorStop(.35,`rgba(${ring},.4)`); sg.addColorStop(1,`rgba(${ring},0)`);
   g.fillStyle=sg; g.fillRect(sx-100,0,200,195); g.fillStyle=ball; g.beginPath(); g.arc(sx,84,34,0,7); g.fill();
-  if(dark){ g.fillStyle=`rgba(15,25,45,${.4*dark})`; g.fillRect(0,0,W,H); }
 }
 function drawSky(){
-  const dark = T.rain ? Math.round((rainTransition>0 ? Math.min(1,rainTransition) : 0)*10)/10 : 0;
-  const key = `${curMap}:${cvs.width}x${cvs.height}:${dark}`;
-  if(!skyGrad || key!==skyKey){ paintSky(dark); skyKey=key; }
+  const key = `${curMap}:${cvs.width}x${cvs.height}`, dark = T.rain ? rainEase() : 0;
+  if(!skyGrad || key!==skyKey){ paintSky(); skyKey=key; }
   ctx.drawImage(skyCache,0,0,W,H);
+  if(dark){ ctx.fillStyle = `rgba(15,25,45,${(.4*dark).toFixed(4)})`; ctx.fillRect(0,0,W,H); }      // темнеет каждый кадр понемногу, без ступенек
   const tm=performance.now()/1000;
   ctx.fillStyle=T.cloud;
   for(const [fx,y,r] of [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]]){
@@ -3959,14 +3958,14 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 function frame(tnow){
   if(inGame) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
   pollGamepad();
-  const ft = Math.min((tnow - last)/1000, 0.1); last = tnow;
+  const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow;      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
   if(running && !paused){
     acc += ft; let steps = 0;
-    while(acc >= STEP && running && steps < 8){ snapshot(); update(STEP); acc -= STEP; steps++; }
+    while(acc >= STEP && running && steps < (fair ? 64 : 8)){ snapshot(); update(STEP); acc -= STEP; steps++; }
     if(acc >= STEP) acc = 0;
     // adaptive quality: if the device keeps missing frames, lower the render resolution a little.
     // If that did not make frames faster (a phone capped at 30 fps to save power), bring the sharp picture back
-    pace += (ft-pace)*.02; if(pace < .018) scaleLock = false;
+    pace += (Math.min(ft, .1)-pace)*.02; if(pace < .018) scaleLock = false;
     if(ft > 0.0205) slowF++; else if(slowF > 0) slowF--;
     if(slowF > 90 && !scaleLock){
       slowF = 0;

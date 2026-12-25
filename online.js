@@ -477,7 +477,7 @@ Object.assign(online, {
   left: () => room ? Math.max(0, Math.min(raceMs(), room.start+raceMs()-srvNow()))/1000 : 0,
   tick(dt){                                               // true: гонка закончилась
     const R = room; if(!R) return true;
-    const now = srvNow();
+    const now = srvNow(), t = raceNow()/1000; if(Math.abs(t-shiftT)>.6) shiftT = t;      // после сворачивания погода и платформы снова идут вместе с соперником
     if(R.data.win && !R.claiming){ finish(R.data.win===mine() ? 'win' : 'lose'); return true; }
     const [a, b] = total();
     if(now>R.start+raceMs()+800){ finish(a>b ? 'win' : a<b ? 'lose' : 'draw'); return true; }
