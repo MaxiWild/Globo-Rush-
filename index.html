@@ -1878,10 +1878,10 @@ const VEHICLES = {
 // lamp = фара на кадре 320×320 листа
 // Курьеры: чем дороже, тем больше прибавка к оплате (pay), и ещё у каждого платного свой перк. bust = где на картинке голова и плечи для карточки
 const RIDERS = {
-  dan: { name:'DAN',        file:'Dan', bust:[86,10],       pay:1.05, push:1,  patience:1,   boost:1 },
-  witt:{ name:'WITT',       file:'Witt', bust:[86,10],      pay:1.1,  push:.5, patience:1,   boost:1, gems:30, rank:9 },
+  dan: { name:'DAN',        file:'Dan', bust:[79,10],       pay:1.05, push:1,  patience:1,   boost:1 },
+  witt:{ name:'WITT',       file:'Witt', bust:[79,10],      pay:1.1,  push:.5, patience:1,   boost:1, gems:30, rank:9 },
   evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1.15, push:1,  patience:1.5, boost:1, gems:80, rank:7 },
-  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[86,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 }
+  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[78,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 }
 };
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, растёт с уровнем
 const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' zł', have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
