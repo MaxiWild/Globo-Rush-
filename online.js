@@ -305,7 +305,7 @@ function claim(who){                                      // первым зап
 function bagIt(n, x){
   orders.push({ n, target:customers[orderAt(n).to], takenAt:shiftT, color:ORDER_COLORS[0] }); if(orders.length>1) track('pair',1);
   recalcTargetedCustomers(); recalcCustomerOrdersMap(); sfx.pickup();
-  popups.push({ x, y:GROUND_Y-145, txt:`${pickTx().order} (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107' });
+  fly(x, GROUND_Y-46, toBag); popups.push({ x, y:GROUND_Y-145, txt:`${pickTx().order} (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107' });
 }
 const canTake = () => linked && orders.length+asking<courier().capacity && total()[0]<goal();
 // Заказы, которые бот уронил: их поднимает любой игрок
@@ -508,12 +508,11 @@ Object.assign(online, {
       rr(f.x-16, y-14, 32, 28, 5); ctx.fillStyle = '#ffc629'; ctx.fill(); ctx.strokeStyle = '#6b4a00'; ctx.lineWidth = 2; ctx.stroke(); ctx.font = '17px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('🍔', f.x, y+6);
     }
     for(const id in room.tracks){
-      const T = room.tracks[id], b = room.sim?.[id], g = b ? { x:b.x, up:GROUND_Y-b.y, face:b.face, i:botPose(b), bag:b.carry.length } : ghostNow(T), y = GROUND_Y-g.up, k = T.v==='furia' ? 'kissbi' : T.v, away = id===foeSide() && room.goneAt;
+      const T = room.tracks[id], b = room.sim?.[id], g = b ? { x:b.x, up:GROUND_Y-b.y, face:b.face, i:botPose(b), bag:b.carry.length } : ghostNow(T), y = GROUND_Y-g.up, away = id===foeSide() && room.goneAt;
       T.at = { x:g.x, y, bag:g.bag, stun:b ? b.stun>0 : T.stun }; if(away && room.data.ally){ T.at = null; continue; }
       if(g.x<camX-120 || g.x>camX+W+120) continue;
-      const head = HEADS[T.r][k], dx = RIDE_DX[T.r][k][POSES.indexOf(g.i)] || 0;
-      ctx.save(); ctx.globalAlpha = away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(g.face<0 ? -1 : 1, 1);
-      if(T.img.complete && T.img.naturalWidth) drawCharacter(T.img, g.i%4*256, Math.floor(g.i/4)*256, 256, 256, 104/216, [128+dx,252,head[g.i*2],head[g.i*2+1]], HAT_W[T.r]);
+      ctx.save(); ctx.globalAlpha = away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(turn(id, g.face<0 ? -1 : 1), 1);
+      if(T.img.complete && T.img.naturalWidth) drawPose(id, T.img, g.i, T.r, T.v);
       ctx.restore();
     }
   },
@@ -524,12 +523,11 @@ Object.assign(online, {
       if(g.x>camX-120 && g.x<camX+W+120){
         ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; const w = ctx.measureText(name).width+20, y = g.y-128;
         rr(g.x-w/2, y-15, w, 22, 11); ctx.fillStyle = 'rgba(12,20,32,.8)'; ctx.fill(); ctx.strokeStyle = T.color; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = T.color; ctx.fillText(name, g.x, y+1);
-        drawSlots(g.x, y-34, g.bag, T.color, 2);
+        drawSlots(g.x, y-34, g.bag, T.color, 2, id);
         if(g.stun) for(let k=0;k<3;k++){ const a = shiftT*5+k*2.094; drawStar(g.x+Math.cos(a)*24, g.y-112+Math.sin(a)*7, 6); }
       }
       if(Math.abs(g.x-P.x)>=FAR){                         // стрелка на каждого, в одну сторону они встают друг под другом
-        const dir = Math.sign(g.x-P.x), ax = P.x+dir*FAR, ay = P.y-115+22*far[dir]++;
-        ctx.fillStyle = T.color; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
+        const dir = Math.sign(g.x-P.x); arrow(T, dir, -115+22*far[dir]++, T.color, FAR);
       }
     }
   },
@@ -541,13 +539,13 @@ Object.assign(online, {
     const R = room; if(!R || foe() && R.data.gone?.[foeSide()]){ stopSearch(); online.open(); return; }
     if(R.asked) return; R.asked = true; FB.set(at(`rooms/${R.id}/again/${R.side}`), true).catch(()=>{ R.asked = false; }); rematchChanged();
   },
-  leave(){                                                // домой: из гонки, с итогов или из меню
-    stopSearch(); disconnect(); if(currentMode.live) currentMode = GAME_MODES.classic;
+  leave(stay){                                                // из гонки, с итогов или из меню. stay: возвращаемся в «Онлайн», связь ещё нужна
+    stopSearch(); if(!stay) disconnect(); if(currentMode.live) currentMode = GAME_MODES.classic;
     if(curMap!==saveData.settings.map) applyMap(saveData.settings.map);
     gid('onFriendBtn').hidden = true;
     gid('playAgainBtn').textContent = t('playAgain'); gid('playAgainBtn').disabled = false; gid('restartBtn').style.display = '';
   },
-  open(){ toMenu(); showMenu(); showScreen('onlineScreen','flex','fwd'); connect().then(countOnline).catch(()=>{}); },
+  open(anim='fwd'){ toMenu(); showMenu(); showScreen('onlineScreen','flex',anim); connect().then(countOnline).catch(()=>{}); },
   translate(){
     const X = tx(); gid('onlineBackBtn').textContent = X.back; homeMode();
     if(curPart==='menu') showMenu();
@@ -573,7 +571,7 @@ function rematchChanged(){
 
 /* ---------- Экран «Онлайн» ---------- */
 let curPart = 'menu';
-function part(name, title, ...nodes){ curPart = name; gid('onlineScreen').dataset.part = name; gid('onlineTitle').textContent = title; gid('onlineBody').replaceChildren(...nodes.filter(Boolean)); gid('onlineBackBtn').hidden = name==='found' || name==='wait'; backName(); }
+function part(name, title, ...nodes){ const b = gid('onlineBody'); b.classList.remove('swap'); if(name!==curPart && curScreen==='onlineScreen'){ void b.offsetWidth; b.classList.add('swap'); move(gid('onlineTitle'), [{ opacity:0 }, { opacity:1 }], 260); } curPart = name; gid('onlineScreen').dataset.part = name; gid('onlineTitle').textContent = title; gid('onlineBody').replaceChildren(...nodes.filter(Boolean)); gid('onlineBackBtn').hidden = name==='found' || name==='wait'; backName(); }
 const note = text => text ? el('p', 'on-note', text) : null;
 const row = (...b) => { const r = el('div', 'on-row'); r.append(...b); return r; };
 let hereN = 0, here = {};
