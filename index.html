@@ -419,7 +419,8 @@
   /* Второй режим управления: ползунок слева, прыжок по всей правой половине */
   #slider{display:none;position:relative;width:clamp(150px,22vw,210px);height:clamp(50px,15.5vh,70px);align-items:center;justify-content:space-between;padding:0 12px;border-radius:999px;
     background:rgba(13,18,27,.28);border:1px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none;color:rgba(255,255,255,.6);font-size:20px;font-weight:800}
-  #slider i{font-style:normal}
+  #slider i{display:flex;font-style:normal}
+  .tbtn svg,#slider svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
   #knob{position:absolute;top:4px;bottom:4px;left:50%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(135deg,#ffd54a,#ffad18);opacity:.6;transition:transform .16s ease-out,opacity .16s ease}
   #slider.held #knob{transition:opacity .16s ease;opacity:.8}
   body.ctl-slider #slider{display:flex}
@@ -544,7 +545,7 @@
   #langBox{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));display:flex;align-items:center;gap:10px;min-height:54px;padding:4px 8px 4px 16px;
     border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(18,22,31,.8);font-size:15px;font-weight:700}
   #langBox i{font-style:normal;font-size:20px}
-  #langBox select{min-height:40px;padding:4px 10px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(8,12,19,.78);color:#fff;font:inherit}
+  #langBox b{display:flex;align-items:center;min-height:40px;padding:4px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(8,12,19,.78);color:#fff}
   @media (max-width:760px){ #langBox span,#controlHint{display:none} #settingsScreen #controlHint{display:none} }
   .tile-grid .toggle-btn{min-height:38px;min-width:86px}
   .tile-grid .setting-row select{min-height:38px}
@@ -751,6 +752,16 @@
   #purse.on{opacity:1;pointer-events:auto;cursor:pointer}
   #purse::after{content:'⇄';color:#fff;opacity:.7}
   #purse::before{content:'';position:absolute;inset:-9px -8px}            /* пальцем легче попасть */
+  /* Вопрос в стиле меню вместо системного окна */
+  #ask{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,8,14,.62);animation:giftIn .18s ease;touch-action:none}
+  #ask[hidden]{display:none}
+  .ask-box{width:min(420px,100%);max-height:100%;overflow-y:auto;padding:clamp(14px,4.5vh,24px) 20px clamp(14px,4vh,20px);border-radius:20px;border:2px solid var(--accent);background:linear-gradient(180deg,#262b38,#171b25);
+    box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff;text-align:center;animation:askIn .24s cubic-bezier(.34,1.4,.64,1)}
+  @keyframes askIn{from{opacity:0;transform:scale(.9)}}
+  #askText{font-size:clamp(16px,5vh,20px);font-weight:800;line-height:1.35;text-wrap:balance}
+  #askBtns{display:flex;gap:12px;margin-top:clamp(12px,4vh,20px)}
+  #askBtns button{flex:1 1 0;margin:0;min-height:50px;padding:6px 12px;font-size:16px}
+  #askBtns.list{display:grid;grid-template-columns:1fr 1fr}
   #exchange{position:fixed;z-index:26;top:50%;left:50%;transform:translate(-50%,-50%);width:min(292px,calc(100vw - 28px));padding:10px 14px 14px;border-radius:16px;
     background:#1e222d;border:2px solid var(--accent);box-shadow:0 0 0 100vmax rgba(5,8,14,.55);color:#fff;font-size:14px;font-weight:700}
   #exchange[hidden]{display:none}
@@ -853,9 +864,9 @@
 
   <div id="touchControls" aria-hidden="true">
     <div class="touch-group touch-left">
-      <div class="tbtn" id="btnLeft">←</div>
-      <div class="tbtn" id="btnRight">→</div>
-      <div id="slider"><i>←</i><i>→</i><b id="knob"></b></div>
+      <div class="tbtn" id="btnLeft"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg></div>
+      <div class="tbtn" id="btnRight"><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5"/></svg></div>
+      <div id="slider"><i><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5"/></svg></i><b id="knob"></b></div>
     </div>
     <div class="touch-group touch-right">
       <div class="tbtn jump-btn" id="btnJump">JUMP</div>
@@ -1029,14 +1040,7 @@
     </div>
   </div>
   <button class="ghost" id="settingsBackBtn">← Back</button>
-  <label id="langBox"><i>🌐</i><span id="lblLang">Language</span>
-    <select id="langSelect">
-      <option value="uk">Українська</option>
-      <option value="en">English</option>
-      <option value="pl">Polski</option>
-      <option value="ru">Русский</option>
-    </select>
-  </label>
+  <button id="langBox"><i>🌐</i><span id="lblLang">Language</span><b id="langName"></b></button>
   <button class="ghost" id="howBtn"></button>
   <button class="menu-corner-btn" id="aboutBtn">i</button>
 </div>
@@ -1101,6 +1105,7 @@
   <div class="ex-row" data-way="sell"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
 </div>
 <div id="gift" role="dialog" aria-modal="true" hidden><div id="giftBody"></div><button class="primary" id="giftBtn"></button></div>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askText" hidden><div class="ask-box"><div id="askText"></div><div id="askBtns"></div></div></div>
 <div id="confetti" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
@@ -1109,9 +1114,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.1.20261225';
+const BUILD_VERSION = 'v2.27.2.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.2
+- Вопросы перед покупкой, обменом, обновлением челленджей и сбросом открываются в окне в стиле меню, а не в системном. Так же выбирается язык.
+- Стрелки на кнопках управления и ползунке теперь как «<» и «>», крупнее и ровно по центру.
 
 ## Изменения v2.27.1
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
@@ -1127,14 +1136,10 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.26.4
 - Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
 - Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
-- Ранги растут медленнее. Уже полученный ранг сохраняется.
-
-## Изменения v2.26.3
-- Надпись Globo на жёлтых сумках крупная и чёткая: у DAN, WITT и VLADIMIR X в «Курьере» она идёт вдоль сумки, рука её не закрывает. В езде слово тоже крупнее.
-- Картинки курьеров и Samic в меню вдвое чётче.`;
+- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
-const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
+const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
 
 const I18N = {
   uk: {
@@ -1428,9 +1433,13 @@ function track(m, v){
 }
 function rerollDaily(){
   const d = ensureDaily(), price = REROLL_PRICE;
-  if(saveData.gems<price || !confirm(fill(dailyTx().ask, { n:price+' 💎' }))) return;
-  saveData.gems -= price; d.list = rollDaily(d.list.map(c => c.m)); persistSave(); renderChallenges(); updatePurse(true);
-  gid('challengeList').scrollTop = 0;
+  if(saveData.gems<price) return;
+  ask(fill(dailyTx().ask, { n:price+' 💎' }), askTx().reroll, () => {
+    const now = ensureDaily();
+    if(now.day!==d.day){ renderChallenges(); return; }     // пока окно было открыто, наступило 16:00: новые уже выпали бесплатно
+    saveData.gems -= price; now.list = rollDaily(now.list.map(c => c.m)); persistSave(); renderChallenges(); updatePurse(true);
+    gid('challengeList').scrollTop = 0;
+  });
 }
 function renderChallenges(){
   const d = ensureDaily(), tx = dailyTx(), left = minutesToDaily(), num = v => Math.floor(v*10)/10;
@@ -1460,12 +1469,32 @@ function renderExchange(){
     row.querySelectorAll('button').forEach(b => { b.disabled = buying ? saveData.wallet < GEM_BUY*b.dataset.n : saveData.gems < +b.dataset.n; });
   });
 }
+// Окно с вопросом: ask(вопрос, надпись на кнопке, что сделать после согласия). Нажатие мимо окна и «Назад» = отмена
+const ASK_TX = {
+  ru:{ no:'Отмена', swap:'Обменять', reroll:'Обновить', reset:'Сбросить' }, uk:{ no:'Скасувати', swap:'Обміняти', reroll:'Оновити', reset:'Скинути' },
+  pl:{ no:'Anuluj', swap:'Wymień', reroll:'Odśwież', reset:'Resetuj' }, en:{ no:'Cancel', swap:'Exchange', reroll:'Refresh', reset:'Reset' }
+};
+const askTx = () => ASK_TX[saveData.settings.lang] || ASK_TX.en;
+let askFrom = null;                                       // кнопка, открывшая окно: на неё вернётся выбор с клавиатуры
+function openAsk(text, buttons, list){                    // buttons: [надпись, действие, главная ли]
+  askFrom = document.activeElement;
+  gid('askText').textContent = text;
+  const box = gid('askBtns'); box.classList.toggle('list', !!list);
+  box.replaceChildren(...buttons.map(([label, act, main]) => {
+    const b = document.createElement('button'); b.className = main ? 'primary' : 'ghost'; b.textContent = label;
+    b.onclick = () => { closeAsk(); act?.(); };
+    return b;
+  }));
+  gid('ask').hidden = false; box.querySelector(list ? '.primary' : 'button').focus({ preventScroll:true });
+}
+function closeAsk(){ if(gid('ask').hidden) return; gid('ask').hidden = true; askFrom?.focus?.({ preventScroll:true }); askFrom = null; }
+function ask(text, yes, act){ openAsk(text, [[askTx().no], [yes, act, true]]); }
 function openExchange(open){ if(open) renderExchange(); gid('exchange').hidden = !open; gid('purse').setAttribute('aria-expanded', !!open); }
-function exchange(way, n){
+function exchange(way, n, sure){
   const buying = way==='buy', zl = n*(buying ? GEM_BUY : GEM_SELL);
   if(buying ? saveData.wallet<zl : saveData.gems<n) return;
   const a = `${zl} zł`, b = `${n} 💎`;
-  if(n>1 && !confirm(fill(exTx().ask, buying ? { a, b } : { a:b, b:a }))) return;
+  if(n>1 && !sure){ ask(fill(exTx().ask, buying ? { a, b } : { a:b, b:a }), askTx().swap, () => exchange(way, n, true)); return; }
   addMoney(buying ? -zl : zl); saveData.gems += buying ? n : -n; persistSave(); vibrate(30,.3);
   [988,1319].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.12), i*80));
   updatePurse(true); renderExchange();
@@ -1618,7 +1647,7 @@ function applyTranslations(){
   gid('readmeTitle').textContent = about; gid('aboutBtn').setAttribute('aria-label', about);
   updatePurse();
 
-  document.getElementById('langSelect').value = saveData.settings.lang;
+  gid('langName').textContent = LANG_NAMES[saveData.settings.lang];
   const setToggle = (id, on, txt) => {
     const b = document.getElementById(id);
     b.textContent = txt || (on ? t('on') : t('off'));
@@ -1808,7 +1837,7 @@ function renderMaps(){
   const box = gid('mapGrid'); gid('mapTitle').textContent = {ru:'Выберите карту',uk:'Оберіть карту',pl:'Wybierz mapę',en:'Select a map'}[saveData.settings.lang] || 'Select a map'; gid('mapBackBtn').textContent = t('back');
   if(!box.children.length) for(const id of Object.keys(MAP_SHOP).filter(m => MAPS[m])){
     const b = document.createElement('button'); b.className = 'map-card'; b.dataset.id = id; b.append(mapThumb(id)); b.insertAdjacentHTML('beforeend','<b></b><small></small><span></span><em></em>');
-    b.onclick = () => { if(owns(id) || buyMap(id)){ saveData.settings.map = id; persistSave(); applyMap(id); updateMapBtn(); showScreen('modeScreen','flex','back'); } };
+    b.onclick = () => { const go = () => { saveData.settings.map = id; persistSave(); applyMap(id); updateMapBtn(); showScreen('modeScreen','flex','back'); }; owns(id) ? go() : buyMap(id, go); };
     box.append(b);
   }
   for(const b of box.children){ const [name,weather,extra] = mapTx(b.dataset.id); b.classList.toggle('selected', b.dataset.id===curMap); b.children[1].textContent = `${THEMES[b.dataset.id].icon} ${name}`; b.children[2].textContent = weather; b.children[3].textContent = extra;
@@ -1817,14 +1846,13 @@ function renderMaps(){
     tag.textContent = `${free ? '🔓' : `🔒 ${rankLabel(o.rank)} ·`} ${cost.txt}`; tag.classList.toggle('gem', !o.zl);
   }
 }
-function buyMap(id){
+function buyMap(id, done){
   const o = MAP_SHOP[id], cost = costOf(o), card = gid('mapGrid').querySelector(`[data-id=${id}]`);
   if(!unlocked(o) || cost.have<cost.n){                 // рано или мало денег: карточка качает головой
     if(unlocked(o)) card.children[4].textContent = `${rankTx().short} ${cost.n-cost.have} ${o.zl ? 'zł' : '💎'}`;
-    card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope'); vibrate(40,.4); return false;
+    card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope'); vibrate(40,.4); return;
   }
-  if(!confirm(fill(pickTx().askBuy, { x:mapTx(id)[0], n:cost.txt }))) return false;
-  pay(id); return true;
+  ask(fill(pickTx().askBuy, { x:mapTx(id)[0], n:cost.txt }), pickTx().buy, () => { pay(id); done(); });
 }
 function updateMapBtn(){
   const b = document.getElementById('mapBtn'); if(!b) return;
@@ -3355,7 +3383,7 @@ const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','prof
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','out-fade','out-iris','out-over','out-under','in-under'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
-function hideAllScreens(){ ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
+function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
 // anim: fwd | back | iris (с заставки) | fade
 function showScreen(id, displayMode='flex', anim='fade'){
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
@@ -3403,6 +3431,7 @@ function exitToHome(){ if(busy) return; curtain(() => goHome('fade')); }
 window.onAndroidBack = () => {
   if(busy || curScreen==='splashScreen' || curScreen==='countdownScreen') return '';
   if(running){ if(!paused) togglePause(); return ''; }
+  if(!gid('ask').hidden){ closeAsk(); return ''; }
   if(giftTake){ takeGift(); return ''; }
   if(!gid('exchange').hidden){ openExchange(false); return ''; }
   if(curScreen==='endScreen'){ exitToHome(); return ''; }
@@ -3500,9 +3529,11 @@ function pay(id){
 function buy(k, id){
   const { list, key } = PICKS[k], o = list[id];
   const cost = costOf(o);
-  if(owns(id) || !unlocked(o) || cost.have<cost.n || !confirm(fill(pickTx().askBuy, { x:o.name, n:cost.txt }))) return;
-  saveData.settings[key] = id; looking = null; pay(id);
-  renderPick(k); updatePurse(true);
+  if(owns(id) || !unlocked(o) || cost.have<cost.n) return;
+  ask(fill(pickTx().askBuy, { x:o.name, n:cost.txt }), pickTx().buy, () => {
+    saveData.settings[key] = id; looking = null; pay(id);
+    renderPick(k); updatePurse(true);
+  });
 }
 function statsWith(key, id){                            // характеристики товара, даже если он ещё не куплен
   const st = saveData.settings, own = st[key]; st[key] = id; RS = null;
@@ -3656,7 +3687,14 @@ document.getElementById('chInfo').onclick = e => { e.currentTarget.hidden = true
 
 document.getElementById('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','fwd'); };
 document.getElementById('settingsBackBtn').onclick = goHome;
-document.getElementById('langSelect').onchange = e => { saveData.settings.lang=e.target.value; persistSave(); applyTranslations(); };
+gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
+gid('ask').onkeydown = e => {
+  if(e.key==='Escape'){ closeAsk(); return; }
+  if(e.key!=='Tab') return;                               // выбор не уходит на кнопки под окном
+  const all = [...gid('askBtns').children], i = all.indexOf(document.activeElement);
+  e.preventDefault(); all[(i+(e.shiftKey ? -1 : 1)+all.length)%all.length].focus();
+};
+gid('langBox').onclick = () => openAsk(`🌐 ${t('language')}`, SUPPORTED_LANGS.map(k => [LANG_NAMES[k], () => { saveData.settings.lang = k; persistSave(); applyTranslations(); }, k===saveData.settings.lang]), true);
 document.getElementById('toggleSoundBtn').onclick = () => { saveData.settings.sound=!saveData.settings.sound; if(!saveData.settings.sound){ stopAllMp3(); muteScooterSound(); } persistSave(); applyTranslations(); };
 document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settings.music) startMusic(); else stopMusic(); persistSave(); applyTranslations(); };
 document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
@@ -3669,7 +3707,7 @@ gid('howBtn').onclick = () => openGuide(false);
 document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
 document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
-document.getElementById('resetSaveBtn').onclick = () => { if(confirm(t('resetConfirm'))){ const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); } };
+document.getElementById('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };
 
 let countdownInterval = null;
 function clearShiftTimers(){
