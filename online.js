@@ -14,36 +14,44 @@ const ONLINE_VER = 5, GOAL = 10, TEAM_GOAL = 20, RACE_MS = 300e3, TEAM_MS = 480e
 
 const TX = {
   ru:{ playOn:'Играть онлайн', m1:'1 на 1', m2:'2 на 2', fast:'Быстрая игра', fast1:'Соперника и карту подберёт игра', fast2:'Напарника и карту подберёт игра', pick:'Выбрать игрока', pickD:'Кто сейчас ищет игру', list:'Список', friends:'Друзья', friendsD:'Позовите друга и выберите карту', openF:'Открыть', inNet:'В сети', streak:'Серия побед', bonus:'награда больше на',
+    rating:'Рейтинг', byAvg:'Кто больше получает за один заказ', avgF:'за заказ', ordersF:'заказов', noOrders:'нет заказов', rateAlone:'Добавьте друзей, и они появятся в рейтинге', howTo:'Как играть онлайн',
+    info:[['🏁','1 на 1','Гонка с живым соперником до 10 заказов. Заказы общие: кто первый приехал, тот и забрал.'], ['🤝','2 на 2','Вы с напарником против двух ботов, до 20 заказов на команду. Прыгните боту на голову, и он уронит заказ. За серию побед награда растёт.'], ['⚖️','Силы равны','Транспорт в онлайне у всех едет одинаково. Карту подбирает игра, а в комнате с другом её выбираете вы.'], ['⭐','Друзья','Добавьте друга по коду из 6 цифр. Кружок рядом с именем:'], ['📊','Рейтинг','Вы и друзья по средней оплате за заказ. Чем быстрее доставка, тем больше чаевые.']],
     pickM:'Выберите напарника', searchM:'Ищем напарника...', aloneM:'Пока никого нет. Можно подождать, позвать друга или взять напарника-бота', botM:'Взять напарника-бота', foundM:'Напарник найден!', leftM:'Напарник вышел', noAnsM:'Напарник не ответил', to20:'до 20 заказов на команду',
-    duoT:'2 на 2 против ботов', raceT:'Гонка 1 на 1', anyMap:'Случайная карта', start:'Начать', hostStarts:'Карту и старт выбирает', roomQ:'Код комнаты', out:'← Выйти', friendIn:'готов', sent:'Приглашение отправлено:', declined:'сейчас не может играть', myCode:'Мой код:', addF:'+ Добавить', byCode:'Позвать по коду', call:'Позвать', off:'не в сети', on:'в сети', busyF:'в гонке', winsF:'победы', between:'между вами', noFriends:'Друзей пока нет. Обменяйтесь кодами или добавьте соперника после гонки', codeAny:'Код комнаты (5 цифр) или друга (6 цифр)', noPlayer:'Игрок с таким кодом не найден', asked:'Запрос отправлен', wants:'хочет дружить', accept:'Принять', later:'Не сейчас', invites:'зовёт вас в игру', toF:'+ В друзья', del:'Удалить?', selfCode:'Это ваш собственный код', botN:'Бот', power:'Сила', team:'Ваша команда', bots:'Боты', ally:'Напарник вышел, за него едет бот', knock:'Заказ выпал!', 
+    duoT:'2 на 2 против ботов', raceT:'Гонка 1 на 1', anyMap:'Случайная карта', start:'Начать', hostStarts:'Карту и старт выбирает', roomQ:'Код комнаты', out:'← Выйти', friendIn:'готов', sent:'Приглашение отправлено:', declined:'сейчас не может играть', myCode:'Мой код:', addF:'+ Добавить', byCode:'Позвать по коду', call:'Позвать', off:'не в сети', on:'в сети', busyF:'в игре', between:'между вами', noFriends:'Друзей пока нет. Обменяйтесь кодами или добавьте соперника после гонки', codeAny:'Код комнаты (5 цифр) или друга (6 цифр)', noPlayer:'Игрок с таким кодом не найден', asked:'Запрос отправлен', wants:'хочет дружить', accept:'Принять', later:'Не сейчас', invites:'зовёт вас в игру', toF:'+ В друзья', del:'Удалить?', selfCode:'Это ваш собственный код', botN:'Бот', power:'Сила', team:'Ваша команда', bots:'Боты', ally:'Напарник вышел, за него едет бот', knock:'Заказ выпал!', 
     auto:'Авто', pickQ:'Выберите соперника', play:'Играть', busy:'Этот игрок уже в гонке. Выберите другого', empty:'Пока никого нет. Как только кто-то появится, он будет в списке', late:'Заказ перехватили!', title:'Онлайн', desc:'Борьба за заказы с живым соперником', wins:'Побед:', quick:'Быстрая гонка', quickD:'Игра подберёт соперника сама, или выберите его из списка', find:'Найти соперника', friend:'С другом', friendD:'Создайте код и отправьте его другу или введите его код',
     make:'Создать код', enter:'Ввести код', back:'← Назад', cancel:'Отмена', connect:'Подключаемся...', search:'Ищем соперника...', here:'Сейчас в онлайне:', alone:'Пока никого нет. Можно подождать, позвать друга или сыграть с ботом', bot:'Играть с ботом',
     code:'Ваш код', wait:'Отправьте код другу. Гонка начнётся, когда он его введёт', share:'Отправить код', copied:'Код скопирован', shareTx:'Погнали в Globo Rush! Онлайн → Ввести код:', codeQ:'Введите код друга', join:'Поехали',
-    noRoom:'Такой код не найден. Проверьте цифры', oldVer:'У вас разные версии игры. Обновите игру на обоих телефонах', noNet:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз', noAns:'Соперник не ответил', found:'Соперник найден!', rank:'Ранг', to10:'до 10 заказов', equal:'Транспорт едет одинаково у обоих',
+    noRoom:'Такой код не найден. Проверьте цифры', oldVer:'У вас разные версии игры. Обновите игру на обоих телефонах', noNet:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз', noAns:'Соперник не ответил', found:'Соперник найден!', rank:'Ранг', to10:'до 10 заказов',
     lost:'нет связи', left:'Соперник вышел', again:'Реванш', waitAgain:'Ждём ответа...', wantsAgain:'Реванш? Соперник ждёт', surrender:'Выйти', runs:'Гонка идёт!', me:'Вы' },
   uk:{ playOn:'Грати онлайн', m1:'1 на 1', m2:'2 на 2', fast:'Швидка гра', fast1:'Суперника й карту підбере гра', fast2:'Напарника й карту підбере гра', pick:'Обрати гравця', pickD:'Хто зараз шукає гру', list:'Список', friends:'Друзі', friendsD:'Покличте друга та оберіть карту', openF:'Відкрити', inNet:'У мережі', streak:'Серія перемог', bonus:'нагорода більша на',
+    rating:'Рейтинг', byAvg:'Хто більше отримує за одне замовлення', avgF:'за замовлення', ordersF:'замовлень', noOrders:'немає замовлень', rateAlone:'Додайте друзів, і вони з’являться в рейтингу', howTo:'Як грати онлайн',
+    info:[['🏁','1 на 1','Перегони з живим суперником до 10 замовлень. Замовлення спільні: хто перший приїхав, той і забрав.'], ['🤝','2 на 2','Ви з напарником проти двох ботів, до 20 замовлень на команду. Стрибніть боту на голову, і він упустить замовлення. За серію перемог нагорода зростає.'], ['⚖️','Сили рівні','Транспорт в онлайні в усіх їде однаково. Карту підбирає гра, а в кімнаті з другом її обираєте ви.'], ['⭐','Друзі','Додайте друга за кодом із 6 цифр. Кружечок біля імені:'], ['📊','Рейтинг','Ви та друзі за середньою оплатою за замовлення. Що швидша доставка, то більші чайові.']],
     pickM:'Оберіть напарника', searchM:'Шукаємо напарника...', aloneM:'Поки нікого немає. Можна зачекати, покликати друга або взяти напарника-бота', botM:'Взяти напарника-бота', foundM:'Напарника знайдено!', leftM:'Напарник вийшов', noAnsM:'Напарник не відповів', to20:'до 20 замовлень на команду',
-    duoT:'2 на 2 проти ботів', raceT:'Перегони 1 на 1', anyMap:'Випадкова карта', start:'Почати', hostStarts:'Карту й старт обирає', roomQ:'Код кімнати', out:'← Вийти', friendIn:'готовий', sent:'Запрошення надіслано:', declined:'зараз не може грати', myCode:'Мій код:', addF:'+ Додати', byCode:'Покликати за кодом', call:'Покликати', off:'не в мережі', on:'у мережі', busyF:'у перегонах', winsF:'перемоги', between:'між вами', noFriends:'Друзів поки немає. Обміняйтеся кодами або додайте суперника після перегонів', codeAny:'Код кімнати (5 цифр) або друга (6 цифр)', noPlayer:'Гравця з таким кодом не знайдено', asked:'Запит надіслано', wants:'хоче дружити', accept:'Прийняти', later:'Не зараз', invites:'кличе вас у гру', toF:'+ У друзі', del:'Видалити?', selfCode:'Це ваш власний код', botN:'Бот', power:'Сила', team:'Ваша команда', bots:'Боти', ally:'Напарник вийшов, замість нього їде бот', knock:'Замовлення випало!', 
+    duoT:'2 на 2 проти ботів', raceT:'Перегони 1 на 1', anyMap:'Випадкова карта', start:'Почати', hostStarts:'Карту й старт обирає', roomQ:'Код кімнати', out:'← Вийти', friendIn:'готовий', sent:'Запрошення надіслано:', declined:'зараз не може грати', myCode:'Мій код:', addF:'+ Додати', byCode:'Покликати за кодом', call:'Покликати', off:'не в мережі', on:'у мережі', busyF:'у грі', between:'між вами', noFriends:'Друзів поки немає. Обміняйтеся кодами або додайте суперника після перегонів', codeAny:'Код кімнати (5 цифр) або друга (6 цифр)', noPlayer:'Гравця з таким кодом не знайдено', asked:'Запит надіслано', wants:'хоче дружити', accept:'Прийняти', later:'Не зараз', invites:'кличе вас у гру', toF:'+ У друзі', del:'Видалити?', selfCode:'Це ваш власний код', botN:'Бот', power:'Сила', team:'Ваша команда', bots:'Боти', ally:'Напарник вийшов, замість нього їде бот', knock:'Замовлення випало!', 
     auto:'Авто', pickQ:'Оберіть суперника', play:'Грати', busy:'Цей гравець уже в перегонах. Оберіть іншого', empty:'Поки нікого немає. Щойно хтось з’явиться, він буде у списку', late:'Замовлення перехопили!', title:'Онлайн', desc:'Боротьба за замовлення з живим суперником', wins:'Перемог:', quick:'Швидкі перегони', quickD:'Гра підбере суперника сама, або оберіть його зі списку', find:'Знайти суперника', friend:'З другом', friendD:'Створіть код і надішліть його другові або введіть його код',
     make:'Створити код', enter:'Ввести код', back:'← Назад', cancel:'Скасувати', connect:'Підключаємося...', search:'Шукаємо суперника...', here:'Зараз в онлайні:', alone:'Поки нікого немає. Можна зачекати, покликати друга або зіграти з ботом', bot:'Грати з ботом',
     code:'Ваш код', wait:'Надішліть код другові. Перегони почнуться, коли він його введе', share:'Надіслати код', copied:'Код скопійовано', shareTx:'Погнали в Globo Rush! Онлайн → Ввести код:', codeQ:'Введіть код друга', join:'Поїхали',
-    noRoom:'Такий код не знайдено. Перевірте цифри', oldVer:'У вас різні версії гри. Оновіть гру на обох телефонах', noNet:'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз', noAns:'Суперник не відповів', found:'Суперника знайдено!', rank:'Ранг', to10:'до 10 замовлень', equal:'Транспорт їде однаково в обох',
+    noRoom:'Такий код не знайдено. Перевірте цифри', oldVer:'У вас різні версії гри. Оновіть гру на обох телефонах', noNet:'Немає зв’язку із сервером. Перевірте інтернет і спробуйте ще раз', noAns:'Суперник не відповів', found:'Суперника знайдено!', rank:'Ранг', to10:'до 10 замовлень',
     lost:'немає зв’язку', left:'Суперник вийшов', again:'Реванш', waitAgain:'Чекаємо відповіді...', wantsAgain:'Реванш? Суперник чекає', surrender:'Вийти', runs:'Перегони тривають!', me:'Ви' },
   pl:{ playOn:'Graj online', m1:'1 na 1', m2:'2 na 2', fast:'Szybka gra', fast1:'Gra dobierze rywala i mapę', fast2:'Gra dobierze partnera i mapę', pick:'Wybierz gracza', pickD:'Kto teraz szuka gry', list:'Lista', friends:'Znajomi', friendsD:'Zaproś znajomego i wybierz mapę', openF:'Otwórz', inNet:'Online', streak:'Seria wygranych', bonus:'nagroda większa o',
+    rating:'Ranking', byAvg:'Kto dostaje więcej za jedno zamówienie', avgF:'za zamówienie', ordersF:'zamówień', noOrders:'brak zamówień', rateAlone:'Dodaj znajomych, a pojawią się w rankingu', howTo:'Jak grać online',
+    info:[['🏁','1 na 1','Wyścig z żywym rywalem do 10 zamówień. Zamówienia są wspólne: kto pierwszy, ten zabiera.'], ['🤝','2 na 2','Ty i partner kontra dwa boty, do 20 zamówień na drużynę. Skocz botowi na głowę, a upuści zamówienie. Za serię wygranych nagroda rośnie.'], ['⚖️','Równe szanse','Online wszystkie pojazdy jadą tak samo. Mapę dobiera gra, a w pokoju ze znajomym wybierasz ją ty.'], ['⭐','Znajomi','Dodaj znajomego kodem z 6 cyfr. Kółko obok imienia:'], ['📊','Ranking','Ty i znajomi według średniej zapłaty za zamówienie. Im szybsza dostawa, tym większy napiwek.']],
     pickM:'Wybierz partnera', searchM:'Szukamy partnera...', aloneM:'Na razie nikogo nie ma. Możesz poczekać, zaprosić znajomego albo wziąć bota', botM:'Weź bota do drużyny', foundM:'Partner znaleziony!', leftM:'Partner wyszedł', noAnsM:'Partner nie odpowiedział', to20:'do 20 zamówień na drużynę',
-    duoT:'2 na 2 z botami', raceT:'Wyścig 1 na 1', anyMap:'Losowa mapa', start:'Start', hostStarts:'Mapę i start wybiera', roomQ:'Kod pokoju', out:'← Wyjdź', friendIn:'gotowy', sent:'Zaproszenie wysłane:', declined:'nie może teraz grać', myCode:'Mój kod:', addF:'+ Dodaj', byCode:'Zaproś kodem', call:'Zaproś', off:'offline', on:'online', busyF:'w wyścigu', winsF:'wygrane', between:'między wami', noFriends:'Nie masz jeszcze znajomych. Wymieńcie się kodami albo dodaj rywala po wyścigu', codeAny:'Kod pokoju (5 cyfr) lub znajomego (6 cyfr)', noPlayer:'Nie ma gracza z takim kodem', asked:'Prośba wysłana', wants:'chce cię dodać', accept:'Przyjmij', later:'Nie teraz', invites:'zaprasza cię do gry', toF:'+ Do znajomych', del:'Usunąć?', selfCode:'To twój własny kod', botN:'Bot', power:'Siła', team:'Twoja drużyna', bots:'Boty', ally:'Partner wyszedł, zastępuje go bot', knock:'Zamówienie wypadło!', 
+    duoT:'2 na 2 z botami', raceT:'Wyścig 1 na 1', anyMap:'Losowa mapa', start:'Start', hostStarts:'Mapę i start wybiera', roomQ:'Kod pokoju', out:'← Wyjdź', friendIn:'gotowy', sent:'Zaproszenie wysłane:', declined:'nie może teraz grać', myCode:'Mój kod:', addF:'+ Dodaj', byCode:'Zaproś kodem', call:'Zaproś', off:'offline', on:'online', busyF:'w grze', between:'między wami', noFriends:'Nie masz jeszcze znajomych. Wymieńcie się kodami albo dodaj rywala po wyścigu', codeAny:'Kod pokoju (5 cyfr) lub znajomego (6 cyfr)', noPlayer:'Nie ma gracza z takim kodem', asked:'Prośba wysłana', wants:'chce cię dodać', accept:'Przyjmij', later:'Nie teraz', invites:'zaprasza cię do gry', toF:'+ Do znajomych', del:'Usunąć?', selfCode:'To twój własny kod', botN:'Bot', power:'Siła', team:'Twoja drużyna', bots:'Boty', ally:'Partner wyszedł, zastępuje go bot', knock:'Zamówienie wypadło!', 
     auto:'Auto', pickQ:'Wybierz rywala', play:'Graj', busy:'Ten gracz już się ściga. Wybierz innego', empty:'Na razie nikogo nie ma. Gdy ktoś się pojawi, zobaczysz go na liście', late:'Zamówienie przejęte!', title:'Online', desc:'Walka o zamówienia z żywym rywalem', wins:'Wygrane:', quick:'Szybki wyścig', quickD:'Gra sama dobierze rywala albo wybierz go z listy', find:'Znajdź rywala', friend:'Ze znajomym', friendD:'Utwórz kod i wyślij go znajomemu albo wpisz jego kod',
     make:'Utwórz kod', enter:'Wpisz kod', back:'← Wstecz', cancel:'Anuluj', connect:'Łączymy...', search:'Szukamy rywala...', here:'Teraz online:', alone:'Na razie nikogo nie ma. Możesz poczekać, zaprosić znajomego albo zagrać z botem', bot:'Graj z botem',
     code:'Twój kod', wait:'Wyślij kod znajomemu. Wyścig ruszy, gdy go wpisze', share:'Wyślij kod', copied:'Kod skopiowany', shareTx:'Jedziemy w Globo Rush! Online → Wpisz kod:', codeQ:'Wpisz kod znajomego', join:'Jedziemy',
-    noRoom:'Nie ma takiego kodu. Sprawdź cyfry', oldVer:'Macie różne wersje gry. Zaktualizujcie grę na obu telefonach', noNet:'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie', noAns:'Rywal nie odpowiedział', found:'Rywal znaleziony!', rank:'Ranga', to10:'do 10 zamówień', equal:'Pojazdy obu graczy jadą tak samo',
+    noRoom:'Nie ma takiego kodu. Sprawdź cyfry', oldVer:'Macie różne wersje gry. Zaktualizujcie grę na obu telefonach', noNet:'Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie', noAns:'Rywal nie odpowiedział', found:'Rywal znaleziony!', rank:'Ranga', to10:'do 10 zamówień',
     lost:'brak połączenia', left:'Rywal wyszedł', again:'Rewanż', waitAgain:'Czekamy na odpowiedź...', wantsAgain:'Rewanż? Rywal czeka', surrender:'Wyjdź', runs:'Wyścig trwa!', me:'Ty' },
   en:{ playOn:'Play online', m1:'1 vs 1', m2:'2 vs 2', fast:'Quick game', fast1:'The game picks the rival and the map', fast2:'The game picks the teammate and the map', pick:'Pick a player', pickD:'Who is looking for a game now', list:'List', friends:'Friends', friendsD:'Invite a friend and choose the map', openF:'Open', inNet:'Online', streak:'Win streak', bonus:'reward up by',
+    rating:'Rating', byAvg:'Who earns more per order', avgF:'per order', ordersF:'orders', noOrders:'no orders', rateAlone:'Add friends and they will show up here', howTo:'How online works',
+    info:[['🏁','1 vs 1','A race against a live rival to 10 orders. Orders are shared: whoever gets there first takes it.'], ['🤝','2 vs 2','You and a teammate against two bots, to 20 orders per team. Jump on a bot’s head and it drops the order. A win streak raises the reward.'], ['⚖️','Equal rides','Online every vehicle rides the same. The game picks the map; in a room with a friend you choose it.'], ['⭐','Friends','Add a friend with their 6-digit code. The dot next to a name:'], ['📊','Rating','You and your friends by average pay per order. Faster deliveries bring bigger tips.']],
     pickM:'Pick a teammate', searchM:'Looking for a teammate...', aloneM:'Nobody is here yet. You can wait, invite a friend or take a bot teammate', botM:'Take a bot teammate', foundM:'Teammate found!', leftM:'Your teammate left', noAnsM:'Your teammate did not answer', to20:'to 20 orders per team',
-    duoT:'2 vs 2 against bots', raceT:'1 vs 1 race', anyMap:'Random map', start:'Start', hostStarts:'Map and start are up to', roomQ:'Room code', out:'← Leave', friendIn:'ready', sent:'Invitation sent:', declined:'cannot play right now', myCode:'My code:', addF:'+ Add', byCode:'Invite by code', call:'Invite', off:'offline', on:'online', busyF:'racing', winsF:'wins', between:'head to head', noFriends:'No friends yet. Swap codes or add a rival after a race', codeAny:'Room code (5 digits) or friend code (6 digits)', noPlayer:'No player with this code', asked:'Request sent', wants:'wants to be friends', accept:'Accept', later:'Not now', invites:'invites you to play', toF:'+ Add friend', del:'Remove?', selfCode:'This is your own code', botN:'Bot', power:'Power', team:'Your team', bots:'Bots', ally:'Your teammate left, a bot takes over', knock:'Order dropped!', 
+    duoT:'2 vs 2 against bots', raceT:'1 vs 1 race', anyMap:'Random map', start:'Start', hostStarts:'Map and start are up to', roomQ:'Room code', out:'← Leave', friendIn:'ready', sent:'Invitation sent:', declined:'cannot play right now', myCode:'My code:', addF:'+ Add', byCode:'Invite by code', call:'Invite', off:'offline', on:'online', busyF:'in game', between:'head to head', noFriends:'No friends yet. Swap codes or add a rival after a race', codeAny:'Room code (5 digits) or friend code (6 digits)', noPlayer:'No player with this code', asked:'Request sent', wants:'wants to be friends', accept:'Accept', later:'Not now', invites:'invites you to play', toF:'+ Add friend', del:'Remove?', selfCode:'This is your own code', botN:'Bot', power:'Power', team:'Your team', bots:'Bots', ally:'Your teammate left, a bot takes over', knock:'Order dropped!', 
     auto:'Auto', pickQ:'Pick a rival', play:'Play', busy:'This player is already racing. Pick another', empty:'Nobody here yet. Players show up in this list', late:'Order snatched!', title:'Online', desc:'Fight a live rival for orders', wins:'Wins:', quick:'Quick race', quickD:'Let the game find a rival or pick one from the list', find:'Find a rival', friend:'With a friend', friendD:'Create a code and send it to a friend, or enter their code',
     make:'Create code', enter:'Enter code', back:'← Back', cancel:'Cancel', connect:'Connecting...', search:'Looking for a rival...', here:'Online now:', alone:'Nobody is here yet. You can wait, invite a friend or play a bot', bot:'Play a bot',
     code:'Your code', wait:'Send the code to a friend. The race starts when they enter it', share:'Send code', copied:'Code copied', shareTx:'Race me in Globo Rush! Online → Enter code:', codeQ:'Enter your friend’s code', join:'Go',
-    noRoom:'No such code. Check the digits', oldVer:'You have different game versions. Update the game on both phones', noNet:'Cannot reach the server. Check your internet and try again', noAns:'The rival did not answer', found:'Rival found!', rank:'Rank', to10:'to 10 orders', equal:'Both vehicles ride the same',
+    noRoom:'No such code. Check the digits', oldVer:'You have different game versions. Update the game on both phones', noNet:'Cannot reach the server. Check your internet and try again', noAns:'The rival did not answer', found:'Rival found!', rank:'Rank', to10:'to 10 orders',
     lost:'no connection', left:'The rival left', again:'Rematch', waitAgain:'Waiting for an answer...', wantsAgain:'Rematch? Rival is waiting', surrender:'Leave', runs:'The race is on!', me:'You' }
 };
 const tx = () => TX[saveData.settings.lang] || TX.en;
@@ -62,7 +70,7 @@ function load(){
     const auth = FB.initializeAuth(app, { persistence:[FB.indexedDBLocalPersistence, FB.browserLocalPersistence, FB.inMemoryPersistence] });
     db = FB.getDatabase(app); FB.goOffline(db);
     FB.onValue(at('.info/serverTimeOffset'), s => { offset = s.val() || 0; });
-    FB.onValue(at('.info/connected'), s => { linked = !!s.val(); if(linked && wanted) relink(); });
+    FB.onValue(at('.info/connected'), s => { linked = !!s.val(); if(linked && wanted) relink(); else { hereOk = false; seen(); } });
     return auth;
   })().catch(e => { loading = null; throw e; });
 }
@@ -78,9 +86,11 @@ async function connect(){
 // После каждого (пере)подключения: отметка «в онлайне» и что сделать серверу, если связь оборвётся
 function relink(){
   if(!uid) return;
-  FB.onDisconnect(at('online/'+uid)).remove(); FB.set(at('online/'+uid), room?.data?.start ? 'race' : true).catch(()=>{}); social();
+  FB.onDisconnect(at('online/'+uid)).remove(); mark(); social();
   if(room){ FB.onDisconnect(at(`rooms/${room.id}/gone/${room.side}`)).set(FB.serverTimestamp()); FB.remove(at(`rooms/${room.id}/gone/${room.side}`)).catch(()=>{}); }
 }
+// Отметка для друзей: true = в сети, 'race' = в игре (гонка или обычная смена)
+function mark(){ if(uid && linked && wanted) FB.set(at('online/'+uid), room?.data?.start || inGame && curScreen!=='endScreen' ? 'race' : true).catch(()=>{}); }
 function disconnect(){
   stopCount?.(); stopCount = null; if(stay()) return;            // есть друзья или включён «Онлайн»: остаёмся на связи, чтобы приходили приглашения
   sleep();
@@ -107,7 +117,7 @@ function leaveRoom(){
     if(data.mode!=='duo') FB.set(at(path+'/win'), other).catch(()=>{}); else { saveData.stats.duoStreak = 0; persistSave(); }
   }
   if(!data?.[other] || data.gone?.[other]) FB.remove(at(path)).catch(()=>{}); else FB.set(at(`${path}/gone/${side}`), FB.serverTimestamp()).catch(()=>{});
-  if(uid && linked) FB.set(at('online/'+uid), true).catch(()=>{});
+  mark();
 }
 function stopSearch(){
   step++; clearTimers(); stopQueue?.(); stopQueue = null;
@@ -196,9 +206,11 @@ const foe = () => room?.data?.[foeSide()];
 const foeName = () => String(foe()?.name || (isDuo() ? botCard('b2').name : t('rivalLabel'))).slice(0,20);
 const goal = () => isDuo() ? TEAM_GOAL : GOAL, raceMs = () => isDuo() ? TEAM_MS : RACE_MS, mine = () => isDuo() ? 'team' : room.side;
 // Боты: b0 и b1 против нас, b2 заменяет напарника. Кто на чём едет, решает зерно комнаты
+const BOT_NAMES = [['Рома','Roma'], ['Женя','Zhenya'], ['Оля','Ola'], ['Юра','Yura'], ['Аня','Ania']];
 function botCard(id){
   const i = +id[1], rnd = lehmer(room.data.seed+57), a = Math.floor(rnd()*4), b = Math.floor(rnd()*5), rs = Object.keys(RIDERS), vs = Object.keys(VEHICLES);
-  return { bot:true, r:rs[(a+i)%rs.length], v:vs[(b+i*2)%vs.length], name:`${tx().botN} ${['Макс','Женя','Оля'][i] && (['ru','uk'].includes(saveData.settings.lang) ? ['Макс','Женя','Оля'] : ['Max','Zhenya','Ola'])[i]}`, lvl:room.data.lvl || 1 };
+  const taken = [room.data.host, room.data.guest].map(c => String(c?.name || '').trim().toLowerCase()), free = BOT_NAMES.filter(n => !n.some(x => taken.includes(x.toLowerCase())));      // бот не тёзка игрока
+  return { bot:true, r:rs[(a+i)%rs.length], v:vs[(b+i*2)%vs.length], name:`${tx().botN} ${free[i][['ru','uk'].includes(saveData.settings.lang) ? 0 : 1]}`, lvl:room.data.lvl || 1 };
 }
 const newTrack = (c, color) => {
   const r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] ? c.v : 'kissbi', img = new Image(); img.src = `ride_${r}_${v}.webp`;
@@ -234,7 +246,7 @@ function roomChanged(d){
   }
   makeTracks();
   if(!was?.start){
-    R.start = d.start; clearTimers(); if(d.lobby) showFound(); FB.set(at('online/'+uid), 'race').catch(()=>{});
+    R.start = d.start; clearTimers(); if(d.lobby) showFound(); mark();
     after(Math.max(0, d.start-srvNow()-4100), () => { if(room===R) launch(); });
   }
   const run = currentMode.live && inGame && !R.over;
@@ -260,7 +272,7 @@ function roomChanged(d){
   if(R.over) rematchChanged();
 }
 function setStart(){ const R = room; if(R.starting) return; R.starting = true; FB.set(at(`rooms/${R.id}/start`), Math.round(srvNow())+7000).catch(()=>{ R.starting = false; }); }
-function toMenu(){ if(inGame){ inGame = false; RS = null; document.body.classList.remove('in-game'); clearRecord(); } }
+function toMenu(){ if(inGame){ inGame = false; RS = null; document.body.classList.remove('in-game'); clearRecord(); mark(); } }
 function failed(msg){ const inRace = inGame; stopSearch(); if(!inRace) showMenu(msg); }
 function launch(){
   currentMode = isDuo() ? GAME_MODES.duo : GAME_MODES.online; saveData.settings.onlineMap = raceMap(); applyMap(saveData.settings.onlineMap);
@@ -547,12 +559,13 @@ Object.assign(online, {
     gid('onFriendBtn').hidden = true;
     gid('playAgainBtn').textContent = t('playAgain'); gid('playAgainBtn').disabled = false; gid('restartBtn').style.display = '';
   },
-  open(){ toMenu(); showMenu(); showScreen('onlineScreen','flex','fwd'); connect().then(countOnline).catch(()=>{}); },
+  open(){ toMenu(); showMenu(); showScreen('onlineScreen','flex','fwd'); connect().then(() => { countOnline(); friendList().forEach(face); }).catch(()=>{}); },
   translate(){
-    const X = tx(); gid('onlineBackBtn').textContent = X.back; homeMode();
+    const X = tx(); gid('onlineBackBtn').textContent = X.back; gid('onRateBtn').setAttribute('aria-label', X.rating); gid('onInfoBtn').setAttribute('aria-label', X.howTo); homeMode();
     if(curPart==='menu') showMenu();
   },
-  home: () => !!saveData.settings.onlineHome
+  home: () => !!saveData.settings.onlineHome,
+  mark, publish
 });
 function lonely(){ leaveRoom(); const b = gid('playAgainBtn'); b.textContent = tx().title; b.disabled = false; }      // соперник ушёл: кнопка ведёт в «Онлайн»
 function rematchChanged(){
@@ -575,23 +588,49 @@ function rematchChanged(){
 let curPart = 'menu';
 function part(name, title, ...nodes){ curPart = name; gid('onlineScreen').dataset.part = name; gid('onlineTitle').textContent = title; gid('onlineBody').replaceChildren(...nodes.filter(Boolean)); gid('onlineBackBtn').hidden = name==='found' || name==='wait'; backName(); }
 const note = text => text ? el('p', 'on-note', text) : null;
+const chips = (...list) => { const d = el('div', 'on-chips'); d.append(...list.map(x => el('span', '', x))); return d; };
 const row = (...b) => { const r = el('div', 'on-row'); r.append(...b); return r; };
-let hereN = 0, here = {};
+let hereN = 0, here = {}, hereOk = false;
 const hereText = () => hereN>1 ? `${tx().here} ${hereN}` : '';
-function countOnline(){ stopCount?.(); stopCount = FB.onValue(at('online'), s => { hereN = s.size; here = s.val() || {}; if(curPart==='friends') showFriends(); const e = gid('onlineHere'); if(e) e.textContent = hereText(); }, ()=>{}); }
+function countOnline(){ stopCount?.(); stopCount = FB.onValue(at('online'), s => { hereN = s.size; here = s.val() || {}; hereOk = true; seen(); const e = gid('onlineHere'); if(e) e.textContent = hereText(); }, ()=>{}); }
 const backName = () => { gid('onlineBackBtn').textContent = curPart==='lobby' ? tx().out : tx().back; };
 const seg = (cls, on, ...list) => { const d = el('div', 'seg '+cls); for(const [text, fn] of list){ const b = btn(text, fn); b.classList.toggle('on', on===d.childElementCount); d.append(b); } return d; };
 const foot = (...n) => { const f = el('div', 'on-line'); f.append(...n.filter(Boolean)); return f; };
 function showMenu(msg){
   const X = tx(), duo = modeNow()==='duo', box = (icon, title, desc, b) => { const c = el('div', 'tile on-card'); c.append(el('div','mode-icon',icon), el('div','mode-title',title), el('div','mode-desc',desc), row(b)); return c; };
   const setMode = m => { saveData.settings.onlineMode = m; persistSave(); showMenu(); }, search = on => { saveData.settings.onlineAuto = on; persistSave(); quick(); };
-  const onF = friendList().filter(f => here[f]).length, news = Object.keys(asks).length;
+  const news = Object.keys(asks).length, pals = box('', '⭐ '+X.friends, '', btn(news ? `🔔 ${news}` : X.openF, () => showFriends())), list = el('div', 'on-pals'); list.id = 'onPals'; list.onclick = () => showFriends();
+  pals.classList.add('on-palbox'); pals.firstChild.remove(); pals.querySelector('.mode-desc').replaceWith(list);
   const grid = el('div', 'on-grid three'); grid.append(
-    box('⚡', X.fast, duo ? X.fast2 : X.fast1, btn(X.play, () => search(true), 'primary')), box('👥', X.pick, X.pickD, btn(X.list, () => search(false))),
-    box('⭐', X.friends, X.friendsD, btn(news ? `🔔 ${news}` : onF ? `${X.inNet} · ${onF}` : X.openF, () => showFriends())));
+    box('⚡', X.fast, duo ? X.fast2 : X.fast1, btn(X.play, () => search(true), 'primary')), box('👥', X.pick, X.pickD, btn(X.list, () => search(false))), pals);
   const hereP = el('p', 'on-here', hereText()); hereP.id = 'onlineHere';
-  part('menu', '🌐 '+X.title, seg('', duo ? 1 : 0, [X.m1, () => setMode('race')], [X.m2, () => setMode('duo')]), grid,
+  part('menu', X.title, seg('', duo ? 1 : 0, [X.m1, () => setMode('race')], [X.m2, () => setMode('duo')]), grid,
     note(msg || (duo && streak() ? `🔥 ${X.streak}: ${streak()} · ${X.bonus} ${bonus(streak())}%` : '')), hereP, btn(X.enter, () => showEnter(), 'ghost on-right'));
+  showPals();
+}
+// Друзья в меню: видны всегда, до подключения из памяти телефона
+function showPals(){
+  const ul = gid('onPals'); if(!ul) return; const top = ul.scrollTop, fs = palsSorted(); ul.classList.toggle('empty', !fs.length);
+  ul.replaceChildren(...(fs.length ? fs.map(f => { const c = faces[f] || {}, d = el('div'); d.append(dot(f), el('b', '', String(c.name||'...').slice(0,20)), el('span', '', `📦 ${+c.n||0}`), el('span', '', `🎖️ ${+c.rank||12}`)); return d; }) : [el('p', '', tx().friendsD)])); ul.scrollTop = top;
+}
+function showInfo(){
+  const X = tx(), ul = el('div', 'on-friends on-info');
+  for(const [icon, title, text] of X.info){
+    const li = el('div', 'tile'), nm = el('div', 'nm'); nm.append(el('b', '', title), el('p', '', text)); li.append(el('em', '', icon), nm); ul.append(li);
+    if(icon==='⭐'){ const k = el('p', 'on-key'); for(const [c, w] of [['on', X.on], ['play', X.busyF], ['off', X.off]]) k.append(el('i', 'on-dot '+c), w); nm.append(k); }
+  }
+  part('info', X.howTo, ul);
+}
+// Рейтинг: вы и друзья по средней оплате за заказ
+function showRating(){
+  const X = tx(), me = saveData.stats, ul = el('div', 'on-friends on-rate'), was = curPart==='rating' ? gid('onlineList')?.scrollTop : 0; ul.id = 'onlineList';
+  const all = [{ ...card(), n:me.totalDelivered||0, avg:average(), a:myAvatar(), me:true }, ...friendList().map(f => ({ ...faces[f], f }))].map(c => ({ ...c, n:+c.n||0, avg:+c.n ? +c.avg||0 : -1 })).sort((a,b) => b.avg-a.avg || b.n-a.n);
+  all.forEach((c, i) => {
+    const li = el('div', 'tile'+(c.me ? ' me' : '')), nm = el('div', 'nm'), st = el('div', 'st'), s = el('span'), av = avatar(c, true); if(c.f) av.append(dot(c.f));
+    nm.append(el('b', '', String(c.name||'...').slice(0,20)), el('i', '', `${X.rank} ${+c.rank||12} · 📦 ${c.n}`)); s.append(el('b', '', c.avg<0 ? '—' : formatPLN(c.avg)), c.avg<0 ? X.noOrders : X.avgF); st.append(s);
+    li.append(el('em', '', c.avg<0 ? '—' : ['🥇','🥈','🥉'][i] || String(i+1)), av, nm, st); ul.append(li);
+  });
+  part('rating', X.rating, note(all.length>1 ? X.byAvg : X.rateAlone), ul); ul.scrollTop = was || 0;
 }
 const spin = () => el('div', 'on-spin');
 const cancel = (...more) => { const f = row(...more.filter(Boolean), btn(tx().cancel, () => { stopSearch(); showMenu(); }, 'ghost on-cancel')); f.classList.add('on-foot'); return f; };
@@ -652,30 +691,37 @@ function showEnter(msg, was=''){
 function showFound(){
   toMenu();
   const X = tx(), m = raceMap(), duo = isDuo();
-  part('found', duo ? (foe() ? X.foundM : X.duoT) : X.found, team(playerCard(room.data[room.side], 'me'), playerCard(foe() || botCard('b2'), 'foe')), note(`${THEMES[m].icon} ${mapTx(m)[0]} · ${duo ? X.to20 : X.to10} · ${X.equal}`));
+  part('found', duo ? (foe() ? X.foundM : X.duoT) : X.found, team(playerCard(room.data[room.side], 'me'), playerCard(foe() || botCard('b2'), 'foe')), chips(`${THEMES[m].icon} ${mapTx(m)[0]}`, `📦 ${duo ? X.to20 : X.to10}`));
   if(curScreen!=='onlineScreen') showScreen('onlineScreen','flex','fade');
 }
 
 /* ---------- Друзья и приглашения ----------
    players/{я}: имя, ранг, победы, их видят друзья. codes/{код}: чей это код друга. asks/{кому}/{от кого}: просьба дружить.
    friends/{я}/{друг}: дружба, появляется у обоих, когда просьбу приняли. invites/{кому}/{от кого}: зовёт в комнату, пишет только друг. */
-let friends = {}, asks = {}, calls = {}, faces = {}, heard = false, invited = null, callT = 0;
+let faces = saveData.settings.pals ||= {}, friends = Object.fromEntries(Object.keys(faces).map(f => [f, true])), asks = {}, calls = {}, heard = false, invited = null, callT = 0;
 const friendList = () => Object.keys(friends), stay = () => !!(saveData.settings.onlineHome || saveData.settings.social);
 function publish(){
   if(!uid || !linked) return; const c = card(), s = saveData.stats;
-  FB.update(at('players/'+uid), { name:c.name, rank:c.rank, r:c.r, v:c.v, wins:s.onlineWins||0, t:FB.serverTimestamp() }).catch(()=>{});
+  const base = { name:c.name, rank:c.rank, r:c.r, v:c.v, wins:s.onlineWins||0, t:FB.serverTimestamp() };
+  FB.update(at('players/'+uid), { ...base, n:s.totalDelivered||0, avg:average(), a:myAvatar()==='own' ? '' : myAvatar() }).catch(() => FB.update(at('players/'+uid), base)).catch(()=>{});      // со старыми правилами сервера уходят только прежние поля
 }
+const myAvatar = () => String(saveData.profile.avatar || '').slice(0,12);                  // своё фото ('own') на сервер не уходит
+const average = () => { const s = saveData.stats; return s.totalDelivered ? +(s.totalEarned/s.totalDelivered).toFixed(2) : 0; };
+// Кружок у друга: зелёный = в сети, жёлтый = в игре, красный = не в сети, серый = ещё не подключились
+const state = f => !hereOk ? '' : here[f]==='race' ? 'play' : here[f] ? 'on' : 'off', dot = f => el('i', 'on-dot '+state(f));
+const palsSorted = () => friendList().sort((a,b) => (here[b] ? 1 : 0)-(here[a] ? 1 : 0) || (+faces[b]?.n||0)-(+faces[a]?.n||0));
+function seen(){ if(curPart==='friends') showFriends(); else if(curPart==='rating') showRating(); else if(curPart==='menu') showPals(); }      // у друзей что-то изменилось
 function social(){                                       // после каждого подключения
   publish(); if(heard) return; heard = true;
   const lost = () => { heard = false; };
   FB.onValue(at('friends/'+uid), s => {
     friends = s.val() || {}; const any = friendList().length>0; if(any!==!!saveData.settings.social){ saveData.settings.social = any; persistSave(); }
-    for(const f of friendList()) if(!faces[f]) face(f); if(curPart==='friends') showFriends(); friendBtn();
+    for(const f in faces) if(!friends[f]) delete faces[f]; for(const f of friendList()) face(f); seen(); friendBtn();
   }, lost);
   FB.onValue(at('asks/'+uid), s => { asks = s.val() || {}; if(curPart==='friends') showFriends(); else if(curPart==='menu') showMenu(); }, lost);
   FB.onValue(at('invites/'+uid), s => { calls = s.val() || {}; showCall(); }, lost);
 }
-function face(f){ faces[f] ||= { name:'...' }; FB.get(at('players/'+f)).then(s => { if(s.val()){ faces[f] = s.val(); if(curPart==='friends') showFriends(); } }).catch(()=>{}); }
+function face(f){ faces[f] ||= { name:'...' }; FB.get(at('players/'+f)).then(s => { if(s.val()){ const { t, ...c } = s.val(); if(JSON.stringify(c)===JSON.stringify(faces[f])) return; faces[f] = c; persistSave(); seen(); } }).catch(()=>{}); }
 async function myCode(){
   if(saveData.settings.friendCode?.uid===uid) return saveData.settings.friendCode.code;
   for(let i=0;i<6;i++){
@@ -696,7 +742,8 @@ async function addFriend(code){
 }
 const answer = (f, yes) => FB.update(at('/'), yes ? { [`friends/${uid}/${f}`]:true, [`friends/${f}/${uid}`]:true, [`asks/${uid}/${f}`]:null } : { [`asks/${uid}/${f}`]:null });
 const unfriend = f => FB.update(at('/'), { [`friends/${uid}/${f}`]:null, [`friends/${f}/${uid}`]:null });
-const avatar = (c, on) => { const i = el('i', 'on-av'+(on ? '' : ' off')); i.style.backgroundImage = `url(${(RIDERS[c.r] || RIDERS.dan).file}.webp)`; return i; };
+const avatar = (c, on) => { const i = el('i', 'on-av'+(on ? '' : ' off')); i.style.backgroundImage = `url(${(RIDERS[c.r] || RIDERS.dan).file}.webp)`;
+  if(typeof avatarOf==='function' && typeof c.a==='string' && (c.me || c.a!=='own')) i.insertAdjacentHTML('beforeend', avatarOf(c.a)); return i; };
 function showFriends(msg){
   const X = tx(), was = gid('onlineList')?.scrollTop || 0, ul = el('div', 'on-friends'), stat = (n, text) => { const s = el('span'); s.append(el('b', '', n), text); return s; }; ul.id = 'onlineList';
   if(curPart!=='friends') for(const f of friendList()) face(f);
@@ -704,14 +751,14 @@ function showFriends(msg){
     const li = el('div', 'tile'), nm = el('div', 'nm'); nm.append(el('b', '', String(asks[f].name||'').slice(0,20)), el('i', '', X.wants));
     li.append(avatar(asks[f], true), nm, btn(X.accept, () => { faces[f] = asks[f]; answer(f, true).catch(()=>{}); }, 'primary'), btn('✕', () => answer(f, false).catch(()=>{}), 'mini')); ul.append(li);
   }
-  for(const f of friendList().sort((a,b) => (here[b] ? 1 : 0)-(here[a] ? 1 : 0))){
-    const c = faces[f] || { name:'...' }, on = here[f], v = saveData.settings.vs?.[f] || { w:0, l:0 }, li = el('div', 'tile'+(on ? '' : ' off')), nm = el('div', 'nm'), st = el('div', 'st');
-    nm.append(el('b', '', String(c.name||'').slice(0,20)), el('i', '', on==='race' ? X.busyF : on ? X.on : X.off)); st.append(stat(+c.rank||12, X.rank.toLowerCase()), stat(+c.wins||0, X.winsF), stat(`${v.w} : ${v.l}`, X.between));
+  for(const f of palsSorted()){
+    const c = faces[f] || { name:'...' }, on = here[f], av = avatar(c, on), v = saveData.settings.vs?.[f] || { w:0, l:0 }, li = el('div', 'tile'+(on ? '' : ' off')), nm = el('div', 'nm'), st = el('div', 'st');
+    nm.append(el('b', '', String(c.name||'').slice(0,20)), el('i', state(f), { play:X.busyF, on:X.on, off:X.off }[state(f)] || '...')); av.append(dot(f)); st.append(stat(+c.n||0, X.ordersF), stat(+c.rank||12, X.rank.toLowerCase()), stat(`${v.w} : ${v.l}`, X.between));
     const call = btn(X.call, () => openRoom(f), on===true ? 'primary' : ''), del = btn('✕', () => { if(del.dataset.sure) unfriend(f).catch(()=>{}); else { del.dataset.sure = 1; del.textContent = X.del; } }, 'mini'); call.disabled = on!==true;
-    li.append(avatar(c, on), nm, st, call, del); ul.append(li);
+    li.append(av, nm, st, call, del); ul.append(li);
   }
   const code = el('p', 'on-here on-mine', X.myCode+' '), num = el('b', '', '······'); code.append(num); if(uid) myCode().then(c => { num.textContent = c || '—'; });
-  part('friends', '⭐ '+X.friends, ul.childElementCount ? ul : null, note(typeof msg==='string' ? msg : ul.childElementCount ? '' : X.noFriends), row(btn(X.byCode, () => openRoom())), code, btn(X.addF, () => showEnter(), 'ghost on-right')); ul.scrollTop = was;
+  part('friends', '⭐ '+X.friends, ul.childElementCount ? ul : null, note(typeof msg==='string' ? msg : ul.childElementCount ? '' : X.noFriends), btn(X.byCode, () => openRoom(), 'ghost on-top'), code, btn(X.addF, () => showEnter(), 'ghost on-right')); ul.scrollTop = was;
 }
 // Зовём друга в комнату. Приглашение живёт минуту и пропадает, если мы вышли
 function invite(f, code){
@@ -757,6 +804,7 @@ function flipHome(dir){                                                   // dir
   b.addEventListener('click', e => { if(Date.now()-slid<500) e.stopImmediatePropagation(); }, true);
   gid('homePrev').onclick = () => flipHome(1); gid('homeNext').onclick = () => flipHome(-1); }
 
+gid('onRateBtn').onclick = () => { friendList().forEach(f => linked && face(f)); showRating(); }; gid('onInfoBtn').onclick = showInfo;
 gid('onlineBackBtn').onclick = () => {
   if(curPart!=='menu'){ const f = curPart==='lobby' || curPart==='enter'; stopSearch(); f && friendList().length ? showFriends() : showMenu(); return; }
   online.leave(); goHome();

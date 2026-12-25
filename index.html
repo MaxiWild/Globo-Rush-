@@ -578,6 +578,7 @@
   .mode-best.none{color:rgba(255,255,255,.45)}
 
   /* Онлайн: поиск соперника, код для друга, пара */
+  #onlineBody,.on-friends,.on-list,.on-pals{scrollbar-width:none} :is(#onlineBody,.on-friends,.on-list,.on-pals)::-webkit-scrollbar{display:none}
   #onlineBody{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.8vh,16px);width:min(680px,94%);min-height:0;overflow-y:auto;touch-action:pan-y;padding:4px}
   .on-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
   .tile.on-card{align-items:center;text-align:center;gap:clamp(4px,1.6vh,10px);padding:clamp(8px,2.6vh,18px) 12px}
@@ -598,8 +599,8 @@
   .on-foot button{pointer-events:auto;min-width:170px;min-height:54px;font-size:15px}
   .on-auto{position:fixed;z-index:5;right:max(8px, var(--safe-right));top:max(4px, var(--safe-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);cursor:pointer}
   .on-auto input{width:17px;height:17px;margin:0;accent-color:#8d97a8;opacity:.75}
-  #onlineScreen[data-part=wait]{justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
-  #onlineScreen[data-part=wait] h1{margin:0 0 clamp(6px,2vh,14px)}
+  #onlineScreen:is([data-part=wait],[data-part=found]){justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
+  #onlineScreen:is([data-part=wait],[data-part=found]) h1{margin:0 0 clamp(6px,2vh,14px)}
   .on-vs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,26px)}
   .on-vs em{font-style:normal;font-size:clamp(24px,5vw,38px);font-weight:900}
   .on-player{--c:#ffc629;--g:rgba(255,198,41,.5);--h:clamp(92px,33vh,168px);position:relative;display:flex;flex-direction:column;align-items:center;width:clamp(138px,21vw,184px);overflow:hidden;border-radius:18px;border:2px solid var(--c);text-align:center;
@@ -610,36 +611,49 @@
   .on-player small{width:100%;padding:1px 6px 7px;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);background:rgba(8,11,17,.72);white-space:nowrap}
   .on-list .on-player{flex:none;--h:clamp(56px,calc(100vh - 274px),168px)} .on-player>*{flex:none} .on-list button{margin:auto 8px 8px;align-self:stretch;min-height:44px;padding:4px 8px;font-size:14px;border-radius:12px}
   /* Переключатели, 2 на 2, друзья, приглашение */
-  .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,16,24,.86)}
-  .seg button{margin:0;min-width:126px;min-height:40px;padding:4px 16px;border:0;border-radius:999px;background:none;box-shadow:none;color:rgba(255,255,255,.75);font-size:15px;font-weight:800;text-transform:none}
+  .seg{display:inline-flex;gap:4px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,16,24,.86)}
+  .seg button{margin:0;min-width:126px;min-height:32px;padding:2px 16px;border:0;border-radius:999px;background:none;box-shadow:none;color:rgba(255,255,255,.75);font-size:15px;font-weight:800;text-transform:none}
   .seg button.on{background:linear-gradient(180deg,#ffd44d,#ffb21a);color:#1b1508}
   #homeMode{display:flex;align-items:center;justify-content:center;gap:6px}
   #startScreen #homeMode .home-arrow{flex:none;margin:0;min-width:0;width:48px;height:56px;min-height:0;padding:10px;border:0;background:none;box-shadow:none;color:#ffd044;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
   .home-arrow svg{display:block;width:28px;height:36px;margin:auto;animation:nudge 1.8s ease-in-out infinite} #homePrev svg{--to:-4px} #homeNext svg{--to:4px}
   @keyframes nudge{50%{transform:translateX(var(--to))}}
-  .on-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .on-grid.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:12px}
   #onlineScreen[data-part=menu] #onlineBody{width:min(780px,96%)}
-  #onlineScreen[data-part=wait] #onlineBody:has(.four){width:min(800px,98%)}
+  #onlineScreen:is([data-part=wait],[data-part=found]) #onlineBody:has(.four){width:min(800px,98%)}
   #onlineScreen[data-part=friends] #onlineBody,#onlineScreen[data-part=lobby] #onlineBody{width:min(780px,96%)}
-  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby]){justify-content:flex-start;padding-top:max(8px, var(--safe-top));gap:8px}
-  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby]) h1{margin:0;font-size:clamp(22px,7.6vh,34px)}
+  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]){justify-content:flex-start;padding-top:max(8px, var(--safe-top));gap:8px}
+  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]) h1{margin:0;font-size:clamp(22px,7.6vh,34px)}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:0;gap:clamp(6px,2.2vh,12px)}
   .on-right{position:fixed;z-index:5;margin:0;right:max(14px, var(--safe-right));bottom:max(12px, var(--safe-bottom));min-height:54px;padding:6px 24px;font-size:15px}
   .on-mine{color:#fff} .on-mine b{margin-left:8px;color:#ffd044;letter-spacing:.08em}
   .on-line{position:fixed;z-index:5;left:0;right:0;bottom:max(12px, var(--safe-bottom));display:flex;justify-content:center;pointer-events:none}
   .on-line button{pointer-events:auto;margin:0;min-width:200px;min-height:54px}
   .on-line button:disabled,.on-friends button:disabled{opacity:.42}
-  .on-friends{display:flex;flex-direction:column;gap:8px;width:100%;max-height:calc(100vh - 212px);overflow-y:auto;touch-action:pan-y}
+  .on-friends{display:flex;flex-direction:column;gap:8px;width:100%;max-height:calc(100vh - 134px);overflow-y:auto;touch-action:pan-y}
   .on-friends .tile{flex:none;flex-direction:row;align-items:center;gap:12px;padding:6px 10px}
   .on-friends button{margin:0;min-width:104px;min-height:44px;padding:4px 12px;font-size:14px} .on-friends button.mini{min-width:44px;padding:4px 8px}
   .on-av{flex:none;width:50px;height:50px;border-radius:50%;border:2px solid #4dd0ff;background:#21405a no-repeat -42px 0/536px auto} .on-av.off{border-color:#5a6372;filter:grayscale(.8)}
   .on-friends .nm{flex:1;min-width:0;text-align:left} .nm b{font-size:16px} .on-friends .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .on-friends .nm i{font-style:normal;font-size:12px;font-weight:700;color:var(--ok)} .on-friends .off .nm i{color:rgba(255,255,255,.55)}
   .on-friends .st{display:flex;gap:14px;text-align:center} .on-friends .st span{font-size:11px;font-weight:600;color:rgba(255,255,255,.7)} .on-friends .st b{display:block;font-size:16px;color:#ffd044}
+  #onlineScreen>.menu-corner-btn{display:none;position:absolute;z-index:5;margin:0;top:max(8px, var(--safe-top));width:44px!important;height:44px!important;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044;font:900 22px/1 Georgia,serif;align-items:center;justify-content:center}
+  #onlineScreen[data-part=menu]>.menu-corner-btn{display:flex} #onRateBtn{left:max(14px, var(--safe-left))} #onInfoBtn{right:max(14px, var(--safe-right))}
+  .on-dot{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;background:#7b8494} .on-dot.on{background:#3ddc84} .on-dot.play{background:#ffc629} .on-dot.off{background:#ff5a4d}
+  .on-av{position:relative;font-size:28px} .on-av .av{border-radius:50%} .on-av .on-dot{position:absolute;right:-2px;bottom:-1px;width:15px;height:15px;border:2px solid #161b26}
+  .tile.on-palbox{gap:clamp(4px,1.4vh,8px)} .on-pals{flex:1 1 0;min-height:66px;width:100%;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+  .on-pals div{flex:none;display:flex;align-items:center;gap:7px;min-height:30px;padding:0 9px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13px;font-weight:800} .on-pals b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left} .on-pals span{flex:none;color:#ffd044}
+  .on-pals.empty{justify-content:center} .on-pals p{margin:0;font-size:13px;font-weight:600;line-height:1.3;color:rgba(255,255,255,.8)}
+  .on-rate,.on-info{max-width:620px;max-height:calc(100vh - 142px)} .on-info{max-height:calc(100vh - 124px)} .on-rate em,.on-info em{flex:none;width:34px;font-style:normal;font-size:22px;font-weight:900;text-align:center} .on-rate .st b{font-size:19px} .on-rate .st{min-width:96px;justify-content:center} .on-rate .me{background:rgba(255,198,41,.16)} .on-friends.on-rate .nm i{color:rgba(255,255,255,.75)}
+  .on-info p{margin:2px 0 0;font-size:13px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.85)} .on-info .on-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px} .on-info .on-key .on-dot:not(:first-child){margin-left:10px}
+  #onlineScreen[data-part=found]{padding-bottom:8px} .on-friends .nm i.play{color:#ffd044} .on-friends .nm i.off{color:#ff8f85}
+  @media (max-height:350px){ #onlineScreen .on-card .mode-icon{font-size:30px;line-height:1.1} .tile.on-card{padding:6px 10px;gap:3px} .on-card .on-row button{min-height:40px} .on-pals{min-height:60px} }
+  .on-top{position:fixed;z-index:5;margin:0;right:max(14px, var(--safe-right));top:max(6px, var(--safe-top));min-height:42px;padding:4px 14px;font-size:13px;border-radius:13px}
+  .on-chips{display:flex;justify-content:center;gap:10px} .on-chips span{padding:7px 14px;border-radius:999px;background:rgba(12,16,24,.8);border:1px solid rgba(255,255,255,.16);font-size:clamp(13px,1.9vw,16px);font-weight:800;white-space:nowrap}
   .on-player.bot{--c:#ff7a6b;--g:rgba(255,110,90,.45)}
   .on-vs.four{gap:clamp(5px,1.1vw,10px)} .on-vs.four .on-player{width:clamp(116px,17.5vw,160px)}
-  #onlineScreen[data-part=lobby] .on-player{--h:clamp(70px,28vh,150px)}
-  .on-player.slot{justify-content:space-evenly;gap:6px;padding:8px;align-self:stretch} .on-player.slot>*{background:none;padding:0} .on-player.slot .on-num{font-size:30px;letter-spacing:.06em;color:#ffd044} .on-player.slot button{margin:0;width:100%;min-height:44px;padding:4px 6px;font-size:13px}
+  #onlineScreen[data-part=lobby] .on-player{--h:clamp(56px,min(28vh,calc(100vh - 268px)),150px)}
+  .on-player.slot{justify-content:space-evenly;gap:6px;padding:8px;align-self:stretch} .on-player.slot>*{background:none;padding:0} .on-player.slot .on-num{font-size:clamp(22px,3.6vw,30px);letter-spacing:.03em;text-overflow:clip;color:#ffd044} .on-player.slot button{margin:0;width:100%;min-height:44px;padding:4px 6px;font-size:13px}
   .on-map{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800} .on-map span{min-width:180px} .on-map button{margin:0;min-width:48px;min-height:42px;padding:0;font-size:20px}
   #onCall{position:fixed;z-index:60;left:50%;top:max(6px, var(--safe-top));translate:-50% 0;width:max-content;max-width:94vw;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 8px;border-radius:14px;background:#121721;box-shadow:0 6px 18px rgba(0,0,0,.5);color:#fff;text-align:left;font-size:13px}
   #onCall[hidden],#onFriendBtn[hidden]{display:none} #onCall b{color:#ffd044} #onCall p{margin:1px 0 0;font-size:11px;font-weight:600;color:rgba(255,255,255,.75)} #onCall .on-av{zoom:.64;border:0}
@@ -1013,6 +1027,8 @@
 <!-- Online: rival search and friend codes, filled in by online.js -->
 <div class="screen menu-bg" id="onlineScreen">
   <h1 id="onlineTitle"></h1>
+  <button class="menu-corner-btn" id="onRateBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-8h5v8H3Zm6.5 0V4h5v16h-5Zm6.5 0V9h5v11h-5Z"/></svg></button>
+  <button class="menu-corner-btn" id="onInfoBtn">i</button>
   <div id="onlineBody"></div>
   <button class="ghost" id="onlineBackBtn">← Back</button>
 </div>
@@ -1160,9 +1176,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.3.20261225';
+const BUILD_VERSION = 'v2.27.6.20261226';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.6
+- Меню «Онлайн»: слева рейтинг ваших друзей по средней оплате за заказ, справа подсказка «Как играть онлайн».
+- Друзья всегда видны в меню: сколько заказов доставили и какой у них ранг. Зелёный кружок значит «в сети», жёлтый «в игре», красный «не в сети».
+- Экран перед гонкой стал аккуратнее: нет белых полос, карта и цель в одну строку. Бот больше не бывает вашим тёзкой.
 
 ## Изменения v2.27.3
 - Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
@@ -1186,12 +1207,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
 - Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
 - В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.
-
-## Изменения v2.27.0
-- Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
-- Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
-- Карта выбирается случайно из тех, что открыты у вас или у соперника.
-- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.`;
+`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -2463,7 +2479,7 @@ function finishShift(early=false, fine=0){
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
-  blurGame(); showScreen('endScreen'); if(live()) online.ended();
+  blurGame(); showScreen('endScreen'); if(live()) online.ended(); online.mark?.(); online.publish?.();
   sfx.finish(); updateHUD();
   if(newRecord) celebrate(true); else clearRecord();
   if(up) setTimeout(nextGift, newRecord ? 2200 : 900);
@@ -2521,7 +2537,7 @@ function resetGame(preview){
   for(camX=0; camX<WORLD_W; camX+=W) drawWorld();          // подготовить картинки улицы до старта, чтобы не дёргалось в пути
   camX=0; warmUp();
   paused=false; inGame=true; document.body.classList.add('in-game');
-  if(!preview){ running=true; hideAllScreens(); }
+  if(!preview){ running=true; hideAllScreens(); online.mark?.(); }
   gid('restartBtn').style.display = live() ? 'none' : '';
   document.getElementById('pauseEndShiftBtn').style.display = live() ? 'none' : 'inline-flex';
   updateHUD();
@@ -3555,7 +3571,7 @@ function goHome(anim){ clearRecord();
   if(live()) online.leave();
   running=false; paused=false; inGame=false; RS = null; document.body.classList.remove('in-game');
   enemy.active=false; stopAllMp3(); muteScooterSound(); clearTouchButtons();
-  showScreen('startScreen','grid',anim); updateSaveUI();
+  showScreen('startScreen','grid',anim); updateSaveUI(); online.mark?.(); online.publish?.();
   musicAllowed = true; startMusic();
   setTimeout(nextGift, 700);
 }
