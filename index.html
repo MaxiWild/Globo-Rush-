@@ -580,18 +580,24 @@
   .on-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:onSpin 1s linear infinite}
   @keyframes onSpin{to{transform:rotate(360deg)}}
   #onlineBackBtn[hidden]{display:none}
-  .on-list{display:flex;flex-direction:column;gap:8px;width:min(460px,100%);max-height:46vh;overflow-y:auto;touch-action:pan-y;padding:2px}
-  .on-list .tile{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 8px 6px 16px}
-  .on-list b{flex:1;overflow:hidden;text-overflow:ellipsis} .on-list small{font-weight:700;opacity:.85}
-  .on-list button{margin:0;min-height:42px;padding:4px 18px;font-size:14px;border-radius:12px}
-  #onlineBody>.on-cancel{position:fixed;z-index:5;margin:0;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-width:170px;min-height:54px;font-size:15px}
-  .on-auto{position:fixed;z-index:5;left:max(14px, var(--safe-left));top:max(12px, var(--safe-top));display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border-radius:14px;border:1px solid rgba(255,198,41,.6);background:rgba(14,19,28,.84);font-size:15px;font-weight:800;cursor:pointer}
-  .on-auto input{width:22px;height:22px;margin:0;accent-color:#ffc629}
+  .on-list{display:flex;gap:12px;max-width:100%;overflow-x:auto;touch-action:pan-x;padding:2px 4px 6px}
+  .on-foot{position:fixed;z-index:5;left:0;margin:0;bottom:max(12px, var(--safe-bottom));pointer-events:none}
+  .on-foot button{pointer-events:auto;min-width:170px;min-height:54px;font-size:15px}
+  .on-auto{position:fixed;z-index:5;right:max(8px, var(--safe-right));top:max(4px, var(--safe-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);cursor:pointer}
+  .on-auto input{width:17px;height:17px;margin:0;accent-color:#8d97a8;opacity:.75}
+  #onlineScreen[data-part=wait]{justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
+  #onlineScreen[data-part=wait] h1{margin:0 0 clamp(6px,2vh,14px)}
   .on-vs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,26px)}
   .on-vs em{font-style:normal;font-size:clamp(24px,5vw,38px);font-weight:900}
-  .tile.on-player{width:clamp(140px,23vw,200px);align-items:center;text-align:center;border-color:#ffc629}
-  .on-player canvas{display:block;width:auto;height:clamp(80px,29vh,130px);background:none}
-  .tile.on-player.foe{border-color:#4dd0ff} .on-player.foe b{color:#4dd0ff}
+  .on-player{--c:#ffc629;--g:rgba(255,198,41,.5);--h:clamp(92px,33vh,168px);position:relative;display:flex;flex-direction:column;align-items:center;width:clamp(138px,21vw,184px);overflow:hidden;border-radius:18px;border:2px solid var(--c);text-align:center;
+    background:radial-gradient(circle at 50% 34%,var(--g),transparent 62%),linear-gradient(170deg,#2b3547,#10151f 72%);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+  .on-player.foe{--c:#4dd0ff;--g:rgba(77,208,255,.5)}
+  .on-pic{display:block;flex:none;width:100%;height:var(--h);background-repeat:no-repeat;background-size:auto 170%;background-position:calc(50% + var(--h)*2.55) calc(var(--h)*-.04);font:900 clamp(56px,19vh,96px)/var(--h) Arial;color:rgba(255,255,255,.4)}
+  .on-player b{width:100%;padding:6px 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(14px,2vw,18px);line-height:1.2;color:var(--c);background:rgba(8,11,17,.72)}
+  .on-player small{width:100%;padding:1px 6px 7px;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);background:rgba(8,11,17,.72);white-space:nowrap}
+  .on-list .on-player{flex:none;--h:clamp(56px,calc(100vh - 274px),168px)} .on-player>*{flex:none} .on-list button{margin:auto 8px 8px;align-self:stretch;min-height:44px;padding:4px 8px;font-size:14px;border-radius:12px}
+  .on-player.wait{border-style:dashed} .on-player.wait .on-pic{animation:onWait 1.6s ease-in-out infinite}
+  @keyframes onWait{50%{opacity:.35}}
 
   /* Итоги смены: главный результат и плитки */
   #endScreen{background:#0b0e15}
@@ -1103,9 +1109,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.0.20261225';
+const BUILD_VERSION = 'v2.27.1.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.1
+- Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
+- Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
+- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.
 
 ## Изменения v2.27.0
 - Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
@@ -1120,10 +1131,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.26.3
 - Надпись Globo на жёлтых сумках крупная и чёткая: у DAN, WITT и VLADIMIR X в «Курьере» она идёт вдоль сумки, рука её не закрывает. В езде слово тоже крупнее.
-- Картинки курьеров и Samic в меню вдвое чётче.
-
-## Изменения v2.26.2
-- iPhone: управление снова работает, когда телефон держат вертикально. Автоповорот игры в браузере убран, вместо него подсказка повернуть телефон.`;
+- Картинки курьеров и Samic в меню вдвое чётче.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
