@@ -94,11 +94,12 @@
   /* ---------- Touch Controls (Slightly larger & unified style) ---------- */
   #touchControls { display:none; position:absolute; inset:0; pointer-events:none; z-index:6; }
   .touch-group {
-    position:absolute; bottom:max(18px, var(--safe-bottom));
+    position:absolute; bottom:max(10px, calc(var(--safe-bottom) - 8px));
     display:flex; gap:18px; pointer-events:none;
   }
-  .touch-left { left:max(18px, var(--safe-left)); }
-  .touch-right { right:max(18px, var(--safe-right)); }
+  /* вырез экрана посередине высоты, поэтому в углах можно зайти за его границу */
+  .touch-left { left:max(8px, calc(var(--safe-left) - 24px)); }
+  .touch-right { right:max(8px, calc(var(--safe-right) - 24px)); }
   .tbtn {
     -webkit-touch-callout:none;
     width:90px; height:90px; border-radius:22px;
@@ -121,7 +122,7 @@
     #btns { top:max(8px, var(--safe-top)); right:max(8px, var(--safe-right)); }
   }
   @media (max-height: 440px) and (pointer: coarse) {
-    .touch-group { bottom:max(10px, var(--safe-bottom)); gap:16px; }
+    .touch-group { bottom:max(6px, calc(var(--safe-bottom) - 8px)); gap:16px; }
   }
 
   /* ---------- Screens ---------- */
@@ -163,8 +164,8 @@
     position:absolute; top:max(14px, var(--safe-top)); z-index:5;
     width:52px; height:52px; padding:0; font-size:22px;
   }
-  #openProfileBtn { left:max(14px, var(--safe-left)); }
-  #openSettingsBtn { right:max(14px, var(--safe-right)); }
+  #openProfileBtn { left:max(8px, calc(var(--safe-left) - 24px)); }
+  #openSettingsBtn { right:max(8px, calc(var(--safe-right) - 24px)); }
   #startTopHalf, #startBottomHalf {
     position:relative; z-index:2;
     display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
@@ -389,7 +390,7 @@
   #startTopHalf,#startBottomHalf{gap:clamp(10px,2vh,18px)}
   #startBtn{min-width:min(270px,72vw);letter-spacing:.045em}
   #startBottomHalf>button:not(#startBtn){min-width:190px;background:rgba(18,22,31,.76)}
-  #startScreen .menu-corner-btn{top:max(12px, var(--safe-top));width:44px!important;height:44px!important;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044}
+  #startScreen .menu-corner-btn{top:max(8px, var(--safe-top));width:44px!important;height:44px!important;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044}
   .menu-corner-btn svg{width:24px;height:24px;display:block}
   .menu-corner-btn{border-radius:17px}
   .settings-box{
@@ -434,7 +435,7 @@
   #knob{position:absolute;top:4px;bottom:4px;left:50%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(135deg,#ffd54a,#ffad18);opacity:.6;transition:transform .16s ease-out,opacity .16s ease}
   #slider.held #knob{transition:opacity .16s ease;opacity:.8}
   body.ctl-slider #slider{display:flex}
-  body.ctl-slider .touch-left{left:max(6px, calc(var(--safe-left) - 16px));bottom:calc(max(10px, var(--safe-bottom)) + clamp(18px,8vh,36px))}
+  body.ctl-slider .touch-left{left:max(4px, calc(var(--safe-left) - 30px));bottom:calc(max(10px, var(--safe-bottom)) + clamp(18px,8vh,36px))}
   body.ctl-slider #btnLeft,body.ctl-slider #btnRight{display:none}
   body.ctl-slider .jump-btn:not(.active){opacity:.45}
   .tbtn.jump-btn{background:rgba(42,34,15,.78);border-color:rgba(255,198,41,.65);color:#ffd044}
@@ -585,7 +586,7 @@
   .on-row button{margin:0;min-height:46px;padding:6px 16px;font-size:14px;font-weight:800;border-radius:13px}
   .on-card .on-row button{flex:1;padding:6px 8px}
   .on-note,.on-here{margin:0;max-width:520px;font-size:clamp(13px,1.9vw,16px);font-weight:700;line-height:1.35;text-align:center}
-  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));display:flex;color:var(--ok)}
+  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-height:54px;display:flex;align-items:center;color:var(--ok)}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:clamp(10px,5vh,26px)}
   .on-code{margin:0;font-size:clamp(38px,14vh,64px);line-height:1.1;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#ffd044;user-select:text;-webkit-user-select:text}
   input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius:16px;border:2px solid var(--accent);background:rgba(12,16,24,.92)}
@@ -1166,6 +1167,8 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.27.3
 - Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
 - Небо перед дождём и после него меняется плавно.
+- «2 на 2»: боты быстрее, на каждого показывает стрелка.
+- Кнопки управления, профиль и настройки ближе к краям экрана.
 
 ## Изменения v2.27.2
 - Онлайн «2 на 2»: вы с напарником против двух ботов, до 20 заказов на команду. Прыгните боту на голову, и он уронит заказ. За серию побед заработок до +50%. Нет напарника, за него поедет бот.
