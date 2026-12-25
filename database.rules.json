@@ -9,9 +9,12 @@
       "$uid": {
         ".write": "auth != null && (auth.uid === $uid || (data.exists() && !newData.exists() && newData.parent().parent().child('rooms').child(data.child('room').val()).child('guest/uid').val() === auth.uid))",
         ".validate": "newData.hasChildren(['room', 't', 'ver'])",
-        "room": { ".validate": "newData.isString() && newData.val().length < 30 && newData.parent().parent().parent().child('rooms').child(newData.val()).child('host/uid').val() === $uid" },
+        "room": { ".validate": "newData.isString() && newData.val().length < 30 && newData.parent().parent().parent().child('rooms').child(newData.val()).child('host/uid').val() === $uid && !newData.parent().parent().parent().child('rooms').child(newData.val()).child('guest').exists()" },
         "t": { ".validate": "newData.val() === now" },
         "ver": { ".validate": "newData.isNumber()" },
+        "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "rank": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12" },
+        "auto": { ".validate": "newData.isBoolean()" },
         "$other": { ".validate": false }
       }
     },
@@ -27,6 +30,7 @@
           "rank": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12" },
           "r": { ".validate": "newData.isString() && newData.val().length < 12" },
           "v": { ".validate": "newData.isString() && newData.val().length < 12" },
+          "maps": { ".validate": "newData.isString() && newData.val().length < 200" },
           "$other": { ".validate": false }
         },
         "guest": {
@@ -37,6 +41,7 @@
           "rank": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12" },
           "r": { ".validate": "newData.isString() && newData.val().length < 12" },
           "v": { ".validate": "newData.isString() && newData.val().length < 12" },
+          "maps": { ".validate": "newData.isString() && newData.val().length < 200" },
           "$other": { ".validate": false }
         },
         "map": { ".validate": "newData.isString() && newData.val().length < 20" },
@@ -63,6 +68,10 @@
         "n": { "$side": {
           ".write": "auth != null && data.parent().parent().child($side).child('uid').val() === auth.uid",
           ".validate": "($side === 'host' || $side === 'guest') && newData.isNumber() && newData.val() <= 10 && newData.val() > 0 && (!data.exists() || newData.val() >= data.val())"
+        } },
+        "got": { "$order": {
+          ".write": "auth != null && !data.exists() && newData.exists() && data.parent().parent().child(newData.val()).child('uid').val() === auth.uid",
+          ".validate": "$order.matches(/^o[0-9][0-9]?$/) && (newData.val() === 'host' || newData.val() === 'guest')"
         } },
         "ready": { "$side": {
           ".write": "auth != null && data.parent().parent().child($side).child('uid').val() === auth.uid",

@@ -579,6 +579,14 @@
   input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius:16px;border:2px solid var(--accent);background:rgba(12,16,24,.92)}
   .on-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:onSpin 1s linear infinite}
   @keyframes onSpin{to{transform:rotate(360deg)}}
+  #onlineBackBtn[hidden]{display:none}
+  .on-list{display:flex;flex-direction:column;gap:8px;width:min(460px,100%);max-height:46vh;overflow-y:auto;touch-action:pan-y;padding:2px}
+  .on-list .tile{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 8px 6px 16px}
+  .on-list b{flex:1;overflow:hidden;text-overflow:ellipsis} .on-list small{font-weight:700;opacity:.85}
+  .on-list button{margin:0;min-height:42px;padding:4px 18px;font-size:14px;border-radius:12px}
+  #onlineBody>.on-cancel{position:fixed;z-index:5;margin:0;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-width:170px;min-height:54px;font-size:15px}
+  .on-auto{position:fixed;z-index:5;left:max(14px, var(--safe-left));top:max(12px, var(--safe-top));display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border-radius:14px;border:1px solid rgba(255,198,41,.6);background:rgba(14,19,28,.84);font-size:15px;font-weight:800;cursor:pointer}
+  .on-auto input{width:22px;height:22px;margin:0;accent-color:#ffc629}
   .on-vs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,26px)}
   .on-vs em{font-style:normal;font-size:clamp(24px,5vw,38px);font-weight:900}
   .tile.on-player{width:clamp(140px,23vw,200px);align-items:center;text-align:center;border-color:#ffc629}
@@ -1095,9 +1103,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.26.4.20261225';
+const BUILD_VERSION = 'v2.27.0.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.0
+- Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
+- Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
+- Карта выбирается случайно из тех, что открыты у вас или у соперника.
+- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.
 
 ## Изменения v2.26.4
 - Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
@@ -1109,10 +1123,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Картинки курьеров и Samic в меню вдвое чётче.
 
 ## Изменения v2.26.2
-- iPhone: управление снова работает, когда телефон держат вертикально. Автоповорот игры в браузере убран, вместо него подсказка повернуть телефон.
-
-## Изменения v2.26.1
-- Карты стоят символически, как билет до города: Рождество 300 zł, дальше до 1200 zł, Варшава 10 алмазов вместо 150.`;
+- iPhone: управление снова работает, когда телефон держат вертикально. Автоповорот игры в браузере убран, вместо него подсказка повернуть телефон.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -2395,8 +2406,8 @@ function resetGame(preview){
 // Чем больше багажник, тем чаще приходят заказы: иначе дорогой транспорт ждёт работу и не окупается
 const orderGap = () => Math.min(currentMode.rival || live() ? 5 : 8, 16/courier().capacity);
 function spawnOrder(){
+  if(live()){ online.sync(); return false; }                // заказы общие с соперником, список на сервере
   if(totalPendingCount + orders.length + enemy.carried.length >= courier().capacity+(currentMode.rival?5:2)) return false;
-  if(live()){ const { shop, to } = online.nextOrder(); shopsRT[shop].pending.push({ born:shiftT, color:ORDER_COLORS[0], to }); totalPendingCount++; return true; }
   const cand = shopsRT.filter(s => s.pending.length < 2); if(!cand.length) return false;
   cand[(Math.random()*cand.length)|0].pending.push({ born:shiftT, color:ORDER_COLORS[(Math.random()*ORDER_COLORS.length)|0] });
   totalPendingCount++; return true;
@@ -2619,7 +2630,8 @@ function updateOrders(dt){
   for(const s of shopsRT){
     if(Math.abs(P.x-s.x)<62 && Math.abs(P.y-GROUND_Y)<42 && orders.length<courier().capacity && s.pending.length){
       if(fumbled(s, s.x, GROUND_Y, 'missTake')) continue;
-      const tg = live() ? customers[s.pending[0].to] : pickCustomerForShop(s.x); if(!tg) continue;
+      if(live()){ online.take(s); continue; }
+      const tg = pickCustomerForShop(s.x); if(!tg) continue;
       const o = s.pending.shift(); totalPendingCount--; o.target=tg; o.takenAt=shiftT; orders.push(o); if(orders.length>1) track('pair',1);
       recalcTargetedCustomers(); recalcCustomerOrdersMap(); orderTimer=orderGap(); sfx.pickup();
       popups.push({x:s.x, y:GROUND_Y-145, txt:`${pickTx().order} (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107'});
