@@ -283,6 +283,11 @@
     display:flex; flex-direction:column; gap:6px; padding:10px;
     font-size:12px; font-weight:800; letter-spacing:.4px;
   }
+  .pause-icon-btn svg { flex:none; }
+  .pause-icon-btn small { font-size:11px; font-weight:700; color:#ff9d9d; }
+  .pause-icon-btn small:empty { display:none; }
+  .pause-icon-btn:has(small:not(:empty)) { gap:3px; }
+  .pause-icon-btn:has(small:not(:empty)) svg { width:24px; height:24px; }
   .pause-icon-btn svg { width:34px; height:34px; }
 
   /* ---------- Fit every screen on short landscape displays ---------- */
@@ -1114,11 +1119,11 @@
     </button>
     <button class="ghost pause-icon-btn" id="pauseEndShiftBtn" style="display:none;" title="Finish Shift">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.4,6L14,4H5V21H7V14H12.6L13,16H20V6H14.4Z"/></svg>
-      <span id="lblFinishShift">Finish</span>
+      <span id="lblFinishShift">Finish</span><small id="pauseFine"></small>
     </button>
     <button class="ghost pause-icon-btn" id="pauseHomeBtn" title="Home">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg>
-      <span id="lblHome">Home</span>
+      <span id="lblHome">Home</span><small id="pauseLost"></small>
     </button>
   </div>
 </div>
@@ -1154,21 +1159,21 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.28.0.20261225';
+const BUILD_VERSION = 'v2.27.2.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
-## Изменения v2.28.0
-- Новый режим «2 на 2»: вы с напарником против двух ботов, до 20 заказов на команду. Прыгните боту на голову, и он уронит заказ.
-- Серия побед в «2 на 2»: боты сильнее, заработок больше, до +50%. Нет напарника, за него поедет бот.
+## Изменения v2.27.2
+- Онлайн «2 на 2»: вы с напарником против двух ботов, до 20 заказов на команду. Прыгните боту на голову, и он уронит заказ. За серию побед заработок до +50%. Нет напарника, за него поедет бот.
 - Друзья: список, статистика, код друга и приглашения в гонку. Карту выбирает тот, кто позвал.
 - На главном экране смахните «Начать доставку» или нажмите стрелку сбоку, и игра переключится на онлайн. Меню «Онлайн» новое.
-- Название игры на главном экране больше и влетает при запуске, заставка идёт 5 секунд вместо 9.
-
-## Изменения v2.27.2
-- Онлайн: соперник едет ровно, без рывков то быстрее, то медленнее.
-- В онлайне и в «Соревновании» вверху счёт обоих: ваши заказы жёлтым, соперника синим. Время в гонке больше не важно, в онлайне оно появится только в последние 10 секунд из пяти минут.
-- На экране «Онлайн» плитки ниже, а число игроков стоит на уровне кнопки «Назад».
+- Соперник в онлайне едет ровно. В онлайне и в «Соревновании» вверху счёт обоих вместо времени.
+- «Соревнование»: соперник сильнее и зависит от вашего транспорта, предела времени больше нет.
+- Оплата за заказ ниже. Досрочно закончить смену можно со штрафом 20 zł, при выходе в меню заработок пропадает, в свободной езде он сохраняется.
+- Вопросы и выбор языка открываются в окнах в стиле меню. Стрелки управления теперь «<» и «>». Валюты нет в главном меню и настройках.
+- Меньше микрофризов, предметы не растут сквозь платформы. Вроцлав и Познань поменялись местами в списке карт.
+- Kor4 теперь называется Broiller 747, надпись Globo на сумках ровнее и тоньше.
+- Название игры больше и влетает при запуске, заставка идёт 5 секунд вместо 9.
 
 ## Изменения v2.27.1
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
@@ -1179,7 +1184,12 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
 - Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
 - Карта выбирается случайно из тех, что открыты у вас или у соперника.
-- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.`;
+- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.
+
+## Изменения v2.26.4
+- Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
+- Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
+- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1390,12 +1400,12 @@ function takeGift(){
 const DAILY_HOUR = 16, DAILY_COUNT = 16, EASY_COUNT = 6, REROLL_PRICE = 15, EASY_PAY = 40;         // обновление стоит алмазы
 // задача: ступени [цель, сложность]: 1 = лёгкая, платит EASY_PAY злотых, 2 и 3 платят 1 и 2 алмаза. По умолчанию прогресс копится; best = лучший результат за смену, time = уложиться в секунды
 const DAILY_POOL = {
-  deliver:[[8,1],[20,2],[40,3]], earn:[[160,1],[400,2],[900,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
+  deliver:[[8,1],[20,2],[40,3]], earn:[[130,1],[330,2],[750,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
   km:[[15,1],[40,2],[90,3]], ekm:[[12,1],[30,2]], boost:[[4,1],[12,2]], jump:[[40,1],[120,2]], rain:[[2,1],[6,2]],
   fast:[[3,1],[8,2],[15,3]], high:[[5,1],[15,2]], stun:[[2,1],[5,2]], pit:[[5,3]], efree:[[500,2],[700,3]], win:[[1,2],[3,3]], spend:[[20,1],[60,2]],
   g_classic:[[8,1],[20,2]], g_rush:[[8,1],[20,2]], g_free:[[10,1],[25,2],[40,3]], g_competition:[[6,1],[15,2]],
   pair:[[4,1],[12,2]], kmrow:[[3,1],[6,2],[10,3]],
-  rush:[[120,1],[220,2],[320,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
+  rush:[[100,1],[180,2],[270,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
   m_city:[[8,1],[18,2]], m_winter:[[8,1],[18,2]], m_xmas:[[8,1],[18,2]],
   m_warszawa:[[8,1],[18,2]], m_krakow:[[8,1],[18,2]], m_gdansk:[[8,1],[18,2]], m_zakopane:[[8,1],[18,2]], m_wroclaw:[[8,1],[18,2]], m_katowice:[[8,1],[18,2]],
   r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]],
@@ -1601,7 +1611,7 @@ const CONTROL_TX = {
 const GUIDE_TX = {
   ru:{ how:'Как играть', skip:'Пропустить', next:'Дальше', go:'Поехали!', done:'Понятно', way:'Режим: ', steps:[
     ['🎮','Управление',['Слева стрелки, справа прыжок.\nПерепрыгивай ямы и забирайся на платформы.','Слева ползунок: чем дальше, тем сильнее газ. Отпустишь, и скутер тормозит.\nПрыжок: нажми справа.']],
-    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nЕсли выйти из смены раньше времени, заработок сохранится только в свободной езде.'],
+    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nРаньше времени жми «Завершить смену»: штраф 20 zł. Если выйти в меню, заработок пропадёт. В свободной езде он сохраняется всегда.'],
     ['🔧','Гараж','Транспорт изнашивается. Ниже 70% он едет хуже, тогда нажми «Ремонт».\nBroiller 747 и Samic работают от батареи, она сама заряжается в гараже за 30 минут или сразу за 5 💎.'],
     ['❤️','Здоровье','Курьер устаёт, и заказ может не отдаться сразу. Накорми его кнопкой «Поесть».\nЕсли подержать эту кнопку, появится Monstr: 100% здоровья и ещё запас сил.'],
     ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают злотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
@@ -1609,7 +1619,7 @@ const GUIDE_TX = {
     ['🌐','Онлайн','Смахни кнопку «Начать доставку» или нажми стрелку сбоку от неё: игра переключится на онлайн.\nТам есть гонка 1 на 1 и заезд 2 на 2 против ботов. Друга можно позвать к себе в команду.']] },
   uk:{ how:'Як грати', skip:'Пропустити', next:'Далі', go:'Поїхали!', done:'Зрозуміло', way:'Режим: ', steps:[
     ['🎮','Керування',['Ліворуч стрілки, праворуч стрибок.\nПерестрибуй ями й забирайся на платформи.','Ліворуч повзунок: що далі, то сильніший газ. Відпустиш, і скутер гальмує.\nСтрибок: натисни праворуч.']],
-    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nЯкщо вийти зі зміни раніше, заробіток збережеться лише у вільній їзді.'],
+    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nРаніше часу тисни «Завершити зміну»: штраф 20 zł. Якщо вийти в меню, заробіток пропаде. У вільній їзді він зберігається завжди.'],
     ['🔧','Гараж','Транспорт зношується. Нижче 70% він їде гірше, тоді натисни «Ремонт».\nBroiller 747 і Samic працюють від батареї, вона сама заряджається в гаражі за 30 хвилин або одразу за 5 💎.'],
     ['❤️','Здоров’я','Кур’єр втомлюється, і замовлення може не віддатися одразу. Нагодуй його кнопкою «Поїсти».\nЯкщо потримати цю кнопку, з’явиться Monstr: 100% здоров’я і ще запас сил.'],
     ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають злоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
@@ -1617,7 +1627,7 @@ const GUIDE_TX = {
     ['🌐','Онлайн','Змахни кнопку «Почати доставку» або натисни стрілку збоку від неї: гра перемкнеться на онлайн.\nТам є перегони 1 на 1 і заїзд 2 на 2 проти ботів. Друга можна покликати до себе в команду.']] },
   pl:{ how:'Jak grać', skip:'Pomiń', next:'Dalej', go:'Jedziemy!', done:'Jasne', way:'Tryb: ', steps:[
     ['🎮','Sterowanie',['Strzałki po lewej, skok po prawej.\nPrzeskakuj dziury i wskakuj na platformy.','Suwak po lewej: im dalej, tym więcej gazu. Puść, a skuter hamuje.\nSkok: dotknij po prawej.']],
-    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nJeśli wyjdziesz ze zmiany przed czasem, zarobek zostanie tylko w swobodnej jeździe.'],
+    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nPrzed czasem naciśnij „Zakończ zmianę”: kara 20 zł. Wyjście do menu kasuje zarobek. W swobodnej jeździe zostaje zawsze.'],
     ['🔧','Garaż','Pojazd się zużywa. Poniżej 70% jeździ gorzej, wtedy naciśnij „Naprawa”.\nBroiller 747 i Samic mają baterię: w garażu ładuje się sama w 30 minut albo od razu za 5 💎.'],
     ['❤️','Zdrowie','Kurier się męczy i może nie oddać zamówienia od razu. Nakarm go przyciskiem „Zjedz”.\nPrzytrzymaj ten przycisk, a pojawi się Monstr: 100% zdrowia i dodatkowy zapas sił.'],
     ['💎','Wyzwania','Codziennie o 16:00 pojawia się 16 zadań. Dają złote i diamenty na kurierów i pojazdy elektryczne.\nNaciśnij swój portfel, żeby wymienić walutę.'],
@@ -1625,7 +1635,7 @@ const GUIDE_TX = {
     ['🌐','Online','Przesuń przycisk „Rozpocznij dostawę” albo naciśnij strzałkę obok niego: gra przełączy się na online.\nJest tam wyścig 1 na 1 i jazda 2 na 2 z botami. Do drużyny możesz zaprosić znajomego.']] },
   en:{ how:'How to play', skip:'Skip', next:'Next', go:"Let's go!", done:'Got it', way:'Mode: ', steps:[
     ['🎮','Controls',['Arrows on the left, jump on the right.\nJump over gaps and climb the platforms.','Slider on the left: the further, the more throttle. Let go to brake.\nJump: tap on the right.']],
-    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nIf you leave a shift early, you keep the money only in free ride.'],
+    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nTo stop early, press Finish Shift: the fine is 20 zł. Leaving to the menu loses the money. In free roam you always keep it.'],
     ['🔧','Garage','Your ride wears out. Below 70% it gets worse, so press Repair.\nBroiller 747 and Samic run on a battery: it recharges in the garage in 30 minutes, or right away for 5 💎.'],
     ['❤️','Health','A tired courier may not hand over an order right away. Press Eat to feed them.\nHold that button and Monstr appears: 100% health plus extra energy.'],
     ['💎','Challenges','16 tasks arrive every day at 16:00. They pay złoty and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
@@ -1940,7 +1950,7 @@ const VEHICLES = {
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:20, zl:12000, rank:8 },
   zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:4, fix:24, zl:25000, rank:6 },
   kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:45, range:60, gems:240, rank:1 }  // jump = множитель гравитации в полёте
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:38, range:60, gems:240, rank:1 }  // jump = множитель гравитации в полёте
 };
 // lamp = фара на кадре 320×320 листа
 // Курьеры: чем дороже, тем больше прибавка к оплате (pay), и ещё у каждого платного свой перк. bust = где на картинке голова и плечи для карточки
@@ -2365,7 +2375,7 @@ const right = () => keys['d'] || keys['arrowright'] || touchState.right || gpSta
 const STEP = 1/120, GRAV = 1500, JUMP_V = 650, MAX_SPD = 340, BOOST_MULT = 2.3, BOOST_TIME = 1.5,
       ACCEL = 900, BRAKE = 1500, FRICTION = 650, AIR_ACCEL = 520,
       COYOTE = 0.15, JUMP_BUFFER = 0.20, CAPACITY = 3, PATIENCE = 90,
-      BASE_PAY_PLN = 9, MAX_TIP_PLN = 10, FALL_PENALTY_PLN = 5;
+      BASE_PAY_PLN = 8, MAX_TIP_PLN = 8, FALL_PENALTY_PLN = 5;
 
 const P = { x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 };
 let shopsRT = shops.map(s => ({x:s.x, pending:[]}));
@@ -2402,36 +2412,52 @@ function recalcCustomerOrdersMap(){
   for(const o of orders){ if(!o.target) continue; let a = customerOrdersMap.get(o.target); if(!a){ a=[]; customerOrdersMap.set(o.target,a); } a.push(o); }
 }
 
-function finishShift(){
+// «Завершить смену» раньше времени: заработок остаётся минус штраф, но бонусов, рекорда и победы нет
+const EARLY_FINE = 20;
+const earlyFine = () => freeRide() || earningsPLN<EARLY_FINE ? 0 : EARLY_FINE;
+const EARLY_TX = {
+  ru:{ fine:'штраф', label:'СМЕНА ЗАКОНЧЕНА РАНЬШЕ' }, uk:{ fine:'штраф', label:'ЗМІНУ ЗАВЕРШЕНО РАНІШЕ' },
+  pl:{ fine:'kara', label:'ZMIANA ZAKOŃCZONA WCZEŚNIEJ' }, en:{ fine:'fine', label:'SHIFT ENDED EARLY' }
+};
+const earlyTx = () => EARLY_TX[saveData.settings.lang] || EARLY_TX.en;
+function renderPause(){
+  const fine = earlyFine();
+  gid('pauseFine').textContent = fine ? `−${fine} zł` : ''; gid('pauseLost').textContent = freeRide() || live() || earningsPLN<.5 ? '' : `−${Math.round(earningsPLN)} zł`;
+}
+function endShiftNow(){
+  if(freeRide()) return finishShift();
+  const fine = earlyFine(); earningsPLN = +(earningsPLN-fine).toFixed(2); finishShift(true, fine);
+}
+function finishShift(early=false, fine=0){
   running=false; paused=false; enemy.active=false; clearTouchButtons(); muteScooterSound();
   bookShift(true);
   const st = saveData.stats, clean = fallsThisShift===0 && delivered>0;
-  st.shifts = (st.shifts||0) + 1;
-  if(clean) st.cleanShifts = (st.cleanShifts||0)+1;
-  if(delivered>=5){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(XP.shift+(clean ? XP.clean : 0)); }
-  if(currentMode.id==='rush') track('rush', earningsPLN);
+  if(!early) st.shifts = (st.shifts||0) + 1;
+  if(clean && !early) st.cleanShifts = (st.cleanShifts||0)+1;
+  if(delivered>=5 && !early){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(XP.shift+(clean ? XP.clean : 0)); }
+  if(currentMode.id==='rush' && !early) track('rush', earningsPLN);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries) track('classic', shiftT);
   let compRes = null;
   if(currentMode.rival || live()){
-    compRes = live() ? online.result() : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
+    compRes = live() ? online.result() : early ? 'lose' : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
     if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(XP.win); }
   }
   const newRecord = (currentMode.id==='classic' && delivered>=currentMode.goalDeliveries && (saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime))
-    || (currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned);
+    || (currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries){
     if(saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime) saveData.stats.bestClassicTime = shiftT;
-  } else if(currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned){
+  } else if(currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned){
     saveData.stats.bestRushEarned = earningsPLN;
   }
   persistSave(); updateSaveUI(); renderChallenges();
 
-  gid('endTimeLabel').textContent = compRes ? live() ? online.endLabel() : `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete');
+  gid('endTimeLabel').textContent = compRes ? live() ? online.endLabel() : `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : early ? earlyTx().label : t('timeToComplete');
   gid('completionTime').textContent = compRes ? live() ? online.score().slice(0,2).join(' : ') : `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
   const won = [shiftBonus && `+${shiftBonus} zł`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
-    ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
+    fine ? ['', `−${fine} zł`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
@@ -2495,7 +2521,7 @@ function resetGame(preview){
   paused=false; inGame=true; document.body.classList.add('in-game');
   if(!preview){ running=true; hideAllScreens(); }
   gid('restartBtn').style.display = live() ? 'none' : '';
-  document.getElementById('pauseEndShiftBtn').style.display = currentMode.id==='free_roam' ? 'inline-flex' : 'none';
+  document.getElementById('pauseEndShiftBtn').style.display = live() ? 'none' : 'inline-flex';
   updateHUD();
 }
 
@@ -2757,7 +2783,7 @@ function updateOrders(dt){
     const o = orders[i], tg = o.target;
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
       if(fumbled(o, tg.x, tg.y, 'missGive')) continue;
-      // чаевые тают за половину терпения клиента: сразу 10 zł, через 45 секунд ничего
+      // чаевые тают за половину терпения клиента: сразу 8 zł, через 45 секунд ничего
       const k = currentMode.payoutMult*courier().pay, tip = +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
       earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++; hurt(.2);
       const id = ride();
@@ -3501,6 +3527,7 @@ function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SC
 function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
 // anim: fwd | back | iris (с заставки) | fade
 function showScreen(id, displayMode='flex', anim='fade'){
+  if(id==='pauseScreen') renderPause();
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
   ALL_SCREENS.forEach(s => { const e = gid(s); if(e!==el && e!==prev) hardHide(e); });
   hardHide(el);
@@ -3556,7 +3583,7 @@ window.onAndroidBack = () => {
 document.getElementById('pauseBtn').onclick = () => { if(running) togglePause(); };
 document.getElementById('resumeBtn').onclick = togglePause;
 document.getElementById('pauseHomeBtn').onclick = exitToHome;
-document.getElementById('pauseEndShiftBtn').onclick = finishShift;
+document.getElementById('pauseEndShiftBtn').onclick = endShiftNow;
 document.getElementById('endHomeBtn').onclick = exitToHome;
 
 document.getElementById('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); if(online.home?.()) return online.open(); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
