@@ -94,7 +94,7 @@
   /* ---------- Touch Controls (Slightly larger & unified style) ---------- */
   #touchControls { display:none; position:absolute; inset:0; pointer-events:none; z-index:6; }
   .touch-group {
-    position:absolute; bottom:max(10px, calc(var(--safe-bottom) - 8px));
+    position:absolute; bottom:max(38px, calc(var(--safe-bottom) + 14px));      /* нижние ~32dp Android отдаёт жесту «Домой» */
     display:flex; gap:18px; pointer-events:none;
   }
   /* вырез экрана посередине высоты, поэтому в углах можно зайти за его границу */
@@ -122,7 +122,7 @@
     #btns { top:max(8px, var(--safe-top)); right:max(8px, var(--safe-right)); }
   }
   @media (max-height: 440px) and (pointer: coarse) {
-    .touch-group { bottom:max(6px, calc(var(--safe-bottom) - 8px)); gap:16px; }
+    .touch-group { gap:16px; }
   }
 
   /* ---------- Screens ---------- */
@@ -181,7 +181,7 @@
   .setting-row input[type="text"]:focus { border-color:var(--accent); }
   .toggle-btn { min-width:86px; padding:7px 12px; font-size:13px; border-radius:10px; }
   .toggle-btn.on { background:var(--ok); color:#102013; border-color:var(--ok); }
-  #buildVersionBtn { display:block; font-size:10px; font-weight:600; opacity:.6; line-height:1.2; }
+  #readmeScreen>#buildVersionBtn { min-height:0; padding:14px 0 6px 20px; border:0; background:none; box-shadow:none; font-size:10px; font-weight:600; opacity:.6; line-height:1.2; }
   .challenge-list { display:flex; flex-direction:column; gap:10px; max-height:52vh; overflow-y:auto; padding-right:4px; }
   .ch-item {
     background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
@@ -435,7 +435,7 @@
   #knob{position:absolute;top:4px;bottom:4px;left:50%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(135deg,#ffd54a,#ffad18);opacity:.6;transition:transform .16s ease-out,opacity .16s ease}
   #slider.held #knob{transition:opacity .16s ease;opacity:.8}
   body.ctl-slider #slider{display:flex}
-  body.ctl-slider .touch-left{left:max(4px, calc(var(--safe-left) - 30px));bottom:calc(max(10px, var(--safe-bottom)) + clamp(18px,8vh,36px))}
+  body.ctl-slider .touch-left{left:max(4px, calc(var(--safe-left) - 30px));bottom:calc(max(38px, calc(var(--safe-bottom) + 14px)) + clamp(8px,3vh,14px))}
   body.ctl-slider #btnLeft,body.ctl-slider #btnRight{display:none}
   body.ctl-slider .jump-btn:not(.active){opacity:.45}
   .tbtn.jump-btn{background:rgba(42,34,15,.78);border-color:rgba(255,198,41,.65);color:#ffd044}
@@ -569,7 +569,7 @@
   #resetSaveBtn{color:#ff9d9d;border-color:rgba(255,107,107,.5)}
 
   .menu-bg>.mode-grid{flex:0 1 auto;min-height:0;width:min(940px,94%);padding:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.1vw,12px);overflow-y:auto;touch-action:pan-y}
-  .mode-grid .mode-card{min-height:clamp(170px,50vh,300px);flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.6vh,12px);padding:clamp(10px,3vh,22px) 10px clamp(8px,2vh,14px);border-radius:16px;
+  .mode-grid .mode-card{min-height:clamp(170px,50vh,300px);flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.6vh,12px);padding:clamp(14px,6.5vh,42px) 10px clamp(8px,2vh,14px);border-radius:16px;
     background:linear-gradient(145deg,rgba(38,44,57,.94),rgba(15,19,28,.96));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .mode-icon{font-size:clamp(32px,12vh,56px);line-height:1.1}
   .mode-grid .mode-title{font-size:clamp(12px,1.72vw,18px)}
@@ -673,10 +673,19 @@
 
   .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(940px,94%);display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
   .pass{position:relative;flex:none;width:clamp(150px,25vw,250px);min-height:clamp(190px,56vh,340px);border-radius:18px;overflow:hidden;border:2px solid var(--accent);background:#2a2226 url('garage.webp') 50% 100%/auto 135% no-repeat}
-  .pass-art{position:absolute;left:50%;bottom:clamp(38px,11vh,52px);height:calc(100% - clamp(42px,12vh,58px));aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
-  .pass-name{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;height:clamp(38px,11vh,52px);padding:0 12px;background:linear-gradient(135deg,#ffd54a,#ffad18);color:#211b0d}
+  .pass{--strip:clamp(38px,11vh,52px)}
+  .pass-art{position:absolute;left:50%;bottom:0;height:calc(100% - var(--strip) - 4px);aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
+  .pass-art[hidden]{display:none}
+  .pass-pic{position:absolute;inset:var(--strip) 0 0}
+  .pass-pic .av{font-size:clamp(64px,25vh,120px)}
+  .av{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;font-style:normal;line-height:1;background-size:cover;background-position:50%}
+  .av b{height:100%;aspect-ratio:1;background-repeat:no-repeat}
+  .pass-name{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;height:var(--strip);padding:0 12px;background:linear-gradient(135deg,#ffd54a,#ffad18);color:#211b0d}
   .pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:inherit;font:900 clamp(15px,4.2vh,20px)/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
-  #rankBtn{position:absolute;left:0;right:0;top:0;bottom:clamp(38px,11vh,52px);margin:0;padding:0 8px 8px;border:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;justify-content:flex-end;gap:0}
+  #avatarBtn{position:absolute;z-index:2;left:8px;top:calc(var(--strip) + 8px);width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(12,16,24,.35);box-shadow:none;color:#fff;opacity:.8}
+  #avatarBtn::before{content:'';position:absolute;inset:-7px}      /* пальцем легче попасть */
+  #avatarBtn svg{width:16px;height:16px;fill:currentColor}
+  #rankBtn{position:absolute;left:0;right:0;top:var(--strip);bottom:0;margin:0;padding:0 8px 8px;border:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;justify-content:flex-end;gap:0}
   #rankBtn:hover,#rankBtn:active{transform:none}
   #rankBtn span{width:100%;padding:6px 6px 5px;border-radius:10px 10px 0 0;background:rgba(12,16,24,.86);color:#ffd044;font-size:clamp(10px,1.5vw,14px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #rankBtn i{width:100%;height:7px;border-radius:0 0 10px 10px;background:rgba(70,78,96,.95);overflow:hidden}
@@ -809,6 +818,15 @@
   #askBtns{display:flex;gap:8px;margin-top:12px}
   #askBtns button{flex:1 1 0;margin:0;min-height:44px;padding:4px 10px;font-size:14px;border-radius:12px}
   #askBtns.list{display:grid;grid-template-columns:1fr 1fr}
+  #askBtns.avatars{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  #askBtns.avatars button{position:relative;min-height:0;aspect-ratio:1;padding:0;overflow:hidden;font-size:26px}
+  #askBtns.avatars button:nth-child(-n+2){aspect-ratio:auto;min-height:44px;font-size:13px}
+  #askBtns.avatars button:first-child{grid-column:span 3} #askBtns.avatars button:nth-child(2){grid-column:span 2}
+  #askBtns.avatars .primary:nth-child(n+3){border:3px solid #ffd044}
+  #askForm label{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:800}
+  #askForm input{flex:1;min-width:0;width:100%;min-height:42px;padding:4px 12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;outline:none;background:rgba(8,12,19,.78);color:#fff;font:800 17px/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
+  #askForm input:focus{border-color:#ffd044}
+  #askForm.nope{animation:nope .4s ease}
   #exchange{position:fixed;z-index:26;top:50%;left:50%;transform:translate(-50%,-50%);width:min(264px,calc(100vw - 28px));padding:8px 12px 12px;border-radius:16px;
     background:#1e222d;border:1px solid rgba(255,255,255,.2);box-shadow:0 0 0 100vmax rgba(5,8,14,.55);color:#fff;font-size:13px;font-weight:700}
   #exchange[hidden]{display:none}
@@ -895,7 +913,7 @@
 
   <div id="hud">
     <div class="panel" id="stats">
-      <div class="stats-row"><i>💰</i><b id="earnings">0.00 zł</b></div>
+      <div class="stats-row"><i>💰</i><b id="earnings"></b></div>
       <div class="stats-row" id="vitals"><span id="vCond"></span><span id="vCharge"></span><span id="vHp"></span></div>
     </div>
     <div id="fpsBox" hidden></div>
@@ -1023,8 +1041,11 @@
   <div class="profile">
     <div class="pass">
       <i class="pass-art"></i>
+      <div class="pass-pic" id="passPic"></div>
       <button id="rankBtn"><span></span><i><b></b></i></button>
       <label class="pass-name"><span aria-hidden="true">✏️</span><input type="text" id="playerNameInput" maxlength="20" placeholder="Courier"></label>
+      <button id="avatarBtn"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25ZM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg></button>
+      <input type="file" id="avatarFile" accept="image/*" hidden>
     </div>
     <div class="profile-side">
       <div class="tiles" id="statTiles"></div>
@@ -1095,7 +1116,7 @@
   <h1 id="readmeTitle">About</h1>
   <div class="settings-box tile-grid" id="readmeBody"></div>
   <button class="ghost" id="readmeBackBtn">← Back</button>
-  <small id="buildVersionBtn"></small>
+  <button class="ghost" id="buildVersionBtn"></button>
 </div>
 
 <div class="screen menu-bg" id="guideScreen">
@@ -1151,7 +1172,7 @@
   <div class="ex-row" data-way="sell"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
 </div>
 <div id="gift" role="dialog" aria-modal="true" hidden><div id="giftBody"></div><button class="primary" id="giftBtn"></button></div>
-<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askText" hidden><div class="ask-box"><div id="askText"></div><div id="askBtns"></div></div></div>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askText" hidden><div class="ask-box"><div id="askText"></div><div id="askForm"></div><div id="askBtns"></div></div></div>
 <div id="confetti" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
@@ -1160,9 +1181,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.3.20261225';
+const BUILD_VERSION = 'v2.27.5.20261226';
+const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.5
+- Профиль: имя сверху, ранг снизу. Аватар можно выбрать или поставить своё фото: нажми на карандаш на картинке. Фото остаётся только на твоём телефоне.
+- Кнопки управления выше: палец не задевает жесты Android у нижнего края.
+- Валюта называется «золотые», знак żł. В карточках режимов содержимое чуть ниже.
 
 ## Изменения v2.27.3
 - Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
@@ -1176,7 +1203,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - На главном экране смахните «Начать доставку» или нажмите стрелку сбоку, и игра переключится на онлайн. Меню «Онлайн» новое.
 - Соперник в онлайне едет ровно. В онлайне и в «Соревновании» вверху счёт обоих вместо времени.
 - «Соревнование»: соперник сильнее и зависит от вашего транспорта, предела времени больше нет.
-- Оплата за заказ ниже. Досрочно закончить смену можно со штрафом 20 zł, при выходе в меню заработок пропадает, в свободной езде он сохраняется.
+- Оплата за заказ ниже. Досрочно закончить смену можно со штрафом 20 ${CUR}, при выходе в меню заработок пропадает, в свободной езде он сохраняется.
 - Вопросы и выбор языка открываются в окнах в стиле меню. Стрелки управления теперь «<» и «>». Валюты нет в главном меню и настройках.
 - Меньше микрофризов, предметы не растут сквозь платформы. Вроцлав и Познань поменялись местами в списке карт.
 - Kor4 теперь называется Broiller 747, надпись Globo на сумках ровнее и тоньше.
@@ -1185,13 +1212,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.27.1
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
 - Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
-- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.
-
-## Изменения v2.27.0
-- Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
-- Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
-- Карта выбирается случайно из тех, что открыты у вас или у соперника.
-- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.`;
+- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1386,7 +1407,7 @@ function nextGift(){
     celebrate(false);
   } else if(curScreen==='startScreen' && today()>day){
     const d = today()-day===1 ? n%7+1 : 1;
-    html = `<h1>${tx.login}</h1><div class="gift-days">${[...LOGIN_ZL.map(v => `${v} zł`), `${LOGIN_GEMS} 💎`].map((v, i) => `<div class="tile${i+1===d ? ' now' : i+1<d ? ' got' : ''}"><span>${tx.day} ${i+1}</span><i>${i+1<d ? '✅' : i<6 ? '💰' : '💎'}</i><b>${v}</b></div>`).join('')}</div><span>${tx.note}</span>`;
+    html = `<h1>${tx.login}</h1><div class="gift-days">${[...LOGIN_ZL.map(v => `${v} ${CUR}`), `${LOGIN_GEMS} 💎`].map((v, i) => `<div class="tile${i+1===d ? ' now' : i+1<d ? ' got' : ''}"><span>${tx.day} ${i+1}</span><i>${i+1<d ? '✅' : i<6 ? '💰' : '💎'}</i><b>${v}</b></div>`).join('')}</div><span>${tx.note}</span>`;
     giftTake = () => { saveData.login = { day:today(), n:d }; d<7 ? addMoney(LOGIN_ZL[d-1]) : saveData.gems += LOGIN_GEMS; };
   } else return;
   gid('giftBody').innerHTML = html; gid('giftBtn').textContent = tx.take; gid('gift').hidden = false;
@@ -1415,18 +1436,18 @@ const DAILY_POOL = {
 };
 const DAILY_BEST = ['rush','row','kmrow'], DAILY_TIME = ['classic'];
 const DAILY_TX = {
-  ru:{ deliver:'Доставить заказов: {n}', earn:'Заработать {n} zł', shift:'Закончить смены с 5+ заказами: {n}', clean:'Смены с 5+ заказами без падений: {n}', km:'Проехать {n} км', ekm:'Проехать {n} км на Broiller 747 или Samic', boost:'Проехать по ускорителям: {n}', jump:'Прыгнуть раз: {n}', rain:'Доставить под дождём: {n}', fast:'Доставить быстрее 12 секунд: {n}', high:'Доставить на высокие платформы: {n}', stun:'Оглушить соперника прыжком: {n}', pit:'Столкнуть оглушённого соперника в овраг: {n}', efree:'Заработать {n} zł в свободной езде', win:'Выиграть соревнований: {n}', spend:'Потратить {n} zł на ремонт и еду', rush:'Заработать {n} zł за один «Час пик»', row:'Доставить за смену без падений: {n}', classic:'Пройти «Классику» быстрее {t}', mode:'Доставить в режиме «{x}»: {n}', pair:'Забрать заказ, пока везёшь другой: {n}', kmrow:'Проехать {n} км за смену без падений', map:'Доставить на карте «{x}»: {n}', who:'Доставить за {x}: {n}', on:'Доставить на {x}: {n}',
+  ru:{ deliver:'Доставить заказов: {n}', earn:'Заработать {n} '+CUR, shift:'Закончить смены с 5+ заказами: {n}', clean:'Смены с 5+ заказами без падений: {n}', km:'Проехать {n} км', ekm:'Проехать {n} км на Broiller 747 или Samic', boost:'Проехать по ускорителям: {n}', jump:'Прыгнуть раз: {n}', rain:'Доставить под дождём: {n}', fast:'Доставить быстрее 12 секунд: {n}', high:'Доставить на высокие платформы: {n}', stun:'Оглушить соперника прыжком: {n}', pit:'Столкнуть оглушённого соперника в овраг: {n}', efree:'Заработать {n} '+CUR+' в свободной езде', win:'Выиграть соревнований: {n}', spend:'Потратить {n} '+CUR+' на ремонт и еду', rush:'Заработать {n} '+CUR+' за один «Час пик»', row:'Доставить за смену без падений: {n}', classic:'Пройти «Классику» быстрее {t}', mode:'Доставить в режиме «{x}»: {n}', pair:'Забрать заказ, пока везёшь другой: {n}', kmrow:'Проехать {n} км за смену без падений', map:'Доставить на карте «{x}»: {n}', who:'Доставить за {x}: {n}', on:'Доставить на {x}: {n}',
     refresh:'🔄 Обновить', ask:'Заменить все 16 челленджей на новые за {n}? Прогресс невыполненных пропадёт.', gems:'за челленджи',
-    info:'Каждый день в 16:00 появляются 16 новых челленджей. За лёгкие ты сразу получаешь 40 zł, за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 16 за {p} 💎.' },
-  uk:{ deliver:'Доставити замовлень: {n}', earn:'Заробити {n} zł', shift:'Завершити зміни з 5+ замовленнями: {n}', clean:'Зміни з 5+ замовленнями без падінь: {n}', km:'Проїхати {n} км', ekm:'Проїхати {n} км на Broiller 747 або Samic', boost:'Проїхати по прискорювачах: {n}', jump:'Стрибнути разів: {n}', rain:'Доставити під дощем: {n}', fast:'Доставити швидше 12 секунд: {n}', high:'Доставити на високі платформи: {n}', stun:'Оглушити суперника стрибком: {n}', pit:'Зіштовхнути оглушеного суперника в яр: {n}', efree:'Заробити {n} zł у вільній їзді', win:'Виграти змагань: {n}', spend:'Витратити {n} zł на ремонт і їжу', rush:'Заробити {n} zł за одну «Годину пік»', row:'Доставити за зміну без падінь: {n}', classic:'Пройти «Класику» швидше {t}', mode:'Доставити в режимі «{x}»: {n}', pair:'Забрати замовлення, поки везеш інше: {n}', kmrow:'Проїхати {n} км за зміну без падінь', map:'Доставити на карті «{x}»: {n}', who:'Доставити за {x}: {n}', on:'Доставити на {x}: {n}',
+    info:'Каждый день в 16:00 появляются 16 новых челленджей. За лёгкие ты сразу получаешь 40 '+CUR+', за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 16 за {p} 💎.' },
+  uk:{ deliver:'Доставити замовлень: {n}', earn:'Заробити {n} '+CUR, shift:'Завершити зміни з 5+ замовленнями: {n}', clean:'Зміни з 5+ замовленнями без падінь: {n}', km:'Проїхати {n} км', ekm:'Проїхати {n} км на Broiller 747 або Samic', boost:'Проїхати по прискорювачах: {n}', jump:'Стрибнути разів: {n}', rain:'Доставити під дощем: {n}', fast:'Доставити швидше 12 секунд: {n}', high:'Доставити на високі платформи: {n}', stun:'Оглушити суперника стрибком: {n}', pit:'Зіштовхнути оглушеного суперника в яр: {n}', efree:'Заробити {n} '+CUR+' у вільній їзді', win:'Виграти змагань: {n}', spend:'Витратити {n} '+CUR+' на ремонт і їжу', rush:'Заробити {n} '+CUR+' за одну «Годину пік»', row:'Доставити за зміну без падінь: {n}', classic:'Пройти «Класику» швидше {t}', mode:'Доставити в режимі «{x}»: {n}', pair:'Забрати замовлення, поки везеш інше: {n}', kmrow:'Проїхати {n} км за зміну без падінь', map:'Доставити на карті «{x}»: {n}', who:'Доставити за {x}: {n}', on:'Доставити на {x}: {n}',
     refresh:'🔄 Оновити', ask:'Замінити всі 16 челенджів на нові за {n}? Прогрес невиконаних зникне.', gems:'за челенджі',
-    info:'Щодня о 16:00 з’являються 16 нових челенджів. За легкі ти одразу отримуєш 40 zł, за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 16 за {p} 💎.' },
-  pl:{ deliver:'Dostarcz zamówienia: {n}', earn:'Zarób {n} zł', shift:'Ukończ zmiany z 5+ zamówieniami: {n}', clean:'Zmiany z 5+ zamówieniami bez upadku: {n}', km:'Przejedź {n} km', ekm:'Przejedź {n} km na Broiller 747 lub Samic', boost:'Przejedź po przyspieszaczach: {n}', jump:'Skocz razy: {n}', rain:'Dostarcz w deszczu: {n}', fast:'Dostarcz szybciej niż w 12 sekund: {n}', high:'Dostarcz na wysokie platformy: {n}', stun:'Ogłusz rywala skokiem: {n}', pit:'Zepchnij ogłuszonego rywala do rowu: {n}', efree:'Zarób {n} zł w swobodnej jeździe', win:'Wygraj zawody: {n}', spend:'Wydaj {n} zł na naprawy i jedzenie', rush:'Zarób {n} zł w jednej „Godzinie szczytu”', row:'Dostarcz w jednej zmianie bez upadku: {n}', classic:'Ukończ „Klasykę” szybciej niż {t}', mode:'Dostarcz w trybie „{x}”: {n}', pair:'Odbierz zamówienie, wioząc inne: {n}', kmrow:'Przejedź {n} km w jednej zmianie bez upadku', map:'Dostarcz na mapie „{x}”: {n}', who:'Dostarcz jako {x}: {n}', on:'Dostarcz na {x}: {n}',
+    info:'Щодня о 16:00 з’являються 16 нових челенджів. За легкі ти одразу отримуєш 40 '+CUR+', за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 16 за {p} 💎.' },
+  pl:{ deliver:'Dostarcz zamówienia: {n}', earn:'Zarób {n} '+CUR, shift:'Ukończ zmiany z 5+ zamówieniami: {n}', clean:'Zmiany z 5+ zamówieniami bez upadku: {n}', km:'Przejedź {n} km', ekm:'Przejedź {n} km na Broiller 747 lub Samic', boost:'Przejedź po przyspieszaczach: {n}', jump:'Skocz razy: {n}', rain:'Dostarcz w deszczu: {n}', fast:'Dostarcz szybciej niż w 12 sekund: {n}', high:'Dostarcz na wysokie platformy: {n}', stun:'Ogłusz rywala skokiem: {n}', pit:'Zepchnij ogłuszonego rywala do rowu: {n}', efree:'Zarób {n} '+CUR+' w swobodnej jeździe', win:'Wygraj zawody: {n}', spend:'Wydaj {n} '+CUR+' na naprawy i jedzenie', rush:'Zarób {n} '+CUR+' w jednej „Godzinie szczytu”', row:'Dostarcz w jednej zmianie bez upadku: {n}', classic:'Ukończ „Klasykę” szybciej niż {t}', mode:'Dostarcz w trybie „{x}”: {n}', pair:'Odbierz zamówienie, wioząc inne: {n}', kmrow:'Przejedź {n} km w jednej zmianie bez upadku', map:'Dostarcz na mapie „{x}”: {n}', who:'Dostarcz jako {x}: {n}', on:'Dostarcz na {x}: {n}',
     refresh:'🔄 Odśwież', ask:'Wymienić wszystkie 16 wyzwań na nowe za {n}? Postęp nieukończonych przepadnie.', gems:'za wyzwania',
-    info:'Codziennie o 16:00 pojawia się 16 nowych wyzwań. Za łatwe od razu dostajesz 40 zł, za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 16 za {p} 💎.' },
-  en:{ deliver:'Deliver orders: {n}', earn:'Earn {n} zł', shift:'Finish shifts with 5+ orders: {n}', clean:'Shifts with 5+ orders and no falls: {n}', km:'Ride {n} km', ekm:'Ride {n} km on Broiller 747 or Samic', boost:'Ride over boost pads: {n}', jump:'Jump times: {n}', rain:'Deliver in the rain: {n}', fast:'Deliver in under 12 seconds: {n}', high:'Deliver to high platforms: {n}', stun:'Stun the rival with a jump: {n}', pit:'Push the stunned rival into a gap: {n}', efree:'Earn {n} zł in Free Roam', win:'Win competitions: {n}', spend:'Spend {n} zł on repairs and food', rush:'Earn {n} zł in one Rush Hour', row:'Deliver in one shift without falling: {n}', classic:'Finish Classic faster than {t}', mode:'Deliver in {x} mode: {n}', pair:'Pick up an order while carrying another: {n}', kmrow:'Ride {n} km in one shift without falling', map:'Deliver on the {x} map: {n}', who:'Deliver as {x}: {n}', on:'Deliver on {x}: {n}',
+    info:'Codziennie o 16:00 pojawia się 16 nowych wyzwań. Za łatwe od razu dostajesz 40 '+CUR+', za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 16 za {p} 💎.' },
+  en:{ deliver:'Deliver orders: {n}', earn:'Earn {n} '+CUR, shift:'Finish shifts with 5+ orders: {n}', clean:'Shifts with 5+ orders and no falls: {n}', km:'Ride {n} km', ekm:'Ride {n} km on Broiller 747 or Samic', boost:'Ride over boost pads: {n}', jump:'Jump times: {n}', rain:'Deliver in the rain: {n}', fast:'Deliver in under 12 seconds: {n}', high:'Deliver to high platforms: {n}', stun:'Stun the rival with a jump: {n}', pit:'Push the stunned rival into a gap: {n}', efree:'Earn {n} '+CUR+' in Free Roam', win:'Win competitions: {n}', spend:'Spend {n} '+CUR+' on repairs and food', rush:'Earn {n} '+CUR+' in one Rush Hour', row:'Deliver in one shift without falling: {n}', classic:'Finish Classic faster than {t}', mode:'Deliver in {x} mode: {n}', pair:'Pick up an order while carrying another: {n}', kmrow:'Ride {n} km in one shift without falling', map:'Deliver on the {x} map: {n}', who:'Deliver as {x}: {n}', on:'Deliver on {x}: {n}',
     refresh:'🔄 Refresh', ask:'Replace all 16 challenges with new ones for {n}? Unfinished progress will be lost.', gems:'from challenges',
-    info:'16 new challenges appear every day at 16:00. Easy ones pay 40 zł right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 16 at once for {p} 💎.' }
+    info:'16 new challenges appear every day at 16:00. Easy ones pay 40 '+CUR+' right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 16 at once for {p} 💎.' }
 };
 const dailyTx = () => DAILY_TX[saveData.settings.lang] || DAILY_TX.en;
 const fill = (str, o) => str.replace(/\{(\w)\}/g, (_, k) => o[k]);
@@ -1472,7 +1493,7 @@ function ensureDaily(){
 }
 let shiftGems = 0, shiftBonus = 0;                       // награды за челленджи в этой смене
 const DAILY_ICON = { deliver:'📦', earn:'💰', shift:'🏁', clean:'✨', km:'🛣️', ekm:'🔋', boost:'🚀', jump:'🦘', rain:'🌧️', fast:'⏱️', high:'🏢', stun:'💫', pit:'🕳️', efree:'💵', win:'🏆', spend:'🔧', pair:'🎒', kmrow:'🛡️', rush:'⚡', row:'🔥', classic:'⏱️', g:'🎮', m:'🗺️', r:'🧢', v:'🛵' };
-const easy = c => c.g===1, gemsFor = c => c.g-1, prize = c => easy(c) ? `💰 ${EASY_PAY} zł` : `💎 ${gemsFor(c)}`;
+const easy = c => c.g===1, gemsFor = c => c.g-1, prize = c => easy(c) ? `💰 ${EASY_PAY} ${CUR}` : `💎 ${gemsFor(c)}`;
 function track(m, v){
   for(const c of saveData.daily?.list || []){
     if(c.m!==m || c.d) continue;
@@ -1520,7 +1541,7 @@ function renderExchange(){
   gid('exTitle').textContent = exTx().title;
   gid('exchange').querySelectorAll('.ex-row').forEach(row => {
     const buying = row.dataset.way==='buy';
-    row.firstElementChild.textContent = buying ? `💰 ${GEM_BUY} zł → 💎 1` : `💎 1 → 💰 ${GEM_SELL} zł`;
+    row.firstElementChild.textContent = buying ? `💰 ${GEM_BUY} ${CUR} → 💎 1` : `💎 1 → 💰 ${GEM_SELL} ${CUR}`;
     row.querySelectorAll('button').forEach(b => { b.disabled = buying ? saveData.wallet < GEM_BUY*b.dataset.n : saveData.gems < +b.dataset.n; });
   });
 }
@@ -1534,13 +1555,13 @@ let askFrom = null;                                       // кнопка, от�
 function openAsk(text, buttons, list){                    // buttons: [надпись, действие, главная ли]
   askFrom = document.activeElement;
   gid('askText').textContent = text;
-  const box = gid('askBtns'); box.classList.toggle('list', !!list);
+  const box = gid('askBtns'); box.className = list===true ? 'list' : list || ''; gid('askForm').replaceChildren();
   box.replaceChildren(...buttons.map(([label, act, main]) => {
     const b = document.createElement('button'); b.className = main ? 'primary' : 'ghost'; b.textContent = label;
     b.onclick = () => { closeAsk(); act?.(); };
     return b;
   }));
-  gid('ask').hidden = false; box.querySelector(list ? '.primary' : 'button').focus({ preventScroll:true });
+  gid('ask').hidden = false; (box.querySelector(list ? '.primary' : 'button') || box.firstChild).focus({ preventScroll:true });
 }
 function closeAsk(){ if(gid('ask').hidden) return; gid('ask').hidden = true; askFrom?.focus?.({ preventScroll:true }); askFrom = null; }
 function ask(text, yes, act){ openAsk(text, [[askTx().no], [yes, act, true]]); }
@@ -1548,7 +1569,7 @@ function openExchange(open){ if(open) renderExchange(); gid('exchange').hidden =
 function exchange(way, n, sure){
   const buying = way==='buy', zl = n*(buying ? GEM_BUY : GEM_SELL);
   if(buying ? saveData.wallet<zl : saveData.gems<n) return;
-  const a = `${zl} zł`, b = `${n} 💎`;
+  const a = `${zl} ${CUR}`, b = `${n} 💎`;
   if(n>1 && !sure){ ask(fill(exTx().ask, buying ? { a, b } : { a:b, b:a }), askTx().swap, () => exchange(way, n, true)); return; }
   addMoney(buying ? -zl : zl); saveData.gems += buying ? n : -n; persistSave(); vibrate(30,.3);
   [988,1319].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.12), i*80));
@@ -1613,23 +1634,23 @@ const CONTROL_TX = {
 const GUIDE_TX = {
   ru:{ how:'Как играть', skip:'Пропустить', next:'Дальше', go:'Поехали!', done:'Понятно', way:'Режим: ', steps:[
     ['🎮','Управление',['Слева стрелки, справа прыжок.\nПерепрыгивай ямы и забирайся на платформы.','Слева ползунок: чем дальше, тем сильнее газ. Отпустишь, и скутер тормозит.\nПрыжок: нажми справа.']],
-    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nРаньше времени жми «Завершить смену»: штраф 20 zł. Если выйти в меню, заработок пропадёт. В свободной езде он сохраняется всегда.'],
+    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nРаньше времени жми «Завершить смену»: штраф 20 '+CUR+'. Если выйти в меню, заработок пропадёт. В свободной езде он сохраняется всегда.'],
     ['🔧','Гараж','Транспорт изнашивается. Ниже 70% он едет хуже, тогда нажми «Ремонт».\nBroiller 747 и Samic работают от батареи, она сама заряжается в гараже за 30 минут или сразу за 5 💎.'],
     ['❤️','Здоровье','Курьер устаёт, и заказ может не отдаться сразу. Накорми его кнопкой «Поесть».\nЕсли подержать эту кнопку, появится Monstr: 100% здоровья и ещё запас сил.'],
-    ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают злотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
+    ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают золотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
     ['🎖️','Ранги','За заказы, смены и челленджи дают опыт. С каждым рангом открываются новые карты, курьеры и транспорт, потом их можно купить.\nНажми на курьера в профиле, чтобы увидеть все 12 рангов.'],
     ['🌐','Онлайн','Смахни кнопку «Начать доставку» или нажми стрелку сбоку от неё: игра переключится на онлайн.\nТам есть гонка 1 на 1 и заезд 2 на 2 против ботов. Друга можно позвать к себе в команду.']] },
   uk:{ how:'Як грати', skip:'Пропустити', next:'Далі', go:'Поїхали!', done:'Зрозуміло', way:'Режим: ', steps:[
     ['🎮','Керування',['Ліворуч стрілки, праворуч стрибок.\nПерестрибуй ями й забирайся на платформи.','Ліворуч повзунок: що далі, то сильніший газ. Відпустиш, і скутер гальмує.\nСтрибок: натисни праворуч.']],
-    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nРаніше часу тисни «Завершити зміну»: штраф 20 zł. Якщо вийти в меню, заробіток пропаде. У вільній їзді він зберігається завжди.'],
+    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nРаніше часу тисни «Завершити зміну»: штраф 20 '+CUR+'. Якщо вийти в меню, заробіток пропаде. У вільній їзді він зберігається завжди.'],
     ['🔧','Гараж','Транспорт зношується. Нижче 70% він їде гірше, тоді натисни «Ремонт».\nBroiller 747 і Samic працюють від батареї, вона сама заряджається в гаражі за 30 хвилин або одразу за 5 💎.'],
     ['❤️','Здоров’я','Кур’єр втомлюється, і замовлення може не віддатися одразу. Нагодуй його кнопкою «Поїсти».\nЯкщо потримати цю кнопку, з’явиться Monstr: 100% здоров’я і ще запас сил.'],
-    ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають злоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
+    ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають золоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
     ['🎖️','Ранги','За замовлення, зміни й челенджі дають досвід. З кожним рангом відкриваються нові карти, кур’єри та транспорт, потім їх можна купити.\nНатисни на кур’єра в профілі, щоб побачити всі 12 рангів.'],
     ['🌐','Онлайн','Змахни кнопку «Почати доставку» або натисни стрілку збоку від неї: гра перемкнеться на онлайн.\nТам є перегони 1 на 1 і заїзд 2 на 2 проти ботів. Друга можна покликати до себе в команду.']] },
   pl:{ how:'Jak grać', skip:'Pomiń', next:'Dalej', go:'Jedziemy!', done:'Jasne', way:'Tryb: ', steps:[
     ['🎮','Sterowanie',['Strzałki po lewej, skok po prawej.\nPrzeskakuj dziury i wskakuj na platformy.','Suwak po lewej: im dalej, tym więcej gazu. Puść, a skuter hamuje.\nSkok: dotknij po prawej.']],
-    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nPrzed czasem naciśnij „Zakończ zmianę”: kara 20 zł. Wyjście do menu kasuje zarobek. W swobodnej jeździe zostaje zawsze.'],
+    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nPrzed czasem naciśnij „Zakończ zmianę”: kara 20 '+CUR+'. Wyjście do menu kasuje zarobek. W swobodnej jeździe zostaje zawsze.'],
     ['🔧','Garaż','Pojazd się zużywa. Poniżej 70% jeździ gorzej, wtedy naciśnij „Naprawa”.\nBroiller 747 i Samic mają baterię: w garażu ładuje się sama w 30 minut albo od razu za 5 💎.'],
     ['❤️','Zdrowie','Kurier się męczy i może nie oddać zamówienia od razu. Nakarm go przyciskiem „Zjedz”.\nPrzytrzymaj ten przycisk, a pojawi się Monstr: 100% zdrowia i dodatkowy zapas sił.'],
     ['💎','Wyzwania','Codziennie o 16:00 pojawia się 16 zadań. Dają złote i diamenty na kurierów i pojazdy elektryczne.\nNaciśnij swój portfel, żeby wymienić walutę.'],
@@ -1637,10 +1658,10 @@ const GUIDE_TX = {
     ['🌐','Online','Przesuń przycisk „Rozpocznij dostawę” albo naciśnij strzałkę obok niego: gra przełączy się na online.\nJest tam wyścig 1 na 1 i jazda 2 na 2 z botami. Do drużyny możesz zaprosić znajomego.']] },
   en:{ how:'How to play', skip:'Skip', next:'Next', go:"Let's go!", done:'Got it', way:'Mode: ', steps:[
     ['🎮','Controls',['Arrows on the left, jump on the right.\nJump over gaps and climb the platforms.','Slider on the left: the further, the more throttle. Let go to brake.\nJump: tap on the right.']],
-    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nTo stop early, press Finish Shift: the fine is 20 zł. Leaving to the menu loses the money. In free roam you always keep it.'],
+    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nTo stop early, press Finish Shift: the fine is 20 '+CUR+'. Leaving to the menu loses the money. In free roam you always keep it.'],
     ['🔧','Garage','Your ride wears out. Below 70% it gets worse, so press Repair.\nBroiller 747 and Samic run on a battery: it recharges in the garage in 30 minutes, or right away for 5 💎.'],
     ['❤️','Health','A tired courier may not hand over an order right away. Press Eat to feed them.\nHold that button and Monstr appears: 100% health plus extra energy.'],
-    ['💎','Challenges','16 tasks arrive every day at 16:00. They pay złoty and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
+    ['💎','Challenges','16 tasks arrive every day at 16:00. They pay gold and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
     ['🎖️','Ranks','Orders, shifts and challenges give XP. Each rank unlocks new maps, couriers and rides, which you can then buy.\nTap the courier in your profile to see all 12 ranks.'],
     ['🌐','Online','Swipe the “Start Delivery” button or tap an arrow next to it: the game switches to online.\nThere is a 1 vs 1 race and a 2 vs 2 run against bots. You can invite a friend to your team.']] }
 };
@@ -1821,16 +1842,16 @@ const mapTx = id => (MAP_TX[saveData.settings.lang] || MAP_TX.en)[id];        //
 const MAP_TX = {
   ru:{ city:['Оструда','Солнце и ливни','Спокойные улицы, удобно начинать'], winter:['Познань','Мороз и метели','Горячий рогаль спасает ото льда'], xmas:['Рождество','Лёгкий снег','Гирлянды, Санта и сугробы'],
     warszawa:['Варшава','Ночь, дожди','Прокатись на крыше трамвая'], krakow:['Краков','Густой туман','Голуби взлетают из-под колёс'], gdansk:['Гданьск','Шторм с моря','Порывы ветра сносят в прыжке'],
-    zakopane:['Закопане','Снег в горах','Прыгай с трамплина на высокие крыши'], wroclaw:['Вроцлав','Золотая осень','Собирай гномов: +2 zł за каждого'], katowice:['Катовице','Гроза','Конвейеры несут вперёд или назад'] },
+    zakopane:['Закопане','Снег в горах','Прыгай с трамплина на высокие крыши'], wroclaw:['Вроцлав','Золотая осень','Собирай гномов: +2 '+CUR+' за каждого'], katowice:['Катовице','Гроза','Конвейеры несут вперёд или назад'] },
   uk:{ city:['Оструда','Сонце і зливи','Спокійні вулиці, зручно починати'], winter:['Познань','Мороз і хуртовини','Гарячий рогаль рятує від льоду'], xmas:['Різдво','Легкий сніг','Гірлянди, Санта і замети'],
     warszawa:['Варшава','Ніч, дощі','Прокотися на даху трамвая'], krakow:['Краків','Густий туман','Голуби злітають з-під коліс'], gdansk:['Гданськ','Шторм з моря','Пориви вітру зносять у стрибку'],
-    zakopane:['Закопане','Сніг у горах','Стрибай з трампліна на високі дахи'], wroclaw:['Вроцлав','Золота осінь','Збирай гномів: +2 zł за кожного'], katowice:['Катовіце','Гроза','Конвеєри несуть уперед або назад'] },
+    zakopane:['Закопане','Сніг у горах','Стрибай з трампліна на високі дахи'], wroclaw:['Вроцлав','Золота осінь','Збирай гномів: +2 '+CUR+' за кожного'], katowice:['Катовіце','Гроза','Конвеєри несуть уперед або назад'] },
   pl:{ city:['Ostróda','Słońce i ulewy','Spokojne ulice, dobre na start'], winter:['Poznań','Mróz i zamiecie','Gorący rogal ratuje na lodzie'], xmas:['Święta','Lekki śnieg','Girlandy, Mikołaj i zaspy'],
     warszawa:['Warszawa','Noc, deszcze','Przejedź się na dachu tramwaju'], krakow:['Kraków','Gęsta mgła','Gołębie zrywają się spod kół'], gdansk:['Gdańsk','Sztorm od morza','Porywy wiatru znoszą w skoku'],
-    zakopane:['Zakopane','Śnieg w górach','Skacz ze skoczni na wysokie dachy'], wroclaw:['Wrocław','Złota jesień','Zbieraj krasnale: +2 zł za każdego'], katowice:['Katowice','Burza','Taśmociągi niosą w przód lub w tył'] },
+    zakopane:['Zakopane','Śnieg w górach','Skacz ze skoczni na wysokie dachy'], wroclaw:['Wrocław','Złota jesień','Zbieraj krasnale: +2 '+CUR+' za każdego'], katowice:['Katowice','Burza','Taśmociągi niosą w przód lub w tył'] },
   en:{ city:['Ostroda','Sun and showers','Calm streets, good for a start'], winter:['Poznan','Frost and blizzards','A hot croissant beats the ice'], xmas:['Christmas','Light snow','Garlands, Santa and snowdrifts'],
     warszawa:['Warsaw','Night, rain','Ride on the roof of a tram'], krakow:['Krakow','Thick fog','Pigeons fly up from under your wheels'], gdansk:['Gdansk','Sea storm','Gusts of wind push you in the air'],
-    zakopane:['Zakopane','Mountain snow','Jump off ramps to reach high roofs'], wroclaw:['Wroclaw','Golden autumn','Collect gnomes: +2 zł each'], katowice:['Katowice','Thunderstorm','Conveyor belts carry you along or back'] }
+    zakopane:['Zakopane','Mountain snow','Jump off ramps to reach high roofs'], wroclaw:['Wroclaw','Golden autumn','Collect gnomes: +2 '+CUR+' each'], katowice:['Katowice','Thunderstorm','Conveyor belts carry you along or back'] }
 };
 Object.assign(MAPS, {
   warszawa: { grounds:[{x:-200,w:1900},{x:1840,w:2000},{x:3980,w:1150},{x:5270,w:1300}], pads:[{x:460,w:110},{x:5400,w:110}], shops:[300,2050,4200,5900],
@@ -1907,7 +1928,7 @@ function renderMaps(){
 function buyMap(id, done){
   const o = MAP_SHOP[id], cost = costOf(o), card = gid('mapGrid').querySelector(`[data-id=${id}]`);
   if(!unlocked(o) || cost.have<cost.n){                 // рано или мало денег: карточка качает головой
-    if(unlocked(o)) card.children[4].textContent = `${rankTx().short} ${cost.n-cost.have} ${o.zl ? 'zł' : '💎'}`;
+    if(unlocked(o)) card.children[4].textContent = `${rankTx().short} ${cost.n-cost.have} ${o.zl ? CUR : '💎'}`;
     card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope'); vibrate(40,.4); return;
   }
   ask(fill(pickTx().askBuy, { x:mapTx(id)[0], n:cost.txt }), pickTx().buy, () => { pay(id); done(); });
@@ -1963,7 +1984,7 @@ const RIDERS = {
   x:   { name:'VLADIMIR X', file:'VladimirX', bust:[78,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 }
 };
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, растёт с уровнем
-const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' zł', have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
+const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' '+CUR, have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
 const itemOf = id => RIDERS[id] || VEHICLES[id] || MAP_SHOP[id];
 const owns = id => !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
 function dropLocked(){                                   // выбранным может быть только своё
@@ -2405,7 +2426,7 @@ function genRow([seed,,minH,maxH,colors]){
 let bldFar = genLayer(1234, 16, 120, 260, ['#7fa8c9','#8fb4d2','#749dc0']);
 let bldNear = genLayer(9876, 14, 160, 330, ['#5d7f9e','#6b8aa8','#527492','#75939f']);
 
-function formatPLN(v){ return `${v.toFixed(2)} zł`; }
+function formatPLN(v){ return `${v.toFixed(2)} ${CUR}`; }
 function formatTime(sec){ const c = Math.max(0, sec); return `${Math.floor(c/60)}:${Math.floor(c%60).toString().padStart(2,'0')}`; }
 function recalcPendingCount(){ let n=0; for(const s of shopsRT) n+=s.pending.length; totalPendingCount=n; }
 function recalcTargetedCustomers(){ targetedCustomers.clear(); for(const o of orders) if(o.target) targetedCustomers.add(o.target); }
@@ -2424,7 +2445,7 @@ const EARLY_TX = {
 const earlyTx = () => EARLY_TX[saveData.settings.lang] || EARLY_TX.en;
 function renderPause(){
   const fine = earlyFine();
-  gid('pauseFine').textContent = fine ? `−${fine} zł` : ''; gid('pauseLost').textContent = freeRide() || live() || earningsPLN<.5 ? '' : `−${Math.round(earningsPLN)} zł`;
+  gid('pauseFine').textContent = fine ? `−${fine} ${CUR}` : ''; gid('pauseLost').textContent = freeRide() || live() || earningsPLN<.5 ? '' : `−${Math.round(earningsPLN)} ${CUR}`;
 }
 function endShiftNow(){
   if(freeRide()) return finishShift();
@@ -2456,10 +2477,10 @@ function finishShift(early=false, fine=0){
   gid('endTimeLabel').textContent = compRes ? live() ? online.endLabel() : `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : early ? earlyTx().label : t('timeToComplete');
   gid('completionTime').textContent = compRes ? live() ? online.score().slice(0,2).join(' : ') : `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
-  const won = [shiftBonus && `+${shiftBonus} zł`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
+  const won = [shiftBonus && `+${shiftBonus} ${CUR}`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
-    fine ? ['', `−${fine} zł`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
+    fine ? ['', `−${fine} ${CUR}`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
@@ -2614,7 +2635,7 @@ function update(dt){
     sfx.fall(); fallsThisShift++; rowCount = 0; rowKm = 0; damage(.5); hurt(2.5);
     P.x=Math.max(30,Math.min(WORLD_W-30,cp.x)); P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0;
     const lost = Math.min(earningsPLN, FALL_PENALTY_PLN); earningsPLN = Math.max(0, +(earningsPLN-FALL_PENALTY_PLN).toFixed(2));
-    if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} zł`, t:1.4, c:'#ff6b6b'});
+    if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} ${CUR}`, t:1.4, c:'#ff6b6b'});
   }
   const sr = Math.abs(P.vx)/MAX_SPD; if((soundTick = (soundTick+1)%8) === 0) updateScooterSound(sr, P.onGround); P.animT += dt*(1+sr*1.6);
   exhaustTimer -= dt;
@@ -2792,8 +2813,8 @@ function updateOrders(dt){
       for(const m of ['deliver','m_'+curMap,'g_'+currentMode.id.split('_')[0],'r_'+id.r,'v_'+id.v]) track(m,1);
       track('row',++rowCount);
       if(rainActive) track('rain',1); if(shiftT-o.takenAt<12) track('fast',1); if(GROUND_Y-tg.y>50) track('high',1);
-      popups.push({x:tg.x, y:tg.y-145, txt:`+${pay.toFixed(2)} zł`, t:1.6, c:'#7CFC90'});
-      if(tip>=.01) popups.push({x:tg.x, y:tg.y-168, txt:`⚡ ${giftTx().tip} ${tip.toFixed(2)} zł`, t:1.6, c:'#ffd54f'});
+      popups.push({x:tg.x, y:tg.y-145, txt:`+${pay.toFixed(2)} ${CUR}`, t:1.6, c:'#7CFC90'});
+      if(tip>=.01) popups.push({x:tg.x, y:tg.y-168, txt:`⚡ ${giftTx().tip} ${tip.toFixed(2)} ${CUR}`, t:1.6, c:'#ffd54f'});
       orders.splice(i,1); recalcTargetedCustomers(); recalcCustomerOrdersMap(); sfx.deliver();
       if(live()){ online.delivered(delivered); if(delivered>=currentMode.goalDeliveries) return; continue; }
       if(currentMode.goalDeliveries && delivered>=currentMode.goalDeliveries){ delivered=currentMode.goalDeliveries; finishShift(); return; }
@@ -2838,7 +2859,7 @@ function updateFeatures(dt, onStreet){
   if(T.gnomes){
     for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) continue;
       gnomesLeft = gnomesLeft.filter(k => k!==i); earningsPLN = +(earningsPLN+2).toFixed(2); [880,1175].forEach((f,k) => setTimeout(() => tone(f,.1,'triangle',.12), k*70));
-      popups.push({ x, y:P.y-130, txt:'+2.00 zł', t:1.4, c:'#ffd54f' }); break; }
+      popups.push({ x, y:P.y-130, txt:'+2.00 '+CUR, t:1.4, c:'#ffd54f' }); break; }
     if(!gnomesLeft.length) gnomesLeft = T.gnomes.map((_,i) => i).filter(i => Math.abs(T.gnomes[i][0]-P.x)>900);       // собраны все: появляются новые, но не под колёсами
   }
 }
@@ -3379,7 +3400,7 @@ function drawPopups(){ ctx.textAlign='center'; ctx.font='bold 17px Arial'; ctx.l
 // Первое появление надписи, листа соперника или дождя стоит дорого, поэтому всё один раз рисуется под шторкой
 function warmUp(){
   const own = popups, tx = pickTx();
-  popups = [`${tx.order} (0/5)`, `⚡ ${giftTx().tip} +-0123456789.,/() zł`, tx.missTake, tx.missGive, '🍔 x1x2'].flatMap((txt, i) => [0,.25,.5,.75].map(q => ({ txt, x:W/2+q, y:60+i*30, t:2, c:'#fff' })));
+  popups = [`${tx.order} (0/5)`, `⚡ ${giftTx().tip} +-0123456789.,/() ${CUR}`, tx.missTake, tx.missGive, '🍔 x1x2'].flatMap((txt, i) => [0,.25,.5,.75].map(q => ({ txt, x:W/2+q, y:60+i*30, t:2, c:'#fff' })));
   drawPopups(); popups = own;
   unpacked(rideSheet()); if(hasEnemy()) unpacked(isBiker() ? bikerSheet : rawEnemySprite);
   if(T.rain) paintRain();
@@ -3756,13 +3777,53 @@ const PROFILE_TX = {
   pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy'],
   en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles']
 };
+/* Аватар в профиле. profile.avatar: нет = выбранный сейчас курьер, 'r_dan' = портрет, 'e3' = рисунок, 'own' = своё фото (лежит отдельно от сохранения) */
+const AVATAR_KEY = 'globo_rush_avatar', AVATAR_SIZE = 384;
+const AVATAR_BG = ['#ffcf4a,#e07b12','#6fd3ff,#2466c9','#8be08a,#1f8a5b','#ff9a8a,#c0304f','#c9a4ff,#5a3cc0','#9fb0c8,#3a465c'];
+const AVATAR_EMOJI = ['😎','🦊','🐱','🐼','🤖','👑'];
+const AVATAR_TX = {
+  ru:{ title:'Аватар', own:'Своё фото', now:'Мой курьер', bad:'Это фото не открылось. Попробуй другое.' }, uk:{ title:'Аватар', own:'Своє фото', now:'Мій кур’єр', bad:'Це фото не відкрилося. Спробуй інше.' },
+  pl:{ title:'Awatar', own:'Własne zdjęcie', now:'Mój kurier', bad:'Nie udało się otworzyć zdjęcia. Wybierz inne.' }, en:{ title:'Avatar', own:'My photo', now:'My courier', bad:'This photo could not be opened. Try another one.' }
+};
+const avatarTx = () => AVATAR_TX[saveData.settings.lang] || AVATAR_TX.en;
+function ownPhoto(){ try { const p = localStorage.getItem(AVATAR_KEY); return p?.startsWith('data:image/') ? p : ''; } catch(e){ return ''; } }
+function avatarOf(id){                                    // готовая разметка; пустая строка = показать курьера в полный рост
+  if(id==='own'){ const p = ownPhoto(); return p && `<i class="av" style="background-image:url(${p})"></i>`; }
+  const key = String(id || ''), n = +key.slice(1), r = key.startsWith('r_') && RIDERS[key.slice(2)];
+  if(r) return `<i class="av" style="background-image:linear-gradient(160deg,${AVATAR_BG[Object.keys(RIDERS).indexOf(key.slice(2))]})"><b style="${thumbStyle(r)}"></b></i>`;
+  return key[0]==='e' && AVATAR_EMOJI[n] ? `<i class="av" style="background-image:linear-gradient(160deg,${AVATAR_BG[n]})">${AVATAR_EMOJI[n]}</i>` : '';
+}
+function setAvatar(id){ saveData.profile.avatar = id; persistSave(); renderProfile(); }
+function pickAvatar(){
+  const tx = avatarTx(), now = saveData.profile.avatar || '', ids = ['', ...Object.keys(RIDERS).map(k => 'r_'+k), ...AVATAR_EMOJI.map((_, i) => 'e'+i)];
+  const known = ids.includes(now) || now==='own';
+  openAsk(tx.title, [[`📷 ${tx.own}`, () => gid('avatarFile').click(), now==='own'], ...ids.map(id => [id ? '' : tx.now, () => setAvatar(id), id===now || !id && !known])], 'avatars');
+  [...gid('askBtns').children].slice(2).forEach((b, i) => { b.innerHTML = avatarOf(ids[i+1]); b.setAttribute('aria-label', ids[i+1].startsWith('r_') ? RIDERS[ids[i+1].slice(2)].name : AVATAR_EMOJI[i-Object.keys(RIDERS).length]); });
+}
+gid('avatarBtn').onclick = pickAvatar;
+gid('avatarFile').onchange = e => {                       // фото обрезается до квадрата и остаётся только на этом телефоне
+  const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  const img = new Image(), url = URL.createObjectURL(file), fail = () => { URL.revokeObjectURL(url); openAsk(avatarTx().bad, [['OK', null, true]]); };
+  img.onerror = fail;
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'), side = Math.min(img.naturalWidth, img.naturalHeight), g = c.getContext('2d'); c.width = c.height = AVATAR_SIZE;
+      g.fillStyle = '#2a2226'; g.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE); g.imageSmoothingQuality = 'high';
+      g.drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      localStorage.setItem(AVATAR_KEY, c.toDataURL('image/jpeg', .85)); URL.revokeObjectURL(url); setAvatar('own');
+    } catch(err){ fail(); }
+  };
+  img.src = url;
+};
 function renderProfile(){
-  const zl = v => v<100 ? formatPLN(v) : Math.floor(v)+' zł';                  // длинная сумма с копейками не влезает в плитку
+  const zl = v => v<100 ? formatPLN(v) : Math.floor(v)+' '+CUR;                  // длинная сумма с копейками не влезает в плитку
   const s = saveData.stats, tx = PROFILE_TX[saveData.settings.lang] || PROFILE_TX.en;
   const vals = [['💰',zl(s.totalEarned)], ['📦',s.totalDelivered], ['⏱️',s.bestClassicTime!==null ? formatTime(s.bestClassicTime) : '—'], ['⚡',s.bestRushEarned>0 ? zl(s.bestRushEarned) : '—'],
     ['🛵',s.freeDelivered], ['✨',s.cleanShifts || 0], ['🏆',s.compWins || 0], ['🏁',s.shifts || 0]];
   gid('statTiles').innerHTML = vals.map(([icon, v], i) => `<div class="tile"><b><i>${icon}</i>${v}</b><span>${tx[i]}</span></div>`).join('');
-  gid('profileScreen').querySelector('.pass-art').style.backgroundImage = `url(${rider().file}.webp)`;
+  const own = avatarOf(saveData.profile.avatar), art = gid('profileScreen').querySelector('.pass-art');
+  art.hidden = !!own; art.style.backgroundImage = `url(${rider().file}.webp)`;
+  gid('passPic').innerHTML = own; gid('avatarBtn').setAttribute('aria-label', avatarTx().title);
   const rb = gid('rankBtn'); rb.firstChild.textContent = `🎖️ ${rankLabel(rankNow())} · ${rankTx().names[12-rankNow()]} ›`; rb.querySelector('b').style.width = rankPart()+'%';
   gid('ownedRow').innerHTML = ['courier','garage'].map((k, i) => {
     const { list, key } = PICKS[k], ids = Object.keys(list);
@@ -3834,8 +3895,9 @@ document.getElementById('settingsBackBtn').onclick = goHome;
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
   if(e.key==='Escape'){ closeAsk(); return; }
+  if(e.key==='Enter' && e.target.matches('input')){ e.preventDefault(); gid('askBtns').querySelector('.primary').click(); return; }
   if(e.key!=='Tab') return;                               // выбор не уходит на кнопки под окном
-  const all = [...gid('askBtns').children], i = all.indexOf(document.activeElement);
+  const all = [...gid('ask').querySelectorAll('input,button')], i = all.indexOf(document.activeElement);
   e.preventDefault(); all[(i+(e.shiftKey ? -1 : 1)+all.length)%all.length].focus();
 };
 gid('langBox').onclick = () => openAsk(`🌐 ${t('language')}`, SUPPORTED_LANGS.map(k => [LANG_NAMES[k], () => { saveData.settings.lang = k; persistSave(); applyTranslations(); }, k===saveData.settings.lang]), true);
@@ -3849,6 +3911,36 @@ gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide();
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
 document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
+/* Меню разработчика: «Об игре», нажатие на версию. Репозиторий открытый: пароль защищает от случайных нажатий, а не от того, кто читает код */
+const DEV_PIN = '1601', DEV_MAX = 9999999;
+let devOpen = false;
+const DEV_TX = { ru:['Меню разработчика','Пароль','Открыть','Сохранить'], uk:['Меню розробника','Пароль','Відкрити','Зберегти'], pl:['Menu dewelopera','Hasło','Otwórz','Zapisz'], en:['Developer menu','Password','Open','Save'] };
+const devTx = () => DEV_TX[saveData.settings.lang] || DEV_TX.en;
+function askFields(fields){                               // поля ввода в окне: [подпись, значение, тип]
+  gid('askForm').replaceChildren(...fields.map(([label, value, type]) => {
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.type = type || 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.maxLength = 10; i.value = value; l.append(label, i); return l;
+  }));
+  const all = [...gid('askForm').querySelectorAll('input')]; all[0].focus({ preventScroll:true }); return all;
+}
+function openDev(wrong){
+  const [title, pass, open, save] = devTx(); let f;
+  if(!devOpen){
+    openAsk('🔒 '+title, [[askTx().no], [open, () => { devOpen = f[0].value.trim()===DEV_PIN; openDev(!devOpen); }, true]]);
+    f = askFields([[pass, '', 'password']]);
+    gid('askForm').classList.toggle('nope', wrong===true); if(wrong===true) vibrate(40,.4);
+    return;
+  }
+  openAsk('🔓 '+title, [[askTx().no], [save, () => {
+    const [zl, gems] = f.map(i => parseFloat(i.value.replace(',','.')));
+    if(zl>=0) saveData.wallet = Math.min(DEV_MAX, Math.round(zl*100)/100);
+    if(gems>=0) saveData.gems = Math.min(DEV_MAX, Math.floor(gems));
+    persistSave(); updatePurse(true);
+  }, true]]);
+  gid('askForm').classList.remove('nope');
+  f = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]]); f[0].inputMode = 'decimal';
+}
+gid('buildVersionBtn').onclick = () => openDev();
 document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
 document.getElementById('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };
