@@ -511,7 +511,7 @@ Object.assign(online, {
       const T = room.tracks[id], b = room.sim?.[id], g = b ? { x:b.x, up:GROUND_Y-b.y, face:b.face, i:botPose(b), bag:b.carry.length } : ghostNow(T), y = GROUND_Y-g.up, away = id===foeSide() && room.goneAt;
       T.at = { x:g.x, y, bag:g.bag, stun:b ? b.stun>0 : T.stun }; if(away && room.data.ally){ T.at = null; continue; }
       if(g.x<camX-120 || g.x>camX+W+120) continue;
-      ctx.save(); ctx.globalAlpha = away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(turn(id, g.face<0 ? -1 : 1), 1);
+      ctx.save(); ctx.globalAlpha = away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(turn(id, g.face<0 ? -1 : 1, T.v), 1);
       if(T.img.complete && T.img.naturalWidth) drawPose(id, T.img, g.i, T.r, T.v);
       ctx.restore();
     }
