@@ -11,14 +11,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="app_icon_512.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>
-// Телефон держат вертикально: phone.html сразу покажет игру повёрнутой. В APK экран и так горизонтальный
-if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMedia('(orientation:portrait) and (max-width:768px) and (pointer:coarse)').matches) location.replace('phone.html');
-</script>
 <title>Globo Rush — Scooter Delivery</title>
 <style>
   :root {
-    /* в phone.html эти отступы задаёт внешняя страница: внутри рамки env() всегда ноль */
     --safe-top:env(safe-area-inset-top); --safe-right:env(safe-area-inset-right); --safe-bottom:env(safe-area-inset-bottom); --safe-left:env(safe-area-inset-left);
     --bg: #14161c;
     --panel: rgba(20, 22, 30, 0.78);
@@ -1097,9 +1092,12 @@ if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMe
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.26.1.20261225';
+const BUILD_VERSION = 'v2.26.2.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.26.2
+- iPhone: управление снова работает, когда телефон держат вертикально. Автоповорот игры в браузере убран, вместо него подсказка повернуть телефон.
 
 ## Изменения v2.26.1
 - Карты стоят символически, как билет до города: Рождество 300 zł, дальше до 1200 zł, Варшава 10 алмазов вместо 150.
@@ -1113,17 +1111,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.25.1
 - Новая Познань: Старый рынок с цветными домами в снегу, ратуша, собор, Императорский замок, Окронгляк и Варта со льдинами. Улицы, платформы и адреса расставлены заново.
 - На ратуше каждые 18 секунд выходят два козлика и бодаются 12 раз, как настоящие в полдень.
-- Горячий рогаль: подбери его, и 8 секунд лёд и сугробы не мешают.
-
-## Изменения v2.25.0
-- Новые челленджи: заработать 500 или 700 zł и доставить 40 заказов в свободной езде, оглушить соперника 5 раз, столкнуть его в овраг 5 раз.
-- Оглушённого соперника теперь можно толкать: прыгни ему на голову, потом наезжай и вези к краю.
-- Бонус за вход вдвое больше: от 30 до 100 zł, на седьмой день 5 алмазов.
-- Ресторан, где ждёт заказ, обведён жёлтой рамкой, как дом клиента зелёной.
-- Ползунок управления стоит выше, рамка с деньгами меньше.
-- Игра в браузере сразу открывается горизонтально, даже если телефон держат вертикально или поворот экрана выключен.
-- Музыка меню: приглушён шум в середине трека, убраны перегруженные пики.
-- Оструда и Рождество: высокая платформа с домом у третьего ресторана стоит ближе, до неё допрыгивает и Kissbi.`;
+- Горячий рогаль: подбери его, и 8 секунд лёд и сугробы не мешают.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1492,13 +1480,13 @@ function vibrate(ms=25, strong=0.35){
 function tryImmersiveFullscreen(){
   if(window.Capacitor) return;                                   // в приложении экран и так полный, а WebView на такой запрос обрывает касания
   try {
-    const el = top.document.documentElement;                     // внутри phone.html на весь экран идёт внешняя страница
-    if(!top.document.fullscreenElement && el.requestFullscreen){
+    const el = document.documentElement;
+    if(!document.fullscreenElement && el.requestFullscreen){
       el.requestFullscreen({ navigationUI: 'hide' }).catch(()=>{});
     }
   } catch(e){}
   try {
-    const so = top.screen.orientation; if(so && so.lock) so.lock('landscape').catch(()=>{});
+    const so = screen.orientation; if(so && so.lock) so.lock('landscape').catch(()=>{});
   } catch(e){}
 }
 
