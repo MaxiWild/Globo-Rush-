@@ -169,7 +169,6 @@
     position:relative; z-index:2;
     display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
   }
-  #startLogo { width:clamp(170px, 36vw, 290px); max-width:80%; }
   #startBtn { font-size:clamp(16px, 2.4vw, 20px); padding:13px 32px; border-radius:16px; text-transform:uppercase; }
 
   /* ---------- Settings, Profile, Challenges, README ---------- */
@@ -231,7 +230,13 @@
   @keyframes glow{50%{opacity:1}}
   #splashLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) backwards}
   #startLogo{animation:floaty 4s ease-in-out infinite}
-  #startScreen.enter #startLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) .35s backwards, floaty 4s ease-in-out 1.3s infinite}
+  #startLogo{position:relative} #startLogo img{display:block;width:100%}
+  /* при запуске название влетает с разгона, тормозит, и по буквам пробегает блик */
+  #startScreen.enter #startTopHalf{animation:none}
+  #startScreen.enter #startLogo img{animation:logoRide 1.1s .35s backwards}
+  #startScreen.enter #startLogo::after{content:'';position:absolute;inset:0;pointer-events:none;-webkit-mask:url(logo.png) center/100% 100% no-repeat;mask:url(logo.png) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%) 100% 0/300% 100% no-repeat;animation:logoShine 1s ease-in-out 1.35s both}
+  @keyframes logoRide{0%{transform:translate3d(-110vw,0,0) skewX(24deg);animation-timing-function:cubic-bezier(.2,.7,.3,1)}55%{transform:translate3d(26px,0,0) skewX(-14deg) scale(1.08)}72%{transform:translate3d(-9px,0,0) skewX(6deg) scale(1.02)}87%{transform:translate3d(3px,0,0) skewX(-2deg)}100%{transform:none}}
+  @keyframes logoShine{from{background-position:100% 0}to{background-position:0 0}}
   #startBtn{position:relative}
   #startBtn::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 4px 30px rgba(255,193,7,.75);opacity:0;pointer-events:none;animation:glow 2.4s ease-in-out infinite}
 
@@ -287,7 +292,6 @@
     .icon-btn,.menu-corner-btn{width:clamp(36px,10vh,52px)!important;height:clamp(36px,10vh,52px)!important;padding:0}
     .menu-corner-btn{font-size:clamp(16px,4.6vh,22px)!important}
     #startBtn{font-size:clamp(13px,3.6vh,18px);padding:clamp(8px,2.4vh,13px) clamp(20px,5vw,32px)}
-    #startLogo{width:clamp(120px,30vh,260px)}
     .settings-box{padding:clamp(8px,2vh,18px) clamp(12px,3vw,22px);gap:clamp(4px,1.3vh,12px)}
     .setting-row{font-size:clamp(11px,2.9vh,14px);gap:8px}
     .setting-row select,.setting-row input[type="text"]{font-size:clamp(11px,2.9vh,14px);padding:clamp(3px,.9vh,7px) 8px}
@@ -411,6 +415,7 @@
   #score i{width:2px;height:1em;border-radius:1px;background:rgba(255,255,255,.35)}
   #delivered{color:#ffd044}
   #score.versus #shiftTime{color:#4dd0ff}
+  #score.bots #shiftTime{color:#ff8a80}
   #score.hurry{border-color:#ff6b6b}
   #score.hurry #shiftTime{color:#ff8a80}
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
@@ -497,8 +502,8 @@
   #startScreen #openChallengesBtn{min-width:230px;min-height:54px;font-size:17px}
 
   /* Start screen: larger logo, lower and slightly smaller buttons */
-  #startScreen #startLogo{width:clamp(140px,36vh,330px);max-width:80%}
-  #startScreen #startBottomHalf{top:clamp(12px,5vh,36px)}
+  #startScreen #startLogo{width:clamp(170px,50vh,400px);max-width:80%;margin:-3vh 0}
+  #startScreen #startBottomHalf{top:0;justify-content:flex-end;padding-bottom:max(clamp(10px,4vh,30px), var(--safe-bottom))}
   #startScreen #startBtn{min-width:min(300px,72vw);min-height:56px;font-size:18px}
   #startScreen #openChallengesBtn{min-width:215px;min-height:48px;font-size:16px}
 
@@ -554,7 +559,7 @@
   .toggle-btn:not(.on){background:rgba(8,12,19,.78);color:rgba(255,255,255,.7)}
   #resetSaveBtn{color:#ff9d9d;border-color:rgba(255,107,107,.5)}
 
-  .menu-bg>.mode-grid{flex:0 1 auto;min-height:0;width:min(940px,94%);padding:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.1vw,12px);overflow-y:auto;touch-action:pan-y}
+  .menu-bg>.mode-grid{flex:0 1 auto;min-height:0;width:min(940px,94%);padding:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.1vw,12px);overflow-y:auto;touch-action:pan-y}
   .mode-grid .mode-card{min-height:clamp(170px,50vh,300px);flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.6vh,12px);padding:clamp(10px,3vh,22px) 10px clamp(8px,2vh,14px);border-radius:16px;
     background:linear-gradient(145deg,rgba(38,44,57,.94),rgba(15,19,28,.96));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .mode-icon{font-size:clamp(32px,12vh,56px);line-height:1.1}
@@ -562,7 +567,6 @@
   .mode-desc{font-size:clamp(11px,1.5vw,15px);line-height:1.35;font-weight:600;color:rgba(255,255,255,.85)}
   .mode-best{margin-top:auto;width:100%;padding-top:clamp(5px,1.6vh,10px);border-top:1px solid rgba(255,255,255,.14);font-size:clamp(11px,1.5vw,14px);font-weight:800;color:var(--ok);white-space:nowrap}
   .mode-best.none{color:rgba(255,255,255,.45)}
-  .mode-grid #modeOnlineCard{border-color:rgba(255,198,41,.75)}
 
   /* Онлайн: поиск соперника, код для друга, пара */
   #onlineBody{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.8vh,16px);width:min(680px,94%);min-height:0;overflow-y:auto;touch-action:pan-y;padding:4px}
@@ -573,7 +577,7 @@
   .on-row button{margin:0;min-height:46px;padding:6px 16px;font-size:14px;font-weight:800;border-radius:13px}
   .on-card .on-row button{flex:1;padding:6px 8px}
   .on-note,.on-here{margin:0;max-width:520px;font-size:clamp(13px,1.9vw,16px);font-weight:700;line-height:1.35;text-align:center}
-  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-height:54px;display:flex;align-items:center;color:var(--ok)}
+  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));display:flex;color:var(--ok)}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:clamp(10px,5vh,26px)}
   .on-code{margin:0;font-size:clamp(38px,14vh,64px);line-height:1.1;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#ffd044;user-select:text;-webkit-user-select:text}
   input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius:16px;border:2px solid var(--accent);background:rgba(12,16,24,.92)}
@@ -596,6 +600,41 @@
   .on-player b{width:100%;padding:6px 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(14px,2vw,18px);line-height:1.2;color:var(--c);background:rgba(8,11,17,.72)}
   .on-player small{width:100%;padding:1px 6px 7px;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);background:rgba(8,11,17,.72);white-space:nowrap}
   .on-list .on-player{flex:none;--h:clamp(56px,calc(100vh - 274px),168px)} .on-player>*{flex:none} .on-list button{margin:auto 8px 8px;align-self:stretch;min-height:44px;padding:4px 8px;font-size:14px;border-radius:12px}
+  /* Переключатели, 2 на 2, друзья, приглашение */
+  .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,16,24,.86)}
+  .seg button{margin:0;min-width:126px;min-height:40px;padding:4px 16px;border:0;border-radius:999px;background:none;box-shadow:none;color:rgba(255,255,255,.75);font-size:15px;font-weight:800;text-transform:none}
+  .seg button.on{background:linear-gradient(180deg,#ffd44d,#ffb21a);color:#1b1508}
+  #homeMode{display:flex;align-items:center;justify-content:center;gap:6px}
+  #startScreen #homeMode .home-arrow{flex:none;margin:0;min-width:0;width:48px;height:56px;min-height:0;padding:10px;border:0;background:none;box-shadow:none;color:#ffd044;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+  .home-arrow svg{display:block;width:28px;height:36px;margin:auto;animation:nudge 1.8s ease-in-out infinite} #homePrev svg{--to:-4px} #homeNext svg{--to:4px}
+  @keyframes nudge{50%{transform:translateX(var(--to))}}
+  .on-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #onlineScreen[data-part=menu] #onlineBody{width:min(780px,96%)}
+  #onlineScreen[data-part=wait] #onlineBody:has(.four){width:min(800px,98%)}
+  #onlineScreen[data-part=friends] #onlineBody,#onlineScreen[data-part=lobby] #onlineBody{width:min(780px,96%)}
+  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby]){justify-content:flex-start;padding-top:max(8px, var(--safe-top));gap:8px}
+  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby]) h1{margin:0;font-size:clamp(22px,7.6vh,34px)}
+  #onlineScreen[data-part=menu] #onlineBody{margin-top:0;gap:clamp(6px,2.2vh,12px)}
+  .on-right{position:fixed;z-index:5;margin:0;right:max(14px, var(--safe-right));bottom:max(12px, var(--safe-bottom));min-height:54px;padding:6px 24px;font-size:15px}
+  .on-mine{color:#fff} .on-mine b{margin-left:8px;color:#ffd044;letter-spacing:.08em}
+  .on-line{position:fixed;z-index:5;left:0;right:0;bottom:max(12px, var(--safe-bottom));display:flex;justify-content:center;pointer-events:none}
+  .on-line button{pointer-events:auto;margin:0;min-width:200px;min-height:54px}
+  .on-line button:disabled,.on-friends button:disabled{opacity:.42}
+  .on-friends{display:flex;flex-direction:column;gap:8px;width:100%;max-height:calc(100vh - 212px);overflow-y:auto;touch-action:pan-y}
+  .on-friends .tile{flex:none;flex-direction:row;align-items:center;gap:12px;padding:6px 10px}
+  .on-friends button{margin:0;min-width:104px;min-height:44px;padding:4px 12px;font-size:14px} .on-friends button.mini{min-width:44px;padding:4px 8px}
+  .on-av{flex:none;width:50px;height:50px;border-radius:50%;border:2px solid #4dd0ff;background:#21405a no-repeat -42px 0/536px auto} .on-av.off{border-color:#5a6372;filter:grayscale(.8)}
+  .on-friends .nm{flex:1;min-width:0;text-align:left} .nm b{font-size:16px} .on-friends .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .on-friends .nm i{font-style:normal;font-size:12px;font-weight:700;color:var(--ok)} .on-friends .off .nm i{color:rgba(255,255,255,.55)}
+  .on-friends .st{display:flex;gap:14px;text-align:center} .on-friends .st span{font-size:11px;font-weight:600;color:rgba(255,255,255,.7)} .on-friends .st b{display:block;font-size:16px;color:#ffd044}
+  .on-player.bot{--c:#ff7a6b;--g:rgba(255,110,90,.45)}
+  .on-vs.four{gap:clamp(5px,1.1vw,10px)} .on-vs.four .on-player{width:clamp(116px,17.5vw,160px)}
+  #onlineScreen[data-part=lobby] .on-player{--h:clamp(70px,28vh,150px)}
+  .on-player.slot{justify-content:space-evenly;gap:6px;padding:8px;align-self:stretch} .on-player.slot>*{background:none;padding:0} .on-player.slot .on-num{font-size:30px;letter-spacing:.06em;color:#ffd044} .on-player.slot button{margin:0;width:100%;min-height:44px;padding:4px 6px;font-size:13px}
+  .on-map{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800} .on-map span{min-width:180px} .on-map button{margin:0;min-width:48px;min-height:42px;padding:0;font-size:20px}
+  #onCall{position:fixed;z-index:60;left:50%;top:max(6px, var(--safe-top));translate:-50% 0;width:max-content;max-width:94vw;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 8px;border-radius:14px;background:#121721;box-shadow:0 6px 18px rgba(0,0,0,.5);color:#fff;text-align:left;font-size:13px}
+  #onCall[hidden],#onFriendBtn[hidden]{display:none} #onCall b{color:#ffd044} #onCall p{margin:1px 0 0;font-size:11px;font-weight:600;color:rgba(255,255,255,.75)} #onCall .on-av{zoom:.64;border:0}
+  #onCall button{position:relative;margin:0;min-height:34px;min-width:0;padding:2px 12px;font-size:13px;border-radius:10px;box-shadow:none} #onCall button::after{content:'';position:absolute;inset:-6px -3px} #onCall button.ghost{border:0;background:none;padding:2px 10px}
   .on-player.wait{border-style:dashed} .on-player.wait .on-pic{animation:onWait 1.6s ease-in-out infinite}
   @keyframes onWait{50%{opacity:.35}}
 
@@ -874,10 +913,14 @@
   <button class="menu-corner-btn" id="openProfileBtn" title="Profile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.200-8-5.2Z"/></svg></button>
   <button class="menu-corner-btn" id="openSettingsBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
   <div id="startTopHalf">
-    <img src="logo.png" alt="Globo Rush" id="startLogo">
+    <div id="startLogo"><img src="logo.png" alt="Globo Rush"></div>
   </div>
   <div id="startBottomHalf">
-    <button class="primary" id="startBtn">Start Delivery</button>
+    <div id="homeMode">
+      <button class="home-arrow" id="homePrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
+      <button class="primary" id="startBtn">Start Delivery</button>
+      <button class="home-arrow" id="homeNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button>
+    </div>
     <div class="btn-row">
       <button id="openGarageBtn">🔧 Garage</button>
       <button id="openChallengesBtn">🏅 Challenges</button>
@@ -943,15 +986,11 @@
       <div class="mode-desc" id="modeCompDesc">Beat a rival courier to 10 orders</div>
       <div class="mode-best" id="modeCompBest"></div>
     </button>
-    <button class="mode-card" id="modeOnlineCard">
-      <div class="mode-icon">🌐</div>
-      <div class="mode-title" id="modeOnlineTitle">Online</div>
-      <div class="mode-desc" id="modeOnlineDesc"></div>
-      <div class="mode-best" id="modeOnlineBest"></div>
-    </button>
   </div>
   <button class="ghost" id="modeBackBtn">← Back</button>
 </div>
+
+<div id="onCall" hidden></div>
 
 <!-- Online: rival search and friend codes, filled in by online.js -->
 <div class="screen menu-bg" id="onlineScreen">
@@ -1088,6 +1127,7 @@
   </div>
   <div class="btn-row">
     <button class="ghost" id="endHomeBtn">Home</button>
+    <button id="onFriendBtn" hidden></button>
     <button class="primary" id="playAgainBtn">Play Again</button>
   </div>
 </div>
@@ -1108,9 +1148,16 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.2.20261225';
+const BUILD_VERSION = 'v2.28.0.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.28.0
+- Новый режим «2 на 2»: вы с напарником против двух ботов, до 20 заказов на команду. Прыгните боту на голову, и он уронит заказ.
+- Серия побед в «2 на 2»: боты сильнее, заработок больше, до +50%. Нет напарника, за него поедет бот.
+- Друзья: список, статистика, код друга и приглашения в гонку. Карту выбирает тот, кто позвал.
+- На главном экране смахните «Начать доставку» или нажмите стрелку сбоку, и игра переключится на онлайн. Меню «Онлайн» новое.
+- Название игры на главном экране больше и влетает при запуске, заставка идёт 5 секунд вместо 9.
 
 ## Изменения v2.27.2
 - Онлайн: соперник едет ровно, без рывков то быстрее, то медленнее.
@@ -1126,12 +1173,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
 - Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
 - Карта выбирается случайно из тех, что открыты у вас или у соперника.
-- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.
-
-## Изменения v2.26.4
-- Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
-- Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
-- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
+- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1483,7 +1525,8 @@ const GAME_MODES = {
   rush: { id:'rush', goalDeliveries:null, timeLimit:120, payoutMult:1.35 },
   free_roam: { id:'free_roam', goalDeliveries:null, timeLimit:null, payoutMult:0.75 },
   competition: { id:'competition', goalDeliveries:10, timeLimit:150, payoutMult:1.05, rival:true },
-  online: { id:'online', goalDeliveries:10, timeLimit:null, payoutMult:1.05, live:true }       // живой соперник, правила гонки в online.js
+  online: { id:'online', goalDeliveries:10, timeLimit:null, payoutMult:1.05, live:true },      // живой соперник, правила гонки в online.js
+  duo: { id:'duo', goalDeliveries:20, timeLimit:null, payoutMult:1.05, live:true }              // два игрока против двух ботов, 20 заказов на команду
 };
 let currentMode = GAME_MODES.classic;
 const online = { rnd:Math.random };                       // методы добавляет online.js
@@ -1524,7 +1567,7 @@ const CONTROL_TX = {
   pl:['Sterowanie',['Przyciski','Suwak'],['Strzałki po lewej, przycisk skoku po prawej','Po lewej gaz i hamulec, skok na prawej połowie ekranu']],
   en:['Controls',['Buttons','Slider'],['Arrows on the left, jump button on the right','Throttle and brake on the left, jump on the right half']]
 };
-// Обучение: шесть карточек перед первой сменой, потом их можно открыть в настройках
+// Обучение: семь карточек перед первой сменой, потом их можно открыть в настройках
 const GUIDE_TX = {
   ru:{ how:'Как играть', skip:'Пропустить', next:'Дальше', go:'Поехали!', done:'Понятно', way:'Режим: ', steps:[
     ['🎮','Управление',['Слева стрелки, справа прыжок.\nПерепрыгивай ямы и забирайся на платформы.','Слева ползунок: чем дальше, тем сильнее газ. Отпустишь, и скутер тормозит.\nПрыжок: нажми справа.']],
@@ -1532,28 +1575,32 @@ const GUIDE_TX = {
     ['🔧','Гараж','Транспорт изнашивается. Ниже 70% он едет хуже, тогда нажми «Ремонт».\nKor4 и Samic работают от батареи, она сама заряжается в гараже за 30 минут или сразу за 5 💎.'],
     ['❤️','Здоровье','Курьер устаёт, и заказ может не отдаться сразу. Накорми его кнопкой «Поесть».\nЕсли подержать эту кнопку, появится Monstr: 100% здоровья и ещё запас сил.'],
     ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают злотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
-    ['🎖️','Ранги','За заказы, смены и челленджи дают опыт. С каждым рангом открываются новые карты, курьеры и транспорт, потом их можно купить.\nНажми на курьера в профиле, чтобы увидеть все 12 рангов.']] },
+    ['🎖️','Ранги','За заказы, смены и челленджи дают опыт. С каждым рангом открываются новые карты, курьеры и транспорт, потом их можно купить.\nНажми на курьера в профиле, чтобы увидеть все 12 рангов.'],
+    ['🌐','Онлайн','Смахни кнопку «Начать доставку» или нажми стрелку сбоку от неё: игра переключится на онлайн.\nТам есть гонка 1 на 1 и заезд 2 на 2 против ботов. Друга можно позвать к себе в команду.']] },
   uk:{ how:'Як грати', skip:'Пропустити', next:'Далі', go:'Поїхали!', done:'Зрозуміло', way:'Режим: ', steps:[
     ['🎮','Керування',['Ліворуч стрілки, праворуч стрибок.\nПерестрибуй ями й забирайся на платформи.','Ліворуч повзунок: що далі, то сильніший газ. Відпустиш, і скутер гальмує.\nСтрибок: натисни праворуч.']],
     ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nЯкщо вийти зі зміни раніше, заробіток збережеться лише у вільній їзді.'],
     ['🔧','Гараж','Транспорт зношується. Нижче 70% він їде гірше, тоді натисни «Ремонт».\nKor4 і Samic працюють від батареї, вона сама заряджається в гаражі за 30 хвилин або одразу за 5 💎.'],
     ['❤️','Здоров’я','Кур’єр втомлюється, і замовлення може не віддатися одразу. Нагодуй його кнопкою «Поїсти».\nЯкщо потримати цю кнопку, з’явиться Monstr: 100% здоров’я і ще запас сил.'],
     ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають злоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
-    ['🎖️','Ранги','За замовлення, зміни й челенджі дають досвід. З кожним рангом відкриваються нові карти, кур’єри та транспорт, потім їх можна купити.\nНатисни на кур’єра в профілі, щоб побачити всі 12 рангів.']] },
+    ['🎖️','Ранги','За замовлення, зміни й челенджі дають досвід. З кожним рангом відкриваються нові карти, кур’єри та транспорт, потім їх можна купити.\nНатисни на кур’єра в профілі, щоб побачити всі 12 рангів.'],
+    ['🌐','Онлайн','Змахни кнопку «Почати доставку» або натисни стрілку збоку від неї: гра перемкнеться на онлайн.\nТам є перегони 1 на 1 і заїзд 2 на 2 проти ботів. Друга можна покликати до себе в команду.']] },
   pl:{ how:'Jak grać', skip:'Pomiń', next:'Dalej', go:'Jedziemy!', done:'Jasne', way:'Tryb: ', steps:[
     ['🎮','Sterowanie',['Strzałki po lewej, skok po prawej.\nPrzeskakuj dziury i wskakuj na platformy.','Suwak po lewej: im dalej, tym więcej gazu. Puść, a skuter hamuje.\nSkok: dotknij po prawej.']],
     ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nJeśli wyjdziesz ze zmiany przed czasem, zarobek zostanie tylko w swobodnej jeździe.'],
     ['🔧','Garaż','Pojazd się zużywa. Poniżej 70% jeździ gorzej, wtedy naciśnij „Naprawa”.\nKor4 i Samic mają baterię: w garażu ładuje się sama w 30 minut albo od razu za 5 💎.'],
     ['❤️','Zdrowie','Kurier się męczy i może nie oddać zamówienia od razu. Nakarm go przyciskiem „Zjedz”.\nPrzytrzymaj ten przycisk, a pojawi się Monstr: 100% zdrowia i dodatkowy zapas sił.'],
     ['💎','Wyzwania','Codziennie o 16:00 pojawia się 16 zadań. Dają złote i diamenty na kurierów i pojazdy elektryczne.\nNaciśnij swój portfel, żeby wymienić walutę.'],
-    ['🎖️','Rangi','Za zamówienia, zmiany i wyzwania dostajesz doświadczenie. Każda ranga odblokowuje nowe mapy, kurierów i pojazdy, które potem można kupić.\nNaciśnij kuriera w profilu, żeby zobaczyć wszystkie 12 rang.']] },
+    ['🎖️','Rangi','Za zamówienia, zmiany i wyzwania dostajesz doświadczenie. Każda ranga odblokowuje nowe mapy, kurierów i pojazdy, które potem można kupić.\nNaciśnij kuriera w profilu, żeby zobaczyć wszystkie 12 rang.'],
+    ['🌐','Online','Przesuń przycisk „Rozpocznij dostawę” albo naciśnij strzałkę obok niego: gra przełączy się na online.\nJest tam wyścig 1 na 1 i jazda 2 na 2 z botami. Do drużyny możesz zaprosić znajomego.']] },
   en:{ how:'How to play', skip:'Skip', next:'Next', go:"Let's go!", done:'Got it', way:'Mode: ', steps:[
     ['🎮','Controls',['Arrows on the left, jump on the right.\nJump over gaps and climb the platforms.','Slider on the left: the further, the more throttle. Let go to brake.\nJump: tap on the right.']],
     ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nIf you leave a shift early, you keep the money only in free ride.'],
     ['🔧','Garage','Your ride wears out. Below 70% it gets worse, so press Repair.\nKor4 and Samic run on a battery: it recharges in the garage in 30 minutes, or right away for 5 💎.'],
     ['❤️','Health','A tired courier may not hand over an order right away. Press Eat to feed them.\nHold that button and Monstr appears: 100% health plus extra energy.'],
     ['💎','Challenges','16 tasks arrive every day at 16:00. They pay złoty and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
-    ['🎖️','Ranks','Orders, shifts and challenges give XP. Each rank unlocks new maps, couriers and rides, which you can then buy.\nTap the courier in your profile to see all 12 ranks.']] }
+    ['🎖️','Ranks','Orders, shifts and challenges give XP. Each rank unlocks new maps, couriers and rides, which you can then buy.\nTap the courier in your profile to see all 12 ranks.'],
+    ['🌐','Online','Swipe the “Start Delivery” button or tap an arrow next to it: the game switches to online.\nThere is a 1 vs 1 race and a 2 vs 2 run against bots. You can invite a friend to your team.']] }
 };
 const guideTx = () => GUIDE_TX[saveData.settings.lang] || GUIDE_TX.en;
 let guideStep = 0, guideFirst = false;
@@ -1641,7 +1688,6 @@ function updateSaveUI(){
   best('modeClassicBest', s.bestClassicTime !== null ? `${t('bestPrefix')} ${formatTime(s.bestClassicTime)}` : '');
   best('modeRushBest', s.bestRushEarned > 0 ? `${t('bestPrefix')} ${formatPLN(s.bestRushEarned)}` : '');
   best('modeCompBest', (s.compWins||0) > 0 ? `${t('compWinsLbl')} ${s.compWins}` : '');
-  best('modeOnlineBest', online.wins?.(s.onlineWins||0));
   best('modeFreeBest', s.freeDelivered > 0 ? `${t('delivered')} ${s.freeDelivered}` : '');
 }
 
@@ -2336,8 +2382,8 @@ function finishShift(){
   }
   persistSave(); updateSaveUI(); renderChallenges();
 
-  gid('endTimeLabel').textContent = compRes ? `${saveData.profile.name} : ${live() ? online.rivalName() : t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete');
-  gid('completionTime').textContent = compRes ? `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
+  gid('endTimeLabel').textContent = compRes ? live() ? online.endLabel() : `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete');
+  gid('completionTime').textContent = compRes ? live() ? online.score().slice(0,2).join(' : ') : `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
   const won = [shiftBonus && `+${shiftBonus} zł`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
@@ -2453,7 +2499,7 @@ function bookShift(done){
   saveData.stats.totalDelivered += delivered; if(freeRide()) saveData.stats.freeDelivered += delivered; saveRide();
 }
 function update(dt){
-  if(live() && online.tick()) return;
+  if(live() && online.tick(dt)) return;
   shiftT += dt; wearTick(dt);
   if(currentMode.timeLimit && shiftT >= currentMode.timeLimit){ shiftT = currentMode.timeLimit; finishShift(); return; }
   updateRain(dt); updateFeatures(dt, P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1);
@@ -3339,12 +3385,14 @@ function setVital(id, icon, v){
 }
 function updateHUD(){
   setTxt('earnings', formatPLN(earningsPLN));
-  setTxt('delivered', currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`);
+  const duel = live() ? online.score() : [delivered, rivalDelivered, currentMode.goalDeliveries];
+  setTxt('delivered', live() ? `${duel[0]}/${duel[2]}` : currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`);
   const left = live() ? online.left() : currentMode.timeLimit ? currentMode.timeLimit-shiftT : null, hurry = left!==null && left<=10;
   const r = !!currentMode.rival || live();                 // в гонке важен счёт, время видно только в последние секунды
-  setTxt('shiftTime', r && !hurry ? `${rivalDelivered}/${currentMode.goalDeliveries}` : formatTime(left ?? shiftT));
+  setTxt('shiftTime', r && !hurry ? `${duel[1]}/${duel[2]}` : formatTime(left ?? shiftT));
   if(hudCache.hurry !== hurry){ hudCache.hurry = hurry; document.getElementById('score').classList.toggle('hurry', hurry); }
   if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('score').classList.toggle('versus', r); }
+  document.getElementById('score').classList.toggle('bots', currentMode.id==='duo');
   const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = vehicle().range ? wearOf(id.v).e : null;
   setVital('vCond','🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
 }
@@ -3413,7 +3461,7 @@ document.getElementById('pauseHomeBtn').onclick = exitToHome;
 document.getElementById('pauseEndShiftBtn').onclick = finishShift;
 document.getElementById('endHomeBtn').onclick = exitToHome;
 
-document.getElementById('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
+document.getElementById('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); if(online.home?.()) return online.open(); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
 document.getElementById('modeBackBtn').onclick = goHome;
 document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); });
 
@@ -3739,8 +3787,8 @@ gid('mapBackBtn').onclick = () => showScreen('modeScreen','flex','back');
 // Try starting music immediately on open
 startMusic();
 
-// 7-second splash loading screen
-const SPLASH_MS = 9000;
+// 5-second splash loading screen
+const SPLASH_MS = 5000;
 const splashStart = performance.now();
 const loaderBar = document.getElementById('loaderBar');
 const splashText = document.getElementById('splashText');
