@@ -367,7 +367,7 @@ function steer(b, dt){                                    // [куда, сила
 function stepBot(b, dt){
   if(b.stun>0){ b.stun -= dt; if(b.stun<=0) b.imm = 1.5; } else b.imm = Math.max(0, b.imm-dt);
   b.rest = Math.max(0, b.rest-dt); b.landT = Math.max(0, b.landT-dt);
-  const [dir, jump] = b.stun>0 || b.rest>0 ? [0,0] : steer(b, dt), cap = MAX_SPD*1.6*(b.id==='b2' ? .85 : Math.min(1, .62+.04*(room.data.lvl||1)));
+  const [dir, jump] = b.stun>0 || b.rest>0 ? [0,0] : steer(b, dt), cap = MAX_SPD*1.6*(b.id==='b2' ? .92 : Math.min(1, .82+.03*(room.data.lvl||1)));
   if(dir){ b.face = dir; b.vx += dir*(b.ground ? ACCEL : AIR_ACCEL)*dt; if(b.ground && Math.sign(b.vx)!==dir) b.vx += dir*BRAKE*dt; }
   else if(b.ground){ const f = FRICTION*(b.rest>0 || b.stun>0 ? 2 : 1)*dt; b.vx = Math.abs(b.vx)<=f ? 0 : b.vx-Math.sign(b.vx)*f; }
   b.vx = Math.max(-cap, Math.min(cap, b.vx)); if(jump && b.ground){ b.vy = -jump; b.ground = false; }
@@ -383,7 +383,7 @@ function stepBot(b, dt){
     room.botN ||= { bots:room.data.n?.bots||0, ally:room.data.n?.ally||0 }; if(room.botN[k]<TEAM_GOAL) FB.set(at(`rooms/${room.id}/n/${k}`), ++room.botN[k]).catch(()=>{});
   }
 }
-const pauseOf = () => Math.max(.25, 1.7-.14*(room.data.lvl||1))*(.7+Math.random()*.6);
+const pauseOf = () => Math.max(.12, .75-.08*(room.data.lvl||1))*(.7+Math.random()*.6);
 function botTake(b, n){
   const R = room; b.asking = true;
   FB.set(at(`rooms/${R.id}/got/o${n}`), b.id).then(() => { if(room===R){ b.asking = false; b.carry.push(n); b.goal = null; b.think = 0; b.rest = pauseOf(); } }, () => { b.asking = false; });
@@ -477,7 +477,7 @@ Object.assign(online, {
   left: () => room ? Math.max(0, Math.min(raceMs(), room.start+raceMs()-srvNow()))/1000 : 0,
   tick(dt){                                               // true: гонка закончилась
     const R = room; if(!R) return true;
-    const now = srvNow();
+    const now = srvNow(), t = raceNow()/1000; if(Math.abs(t-shiftT)>.6) shiftT = t;      // после сворачивания погода и платформы снова идут вместе с соперником
     if(R.data.win && !R.claiming){ finish(R.data.win===mine() ? 'win' : 'lose'); return true; }
     const [a, b] = total();
     if(now>R.start+raceMs()+800){ finish(a>b ? 'win' : a<b ? 'lose' : 'draw'); return true; }
@@ -518,7 +518,7 @@ Object.assign(online, {
     }
   },
   marks(){
-    if(!room) return;
+    if(!room) return; const far = { '-1':0, 1:0 };
     for(const id in room.tracks){
       const T = room.tracks[id], g = T.at, live = id===foeSide(), name = live && room.goneAt ? `${T.name}: ${tx().lost}` : T.name; if(!g) continue;
       if(g.x>camX-120 && g.x<camX+W+120){
@@ -527,9 +527,9 @@ Object.assign(online, {
         drawSlots(g.x, y-34, g.bag, T.color, 2);
         if(g.stun) for(let k=0;k<3;k++){ const a = shiftT*5+k*2.094; drawStar(g.x+Math.cos(a)*24, g.y-112+Math.sin(a)*7, 6); }
       }
-      if(live && Math.abs(g.x-P.x)>=FAR){
-        const dir = Math.sign(g.x-P.x), ax = P.x+dir*FAR, ay = P.y-115;
-        ctx.fillStyle = '#4dd0ff'; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
+      if(Math.abs(g.x-P.x)>=FAR){                         // стрелка на каждого, в одну сторону они встают друг под другом
+        const dir = Math.sign(g.x-P.x), ax = P.x+dir*FAR, ay = P.y-115+22*far[dir]++;
+        ctx.fillStyle = T.color; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
       }
     }
   },
