@@ -580,6 +580,7 @@
     background:linear-gradient(145deg,rgba(38,44,57,.94),rgba(15,19,28,.96));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .mode-icon{font-size:clamp(32px,12vh,56px);line-height:1.1}
   .mode-grid .mode-title{font-size:clamp(12px,1.72vw,18px)}
+  .mode-card.no-horse .mode-icon,.mode-card.no-horse .mode-title,.mode-card.no-horse .mode-desc{opacity:.5} .mode-card.no-horse{position:relative} .mode-card.no-horse::after{content:'🐴🚫';position:absolute;top:8px;right:10px;font-size:15px}
   .mode-desc{font-size:clamp(11px,1.5vw,15px);line-height:1.35;font-weight:600;color:rgba(255,255,255,.85)}
   .mode-best{margin-top:auto;width:100%;padding-top:clamp(5px,1.6vh,10px);border-top:1px solid rgba(255,255,255,.14);font-size:clamp(11px,1.5vw,14px);font-weight:800;color:var(--ok);white-space:nowrap}
   .mode-best.none{color:rgba(255,255,255,.45)}
@@ -770,7 +771,7 @@
   .owned-head{display:flex;justify-content:space-between;font-size:clamp(11px,1.5vw,14px)}
   .owned-head b{color:#ffd044}
   .owned-list{display:flex;justify-content:space-between;gap:4px}
-  .owned-list .thumb{flex:0 1 48px;min-width:0;height:clamp(34px,11vh,46px);border-radius:9px;border:1px solid transparent}
+  .owned-list .thumb{flex:0 1 clamp(34px,11vh,46px);min-width:0;aspect-ratio:1;height:auto;align-self:center;border-radius:9px;border:1px solid transparent}
   .owned-list .no{opacity:.5;filter:grayscale(1)}
   .owned-list .now{border-color:#ffd044;background-color:rgba(255,198,41,.14)}
   [data-open=garage] .thumb{background-size:400% auto;background-position:0 100%}
@@ -808,6 +809,12 @@
   .hero .body{clip-path:inset(0 0 45% 0);transform-origin:50% 55%;will-change:transform;animation:breathe 4.4s ease-in-out infinite}
   @keyframes breathe{0%,100%{transform:none}42%,52%{transform:scale(1.004,1.013)}}
   #garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
+  /* Beer.webp: 4×2 кадра 480×624 (сверху запас, чтобы соседний ряд не попал в карточку), стоит в левом нижнем. По высоте 100% = нижний ряд, 30.2% = верхний */
+  #garageScreen .art.stomp{animation:stomp 1.7s step-end .2s}
+  @keyframes stomp{
+    0%,100%{background-position:0 100%} 6%,46%{background-position:0 30.2%} 12%,52%{background-position:33.333% 30.2%} 19%,59%{background-position:66.667% 30.2%}
+    29%,69%{background-position:100% 30.2%} 34%,74%{background-position:33.333% 100%} 40%,80%{background-position:100% 100%} 88%{background-position:66.667% 100%}
+  }
   .lamp{position:absolute;width:0;height:0;opacity:0}
   .lamp::before,.lamp::after{content:'';position:absolute}
   .lamp::before{width:12vh;height:12vh;left:-6vh;top:-6vh;border-radius:50%;background:radial-gradient(closest-side,#fff6cf,rgba(255,214,110,.75) 28%,transparent)}
@@ -894,7 +901,7 @@
     background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
   .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
   .pick-row .mode-title{font-size:11px;white-space:nowrap}
-  #garageScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/6 - 7px),78px)}      /* шесть карточек не задевают «Назад» */
+  #garageScreen .mode-card{width:clamp(48px,calc((100vw - 290px)/7 - 7px),78px)}      /* семь карточек не задевают «Назад» */
   #garageScreen .thumb{max-width:100%}
   .pick-row .selected{animation:pickPop .3s ease-out;border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
   @keyframes pickPop{40%{transform:scale(1.07)}}
@@ -902,6 +909,7 @@
   #garageScreen .thumb{width:62px;height:46px;background-size:400% auto;background-position:0 100%}
   /* Заголовок стоит по центру над блоком с информацией: половина (сцена + отступ) и сдвиг самого блока */
   @media (orientation:landscape){
+    #courierScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/5 - 7px),78px)}
     .pick-screen h1{position:relative;left:calc((var(--stage-w) + var(--gap))/2 + clamp(14px,3.2vw,44px))}
     #garageScreen{--stage-w:min(46vw,92vh);--gap:clamp(12px,3vw,40px)}
     #courierScreen{--stage-w:calc(min(100dvh - var(--row) - 14px,76vh)*.75);--gap:clamp(12px,12vw,130px)}
@@ -911,7 +919,7 @@
     .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
     .menu-bg>.pick-row{bottom:calc(var(--foot) + 64px);gap:5px}
     .pick-row .mode-card{width:clamp(58px,17vw,78px)}
-    #garageScreen .mode-card{width:calc((100vw - 24px)/6 - 5px);max-width:78px}
+    #garageScreen .mode-card{width:calc((100vw - 24px)/7 - 5px);max-width:78px}
     .pick-row .mode-title{font-size:10px}
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
@@ -1199,9 +1207,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.4.20261225';
+const BUILD_VERSION = 'v2.27.5.20261226';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.5
+- Новый курьер ALEX, последний в списке: 200 💎, с ранга 3. +30% к оплате, дождь, ветер, лёд и снег не мешают ему ехать, силы уходят вдвое медленнее.
+- Конь Beer в конце гаража. Открывается бесплатно вместе с ALEX, ездит только с ним и только в свободной езде. Когда его выбирают, бьёт копытом. В других режимах и в онлайне вместо коня ваш последний транспорт.
 
 ## Изменения v2.27.4
 - После смены игра возвращается туда, где вы её начали: к выбору режима или в меню «Онлайн», а не на главный экран.
@@ -1226,11 +1238,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Меньше микрофризов, предметы не растут сквозь платформы. Вроцлав и Познань поменялись местами в списке карт.
 - Kor4 теперь называется Broiller 747, надпись Globo на сумках ровнее и тоньше.
 - Название игры больше и влетает при запуске, заставка идёт 5 секунд вместо 9.
-
-## Изменения v2.27.1
-- Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
-- Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
-- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.`;
+`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1449,7 +1457,7 @@ const DAILY_POOL = {
   rush:[[100,1],[180,2],[270,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
   m_city:[[8,1],[18,2]], m_winter:[[8,1],[18,2]], m_xmas:[[8,1],[18,2]],
   m_warszawa:[[8,1],[18,2]], m_krakow:[[8,1],[18,2]], m_gdansk:[[8,1],[18,2]], m_zakopane:[[8,1],[18,2]], m_wroclaw:[[8,1],[18,2]], m_katowice:[[8,1],[18,2]],
-  r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]],
+  r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]], r_alex:[[6,1],[15,2]],
   v_kissbi:[[6,1],[15,2]], v_furia:[[6,1],[15,2]], v_mk:[[6,1],[15,2]], v_zxr:[[6,1],[15,2]], v_kor4:[[6,1],[15,2]], v_samic:[[6,1],[15,2]]
 };
 const DAILY_BEST = ['rush','row','kmrow'], DAILY_TIME = ['classic'];
@@ -1992,30 +2000,43 @@ const VEHICLES = {
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:20, zl:12000, rank:8 },
   zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:4, fix:24, zl:25000, rank:6 },
   kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:38, range:60, gems:240, rank:1 }  // jump = множитель гравитации в полёте
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:38, range:60, gems:240, rank:1 },  // jump = множитель гравитации в полёте
+  beer:  { name:'Beer',   file:'Beer',   horse:true, with:'alex', only:'free_roam', cap:3, speed:1.05, accel:1.2, brake:1, jump:.85, push:.9, wear:.8, fix:4 }
 };
+// with = открывается вместе с этим курьером и ездит только с ним, only = единственный режим
 // lamp = фара на кадре 320×320 листа
 // Курьеры: чем дороже, тем больше прибавка к оплате (pay), и ещё у каждого платного свой перк. bust = где на картинке голова и плечи для карточки
 const RIDERS = {
   dan: { name:'DAN',        file:'Dan', bust:[79,10],       pay:1.05, push:1,  patience:1,   boost:1 },
   witt:{ name:'WITT',       file:'Witt', bust:[79,10],      pay:1.1,  push:.5, patience:1,   boost:1, gems:30, rank:9 },
   evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1.15, push:1,  patience:1.5, boost:1, gems:80, rank:7 },
-  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[78,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 }
+  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[78,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 },
+  alex:{ name:'ALEX',       file:'Alex', bust:[78,12],      pay:1.3,  push:1,  patience:1,   boost:1, hardy:true, tire:.5, gems:200, rank:3 }      // hardy = погода не мешает ехать, tire = как быстро уходят силы
 };
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, растёт с уровнем
 const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' zł', have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
 const itemOf = id => RIDERS[id] || VEHICLES[id] || MAP_SHOP[id];
-const owns = id => !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
+const owns = id => itemOf(id).with ? owns(itemOf(id).with) : !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
 function dropLocked(){                                   // выбранным может быть только своё
   const st = saveData.settings;
   if(!RIDERS[st.courier] || !owns(st.courier)) st.courier = 'dan';
   if(!VEHICLES[st.vehicle] || !owns(st.vehicle)) st.vehicle = 'kissbi';
   if(!MAPS[st.map] || !owns(st.map)) st.map = 'city';
+  if((VEHICLES[st.vehicle].with || st.courier)!==st.courier) st.vehicle = spare();
+}
+// Конь возит только своего курьера. spare = на чём ехать без коня: последний выбранный транспорт
+const spare = () => { const v = saveData.settings.spare; return VEHICLES[v] && !VEHICLES[v].with && owns(v) ? v : 'kissbi'; };
+function choose(key, id){
+  const st = saveData.settings; st[key] = id;
+  const own = VEHICLES[st.vehicle].with;
+  if(!own) st.spare = st.vehicle; else if(key==='vehicle') st.courier = own; else if(own!==id) st.vehicle = spare();
 }
 dropLocked();
+let swap = null;                                          // в этой смене коня заменяет другой транспорт
+const horseOut = mode => { const o = VEHICLES[saveData.settings.vehicle]; return !!o?.only && o.only!==mode; };
 const rider = () => RIDERS[saveData.settings.courier] || RIDERS.dan;
-const vehicle = () => VEHICLES[saveData.settings.vehicle] || VEHICLES.kissbi;
-const ride = () => ({ r: RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan', v: VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi' });
+const vehicle = () => VEHICLES[swap || saveData.settings.vehicle] || VEHICLES.kissbi;
+const ride = () => ({ r: RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan', v: swap || (VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi') });
 
 /* Износ, заряд и здоровье. До 70% всё работает в полную силу, ниже характеристики плавно падают */
 const FIT = 70, KM = 2500, CHARGE_MS = 18000, FOOD_PRICE = .5, CHARGE_GEMS = 5;     // KM = пикселей в километре, CHARGE_MS = 1% заряда в гараже, полный за 30 минут; CHARGE_GEMS = зарядить сразу
@@ -2025,7 +2046,7 @@ const wearOf = id => saveData.wear[id] ??= { c:100, e:100, t:0 };
 const healthOf = id => saveData.health[id] ??= 100;
 const chargeOf = id => { const w = wearOf(id); return inGame && id===ride().v ? w.e : clamp100(w.e + Math.max(0, Date.now()-w.t)/CHARGE_MS); };
 const MONSTR_PRICE = 3, energyOf = id => saveData.energy[id] || 0;                   // Monstr: здоровье 100% и ещё столько же сверху
-function hurt(v){ const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
+function hurt(v){ if(!live()) v *= rider().tire || 1; const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
 function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear); }
 // Характеристики пары «курьер + транспорт» с учётом состояния. В смене пересчитываются 15 раз в секунду
 function rideStats(){
@@ -2039,6 +2060,7 @@ function rideStats(){
   };
 }
 let RS = null, inGame = false;
+const hardy = () => !live() && !!rider().hardy;             // Alex едет в дождь, ветер, снег и лёд как в ясный день
 const courier = () => RS ||= rideStats();
 const patience = () => PATIENCE*courier().patience;
 // Макушка в каждом из 12 кадров листа езды [x,y, x,y, ...]: туда садится шапка на карте «Рождество». У furia те же кадры, что у kissbi
@@ -2058,6 +2080,7 @@ const HEADS = {
        zxr:[126,50,126,51,131,50,131,51,141,50,141,51,142,50,142,51,116,45,112,40,137,47,133,53],
        kor4:[126,37,128,37,127,37,128,39,131,39,144,40,150,41,149,40,120,37,121,27,141,40,142,39],
        samic:[125,37,122,37,127,37,131,37,133,39,145,41,149,39,152,39,120,37,121,21,141,39,143,39] },
+  alex:{ beer:[128,39,128,39,132,48,140,45,141,46,137,45,127,44,123,38,121,35,130,61,133,41,135,45,128,40,127,40,127,42,127,42] },
   x:{ kissbi:[126,38,127,38,126,38,127,38,134,37,145,38,150,38,150,40,117,31,121,21,144,36,132,37],
        mk:[126,51,129,52,126,52,127,50,133,53,141,52,149,52,146,53,118,48,117,39,141,49,139,52],
        zxr:[126,51,126,52,131,51,131,52,141,52,141,53,142,52,142,53,114,46,99,40,137,48,133,54],
@@ -2072,7 +2095,8 @@ const RIDE_DX = {
   evg:{ kissbi:[-1,-1,-1,2,9,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-8,6,4], kor4:[-1,0,-1,4,11,13], samic:[0,1,-1,6,10,13] },
   x:{ kissbi:[-1,-1,-1,2,11,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-9,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] }
 };
-const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8 };
+Object.assign(HEADS.alex, { ...HEADS.evg, ...HEADS.alex }); RIDE_DX.alex = { ...RIDE_DX.evg, beer:[0,0,0,0,0,0] };      // Alex сидит так же, как EVG
+const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8, alex:19.9 };
 // Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
 const rideImgs = {};
 function rideSheet(){
@@ -2217,6 +2241,7 @@ const sfx = {
   finish: () => { tone(523,.12,'triangle',.14); setTimeout(()=>tone(659,.12,'triangle',.14),120); setTimeout(()=>tone(784,.14,'triangle',.14),240); setTimeout(()=>tone(1046,.28,'triangle',.16),380); vibrate(80,0.6); },
   boost:  () => { tone(200,.3,'sawtooth',.08,+700); vibrate(40,0.4); },
   fall:   () => { playMp3(fallMp3); vibrate(90,0.8); },
+  hoof:   k => { tone(520,.035,'triangle',.1*k,-300); tone(150,.05,'triangle',.16*k,-60); },
   bump:   () => { tone(90,.16,'triangle',.18,-30); vibrate(60,0.7); },
   steal:  () => { tone(300,.12,'square',.12,-120); setTimeout(()=>tone(200,.18,'sawtooth',.1,-80),110); }
 };
@@ -2238,7 +2263,7 @@ function initScooterSound(){
 const MOTOR = { kor4:{ base:95, rise:210, ratio:3.02, vol:.022 }, samic:{ base:140, rise:330, ratio:2.51, vol:.026 } };
 let soundTick = 0;
 function updateScooterSound(ratio, onGround){
-  if(!saveData.settings.sound || !AC){ muteScooterSound(); return; }
+  if(!saveData.settings.sound || !AC || vehicle().horse){ muteScooterSound(); return; }
   const s = initScooterSound(); if(!s) return;
   const spd = Math.min(1.6, Math.abs(ratio)), t = AC.currentTime;
   const E = MOTOR[ride().v], flat = E && wearOf(ride().v).e<=0;
@@ -2545,6 +2570,7 @@ function celebrate(record){
 
 function resetGame(preview){
   bookShift(); clearRecord(); ensureDaily(); shiftGems = shiftBonus = 0; shiftXp0 = saveData.xp; rowCount = 0; rowKm = 0;
+  swap = horseOut(currentMode.id) ? spare() : null; gait = 0; hoofAt = -1;
   wearOf(ride().v).e = chargeOf(ride().v); RS = null; shiftBooked = false;
   rebuildLevelHeights(); clearTouchButtons();
   Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
@@ -2589,7 +2615,7 @@ function wearTick(dt){
   const v = vehicle(), id = ride(), w = wearOf(id.v), px = Math.abs(P.vx)*dt;
   if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear);
   if(v.range) w.e = clamp100(w.e - px/KM/v.range*100);
-  hurt((rainActive ? .04 : .025)*dt);          // под дождём силы уходят быстрее
+  hurt((rainActive && !hardy() ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
   if(++wearTicks%8===0){ RS = rideStats(); track('km',kmPart); if(v.range) track('ekm',kmPart); track('kmrow', rowKm += kmPart); kmPart = 0; }
   if(wearTicks%600===0) saveRide();
@@ -2615,15 +2641,15 @@ function update(dt){
   if(currentMode.timeLimit && shiftT >= currentMode.timeLimit){ shiftT = currentMode.timeLimit; finishShift(); return; }
   updateRain(dt); updateFeatures(dt, P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1);
   const onStreet = P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1;
-  const icy = T.ice && hotT<=0 && onStreet && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
+  const icy = T.ice && hotT<=0 && onStreet && !hardy() && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
   const dir = (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
-  const maxSpd = MAX_SPD*courier().speed*(rainActive?RAIN_SPEED_FACTOR:1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
+  const maxSpd = MAX_SPD*courier().speed*(rainActive && !hardy() ? RAIN_SPEED_FACTOR : 1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
   if(dir !== 0 && !over){ P.facing = dir; P.vx += dir*pw*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
   const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
-  if(onStreet && hotT<=0 && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
+  if(onStreet && hotT<=0 && !hardy() && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){
     const ins = P.onGround && P.x>pad.x && P.x<pad.x+pad.w;
@@ -2658,7 +2684,7 @@ function update(dt){
   }
   const sr = Math.abs(P.vx)/MAX_SPD; if((soundTick = (soundTick+1)%8) === 0) updateScooterSound(sr, P.onGround); P.animT += dt*(1+sr*1.6);
   exhaustTimer -= dt;
-  if(exhaustTimer<=0 && P.onGround && !vehicle().range){ exhaustTimer = dir!==0 ? 0.1 : 0.35; spawnParticle(P.x-45*P.facing, P.y-14, 'rgba(90,90,95,0.45)', 30, true); }
+  if(exhaustTimer<=0 && P.onGround && !vehicle().range){ exhaustTimer = dir!==0 ? 0.1 : 0.35; if(!vehicle().horse) spawnParticle(P.x-45*P.facing, P.y-14, 'rgba(90,90,95,0.45)', 30, true); else if(Math.abs(P.vx)>120) spawnParticle(P.x-34*P.facing, P.y-3, 'rgba(201,177,138,.7)', 50); }
   if(hasEnemy()){ updateEnemy(dt); if(!running) return; }      // соперник мог только что закончить смену
   updateOrders(dt); if(!running) return;
   updateParticles(dt); if(soundTick===0) updateHUD();
@@ -2868,7 +2894,7 @@ function drawPose(who, sheet, i, r, v){
   const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k];
   const one = n => drawCharacter(sheet, n%4*256, Math.floor(n/4)*256, 256, 256, 104/216, [128+(RIDE_DX[r][k][POSES.indexOf(n)] || 0),252,head[n*2],head[n*2+1]], HAT_W[r]);
   let p = poses.get(who); if(!p) poses.set(who, p = { i, was:i, k:1 });
-  if(p.i!==i){ p.was = p.i; p.i = i; p.k = 0; }
+  if(p.i!==i){ const run = n => v==='beer' && (n>11 || n>1 && n<8); p.k = run(i) && run(p.i) ? 1 : 0; p.was = p.i; p.i = i; }      // ноги коня меняются без наплыва
   p.k = Math.min(1, p.k+drawDt/.11); if(p.k===1){ one(i); return; }
   const a = ctx.globalAlpha; ctx.globalAlpha = a*Math.min(1, 2-2*p.k); one(p.was); ctx.globalAlpha = a*Math.min(1, 2*p.k); one(i); ctx.globalAlpha = a;
 }
@@ -2917,7 +2943,7 @@ function updateFeatures(dt, onStreet){
   if(T.wind){                                            // порыв за порывом, в воздухе сносит сильнее
     if(shiftT>=windAt){ windOn = !windOn; windAt += (windOn ? 4+rnd()*2 : 6+rnd()*6); if(windOn) windDir = rnd()<.5 ? -1 : 1; }
     windK += ((windOn ? 1 : 0)-windK)*Math.min(1, dt*2);
-    if(!P.onGround) P.vx += windDir*windK*240*dt; else if(Math.abs(P.vx)>20) P.vx += windDir*windK*110*dt;
+    if(hardy()); else if(!P.onGround) P.vx += windDir*windK*240*dt; else if(Math.abs(P.vx)>20) P.vx += windDir*windK*110*dt;
   }
   if(T.belts && onStreet) for(const [x,w,v] of T.belts) if(P.x>x && P.x<x+w) P.x += v*dt;
   if(T.pigeons) T.pigeons.forEach(([x],i) => {             // стая взлетает перед колёсами; въехал на скорости по земле: притормозил, перепрыгнул: едешь дальше
@@ -3535,6 +3561,14 @@ function drawSanta(){
   santaHat(-4,-22,16);
   ctx.restore();
 }
+// Шаг и галоп: кадр зависит от пройденного пути, поэтому копыта не скользят. Стоит: 0 и 1, шаг: 12–15, галоп: 2–7
+let gait = 0, hoofAt = -1;
+function horsePose(){
+  const spd = Math.abs(P.vx); if(spd<15){ hoofAt = -1; return Math.floor(P.animT/1.4)%3===2 ? 1 : 0; }
+  gait += spd*drawDt; const run = spd>150, i = run ? 2+Math.floor(gait/27)%6 : 12+Math.floor(gait/20)%4;
+  if(i!==hoofAt){ hoofAt = i; if(running && !paused && P.onGround && (run ? i===3 || i===4 || i===7 : i%2===0)) sfx.hoof(run ? 1 : .6); }
+  return i;
+}
 let pose = 0, poseNow = 0;                               // poseNow = кадр листа, его видит соперник в онлайне
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
@@ -3544,7 +3578,7 @@ function drawRider(){
   if(sheet.complete && sheet.naturalWidth){
     // На каждую скорость одна поза, а не мелькание кадров: стоит 0, едет 2, пригнулся 4. Границы с запасом, чтобы поза не прыгала туда-сюда
     const spd = Math.abs(P.vx); pose = spd<15 ? 0 : pose===4 ? (spd<180 ? 2 : 4) : spd>230 ? 4 : 2;
-    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : pose; poseNow = i;
+    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : vehicle().horse ? horsePose() : pose; poseNow = i;
     const { r, v } = ride(), press = P.onGround && P.landT>0 ? Math.sin(Math.PI*P.landT/.24)*.05 : 0;
     const tilt = ease('tilt', P, P.onGround ? 0 : Math.max(-1, Math.min(1, P.vy/700))*.1, 11);      // в прыжке нос вверх, в падении вниз
     if(tilt){ ctx.translate(0,-28); ctx.rotate(tilt); ctx.translate(0,28); }
@@ -3622,7 +3656,7 @@ function updateHUD(){
   if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('score').classList.toggle('versus', r); }
   document.getElementById('score').classList.toggle('bots', currentMode.id==='duo');
   const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = vehicle().range ? wearOf(id.v).e : null;
-  setVital('vCond','🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
+  setVital('vCond',vehicle().horse ? '🥕' : '🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
 }
 const gid = id => document.getElementById(id);
 const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','ranksScreen','challengesScreen','settingsScreen','readmeScreen','guideScreen','onlineScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
@@ -3633,6 +3667,7 @@ function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id
 // anim: fwd | back | iris (с заставки) | fade
 function showScreen(id, displayMode='flex', anim='fade'){
   if(id==='pauseScreen') renderPause();
+  if(id==='modeScreen') for(const b of gid('modeScreen').querySelectorAll('.mode-card')) b.classList.toggle('no-horse', horseOut(b.dataset.mode));
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
   ALL_SCREENS.forEach(s => { const e = gid(s); if(e!==el && e!==prev) hardHide(e); });
   hardHide(el);
@@ -3658,7 +3693,7 @@ function goHome(anim, to){ clearRecord();
   if(typeof anim!=='string') anim = 'back';
   clearShiftTimers(); bookShift();
   if(live()) online.leave(to==='online');
-  running=false; paused=false; inGame=false; RS = null; document.body.classList.remove('in-game');
+  running=false; paused=false; inGame=false; swap = null; RS = null; document.body.classList.remove('in-game');
   enemy.active=false; stopAllMp3(); muteScooterSound(); clearTouchButtons(); updateSaveUI();
   if(to==='online') online.open(anim); else if(to==='mode') showScreen('modeScreen','flex',anim); else showScreen('startScreen','grid',anim);
   musicAllowed = true; startMusic();
@@ -3696,7 +3731,10 @@ document.getElementById('endHomeBtn').onclick = exitShift;
 
 document.getElementById('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); if(online.home?.()) return online.open(); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
 document.getElementById('modeBackBtn').onclick = goHome;
-document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); });
+document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => {
+  const go = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); }, tx = pickTx();
+  if(horseOut(b.dataset.mode)) ask(fill(tx.horseAsk, { x:VEHICLES[saveData.settings.vehicle].name, v:VEHICLES[spare()].name }), tx.go, go); else go();
+});
 
 document.getElementById('openProfileBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','fwd'); };
 document.getElementById('profileBackBtn').onclick = goHome;
@@ -3706,18 +3744,26 @@ const PICK_TX = {
   ru:{min:'мин',chargeNow:'Зарядить',order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поесть',energy:'запас сил',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
     garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
     kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Самый быстрый, с цепкими тормозами. Разгоняется не сразу',kor4:'Электровелосипед с резким разгоном. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
+    needs:'нужен {x}',feed:'🥕 Покормить',go:'Поехать',horseAsk:'{x} ездит только в свободной езде. Поехать на {v}?',beer:'Конь Alex: только для свободной езды. Резво стартует и высоко прыгает',
+    alex:'Вездеход: +30% к оплате, погода не снижает скорость, силы уходят вдвое медленнее',
     dan:'Щедрые чаевые: +5% к оплате',witt:'Крепыш: +10% к оплате, толчки соперника вдвое слабее',evg:'Душа компании: +15% к оплате, клиенты ждут на 50% дольше',x:'Форсаж: +25% к оплате, буст на 60% дольше'},
   uk:{min:'хв',chargeNow:'Зарядити',order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поїсти',energy:'запас сил',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
     garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
     kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Найшвидший, із чіпкими гальмами. Розганяється не одразу',kor4:'Електровелосипед із різким розгоном. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
+    needs:'потрібен {x}',feed:'🥕 Погодувати',go:'Поїхати',horseAsk:'{x} їздить лише у вільній їзді. Поїхати на {v}?',beer:'Кінь Alex: лише для вільної їзди. Жваво стартує і високо стрибає',
+    alex:'Всюдихід: +30% до оплати, погода не знижує швидкість, сили витрачаються вдвічі повільніше',
     dan:'Щедрі чайові: +5% до оплати',witt:'Міцний: +10% до оплати, поштовхи суперника вдвічі слабші',evg:'Душа компанії: +15% до оплати, клієнти чекають на 50% довше',x:'Форсаж: +25% до оплати, буст на 60% довший'},
   pl:{min:'min',chargeNow:'Naładuj',order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n}?',fix:'🔧 Naprawa',eat:'🍔 Zjedz',energy:'zapas sił',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
     garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
     kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Najszybszy, z mocnymi hamulcami. Rozpędza się nie od razu',kor4:'Rower elektryczny z mocnym zrywem. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
+    needs:'wymaga: {x}',feed:'🥕 Nakarm',go:'Jedź',horseAsk:'{x} jeździ tylko w swobodnej jeździe. Pojechać na {v}?',beer:'Koń Alexa: tylko do swobodnej jazdy. Żwawo rusza i wysoko skacze',
+    alex:'Na każdą pogodę: +30% do wypłaty, pogoda nie zmniejsza prędkości, siły ubywają dwa razy wolniej',
     dan:'Hojne napiwki: +5% do wypłaty',witt:'Twardziel: +10% do wypłaty, pchnięcia rywala o połowę słabsze',evg:'Urok osobisty: +15% do wypłaty, klienci czekają 50% dłużej',x:'Dopalacz: +25% do wypłaty, boost trwa 60% dłużej'},
   en:{min:'min',chargeNow:'Charge',order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n}?',fix:'🔧 Repair',eat:'🍔 Eat',energy:'energy left',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
     garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
     kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'The fastest, with strong brakes. Takes a while to pick up speed',kor4:'E-bike with sharp acceleration. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
+    needs:'needs {x}',feed:'🥕 Feed',go:'Ride',horseAsk:'{x} only goes out in Free Roam. Ride {v} instead?',beer:'Alex’s horse: Free Roam only. Quick off the mark and jumps high',
+    alex:'All-weather: +30% pay, weather never slows him down, tires half as fast',
     dan:'Big tips: +5% pay',witt:'Tough: +10% pay, rival pushes are half as strong',evg:'Charmer: +15% pay, customers wait 50% longer',x:'Afterburner: +25% pay, boost lasts 60% longer'}
 };
 const pickTx = () => PICK_TX[saveData.settings.lang] || PICK_TX.en;
@@ -3736,14 +3782,21 @@ function drawStage(k, stage, o){
   const all = Object.values(PICKS[k].list).map(x => x.file), dir = all.indexOf(o.file)<all.indexOf(was) ? -1 : 1, box = document.createElement('div'), old = stage.lastElementChild;
   box.className = 'stand'; box.style.setProperty('--dir', dir);
   if(k==='garage'){
-    const [x,y] = o.lamp;
-    box.innerHTML = artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+    const [x,y] = o.lamp || [];
+    box.innerHTML = o.horse ? artBox(o) : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
   } else {
     box.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
   if(!was || !old){ stage.replaceChildren(box); return; }
   box.classList.add('come'); old.className = 'stand gone'; old.style.setProperty('--dir', dir); stage.replaceChildren(old, box); setTimeout(() => old.remove(), 240);
   for(const n of stage.nextElementSibling.querySelectorAll('.spec-name,.spec-note')) move(n, [{ opacity:0, transform:`translateX(${dir*10}px)` }, { opacity:1, transform:'none' }], 260);
+}
+// Конь бьёт копытом, когда его выбирают. Удары в кадрах 34% и 74%, см. @keyframes stomp
+let stomps = [];
+function hoofBeat(){
+  const art = gid('garageScreen').querySelector('.stand:last-child .art'); if(!art || calm.matches) return;
+  stomps.forEach(clearTimeout); art.classList.remove('stomp'); void art.offsetWidth; art.classList.add('stomp');
+  stomps = [.34,.74].map(k => setTimeout(() => { if(curScreen==='garageScreen'){ sfx.hoof(1.4); vibrate(30,.5); } }, 200+1700*k));
 }
 function setLevel(b, v){ setBar(b, v); b.classList.toggle('ok', v>=FIT); b.classList.toggle('low', v<30); b.classList.toggle('mid', v>=30 && v<FIT); }
 const setBar = (b, v) => { b.style.transform = `scaleX(${v/100})`; };      // сдвигом, а не шириной: страница не пересчитывается
@@ -3788,7 +3841,7 @@ function buy(k, id){
   const cost = costOf(o);
   if(owns(id) || !unlocked(o) || cost.have<cost.n) return;
   ask(fill(pickTx().askBuy, { x:o.name, n:cost.txt }), pickTx().buy, () => {
-    saveData.settings[key] = id; looking = null; pay(id);
+    choose(key, id); looking = null; pay(id);
     renderPick(k); updatePurse(true); bump(gid(k+'Screen').querySelector('.stage-box'), 1.07);
   });
 }
@@ -3811,11 +3864,11 @@ function renderPick(k){
   if(!row.children.length) for(const n in list){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
     b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title">${list[n].short || list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
-    if(costOf(list[n]).n) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
-    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; saveData.settings[key] = n; persistSave(); } else looking = n; vibrate(20,.3); renderPick(k); };
+    if(costOf(list[n]).n || list[n].with) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
+    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); renderPick(k); if(list[n].horse) hoofBeat(); };
     row.appendChild(b);
   }
-  [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
+  [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
     b.classList.toggle('locked', !owns(b.dataset.id)); b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); if(k==='courier'){ const e = energyOf(b.dataset.id), hp = b.querySelector('.hp b'); setLevel(hp, e || healthOf(b.dataset.id)); hp.classList.toggle('energy', e>0); } });
   el.querySelector('.spec-name').innerHTML = o.name + (o.lvl ? ` <small>${tx.lvl} ${o.lvl}</small>` : '');
   const note = el.querySelector('.spec-note');
@@ -3823,7 +3876,7 @@ function renderPick(k){
   else note.textContent = tx[id];
   if(!locked) rideSheet();   // подгрузить лист езды заранее
   const S = statsWith(key, id), v = k==='garage' ? o : vehicle(), charge = v.range ? chargeOf(id) : null, hp = k==='courier' ? healthOf(id) : 0;
-  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.25*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.3*100], [tx.bars[4], .8/v.jump*100]];
+  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[o.horse ? tx.hp : tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.25*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.3*100], [tx.bars[4], .8/v.jump*100]];
   const bars = el.querySelector('.spec-bars');
   if(!bars.children.length) bars.innerHTML = rows.map(r => r.length>1 ? '<div class="bar"><span></span><i><b></b></i></div>' : '<div class="bar slots"><span></span><i>'+'<b></b>'.repeat(5)+'</i></div>').join('');
   rows.forEach(([label, val, level], i) => {
@@ -3838,6 +3891,7 @@ function renderPick(k){
   // одна кнопка: «Купить», а после покупки «Ремонт» / «Поесть»
   const btn = gid(k+'FixBtn'); btn.classList.toggle('buy', locked); btn.classList.remove('off','monstr','hold');
   if(locked){
+    if(o.with){ btn.firstChild.textContent = '🔒 '+o.name; btn.lastChild.textContent = fill(tx.needs, { x:RIDERS[o.with].name }); btn.disabled = true; return; }
     const cost = costOf(o), short = cost.have<cost.n;
     if(!unlocked(o)){ btn.firstChild.textContent = '🔒 '+rankLabel(o.rank); btn.lastChild.textContent = cost.txt; btn.disabled = true; return; }
     btn.firstChild.textContent = '🔓 '+tx.buy; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`;
@@ -3851,8 +3905,8 @@ function renderPick(k){
     setOff(short || e>0); return;
   }
   const cost = fixCost(k), need = cost>=.01;
-  btn.firstChild.textContent = k==='garage' ? tx.fix : tx.eat;
-  btn.lastChild.textContent = !need ? (k==='garage' ? tx.fixed : tx.fed) : saveData.wallet>=.01 && saveData.wallet<cost ? `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}` : formatPLN(cost);
+  btn.firstChild.textContent = o.horse ? tx.feed : k==='garage' ? tx.fix : tx.eat;
+  btn.lastChild.textContent = !need ? (k==='garage' && !o.horse ? tx.fixed : tx.fed) : saveData.wallet>=.01 && saveData.wallet<cost ? `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}` : formatPLN(cost);
   setOff(!need || saveData.wallet<.01);
 }
 // «Об игре»: каждая версия на своей плитке

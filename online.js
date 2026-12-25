@@ -95,7 +95,7 @@ function sleep(){
 let room = null, step = 0, stopQueue = null, stopCount = null, timers = [];      // step меняется при каждом новом действии: ответы на старое игнорируются
 const after = (ms, fn) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
-const card = () => ({ uid, name:(saveData.profile.name || 'Courier').slice(0,20), rank:rankNow(), r:ride().r, v:ride().v, maps:Object.keys(MAP_SHOP).filter(m => MAPS[m] && owns(m)).join() });
+const card = () => ({ uid, name:(saveData.profile.name || 'Courier').slice(0,20), rank:rankNow(), r:ride().r, v:horseOut('online') ? spare() : ride().v, maps:Object.keys(MAP_SHOP).filter(m => MAPS[m] && owns(m)).join() });
 const isDuo = () => room?.data?.mode==='duo', modeNow = () => saveData.settings.onlineMode==='duo' ? 'duo' : 'race';
 const streak = () => saveData.stats.duoStreak || 0, bonus = n => Math.min(5, n)*10;      // серия побед 2 на 2: +10% к заработку за каждую, не больше 50%
 const fresh = (quick, more) => ({ host:card(), map:saveData.settings.onlineMap || '-', seed:Math.floor(Math.random()*2147483646), t:FB.serverTimestamp(), ver:ONLINE_VER, quick, mode:modeNow(), lvl:Math.min(10, 1+streak()), ...more });
@@ -197,11 +197,11 @@ const foeName = () => String(foe()?.name || (isDuo() ? botCard('b2').name : t('r
 const goal = () => isDuo() ? TEAM_GOAL : GOAL, raceMs = () => isDuo() ? TEAM_MS : RACE_MS, mine = () => isDuo() ? 'team' : room.side;
 // Боты: b0 и b1 против нас, b2 заменяет напарника. Кто на чём едет, решает зерно комнаты
 function botCard(id){
-  const i = +id[1], rnd = lehmer(room.data.seed+57), a = Math.floor(rnd()*4), b = Math.floor(rnd()*5), rs = Object.keys(RIDERS), vs = Object.keys(VEHICLES);
+  const i = +id[1], rnd = lehmer(room.data.seed+57), a = Math.floor(rnd()*4), b = Math.floor(rnd()*5), rs = Object.keys(RIDERS), vs = Object.keys(VEHICLES).filter(v => !VEHICLES[v].with);
   return { bot:true, r:rs[(a+i)%rs.length], v:vs[(b+i*2)%vs.length], name:`${tx().botN} ${['Макс','Женя','Оля'][i] && (['ru','uk'].includes(saveData.settings.lang) ? ['Макс','Женя','Оля'] : ['Max','Zhenya','Ola'])[i]}`, lvl:room.data.lvl || 1 };
 }
 const newTrack = (c, color) => {
-  const r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] ? c.v : 'kissbi', img = new Image(); img.src = `ride_${r}_${v}.webp`;
+  const r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] && !VEHICLES[c.v].with ? c.v : 'kissbi', img = new Image(); img.src = `ride_${r}_${v}.webp`;
   return { r, v, img, color, name:String(c.name || t('rivalLabel')).slice(0,20), samples:[], late:[], play:-1e9, seen:0, ex:0, ey:0, at:null, stun:0, carry:[] };
 };
 function makeTracks(){
