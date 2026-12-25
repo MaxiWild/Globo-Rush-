@@ -100,7 +100,7 @@ function enter(id, side){
 async function begin(fn){
   stopSearch(); const my = step; initAudio(); showWait(tx().connect);
   try { await connect(); if(my!==step) return; await fn(my); }
-  catch(e){ if(my===step){ stopSearch(); showMenu(/permission/i.test(e?.message||e?.code||'') ? tx().noAns : tx().noNet); } }
+  catch { if(my===step){ stopSearch(); showMenu(tx().noNet); } }
 }
 const quick = () => begin(async my => {
   const id = FB.push(at('rooms')).key;
