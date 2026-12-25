@@ -405,13 +405,12 @@
   #stats i{display:inline-block;width:1.25em;margin-right:3px;font-style:normal;font-size:11px;text-align:center}
   #stats .stats-row>i{margin-right:-5px}
   #stats b{font-size:14px;line-height:1.2}
-  #stats #rivalRow{gap:6px}
-  #stats #rivalCount{font-size:11px}
   #vitals span:empty{display:none}
   #score{top:max(8px, var(--safe-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 20px;border-radius:999px;
     border:1px solid rgba(255,198,41,.55);background:rgba(12,16,24,.8);font-size:clamp(17px,5.4vh,24px);line-height:1.25;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
   #score i{width:2px;height:1em;border-radius:1px;background:rgba(255,255,255,.35)}
   #delivered{color:#ffd044}
+  #score.versus #shiftTime{color:#4dd0ff}
   #score.hurry{border-color:#ff6b6b}
   #score.hurry #shiftTime{color:#ff8a80}
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
@@ -574,7 +573,8 @@
   .on-row button{margin:0;min-height:46px;padding:6px 16px;font-size:14px;font-weight:800;border-radius:13px}
   .on-card .on-row button{flex:1;padding:6px 8px}
   .on-note,.on-here{margin:0;max-width:520px;font-size:clamp(13px,1.9vw,16px);font-weight:700;line-height:1.35;text-align:center}
-  .on-here{min-height:1.35em;color:var(--ok)}
+  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-height:54px;display:flex;align-items:center;color:var(--ok)}
+  #onlineScreen[data-part=menu] #onlineBody{margin-top:clamp(10px,5vh,26px)}
   .on-code{margin:0;font-size:clamp(38px,14vh,64px);line-height:1.1;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#ffd044;user-select:text;-webkit-user-select:text}
   input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius:16px;border:2px solid var(--accent);background:rgba(12,16,24,.92)}
   .on-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:onSpin 1s linear infinite}
@@ -839,7 +839,6 @@
   <div id="hud">
     <div class="panel" id="stats">
       <div class="stats-row"><i>💰</i><b id="earnings">0.00 zł</b></div>
-      <div class="stats-row" id="rivalRow" style="display:none"><span id="lblRival">Rival:</span> <b id="rivalCount">0/10</b></div>
       <div class="stats-row" id="vitals"><span id="vCond"></span><span id="vCharge"></span><span id="vHp"></span></div>
     </div>
     <div id="fpsBox" hidden></div>
@@ -1109,9 +1108,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.1.20261225';
+const BUILD_VERSION = 'v2.27.2.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.2
+- Онлайн: соперник едет ровно, без рывков то быстрее, то медленнее.
+- В онлайне и в «Соревновании» вверху счёт обоих: ваши заказы жёлтым, соперника синим. Время в гонке больше не важно, в онлайне оно появится только в последние 10 секунд из пяти минут.
+- На экране «Онлайн» плитки ниже, а число игроков стоит на уровне кнопки «Назад».
 
 ## Изменения v2.27.1
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
@@ -1127,11 +1131,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.26.4
 - Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
 - Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
-- Ранги растут медленнее. Уже полученный ранг сохраняется.
-
-## Изменения v2.26.3
-- Надпись Globo на жёлтых сумках крупная и чёткая: у DAN, WITT и VLADIMIR X в «Курьере» она идёт вдоль сумки, рука её не закрывает. В езде слово тоже крупнее.
-- Картинки курьеров и Samic в меню вдвое чётче.`;
+- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1588,7 +1588,6 @@ function applyTranslations(){
   document.getElementById('modeFreeDesc').textContent = t('freeRoamDesc');
   document.getElementById('modeCompTitle').textContent = t('compTitle');
   document.getElementById('modeCompDesc').textContent = t('compDesc');
-  document.getElementById('lblRival').textContent = t('rivalLabel') + ':';
   updateMapBtn();
   document.getElementById('modeBackBtn').textContent = t('back');
   document.getElementById('settingsTitle').textContent = t('settings');
@@ -3342,13 +3341,12 @@ function updateHUD(){
   setTxt('earnings', formatPLN(earningsPLN));
   setTxt('delivered', currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`);
   const left = live() ? online.left() : currentMode.timeLimit ? currentMode.timeLimit-shiftT : null, hurry = left!==null && left<=10;
-  setTxt('shiftTime', formatTime(left ?? shiftT));
+  const r = !!currentMode.rival || live();                 // в гонке важен счёт, время видно только в последние секунды
+  setTxt('shiftTime', r && !hurry ? `${rivalDelivered}/${currentMode.goalDeliveries}` : formatTime(left ?? shiftT));
   if(hudCache.hurry !== hurry){ hudCache.hurry = hurry; document.getElementById('score').classList.toggle('hurry', hurry); }
-  const r = !!currentMode.rival || live();
-  if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('rivalRow').style.display = r ? 'flex' : 'none'; }
+  if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('score').classList.toggle('versus', r); }
   const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = vehicle().range ? wearOf(id.v).e : null;
   setVital('vCond','🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
-  if(r) setTxt('rivalCount', `${rivalDelivered}/${currentMode.goalDeliveries}`);
 }
 const gid = id => document.getElementById(id);
 const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','ranksScreen','challengesScreen','settingsScreen','readmeScreen','guideScreen','onlineScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];

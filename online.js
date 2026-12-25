@@ -9,7 +9,7 @@ const FB_CONFIG = {
   databaseURL: 'https://globorush-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'globorush',
   storageBucket: 'globorush.firebasestorage.app', messagingSenderId: '639957826931', appId: '1:639957826931:web:452ff78178af0879319906'
 };
-const ONLINE_VER = 3, OPEN = 1, GOAL = 10, RACE_MS = 150e3, SEND_MS = 200, LAG_MS = 300, GONE_MS = 10e3, FAR = 200;         // OPEN = сколько заказов ждёт на карте одновременно
+const ONLINE_VER = 4, OPEN = 1, GOAL = 10, RACE_MS = 300e3, SEND_MS = 125, HOLD_MS = 300, GONE_MS = 10e3, FAR = 200;         // OPEN = сколько заказов ждёт на карте одновременно
 
 const TX = {
   ru:{ auto:'Авто', pickQ:'Выберите соперника', play:'Играть', busy:'Этот игрок уже в гонке. Выберите другого', empty:'Пока никого нет. Как только кто-то появится, он будет в списке', late:'Заказ перехватили!', title:'Онлайн', desc:'Борьба за заказы с живым соперником', wins:'Побед:', quick:'Быстрая гонка', quickD:'Игра подберёт соперника сама, или выберите его из списка', find:'Найти соперника', friend:'С другом', friendD:'Создайте код и отправьте его другу или введите его код',
@@ -233,26 +233,41 @@ function claim(){                                         // первым зап
   const R = room; if(R.claimed) return; R.claimed = R.claiming = true;      // пока сервер не ответил, своя запись видна только нам
   FB.set(at(`rooms/${R.id}/win`), R.side).then(() => { R.claiming = false; if(room===R) finish('win'); }, () => { R.claiming = false; setTimeout(() => { R.claimed = false; }, 1000); });
 }
+/* Ход соперника. Пакеты приходят неровно, поэтому он показан с небольшой задержкой по своим часам play:
+   задержка подстраивается под связь, часы ускоряются или отстают не больше чем на 6%, и рывков скорости не видно. */
+const raceNow = () => performance.now()-room.t0;            // часы гонки: поправка времени от сервера посреди гонки их не сдвигает
 function takePos(str){
-  const [ms, x, up, face, i, bag] = String(str).split(',').map(Number); if([ms,x,up,face,i,bag].some(v => !Number.isFinite(v))) return;
-  const S = room.samples, prev = S.at(-1); if(prev && ms<=prev.ms) return;
-  if(prev && ms-prev.ms>600) S.push({ ...prev, ms:ms-SEND_MS });              // стоял на месте и ничего не слал
-  S.push({ ms, x, up, face, i:Math.max(0, Math.min(11, i|0)), bag:Math.max(0, Math.min(2, bag|0)) }); if(S.length>12) S.splice(0, S.length-12);
+  const [ms, x, up, face, i, bag, vx, vy] = String(str).split(',').map(Number), R = room; if([ms,x,up,face,i,bag,vx,vy].some(v => !Number.isFinite(v))) return;
+  const S = R.samples, prev = S.at(-1); if(prev && ms<=prev.ms) return;
+  R.late.push(raceNow()-ms); if(R.late.length>32) R.late.shift();
+  const was = prev && R.play>prev.ms ? ghostAt(R.play) : null;               // показывали наугад: разницу с правдой сгладим
+  if(prev && ms-prev.ms>SEND_MS*2 && !prev.vx && !prev.vy) S.push({ ...prev, ms:ms-SEND_MS });      // стоял на месте и ничего не слал
+  S.push({ ms, x, up, face, i:Math.max(0, Math.min(11, i|0)), bag:Math.max(0, Math.min(2, bag|0)), vx, vy }); if(S.length>24) S.splice(0, S.length-24);
+  if(was){ const now = ghostAt(R.play), dx = was.x+R.ex-now.x, dy = was.up+R.ey-now.up; if(Math.abs(dx)<160 && Math.abs(dy)<160){ R.ex = dx; R.ey = dy; } else R.ex = R.ey = 0; }
 }
+// Где соперник был в миг ms: между пакетами плавная кривая по скорости, после последнего пакета катится дальше не больше HOLD_MS
+function ghostAt(ms){
+  const S = room.samples; let k = S.length-1; while(k>0 && S[k].ms>ms) k--;
+  const a = S[k], b = S[k+1], T = b ? (b.ms-a.ms)/1000 : 0; if(ms<=a.ms) return a;
+  if(!b){ const t = Math.min(ms-a.ms, HOLD_MS)/1000, s = t-t*t/(HOLD_MS/500); return { ...a, x:a.x+a.vx*s, up:a.up ? Math.max(0, a.up+a.vy*s) : 0 }; }
+  if(Math.abs(b.x-a.x)>900*T+60 || b.up-a.up>900*T+60) return a;              // упал в овраг и вернулся: без плавного переезда
+  const f = (ms-a.ms)/1000/T, g = f*f*(3-2*f), p = f*(1-f)*(1-f)*T, q = f*f*(f-1)*T;
+  return { ...a, x:a.x+(b.x-a.x)*g+a.vx*p+b.vx*q, up:Math.max(0, a.up+(b.up-a.up)*g+a.vy*p+b.vy*q) };
+}
+// Один раз за кадр
 function ghostNow(){
-  const S = room.samples; if(!S.length) return { x:150, up:0, face:1, i:0, bag:0 };
-  const ms = srvNow()-room.start-LAG_MS; let k = S.length-1; while(k>0 && S[k].ms>ms) k--;
-  const a = S[k], b = S[k+1]; if(!b || ms<=a.ms) return a;
-  if(Math.abs(b.x-a.x)>400 || b.up-a.up>250) return a;                        // упал в овраг и вернулся: без плавного переезда
-  const f = Math.min(1, (ms-a.ms)/(b.ms-a.ms)); return { ...a, x:a.x+(b.x-a.x)*f, up:a.up+(b.up-a.up)*f };
+  const R = room; if(!R.samples.length) return { x:150, up:0, face:1, i:0, bag:0 };
+  const now = raceNow(), dt = Math.min(250, now-R.seen); R.seen = now;
+  const late = [...R.late].sort((a,b) => a-b), aim = now-late[Math.floor((late.length-1)*.97)]-SEND_MS-20, off = aim-R.play;      // почти все пакеты к этому мигу уже здесь
+  if(Math.abs(off)>1200) R.play = aim; else R.play += dt*(1+Math.max(-.06, Math.min(.06, off/2000)));
+  const k = Math.exp(-dt/300); R.ex *= k; R.ey *= k; const g = ghostAt(R.play); return { ...g, x:g.x+R.ex, up:Math.max(0, g.up+R.ey) };
 }
 Object.assign(online, {
   // Одинаковые ходовые качества у обоих: Kissbi и DAN без износа и усталости
   stats: () => ({ capacity:VEHICLES.kissbi.cap, jump:1, speed:1, accel:1, brake:1, push:1, pay:RIDERS.dan.pay, patience:1, boost:1, miss:0 }),
   reset(){
     if(!room?.data) return; const seed = room.data.seed;
-    rndOrder = lehmer(seed); online.rnd = lehmer(seed+7919); lastShops = []; lastHomes = []; list = []; asking = 0; sentAt = 0; sentPos = ''; room.samples = []; room.at = null;
-    gid('lblRival').textContent = foeName()+':';
+    rndOrder = lehmer(seed); online.rnd = lehmer(seed+7919); lastShops = []; lastHomes = []; list = []; asking = 0; sentAt = 0; sentPos = ''; Object.assign(room, { samples:[], late:[], play:-1e9, seen:0, ex:0, ey:0, at:null, t0:performance.now()-(srvNow()-room.start) });
   },
   // Заказ достаётся тому, чью запись сервер принял первой
   take(shop){
@@ -280,14 +295,14 @@ Object.assign(online, {
     if(R.goneAt && now-R.goneAt>GONE_MS && linked) claim();
     if(delivered>=GOAL && !R.claimed) claim();
     if(now-sentAt>=SEND_MS && linked){
-      const pos = [Math.round(P.x), Math.round(GROUND_Y-P.y), P.facing, poseNow, Math.min(2, orders.length)].join();
-      if(pos!==sentPos){ sentPos = pos; sentAt = now; FB.set(at(`rooms/${R.id}/pos/${R.side}`), Math.round(now-R.start)+','+pos).catch(()=>{}); }
+      const pos = [Math.round(P.x), Math.round(GROUND_Y-P.y), P.facing, poseNow, Math.min(2, orders.length), Math.round(P.vx+(P.standOn ? P.standOn.dx*120 : 0)), P.onGround ? 0 : Math.round(-P.vy)].join();
+      if(pos!==sentPos){ sentPos = pos; sentAt = now; FB.set(at(`rooms/${R.id}/pos/${R.side}`), Math.round(raceNow())+','+pos).catch(()=>{}); }
     }
     return false;
   },
   delivered(n){ const R = room; if(R) FB.set(at(`rooms/${R.id}/n/${R.side}`), Math.min(GOAL, n)).then(() => { if(n>=GOAL && room===R) claim(); }).catch(()=>{}); },
   draw(){
-    if(!room || !room.look) return; const g = ghostNow(), { r, v } = room.look, y = GROUND_Y-g.up, k = v==='furia' ? 'kissbi' : v; room.at = { x:g.x, y };
+    if(!room || !room.look) return; const g = ghostNow(), { r, v } = room.look, y = GROUND_Y-g.up, k = v==='furia' ? 'kissbi' : v; room.at = { x:g.x, y, bag:g.bag };
     if(g.x<camX-120 || g.x>camX+W+120) return;
     const head = HEADS[r][k], dx = RIDE_DX[r][k][POSES.indexOf(g.i)] || 0;
     ctx.save(); ctx.globalAlpha = room.goneAt ? .4 : 1; ctx.translate(g.x, y); ctx.scale(g.face<0 ? -1 : 1, 1);
@@ -299,7 +314,7 @@ Object.assign(online, {
     if(g.x>camX-120 && g.x<camX+W+120){
       ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; const w = ctx.measureText(name).width+20, y = g.y-128;
       rr(g.x-w/2, y-15, w, 22, 11); ctx.fillStyle = 'rgba(12,20,32,.8)'; ctx.fill(); ctx.strokeStyle = '#4dd0ff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#4dd0ff'; ctx.fillText(name, g.x, y+1);
-      drawSlots(g.x, y-34, ghostNow().bag, '#4dd0ff', 2);
+      drawSlots(g.x, y-34, g.bag, '#4dd0ff', 2);
     }
     if(Math.abs(g.x-P.x)>=FAR){
       const dir = Math.sign(g.x-P.x), ax = P.x+dir*FAR, ay = P.y-115;
@@ -316,7 +331,7 @@ Object.assign(online, {
   leave(){                                                // домой: из гонки, с итогов или из меню
     stopSearch(); disconnect(); if(currentMode.live) currentMode = GAME_MODES.classic;
     if(curMap!==saveData.settings.map) applyMap(saveData.settings.map);
-    gid('lblRival').textContent = t('rivalLabel')+':'; gid('playAgainBtn').textContent = t('playAgain'); gid('playAgainBtn').disabled = false; gid('restartBtn').style.display = '';
+    gid('playAgainBtn').textContent = t('playAgain'); gid('playAgainBtn').disabled = false; gid('restartBtn').style.display = '';
   },
   open(){ toMenu(); showMenu(); showScreen('onlineScreen','flex','fwd'); connect().then(countOnline).catch(()=>{}); },
   translate(){
@@ -354,7 +369,7 @@ function showMenu(msg){
   const X = tx(), box = (icon, title, desc, ...b) => { const c = el('div', 'tile on-card'); c.append(el('div','mode-icon',icon), el('div','mode-title',title), el('div','mode-desc',desc), row(...b)); return c; };
   const grid = el('div', 'on-grid'); grid.append(box('⚡', X.quick, X.quickD, btn(X.find, quick, 'primary')), box('🤝', X.friend, X.friendD, btn(X.make, makeCode), btn(X.enter, () => showEnter())));
   const here = el('p', 'on-here', hereText()); here.id = 'onlineHere';
-  part('menu', '🌐 '+X.title, grid, note(msg) || here);
+  part('menu', '🌐 '+X.title, grid, note(msg), here);
 }
 const spin = () => el('div', 'on-spin');
 const cancel = (...more) => { const f = row(...more.filter(Boolean), btn(tx().cancel, () => { stopSearch(); showMenu(); }, 'ghost on-cancel')); f.classList.add('on-foot'); return f; };
