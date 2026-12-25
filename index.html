@@ -11,14 +11,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="app_icon_512.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>
-// Телефон держат вертикально: phone.html сразу покажет игру повёрнутой. В APK экран и так горизонтальный
-if(self===top && !window.Capacitor && location.hostname!=='localhost' && matchMedia('(orientation:portrait) and (max-width:768px) and (pointer:coarse)').matches) location.replace('phone.html');
-</script>
 <title>Globo Rush — Scooter Delivery</title>
 <style>
   :root {
-    /* в phone.html эти отступы задаёт внешняя страница: внутри рамки env() всегда ноль */
     --safe-top:env(safe-area-inset-top); --safe-right:env(safe-area-inset-right); --safe-bottom:env(safe-area-inset-bottom); --safe-left:env(safe-area-inset-left);
     --bg: #14161c;
     --panel: rgba(20, 22, 30, 0.78);
@@ -1102,7 +1097,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
 ## Изменения v2.26.2
-- Управление: в повёрнутой игре на вертикальном телефоне касания больше не теряются.
+- iPhone: управление снова работает, когда телефон держат вертикально. Автоповорот игры в браузере убран, вместо него подсказка повернуть телефон.
 
 ## Изменения v2.26.1
 - Карты стоят символически, как билет до города: Рождество 300 zł, дальше до 1200 zł, Варшава 10 алмазов вместо 150.
@@ -1485,13 +1480,13 @@ function vibrate(ms=25, strong=0.35){
 function tryImmersiveFullscreen(){
   if(window.Capacitor) return;                                   // в приложении экран и так полный, а WebView на такой запрос обрывает касания
   try {
-    const el = top.document.documentElement;                     // внутри phone.html на весь экран идёт внешняя страница
-    if(!top.document.fullscreenElement && el.requestFullscreen){
+    const el = document.documentElement;
+    if(!document.fullscreenElement && el.requestFullscreen){
       el.requestFullscreen({ navigationUI: 'hide' }).catch(()=>{});
     }
   } catch(e){}
   try {
-    const so = top.screen.orientation; if(so && so.lock) so.lock('landscape').catch(()=>{});
+    const so = screen.orientation; if(so && so.lock) so.lock('landscape').catch(()=>{});
   } catch(e){}
 }
 
@@ -2197,19 +2192,10 @@ function flashJump(){
   btnJumpEl?.classList.add('active'); clearTimeout(jumpFlash);
   jumpFlash = setTimeout(() => btnJumpEl?.classList.remove('active'), 140);
 }
-// В повёрнутой рамке (phone.html) некоторые браузеры отдают координаты касания без учёта поворота.
-// Видно это по кнопке: палец на ней, а координаты мимо. Тогда поворачиваем их сами
-let turned = false;
-const turnXY = (x, y) => ({ x:y, y:innerHeight-x }), touchXY = e => turned ? turnXY(e.clientX, e.clientY) : { x:e.clientX, y:e.clientY };
-function checkTurn(e){
-  const el = self!==top && e.target.closest?.('.tbtn,#slider'); if(!el) return;
-  const r = el.getBoundingClientRect(), on = p => distToRect(r, p.x, p.y)<12;
-  if(on({ x:e.clientX, y:e.clientY })) turned = false; else if(on(turnXY(e.clientX, e.clientY))) turned = true;
-}
 function onPointerDown(e){
   if(e.pointerType === 'mouse' || e.target.closest?.('button,select,input,.screen')) return;
   e.preventDefault();
-  checkTurn(e); const ptr = { ...touchXY(e), btn:null };
+  const ptr = { x:e.clientX, y:e.clientY, btn:null };
   activePointers.set(e.pointerId, ptr);
   recomputeTouchState();
   if(ptr.btn === 'jump' && P){ P.jumpBuf = JUMP_BUFFER; flashJump(); }
@@ -2220,7 +2206,7 @@ function onPointerMove(e){
     if(!running || paused || e.pointerType==='mouse' || !e.buttons || e.target.closest?.('button,select,input,.screen')) return;
     activePointers.set(e.pointerId, ptr = { btn:null });
   }
-  Object.assign(ptr, touchXY(e)); recomputeTouchState();
+  ptr.x = e.clientX; ptr.y = e.clientY; recomputeTouchState();
 }
 function onPointerUp(e){ if(activePointers.delete(e.pointerId)) recomputeTouchState(); }
 addEventListener('pointerdown', onPointerDown, { passive:false });
@@ -2230,15 +2216,13 @@ addEventListener('pointercancel', onPointerUp, { passive:true });
 // Safety net: if a lift was lost, drop every finger that the screen no longer reports.
 // Each real touch can confirm only one stored finger.
 function reconcile(e){
-  if(e.touches.length >= activePointers.size) return;       // все пальцы на месте. По координатам не судим: в рамке браузеры считают их по-разному
   const free = Array.from(e.touches);
-  const lost = []; let changed = false;
+  let changed = false;
   for(const [id, p] of activePointers){
     let best = -1, bestD = 80;
-    free.forEach((t,i) => { const q = touchXY(t), d = Math.hypot(q.x-p.x, q.y-p.y); if(d < bestD){ best = i; bestD = d; } });
-    if(best < 0) lost.push(id); else free.splice(best,1);
+    free.forEach((t,i) => { const d = Math.hypot(t.clientX-p.x, t.clientY-p.y); if(d < bestD){ best = i; bestD = d; } });
+    if(best < 0){ activePointers.delete(id); changed = true; } else free.splice(best,1);
   }
-  for(const id of lost) if(activePointers.size > e.touches.length){ activePointers.delete(id); changed = true; }      // лишние, начиная со старых
   if(changed) recomputeTouchState();
 }
 // no scrolling or zooming under the thumbs, otherwise the browser cancels the pointer
