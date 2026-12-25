@@ -9,7 +9,7 @@ const FB_CONFIG = {
   databaseURL: 'https://globorush-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'globorush',
   storageBucket: 'globorush.firebasestorage.app', messagingSenderId: '639957826931', appId: '1:639957826931:web:452ff78178af0879319906'
 };
-const ONLINE_VER = 2, OPEN = 3, GOAL = 10, RACE_MS = 150e3, SEND_MS = 200, LAG_MS = 300, GONE_MS = 10e3, FAR = 200;         // OPEN = сколько заказов ждёт на карте одновременно
+const ONLINE_VER = 3, OPEN = 1, GOAL = 10, RACE_MS = 150e3, SEND_MS = 200, LAG_MS = 300, GONE_MS = 10e3, FAR = 200;         // OPEN = сколько заказов ждёт на карте одновременно
 
 const TX = {
   ru:{ auto:'Авто', pickQ:'Выберите соперника', play:'Играть', busy:'Этот игрок уже в гонке. Выберите другого', empty:'Пока никого нет. Как только кто-то появится, он будет в списке', late:'Заказ перехватили!', title:'Онлайн', desc:'Борьба за заказы с живым соперником', wins:'Побед:', quick:'Быстрая гонка', quickD:'Игра подберёт соперника сама, или выберите его из списка', find:'Найти соперника', friend:'С другом', friendD:'Создайте код и отправьте его другу или введите его код',
@@ -79,7 +79,7 @@ let room = null, step = 0, stopQueue = null, stopCount = null, timers = [];     
 const after = (ms, fn) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const card = () => ({ uid, name:(saveData.profile.name || 'Courier').slice(0,20), rank:rankNow(), r:ride().r, v:ride().v, maps:Object.keys(MAP_SHOP).filter(m => MAPS[m] && owns(m)).join() });
-const fresh = quick => ({ host:card(), map:'auto', seed:Math.floor(Math.random()*2147483646), t:FB.serverTimestamp(), ver:ONLINE_VER, quick });
+const fresh = quick => ({ host:card(), map:saveData.settings.onlineMap || '-', seed:Math.floor(Math.random()*2147483646), t:FB.serverTimestamp(), ver:ONLINE_VER, quick });
 function leaveRoom(){
   if(!room) return; const { id, side, off, data, over } = room; off?.(); room = null;
   const path = 'rooms/'+id; FB.onDisconnect(at(`${path}/gone/${side}`)).cancel();
@@ -102,10 +102,10 @@ async function begin(fn){
   try { await connect(); if(my!==step) return; await fn(my); }
   catch { if(my===step){ stopSearch(); showMenu(tx().noNet); } }
 }
-// Карта: случайная из тех, что открыты хотя бы у одного. Считается из общего зерна, поэтому у обоих одна
+// Карта: случайная из тех, что открыты хотя бы у одного, кроме прошлой карты хозяина комнаты (d.map). Считается из общего зерна, поэтому у обоих одна
 function raceMap(){
-  const d = room.data, own = c => String(c?.maps || '').split(','), both = [...own(d.host), ...own(d.guest)], all = Object.keys(MAPS).filter(m => m==='city' || both.includes(m)).sort();
-  return all[Math.floor(lehmer(d.seed+31)()*all.length)];
+  const d = room.data, own = c => String(c?.maps || '').split(','), both = [...own(d.host), ...own(d.guest)], all = Object.keys(MAPS).filter(m => m==='city' || both.includes(m)).sort(), other = all.filter(m => m!==d.map), pool = other.length ? other : all;
+  return pool[Math.floor(lehmer(d.seed+31)()*pool.length)];
 }
 const auto = () => saveData.settings.onlineAuto!==false;
 let queue = {}, taking = false, missed = null;            // очередь ищущих, идёт ли вызов, к кому не успели
@@ -116,7 +116,7 @@ const quick = () => begin(async my => {
   await FB.onDisconnect(at('queue/'+uid)).remove();
   enter(id, 'host');
   alone = false; await FB.set(at('queue/'+uid), queueCard(id)); if(my!==step) return FB.remove(at('queue/'+uid));
-  queue = {}; taking = false; missed = new Set(); showSearch();
+  queue = {}; taking = false; missed = new Set(); hosts = {}; showSearch();
   after(15e3, () => { alone = true; if(curPart==='wait') showSearch(); });
   stopQueue = FB.onValue(at('queue'), s => { queue = s.val() || {}; if(my!==step) return; if(auto()) autoPick(); else if(curPart==='wait') showSearch(); });
 });
@@ -201,7 +201,7 @@ function roomChanged(d){
 function toMenu(){ if(inGame){ inGame = false; RS = null; document.body.classList.remove('in-game'); clearRecord(); } }
 function failed(msg){ const inRace = inGame; stopSearch(); if(!inRace) showMenu(msg); }
 function launch(){
-  currentMode = GAME_MODES.online; applyMap(raceMap());
+  currentMode = GAME_MODES.online; saveData.settings.onlineMap = raceMap(); applyMap(saveData.settings.onlineMap);
   startGameCountdown(true);
 }
 
@@ -344,7 +344,7 @@ function rematchChanged(){
 
 /* ---------- Экран «Онлайн» ---------- */
 let curPart = 'menu';
-function part(name, title, ...nodes){ curPart = name; gid('onlineTitle').textContent = title; gid('onlineBody').replaceChildren(...nodes.filter(Boolean)); gid('onlineBackBtn').hidden = name==='found' || name==='wait'; }
+function part(name, title, ...nodes){ curPart = name; gid('onlineScreen').dataset.part = name; gid('onlineTitle').textContent = title; gid('onlineBody').replaceChildren(...nodes.filter(Boolean)); gid('onlineBackBtn').hidden = name==='found' || name==='wait'; }
 const note = text => text ? el('p', 'on-note', text) : null;
 const row = (...b) => { const r = el('div', 'on-row'); r.append(...b); return r; };
 let hereN = 0;
@@ -357,19 +357,32 @@ function showMenu(msg){
   part('menu', '🌐 '+X.title, grid, note(msg) || here);
 }
 const spin = () => el('div', 'on-spin');
-const cancel = () => btn(tx().cancel, () => { stopSearch(); showMenu(); }, 'ghost on-cancel');
+const cancel = (...more) => { const f = row(...more.filter(Boolean), btn(tx().cancel, () => { stopSearch(); showMenu(); }, 'ghost on-cancel')); f.classList.add('on-foot'); return f; };
 function showWait(text){ part('wait', text, spin(), cancel()); }
 function playBot(){ stopSearch(); disconnect(); currentMode = GAME_MODES.competition; startGameCountdown(true); }
+// Карточка игрока: курьер по пояс, имя, ранг и транспорт. Без данных это место для будущего соперника
+function playerCard(c, cls, ...more){
+  const d = el('div', 'on-player '+cls), pic = el('i', 'on-pic'); d.append(pic);
+  if(!c){ pic.textContent = '?'; d.append(el('b', '', '...'), el('small', '', tx().rank+' ?')); return d; }
+  const r = RIDERS[c.r] || RIDERS.dan, v = VEHICLES[c.v] || VEHICLES.kissbi;
+  pic.style.backgroundImage = `url(${r.file}.webp)`;
+  d.append(el('b', '', String(c.name || t('rivalLabel')).slice(0,20)), el('small', '', `${tx().rank} ${+c.rank||12} · ${v.name}`), ...more); return d;
+}
+function versus(a, b){ const vs = el('div', 'on-vs'); vs.append(a, el('em', '', 'VS'), b); return vs; }
+// Кто на чём ездит, записано в комнате соперника. Читаем один раз на комнату
+let hosts = {};
+function hostOf(q){
+  if(hosts[q.room]===undefined){ hosts[q.room] = null; FB.get(at(`rooms/${q.room}/host`)).then(s => { hosts[q.room] = s.val(); if(curPart==='wait' && !auto() && !taking) showSearch(); }).catch(()=>{}); }
+  return hosts[q.room] || { name:q.name, rank:q.rank };
+}
 let alone = false;
 function showSearch(msg){
   const X = tx(), box = el('label', 'on-auto'), tick = el('input'); tick.type = 'checkbox'; tick.checked = auto(); tick.onchange = () => setAuto(tick.checked); box.append(tick, el('span', '', X.auto));
-  const bot = btn(X.bot, playBot);
-  if(auto()){ part('wait', X.search, box, spin(), alone && note(X.alone), alone && row(bot), cancel()); return; }
-  const found = rivals(), was = gid('onlineList')?.scrollTop || 0, ul = el('div', 'on-list'); ul.id = 'onlineList';
-  for(const [k,q] of found){
-    const li = el('div', 'tile'); li.append(el('b', '', String(q.name || t('rivalLabel')).slice(0,20)), el('small', '', `${X.rank} ${+q.rank||12}`), btn(X.play, () => challenge(k), 'primary')); ul.append(li);
-  }
-  part('wait', X.pickQ, box, found.length ? ul : spin(), note(msg || (found.length ? '' : X.empty)), !found.length && row(bot), cancel()); ul.scrollTop = was;
+  const bot = btn(X.bot, playBot), pair = () => versus(playerCard(card(), 'me'), playerCard(null, 'foe wait'));
+  if(auto()){ part('wait', X.search, box, pair(), alone && note(X.alone), cancel(alone && bot)); return; }
+  const found = rivals(), was = gid('onlineList')?.scrollLeft || 0, ul = el('div', 'on-list'); ul.id = 'onlineList';
+  for(const [k,q] of found) ul.append(playerCard(hostOf(q), 'foe', btn(X.play, () => challenge(k), 'primary')));
+  part('wait', X.pickQ, box, found.length ? ul : pair(), note(msg || (found.length ? '' : X.empty)), cancel(!found.length && bot)); ul.scrollLeft = was;
 }
 function showCode(code){
   const text = `${tx().shareTx} ${code}`, b = btn(tx().share, () => {
@@ -386,12 +399,7 @@ function showEnter(msg, was=''){
 }
 function showFound(){
   toMenu();
-  const X = tx(), vs = el('div', 'on-vs'), who = (c, cls) => {
-    const d = el('div', 'tile on-player '+cls), k = el('canvas'), img = new Image(), r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] ? c.v : 'kissbi'; k.width = k.height = 256;
-    img.onload = () => k.getContext('2d').drawImage(img, 0, 0, 256, 256, 0, 0, 256, 256); img.src = `ride_${r}_${v}.webp`;
-    d.append(k, el('b', '', String(c.name).slice(0,20)), el('small', '', `${X.rank} ${+c.rank||12}`)); return d;
-  };
-  vs.append(who(room.data[room.side], 'me'), el('em', '', 'VS'), who(foe(), 'foe'));
+  const X = tx(), vs = versus(playerCard(room.data[room.side], 'me'), playerCard(foe(), 'foe'));
   const m = raceMap();
   part('found', X.found, vs, note(`${THEMES[m].icon} ${mapTx(m)[0]} · ${X.to10} · ${X.equal}`));
   if(curScreen!=='onlineScreen') showScreen('onlineScreen','flex','fade');

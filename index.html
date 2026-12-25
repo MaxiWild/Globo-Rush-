@@ -277,6 +277,11 @@
     display:flex; flex-direction:column; gap:6px; padding:10px;
     font-size:12px; font-weight:800; letter-spacing:.4px;
   }
+  .pause-icon-btn svg { flex:none; }
+  .pause-icon-btn small { font-size:11px; font-weight:700; color:#ff9d9d; }
+  .pause-icon-btn small:empty { display:none; }
+  .pause-icon-btn:has(small:not(:empty)) { gap:3px; }
+  .pause-icon-btn:has(small:not(:empty)) svg { width:24px; height:24px; }
   .pause-icon-btn svg { width:34px; height:34px; }
 
   /* ---------- Fit every screen on short landscape displays ---------- */
@@ -580,18 +585,24 @@
   .on-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:onSpin 1s linear infinite}
   @keyframes onSpin{to{transform:rotate(360deg)}}
   #onlineBackBtn[hidden]{display:none}
-  .on-list{display:flex;flex-direction:column;gap:8px;width:min(460px,100%);max-height:46vh;overflow-y:auto;touch-action:pan-y;padding:2px}
-  .on-list .tile{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:6px 8px 6px 16px}
-  .on-list b{flex:1;overflow:hidden;text-overflow:ellipsis} .on-list small{font-weight:700;opacity:.85}
-  .on-list button{margin:0;min-height:42px;padding:4px 18px;font-size:14px;border-radius:12px}
-  #onlineBody>.on-cancel{position:fixed;z-index:5;margin:0;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-width:170px;min-height:54px;font-size:15px}
-  .on-auto{position:fixed;z-index:5;left:max(14px, var(--safe-left));top:max(12px, var(--safe-top));display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border-radius:14px;border:1px solid rgba(255,198,41,.6);background:rgba(14,19,28,.84);font-size:15px;font-weight:800;cursor:pointer}
-  .on-auto input{width:22px;height:22px;margin:0;accent-color:#ffc629}
+  .on-list{display:flex;gap:12px;max-width:100%;overflow-x:auto;touch-action:pan-x;padding:2px 4px 6px}
+  .on-foot{position:fixed;z-index:5;left:0;margin:0;bottom:max(12px, var(--safe-bottom));pointer-events:none}
+  .on-foot button{pointer-events:auto;min-width:170px;min-height:54px;font-size:15px}
+  .on-auto{position:fixed;z-index:5;right:max(8px, var(--safe-right));top:max(4px, var(--safe-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);cursor:pointer}
+  .on-auto input{width:17px;height:17px;margin:0;accent-color:#8d97a8;opacity:.75}
+  #onlineScreen[data-part=wait]{justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
+  #onlineScreen[data-part=wait] h1{margin:0 0 clamp(6px,2vh,14px)}
   .on-vs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,26px)}
   .on-vs em{font-style:normal;font-size:clamp(24px,5vw,38px);font-weight:900}
-  .tile.on-player{width:clamp(140px,23vw,200px);align-items:center;text-align:center;border-color:#ffc629}
-  .on-player canvas{display:block;width:auto;height:clamp(80px,29vh,130px);background:none}
-  .tile.on-player.foe{border-color:#4dd0ff} .on-player.foe b{color:#4dd0ff}
+  .on-player{--c:#ffc629;--g:rgba(255,198,41,.5);--h:clamp(92px,33vh,168px);position:relative;display:flex;flex-direction:column;align-items:center;width:clamp(138px,21vw,184px);overflow:hidden;border-radius:18px;border:2px solid var(--c);text-align:center;
+    background:radial-gradient(circle at 50% 34%,var(--g),transparent 62%),linear-gradient(170deg,#2b3547,#10151f 72%);box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+  .on-player.foe{--c:#4dd0ff;--g:rgba(77,208,255,.5)}
+  .on-pic{display:block;flex:none;width:100%;height:var(--h);background-repeat:no-repeat;background-size:auto 170%;background-position:calc(50% + var(--h)*2.55) calc(var(--h)*-.04);font:900 clamp(56px,19vh,96px)/var(--h) Arial;color:rgba(255,255,255,.4)}
+  .on-player b{width:100%;padding:6px 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(14px,2vw,18px);line-height:1.2;color:var(--c);background:rgba(8,11,17,.72)}
+  .on-player small{width:100%;padding:1px 6px 7px;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);background:rgba(8,11,17,.72);white-space:nowrap}
+  .on-list .on-player{flex:none;--h:clamp(56px,calc(100vh - 274px),168px)} .on-player>*{flex:none} .on-list button{margin:auto 8px 8px;align-self:stretch;min-height:44px;padding:4px 8px;font-size:14px;border-radius:12px}
+  .on-player.wait{border-style:dashed} .on-player.wait .on-pic{animation:onWait 1.6s ease-in-out infinite}
+  @keyframes onWait{50%{opacity:.35}}
 
   /* Итоги смены: главный результат и плитки */
   #endScreen{background:#0b0e15}
@@ -1065,11 +1076,11 @@
     </button>
     <button class="ghost pause-icon-btn" id="pauseEndShiftBtn" style="display:none;" title="Finish Shift">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.4,6L14,4H5V21H7V14H12.6L13,16H20V6H14.4Z"/></svg>
-      <span id="lblFinishShift">Finish</span>
+      <span id="lblFinishShift">Finish</span><small id="pauseFine"></small>
     </button>
     <button class="ghost pause-icon-btn" id="pauseHomeBtn" title="Home">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg>
-      <span id="lblHome">Home</span>
+      <span id="lblHome">Home</span><small id="pauseLost"></small>
     </button>
   </div>
 </div>
@@ -1103,12 +1114,19 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.1.20261225';
+const BUILD_VERSION = 'v2.27.3.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
-## Изменения v2.27.1
+## Изменения v2.27.3
 - За заказ платят примерно на 16% меньше: 8 zł и до 8 zł чаевых. Ремонт Samic чуть дешевле, челленджи на заработок легче.
+- «Завершить смену» есть на паузе во всех режимах, кроме онлайна. Заработок сохранится, но с него снимут штраф 20 zł, если заработано хотя бы столько. В свободной езде штрафа нет.
+- Выход в меню до конца смены обнуляет её заработок, сумма теперь видна на кнопке. В свободной езде он сохраняется.
+
+## Изменения v2.27.1
+- Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
+- Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
+- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.
 
 ## Изменения v2.27.0
 - Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
@@ -1119,11 +1137,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.26.4
 - Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
 - Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
-- Ранги растут медленнее. Уже полученный ранг сохраняется.
-
-## Изменения v2.26.3
-- Надпись Globo на жёлтых сумках крупная и чёткая: у DAN, WITT и VLADIMIR X в «Курьере» она идёт вдоль сумки, рука её не закрывает. В езде слово тоже крупнее.
-- Картинки курьеров и Samic в меню вдвое чётче.`;
+- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1520,28 +1534,28 @@ const CONTROL_TX = {
 const GUIDE_TX = {
   ru:{ how:'Как играть', skip:'Пропустить', next:'Дальше', go:'Поехали!', done:'Понятно', way:'Режим: ', steps:[
     ['🎮','Управление',['Слева стрелки, справа прыжок.\nПерепрыгивай ямы и забирайся на платформы.','Слева ползунок: чем дальше, тем сильнее газ. Отпустишь, и скутер тормозит.\nПрыжок: нажми справа.']],
-    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nЕсли выйти из смены раньше времени, заработок сохранится только в свободной езде.'],
+    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nРаньше времени жми «Завершить смену»: штраф 20 zł. Если выйти в меню, заработок пропадёт. В свободной езде он сохраняется всегда.'],
     ['🔧','Гараж','Транспорт изнашивается. Ниже 70% он едет хуже, тогда нажми «Ремонт».\nKor4 и Samic работают от батареи, она сама заряжается в гараже за 30 минут или сразу за 5 💎.'],
     ['❤️','Здоровье','Курьер устаёт, и заказ может не отдаться сразу. Накорми его кнопкой «Поесть».\nЕсли подержать эту кнопку, появится Monstr: 100% здоровья и ещё запас сил.'],
     ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают злотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
     ['🎖️','Ранги','За заказы, смены и челленджи дают опыт. С каждым рангом открываются новые карты, курьеры и транспорт, потом их можно купить.\nНажми на курьера в профиле, чтобы увидеть все 12 рангов.']] },
   uk:{ how:'Як грати', skip:'Пропустити', next:'Далі', go:'Поїхали!', done:'Зрозуміло', way:'Режим: ', steps:[
     ['🎮','Керування',['Ліворуч стрілки, праворуч стрибок.\nПерестрибуй ями й забирайся на платформи.','Ліворуч повзунок: що далі, то сильніший газ. Відпустиш, і скутер гальмує.\nСтрибок: натисни праворуч.']],
-    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nЯкщо вийти зі зміни раніше, заробіток збережеться лише у вільній їзді.'],
+    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nРаніше часу тисни «Завершити зміну»: штраф 20 zł. Якщо вийти в меню, заробіток пропаде. У вільній їзді він зберігається завжди.'],
     ['🔧','Гараж','Транспорт зношується. Нижче 70% він їде гірше, тоді натисни «Ремонт».\nKor4 і Samic працюють від батареї, вона сама заряджається в гаражі за 30 хвилин або одразу за 5 💎.'],
     ['❤️','Здоров’я','Кур’єр втомлюється, і замовлення може не віддатися одразу. Нагодуй його кнопкою «Поїсти».\nЯкщо потримати цю кнопку, з’явиться Monstr: 100% здоров’я і ще запас сил.'],
     ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають злоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
     ['🎖️','Ранги','За замовлення, зміни й челенджі дають досвід. З кожним рангом відкриваються нові карти, кур’єри та транспорт, потім їх можна купити.\nНатисни на кур’єра в профілі, щоб побачити всі 12 рангів.']] },
   pl:{ how:'Jak grać', skip:'Pomiń', next:'Dalej', go:'Jedziemy!', done:'Jasne', way:'Tryb: ', steps:[
     ['🎮','Sterowanie',['Strzałki po lewej, skok po prawej.\nPrzeskakuj dziury i wskakuj na platformy.','Suwak po lewej: im dalej, tym więcej gazu. Puść, a skuter hamuje.\nSkok: dotknij po prawej.']],
-    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nJeśli wyjdziesz ze zmiany przed czasem, zarobek zostanie tylko w swobodnej jeździe.'],
+    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nPrzed czasem naciśnij „Zakończ zmianę”: kara 20 zł. Wyjście do menu kasuje zarobek. W swobodnej jeździe zostaje zawsze.'],
     ['🔧','Garaż','Pojazd się zużywa. Poniżej 70% jeździ gorzej, wtedy naciśnij „Naprawa”.\nKor4 i Samic mają baterię: w garażu ładuje się sama w 30 minut albo od razu za 5 💎.'],
     ['❤️','Zdrowie','Kurier się męczy i może nie oddać zamówienia od razu. Nakarm go przyciskiem „Zjedz”.\nPrzytrzymaj ten przycisk, a pojawi się Monstr: 100% zdrowia i dodatkowy zapas sił.'],
     ['💎','Wyzwania','Codziennie o 16:00 pojawia się 16 zadań. Dają złote i diamenty na kurierów i pojazdy elektryczne.\nNaciśnij swój portfel, żeby wymienić walutę.'],
     ['🎖️','Rangi','Za zamówienia, zmiany i wyzwania dostajesz doświadczenie. Każda ranga odblokowuje nowe mapy, kurierów i pojazdy, które potem można kupić.\nNaciśnij kuriera w profilu, żeby zobaczyć wszystkie 12 rang.']] },
   en:{ how:'How to play', skip:'Skip', next:'Next', go:"Let's go!", done:'Got it', way:'Mode: ', steps:[
     ['🎮','Controls',['Arrows on the left, jump on the right.\nJump over gaps and climb the platforms.','Slider on the left: the further, the more throttle. Let go to brake.\nJump: tap on the right.']],
-    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nIf you leave a shift early, you keep the money only in free ride.'],
+    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nTo stop early, press Finish Shift: the fine is 20 zł. Leaving to the menu loses the money. In free roam you always keep it.'],
     ['🔧','Garage','Your ride wears out. Below 70% it gets worse, so press Repair.\nKor4 and Samic run on a battery: it recharges in the garage in 30 minutes, or right away for 5 💎.'],
     ['❤️','Health','A tired courier may not hand over an order right away. Press Eat to feed them.\nHold that button and Monstr appears: 100% health plus extra energy.'],
     ['💎','Challenges','16 tasks arrive every day at 16:00. They pay złoty and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
@@ -2306,36 +2320,52 @@ function recalcCustomerOrdersMap(){
   for(const o of orders){ if(!o.target) continue; let a = customerOrdersMap.get(o.target); if(!a){ a=[]; customerOrdersMap.set(o.target,a); } a.push(o); }
 }
 
-function finishShift(){
+// «Завершить смену» раньше времени: заработок остаётся минус штраф, но бонусов, рекорда и победы нет
+const EARLY_FINE = 20;
+const earlyFine = () => freeRide() || earningsPLN<EARLY_FINE ? 0 : EARLY_FINE;
+const EARLY_TX = {
+  ru:{ fine:'штраф', label:'СМЕНА ЗАКОНЧЕНА РАНЬШЕ' }, uk:{ fine:'штраф', label:'ЗМІНУ ЗАВЕРШЕНО РАНІШЕ' },
+  pl:{ fine:'kara', label:'ZMIANA ZAKOŃCZONA WCZEŚNIEJ' }, en:{ fine:'fine', label:'SHIFT ENDED EARLY' }
+};
+const earlyTx = () => EARLY_TX[saveData.settings.lang] || EARLY_TX.en;
+function renderPause(){
+  const fine = earlyFine();
+  gid('pauseFine').textContent = fine ? `−${fine} zł` : ''; gid('pauseLost').textContent = freeRide() || live() || earningsPLN<.5 ? '' : `−${Math.round(earningsPLN)} zł`;
+}
+function endShiftNow(){
+  if(freeRide()) return finishShift();
+  const fine = earlyFine(); earningsPLN = +(earningsPLN-fine).toFixed(2); finishShift(true, fine);
+}
+function finishShift(early=false, fine=0){
   running=false; paused=false; enemy.active=false; clearTouchButtons(); muteScooterSound();
   bookShift(true);
   const st = saveData.stats, clean = fallsThisShift===0 && delivered>0;
-  st.shifts = (st.shifts||0) + 1;
-  if(clean) st.cleanShifts = (st.cleanShifts||0)+1;
-  if(delivered>=5){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(XP.shift+(clean ? XP.clean : 0)); }
-  if(currentMode.id==='rush') track('rush', earningsPLN);
+  if(!early) st.shifts = (st.shifts||0) + 1;
+  if(clean && !early) st.cleanShifts = (st.cleanShifts||0)+1;
+  if(delivered>=5 && !early){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(XP.shift+(clean ? XP.clean : 0)); }
+  if(currentMode.id==='rush' && !early) track('rush', earningsPLN);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries) track('classic', shiftT);
   let compRes = null;
   if(currentMode.rival || live()){
-    compRes = live() ? online.result() : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
+    compRes = live() ? online.result() : early ? 'lose' : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
     if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(XP.win); }
   }
   const newRecord = (currentMode.id==='classic' && delivered>=currentMode.goalDeliveries && (saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime))
-    || (currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned);
+    || (currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries){
     if(saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime) saveData.stats.bestClassicTime = shiftT;
-  } else if(currentMode.id==='rush' && earningsPLN>saveData.stats.bestRushEarned){
+  } else if(currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned){
     saveData.stats.bestRushEarned = earningsPLN;
   }
   persistSave(); updateSaveUI(); renderChallenges();
 
-  gid('endTimeLabel').textContent = compRes ? `${saveData.profile.name} : ${live() ? online.rivalName() : t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : t('timeToComplete');
+  gid('endTimeLabel').textContent = compRes ? `${saveData.profile.name} : ${live() ? online.rivalName() : t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : early ? earlyTx().label : t('timeToComplete');
   gid('completionTime').textContent = compRes ? `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
   const won = [shiftBonus && `+${shiftBonus} zł`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
-    ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
+    fine ? ['', `−${fine} zł`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
@@ -2399,7 +2429,7 @@ function resetGame(preview){
   paused=false; inGame=true; document.body.classList.add('in-game');
   if(!preview){ running=true; hideAllScreens(); }
   gid('restartBtn').style.display = live() ? 'none' : '';
-  document.getElementById('pauseEndShiftBtn').style.display = currentMode.id==='free_roam' ? 'inline-flex' : 'none';
+  document.getElementById('pauseEndShiftBtn').style.display = live() ? 'none' : 'inline-flex';
   updateHUD();
 }
 
@@ -3350,6 +3380,7 @@ function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SC
 function hideAllScreens(){ ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
 // anim: fwd | back | iris (с заставки) | fade
 function showScreen(id, displayMode='flex', anim='fade'){
+  if(id==='pauseScreen') renderPause();
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
   ALL_SCREENS.forEach(s => { const e = gid(s); if(e!==el && e!==prev) hardHide(e); });
   hardHide(el);
@@ -3404,7 +3435,7 @@ window.onAndroidBack = () => {
 document.getElementById('pauseBtn').onclick = () => { if(running) togglePause(); };
 document.getElementById('resumeBtn').onclick = togglePause;
 document.getElementById('pauseHomeBtn').onclick = exitToHome;
-document.getElementById('pauseEndShiftBtn').onclick = finishShift;
+document.getElementById('pauseEndShiftBtn').onclick = endShiftNow;
 document.getElementById('endHomeBtn').onclick = exitToHome;
 
 document.getElementById('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
