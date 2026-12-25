@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0f15">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="app_icon_512.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Globo Rush — Scooter Delivery</title>
+<style>
+  /* Игра лежит в рамке. Пока экран вертикальный, рамка повёрнута на 90°: внутри неё всё горизонтально, вместе с касаниями */
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d0f15;touch-action:none}
+  iframe{position:fixed;top:0;left:0;border:0;width:100vw;height:100vh;height:100dvh}
+  @media (orientation:portrait){
+    iframe{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+  }
+  #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<iframe id="game" src="index.html" allow="autoplay; fullscreen; gamepad; vibrate" title="Globo Rush"></iframe>
+<script>
+const game = document.getElementById('game');
+// Вырез и полоса жестов: внутри рамки игра их не видит, поэтому передаём отступы сами
+function passInsets(){
+  const p = getComputedStyle(document.getElementById('safe')), turned = matchMedia('(orientation:portrait)').matches;
+  const from = turned ? { left:'Top', right:'Bottom', top:'Right', bottom:'Left' } : { left:'Left', right:'Right', top:'Top', bottom:'Bottom' };
+  const root = game.contentDocument?.documentElement; if(!root) return;
+  for(const side in from) root.style.setProperty('--safe-'+side, p['padding'+from[side]]);
+}
+game.addEventListener('load', () => { passInsets(); game.contentWindow.focus(); });
+for(const type of ['resize','orientationchange']) addEventListener(type, () => setTimeout(passInsets, 60));
+</script>
+</body>
+</html>
