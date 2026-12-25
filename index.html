@@ -244,6 +244,7 @@
   #menuBackdrop.dim::after{opacity:1}
   body.in-game #menuBackdrop{display:none}
 
+  #hud{contain:strict}      /* смена цифр не пересчитывает всю страницу */
   /* HUD / controls slide in when the shift starts */
   #hud,#touchControls{transition:opacity .4s ease,transform .55s cubic-bezier(.22,1,.36,1)}
   body:not(.in-game) #hud{opacity:0;transform:translateY(-18px)}
@@ -1109,9 +1110,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.1.20261225';
+const BUILD_VERSION = 'v2.27.2.20261225';
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.2
+- Меньше микрофризов: звуки при взятии и доставке заказа, надписи, дождь и листы курьеров готовятся до старта, а не в пути.
+- Если телефон не успевает и картинка становится проще, дома больше не перерисовываются посреди смены.
+- Деревья, фонари и ларьки больше не растут сквозь платформы ни на одной карте.
 
 ## Изменения v2.27.1
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
@@ -1127,11 +1133,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.26.4
 - Транспорт изнашивается вдвое медленнее, но ремонт дороже: чем выше уровень, тем дороже.
 - Kor4 и Samic заряжаются в гараже сами, полностью за 30 минут. Сразу зарядить можно кнопкой справа вверху за 5 алмазов.
-- Ранги растут медленнее. Уже полученный ранг сохраняется.
-
-## Изменения v2.26.3
-- Надпись Globo на жёлтых сумках крупная и чёткая: у DAN, WITT и VLADIMIR X в «Курьере» она идёт вдоль сумки, рука её не закрывает. В езде слово тоже крупнее.
-- Картинки курьеров и Samic в меню вдвое чётче.`;
+- Ранги растут медленнее. Уже полученный ранг сохраняется.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'];
@@ -1844,11 +1846,12 @@ function fitCanvas(){
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
-  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH))) * renderScale;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH)));
+  const k = dpr*renderScale;                               // домам и предметам хватает прежних картинок: перерисовка посреди смены заметна как рывок
   W = logicalW; H = logicalH;
-  cvs.width = Math.round(W*dpr); cvs.height = Math.round(H*dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  skyGrad = null; ctx.imageSmoothingQuality = 'low'; if(curDpr!==dpr) shopSprites.clear(); curDpr = dpr; rebuildLevelHeights(); buildLayers(dpr);
+  cvs.width = Math.round(W*k); cvs.height = Math.round(H*k);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  skyGrad = null; ctx.imageSmoothingQuality = 'low'; if(curDpr!==dpr) shopSprites.clear(); curDpr = dpr; rebuildLevelHeights(); if(layersKey!==`${curMap}:${dpr}:${H}`) buildLayers(dpr);
   if(typeof P !== 'undefined' && P.y !== undefined){
     P.y = P.onGround ? (P.standOn ? mover.y : (P.y === prevGround ? GROUND_Y : P.y + (GROUND_Y - prevGround))) : P.y + (GROUND_Y - prevGround);
     P.prevY = P.y; enemy.y += GROUND_Y - prevGround;
@@ -1981,7 +1984,7 @@ const ENEMY_FRAMES = {
 /* ---------- [2] Audio + Background Music ---------- */
 let AC = null;
 function initAudio(){
-  if(!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+  if(!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); loadClips(); } catch(e){} }
   if(AC && AC.state !== 'running') AC.resume().catch(()=>{});
   if(saveData.settings.music) startMusic();
 }
@@ -2049,23 +2052,36 @@ function stopMusic(){
   try { menuMusic.pause(); menuMusic.volume = MENU_MUSIC_VOL; } catch(e){}
 }
 
-const pickupMp3 = new Audio('opa_zakaz.mp3'); pickupMp3.preload = 'auto';
-const startMp3 = new Audio('do_pracy_wszystko.mp3'); startMp3.preload = 'auto';
-const startMp3Alt = new Audio('glovo_sila.mp3'); startMp3Alt.preload = 'auto';
-const noOrdersMp3 = new Audio('nu_ego_nahuj.mp3'); noOrdersMp3.preload = 'auto';
-const fallMp3 = new Audio('gandony.mp3'); fallMp3.preload = 'auto';
-const rainMp3A = new Audio('jebany_doszcz.mp3'); rainMp3A.preload = 'auto';
-const rainMp3B = new Audio('gospadi_szo_delaetsa.mp3'); rainMp3B.preload = 'auto';
+// Голоса распакованы в память заранее. Плеер <audio> на Android при каждом запуске останавливает кадр, поэтому он только запасной
+const clips = [];
+function clip(file){ const c = { file, buf:null, src:null, el:null }; clips.push(c); return c; }
+function loadClips(){
+  for(const c of clips) fetch(c.file).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => AC.decodeAudioData(b)).then(b => { c.buf = b; }).catch(()=>{});
+}
+function stopClip(c){
+  try { c.src?.stop(); } catch(e){} c.src = null;
+  if(c.el && !c.el.paused) c.el.pause();
+}
+const pickupMp3 = clip('opa_zakaz.mp3');
+const startMp3 = clip('do_pracy_wszystko.mp3');
+const startMp3Alt = clip('glovo_sila.mp3');
+const noOrdersMp3 = clip('nu_ego_nahuj.mp3');
+const fallMp3 = clip('gandony.mp3');
+const rainMp3A = clip('jebany_doszcz.mp3');
+const rainMp3B = clip('gospadi_szo_delaetsa.mp3');
 const RAIN_SPEED_FACTOR = 0.9;
 let noOrdersSoundPlayed = false, noOrdersTimer = 0, currentMp3 = null;
-function stopAllMp3(){ if(currentMp3){ try { currentMp3.pause(); currentMp3.currentTime = 0; } catch(e){} currentMp3 = null; } }
-function playMp3(audio){
+function stopAllMp3(){ if(currentMp3) stopClip(currentMp3); currentMp3 = null; }
+function playMp3(c){
   if(!saveData.settings.sound) return;
+  stopAllMp3(); currentMp3 = c;
   try {
-    if(currentMp3 && currentMp3 !== audio){ currentMp3.pause(); currentMp3.currentTime = 0; }
-    audio.volume = 0.55;
-    audio.pause(); audio.currentTime = 0; currentMp3 = audio;
-    const r = audio.play(); if(r?.catch) r.catch(()=>{});
+    if(c.buf && AC){
+      const src = c.src = AC.createBufferSource(), g = AC.createGain(); src.buffer = c.buf; g.gain.value = .55;
+      src.connect(g).connect(AC.destination); src.start();
+    } else {
+      c.el ||= new Audio(c.file); c.el.volume = .55; c.el.currentTime = 0; c.el.play()?.catch(()=>{});
+    }
   } catch(e){}
 }
 const sfx = {
@@ -2403,7 +2419,7 @@ function resetGame(preview){
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
   spawnOrder(); spawnOrder();
   for(camX=0; camX<WORLD_W; camX+=W) drawWorld();          // подготовить картинки улицы до старта, чтобы не дёргалось в пути
-  camX=0;
+  camX=0; warmUp();
   paused=false; inGame=true; document.body.classList.add('in-game');
   if(!preview){ running=true; hideAllScreens(); }
   gid('restartBtn').style.display = live() ? 'none' : '';
@@ -2949,14 +2965,17 @@ function drawRain(){
   const k = (rainActive || rainTransition>0) ? Math.round(Math.min(1, Math.max(0, rainTransition))*20)/20 : 0;
   const state = `${k}:${paused}`; if(state===rainShown) return; rainShown = state;
   const layer = document.getElementById('rainLayer'), drops = layer.firstElementChild;
-  if(k && !drops.style.backgroundImage){
+  layer.style.display = k ? 'block' : 'none'; layer.style.opacity = k;
+  drops.style.animationPlayState = paused ? 'paused' : 'running';
+}
+function paintRain(){                                      // рисунок дождя готовится до старта
+  const drops = gid('rainLayer').firstElementChild;
+  if(!drops.style.backgroundImage){
     const c=document.createElement('canvas'); c.width=128; c.height=800; const g=c.getContext('2d');   // 2x for sharpness
     g.strokeStyle='rgba(200,230,255,.75)'; g.lineWidth=2; g.beginPath();
     for(let i=0;i<22;i++){ const x=10+Math.random()*112, y=Math.random()*760, l=18+Math.random()*22; g.moveTo(x,y); g.lineTo(x-l*.16,y+l); }
     g.stroke(); drops.style.backgroundImage=`url(${c.toDataURL()})`;
   }
-  layer.style.display = k ? 'block' : 'none'; layer.style.opacity = k;
-  drops.style.animationPlayState = paused ? 'paused' : 'running';
 }
 const skyCache = document.createElement('canvas');
 let skyKey = '';
@@ -2984,7 +3003,7 @@ function drawSky(){
     ctx.beginPath(); ctx.arc(x,y,r*.5,0,7); ctx.arc(x+r*.5,y+4,r*.4,0,7); ctx.arc(x-r*.5,y+6,r*.35,0,7); ctx.fill();
   }
 }
-let layerFar=null, layerNear=null;
+let layerFar=null, layerNear=null, layersKey='';
 // Дом Старого рынка: цветной фасад, белые наличники, фронтон в снегу
 function paintTenement(g,x,top,b,haze){
   const w = b.w, k = (b.x|0)%3, gr = g.createLinearGradient(0,top,0,H), up = Math.min(34,w*.36); gr.addColorStop(0,b.c); gr.addColorStop(1,haze);
@@ -3019,7 +3038,7 @@ function mkLayer(layer, baseY, haze, win, sc, land){
   }
   return c;
 }
-function buildLayers(dpr){ const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
+function buildLayers(dpr){ layersKey=`${curMap}:${dpr}:${H}`; const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
 function drawLayer(cv,f){
   if(!cv) return;
   const k=cv.width/2200, off=(camX*f)%2200;
@@ -3123,13 +3142,24 @@ const DECOR = {
   cart: [90,70,g => { g.fillStyle='#2a272c'; g.beginPath(); g.moveTo(-32,-44); g.lineTo(-16,-60); g.lineTo(2,-54); g.lineTo(18,-62); g.lineTo(32,-44); g.fill(); g.stroke(); shape(g,[[-38,-46],[38,-46],[28,-14],[-28,-14]],'#7d8794'); g.fillStyle='rgba(255,255,255,.25)'; g.fillRect(-32,-42,64,3); for(const x of [-18,18]) disc(g,x,-9,9,'#4a3a34'); }],
   barrel: [60,60,g => { for(const x of [-12,12]){ box(g,x-11,-34,22,34,x<0?'#d8812f':'#3f7fa8'); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(x-10,-25,20,3); g.fillRect(x-10,-13,20,3); } }]
 };
+// Место, которое предмет занимает на самом деле: [влево, вправо, вверх]
+const DECOR_SIZE = { lamp:[14,34,169], tree:[45,44,142], pine:[43,42,137], hydrant:[13,12,42], bench:[35,34,49], bush:[35,34,46], bin:[14,13,42], snowman:[28,27,91], gifts:[31,30,54], xstall:[59,58,119],
+  rogale:[52,51,119], goats:[43,42,60], stop:[23,22,123], stall:[50,49,109], bollard:[24,23,62], cart:[39,38,63], barrel:[24,23,35] };
 let decor = [], decorKey = null;
 function placeDecor(){
   decor = []; let n = 7; const rnd = () => (n = (n*16807)%2147483647)/2147483647, kinds = T.decor || ['lamp','tree','bench','lamp','bush','tree','hydrant','lamp','bin','tree'];
   const busy = [...shops.map(s => [s.x,125]), ...customers.filter(c => c.dy===0).map(c => [c.x,95]), ...pads.map(p => [p.x+p.w/2,p.w/2+45]), ...driftList().map(x => [x,60]), ...(T.hall ? [[T.hall,185]] : []), ...(T.springs||[]).map(x => [x,95]), ...(T.belts||[]).map(([x,w]) => [x+w/2,w/2+25]), ...(T.pigeons||[]).map(([x]) => [x,75])];
+  // Высокий предмет не должен протыкать платформу над собой: сначала его чуть двигаем, если не помогло, ставим другой
+  const roofs = PLAT_SPECS.map(p => [p.x,p.x+p.w,p.dy]); if(!T.tram) roofs.push([mover.baseX-mover.range, mover.baseX+mover.range+mover.w, MOVER_SPEC.dy]);
+  const fits = (kind, x) => { const [l,r,h] = DECOR_SIZE[kind]; return !roofs.some(([a,b,dy]) => x+r+6>a && x-l-6<b && h>dy-18); };
+  const free = x => !busy.some(([bx,r]) => Math.abs(bx-x)<r);
   let i = 0;
-  for(const g of grounds) for(let x=Math.max(60,g.x+70); x<Math.min(WORLD_W-20,g.x+g.w-60); x+=120+rnd()*70)
-    if(!busy.some(([bx,r]) => Math.abs(bx-x)<r)) decor.push({ x, kind:kinds[i++%kinds.length] });
+  for(const g of grounds) for(let x=Math.max(60,g.x+70); x<Math.min(WORLD_W-20,g.x+g.w-60); x+=120+rnd()*70){
+    if(!free(x)) continue;
+    const kind = kinds[i++%kinds.length], near = [0,15,-15,30,-30,45,-45].map(d => x+d).find(q => q>g.x+60 && q<g.x+g.w-60 && q-(decor.at(-1)?.x ?? -999)>95 && free(q) && fits(kind, q));
+    if(near!==undefined) decor.push({ x:near, kind });
+    else { const other = [...kinds.slice(i%kinds.length), ...kinds, 'bench'].find(k => fits(k, x)); if(other) decor.push({ x, kind:other }); }
+  }
 }
 function drawDecor(){
   if(decorKey!==curMap){ placeDecor(); decorKey = curMap; }
@@ -3227,6 +3257,16 @@ function drawWorld(){
 }
 function drawParticles(){ for(const p of particles){ ctx.globalAlpha=Math.max(0,p.life/p.maxLife); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); } ctx.globalAlpha=1; }
 function drawPopups(){ ctx.textAlign='center'; ctx.font='bold 17px Arial'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineJoin='round'; for(const p of popups){ ctx.globalAlpha=Math.min(1,p.t); ctx.strokeText(p.txt,p.x,p.y); ctx.fillStyle=p.c; ctx.fillText(p.txt,p.x,p.y); } ctx.globalAlpha=1; }
+// Первое появление надписи, листа соперника или дождя стоит дорого, поэтому всё один раз рисуется под шторкой
+function warmUp(){
+  const own = popups, tx = pickTx();
+  popups = [`${tx.order} (0/5)`, `⚡ ${giftTx().tip} +-0123456789.,/() zł`, tx.missTake, tx.missGive, '🍔 x1x2'].flatMap((txt, i) => [0,.25,.5,.75].map(q => ({ txt, x:W/2+q, y:60+i*30, t:2, c:'#fff' })));
+  drawPopups(); popups = own;
+  unpacked(rideSheet()); if(hasEnemy()) unpacked(isBiker() ? bikerSheet : rawEnemySprite);
+  if(T.rain) paintRain();
+  for(const type of ['square','triangle','sawtooth','sine']) tone(440, .02, type, .0002);      // неслышно: первый звук каждого вида браузер готовит дольше остальных
+  if(saveData.settings.sound && AC){ initScooterSound(); const g = AC.createGain(), src = AC.createBufferSource(); g.gain.value = 0; src.buffer = AC.createBuffer(1, 1, AC.sampleRate); src.connect(g).connect(AC.destination); src.start(); }
+}
 function garland(g,x1,x2,y1,y2=y1){
   const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/14)), tick=Math.floor(performance.now()/450), col=['#ff4d4d','#ffd54f','#4dd0ff','#7CFC90'];
   g.strokeStyle='#1f4d2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
@@ -3245,9 +3285,20 @@ function santaHat(x,y,w){
   ctx.restore();
 }
 // Draws a frame at one fixed scale, anchored by its wheels; hw is the head width for the hat
+// Листы курьеров хранятся распакованными, иначе браузер распаковывает картинку прямо во время езды
+const bitmaps = new WeakMap();
+function unpacked(img){
+  let b = bitmaps.get(img);
+  if(!b || b.src!==img.src){
+    if(!img.complete || !img.naturalWidth || !window.createImageBitmap) return img;
+    b = { src:img.src, bmp:null }; bitmaps.set(img, b); const own = b;
+    createImageBitmap(img).then(x => { own.bmp = x; }).catch(()=>{});
+  }
+  return b.bmp || img;
+}
 function drawCharacter(img, sx, sy, sw, sh, k, m, hw){
   const left=-m[0]*k, top=1-m[1]*k;
-  ctx.drawImage(img, sx, sy, sw, sh, left, top, sw*k, sh*k);
+  ctx.drawImage(unpacked(img), sx, sy, sw, sh, left, top, sw*k, sh*k);
   if(curMap==='xmas') santaHat(left+m[2]*k, top+m[3]*k+hw*.27, hw);
 }
 // Santa flies across the background every 25-40 s of a shift
