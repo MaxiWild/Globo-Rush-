@@ -839,6 +839,8 @@
   #courierScreen .showroom{gap:clamp(12px,12vw,130px)}      /* поднятая рука не задевает заголовок */
   #garageScreen .stage-box{height:auto;width:min(46vw,92vh);aspect-ratio:320/236}
   .stage-box::before{content:'';position:absolute;left:12%;right:12%;bottom:-2%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,12,.72),transparent)}
+  #garageScreen .stage-box::before{left:-3%;right:-3%;bottom:-5%;height:15%;background:radial-gradient(closest-side,rgba(12,8,12,.85),rgba(12,8,12,.5) 55%,transparent)}
+  #garageScreen .stage-box[data-art=Beer]::before{left:-4%;right:-6%;bottom:-6%;height:17%}
   .art{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% auto}
   /* Дыхание: ноги стоят, а корпус от пояса плавно приподнимается. Половины сходятся на поясе, поэтому шва нет */
   .hero .art{left:50%;margin-left:calc(var(--h)/-2);width:var(--h)}
@@ -853,11 +855,12 @@
   .hero .body{clip-path:inset(0 0 45% 0);transform-origin:50% 55%;will-change:transform;animation:breathe 4.4s ease-in-out infinite}
   @keyframes breathe{0%,100%{transform:none}42%,52%{transform:scale(1.004,1.013)}}
   #garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
-  /* Beer.webp: 4×2 кадра 480×624 (сверху запас, чтобы соседний ряд не попал в карточку), стоит в левом нижнем. По высоте 100% = нижний ряд, 30.2% = верхний */
+  /* Beer.webp: 4×2 кадра 480×624, стоит в левом нижнем. Конь выше остального транспорта, поэтому блок у него во весь кадр, иначе срезаются уши */
+  #garageScreen .art.horse{left:-1%;width:102%;bottom:-2%;height:auto;aspect-ratio:480/624}
   #garageScreen .art.stomp{animation:stomp 1.7s step-end .2s}
   @keyframes stomp{
-    0%,100%{background-position:0 100%} 6%,46%{background-position:0 30.2%} 12%,52%{background-position:33.333% 30.2%} 19%,59%{background-position:66.667% 30.2%}
-    29%,69%{background-position:100% 30.2%} 34%,74%{background-position:33.333% 100%} 40%,80%{background-position:100% 100%} 88%{background-position:66.667% 100%}
+    0%,100%{background-position:0 100%} 6%,46%{background-position:0 0} 12%,52%{background-position:33.333% 0} 19%,59%{background-position:66.667% 0}
+    29%,69%{background-position:100% 0} 34%,74%{background-position:33.333% 100%} 40%,80%{background-position:100% 100%} 88%{background-position:66.667% 100%}
   }
   .lamp{position:absolute;width:0;height:0;opacity:0}
   .lamp::before,.lamp::after{content:'';position:absolute}
@@ -966,12 +969,14 @@
     background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
   .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
   .pick-row .mode-title{font-size:11px;white-space:nowrap}
-  #garageScreen .mode-card{width:clamp(44px,calc((100vw - 310px)/7 - 7px),78px)}      /* семь карточек не задевают «Назад» */
+  #garageScreen .pick-row{gap:clamp(4px,.8vw,7px)}
+  #garageScreen .mode-card{width:clamp(36px,calc((100vw - 268px)/8 - clamp(4px,.8vw,7px)),78px)}      /* восемь карточек не задевают «Назад» и кнопку справа */
+  #garageScreen :is(.mode-title,.price){font-size:clamp(8.5px,1.32vw,11px)}
   #garageScreen .thumb{max-width:100%}
   .pick-row .selected{animation:pickPop .3s ease-out;border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
   @keyframes pickPop{40%{transform:scale(1.07)}}
   .thumb{display:block;width:48px;height:48px;background-repeat:no-repeat}
-  #garageScreen .thumb{width:62px;height:46px;background-size:400% auto;background-position:0 100%}
+  #garageScreen .thumb{width:62px;height:auto;aspect-ratio:62/46;background-size:400% auto;background-position:0 100%}
   /* Заголовок стоит по центру над блоком с информацией: половина (сцена + отступ) и сдвиг самого блока */
   @media (orientation:landscape){
     #courierScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/5 - 7px),78px)}
@@ -984,7 +989,7 @@
     .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
     .menu-bg>.pick-row{bottom:calc(var(--foot) + 64px);gap:5px}
     .pick-row .mode-card{width:clamp(58px,17vw,78px)}
-    #garageScreen .mode-card{width:calc((100vw - 24px)/7 - 5px);max-width:78px}
+    #garageScreen .mode-card{width:calc((100vw - 24px)/8 - 5px);max-width:78px}
     .pick-row .mode-title{font-size:10px}
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
@@ -1284,14 +1289,21 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.5.20261226';
+const BUILD_VERSION = 'v2.27.6.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
-## Изменения v2.27.5
+## Изменения v2.27.6
 - Меню разработчика: ползунки сложности и денег, разрешение от 0,5 до 2, выбор погоды и ранга, «Открыть всё», «Новый день», копирование настроек и возврат к значениям по умолчанию. На онлайн-гонку ползунки и погода не влияют.
 - Онлайн: под «Сейчас в онлайне» три чёрточки показывают связь с сервером. Три зелёные: хорошо, две жёлтые: средне, одна красная: плохо.
+
+## Изменения v2.27.5
+- Курьер, конь и соперники больше не двоятся в прыжке, при приземлении и на старте. Beer в верхней точке прыжка не проседает.
+- Новый рисунок коня Beer: гнедой, с тёмной гривой, седлом и сумкой, крупнее прежнего. В гараже у него снова видны уши.
+- ZX-R: новый рисунок в гараже, на боку надпись ZX-R, в езде она тоже есть.
+- Новый скутер Rocket 125: улучшенный ZX-R, самый быстрый и с мощным разгоном. 35000 ${CUR}, с ранга 5.
+- Весь транспорт ровно стоит на земле обоими колёсами, в гараже и в езде, подножка ZX-R ровная, у Samic появилась центральная подножка, тени больше.
 
 ## Изменения v2.27.4
 - Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
@@ -1307,20 +1319,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
 - Небо перед дождём и после него меняется плавно.
 - «2 на 2»: боты быстрее, на каждого показывает стрелка.
-- Кнопки управления, профиль и настройки ближе к краям экрана.
-
-## Изменения v2.27.2
-- Онлайн «2 на 2»: вы с напарником против двух ботов, до 20 заказов на команду. Прыгните боту на голову, и он уронит заказ. За серию побед заработок до +50%. Нет напарника, за него поедет бот.
-- Друзья: список, статистика, код друга и приглашения в гонку. Карту выбирает тот, кто позвал.
-- На главном экране смахните «Начать доставку» или нажмите стрелку сбоку, и игра переключится на онлайн. Меню «Онлайн» новое.
-- Соперник в онлайне едет ровно. В онлайне и в «Соревновании» вверху счёт обоих вместо времени.
-- «Соревнование»: соперник сильнее и зависит от вашего транспорта, предела времени больше нет.
-- Оплата за заказ ниже. Досрочно закончить смену можно со штрафом 20 ${CUR}, при выходе в меню заработок пропадает, в свободной езде он сохраняется.
-- Вопросы и выбор языка открываются в окнах в стиле меню. Стрелки управления теперь «<» и «>». Валюты нет в главном меню и настройках.
-- Меньше микрофризов, предметы не растут сквозь платформы. Вроцлав и Познань поменялись местами в списке карт.
-- Kor4 теперь называется Broiller 747, надпись Globo на сумках ровнее и тоньше.
-- Название игры больше и влетает при запуске, заставка идёт 5 секунд вместо 9.
-`;
+- Кнопки управления, профиль и настройки ближе к краям экрана.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1548,7 +1547,7 @@ const DAILY_POOL = {
   m_city:[[8,1],[18,2]], m_winter:[[8,1],[18,2]], m_xmas:[[8,1],[18,2]],
   m_warszawa:[[8,1],[18,2]], m_krakow:[[8,1],[18,2]], m_gdansk:[[8,1],[18,2]], m_zakopane:[[8,1],[18,2]], m_wroclaw:[[8,1],[18,2]], m_katowice:[[8,1],[18,2]],
   r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]], r_alex:[[6,1],[15,2]],
-  v_kissbi:[[6,1],[15,2]], v_furia:[[6,1],[15,2]], v_mk:[[6,1],[15,2]], v_zxr:[[6,1],[15,2]], v_kor4:[[6,1],[15,2]], v_samic:[[6,1],[15,2]]
+  v_kissbi:[[6,1],[15,2]], v_furia:[[6,1],[15,2]], v_mk:[[6,1],[15,2]], v_zxr:[[6,1],[15,2]], v_rocket:[[6,1],[15,2]], v_kor4:[[6,1],[15,2]], v_samic:[[6,1],[15,2]]
 };
 const DAILY_BEST = ['rush','row','kmrow'], DAILY_TIME = ['classic'];
 const DAILY_TX = {
@@ -2111,12 +2110,13 @@ function fitCanvas(){
 /* ---------- [1.5] Sprites ---------- */
 // Транспорт: вместимость и ходовые качества. wear = скорость износа, fix = цена ремонта за 1%, range = км на одном заряде (только электро)
 const VEHICLES = {
-  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[248,203], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:6 },
-  furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:14, zl:6000, rank:10 },
-  mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:20, zl:12000, rank:8 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:4, fix:24, zl:25000, rank:6 },
-  kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.3, turn:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:38, range:60, gems:240, rank:1 },  // jump = множитель гравитации в полёте, turn = во сколько раз быстрее гасит скорость при развороте
+  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[245,203], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:6 },
+  furia: { name:'Furia',  file:'Furia',  lamp:[254,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:14, zl:6000, rank:10 },
+  mk:    { name:'MK',     file:'MK',     lamp:[256,193], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:20, zl:12000, rank:8 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,203], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:4, fix:24, zl:25000, rank:6 },
+  rocket:{ name:'Rocket 125', short:'Rocket',       file:'Rocket', lamp:[246,201], cap:4, speed:1.3, accel:1.7, brake:1.35, jump:1,   push:1.05, wear:.9, lvl:5, fix:30, zl:35000, rank:5 },
+  kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,192], cap:4, speed:1.05,  accel:1.3, turn:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:6, foe:5, fix:34, range:45, gems:120, rank:5 },
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,216], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:7, foe:6, fix:38, range:60, gems:240, rank:1 },  // jump = множитель гравитации в полёте, turn = во сколько раз быстрее гасит скорость при развороте
   beer:  { name:'Beer',   file:'Beer',   horse:true, with:'alex', only:'free_roam', cap:3, speed:1.05, accel:1.2, brake:1, jump:.85, push:.9, wear:.8, fix:4 }
 };
 // with = открывается вместе с этим курьером и ездит только с ним, only = единственный режим
@@ -2187,35 +2187,36 @@ const patience = () => PATIENCE*courier().patience*shiftTune('patience');
 const HEADS = {
   dan:{ kissbi:[126,38,125,38,126,38,127,38,131,37,143,38,149,38,148,39,119,32,120,21,134,37,131,37],
        mk:[126,50,128,50,124,50,126,50,132,51,140,51,148,50,148,51,116,45,120,34,142,48,138,49],
-       zxr:[126,50,126,51,130,50,130,51,140,50,140,51,140,50,140,51,112,45,98,39,136,47,132,53],
+       zxr:[126,50,126,51,130,50,130,51,140,50,140,51,140,50,140,51,112,45,98,39,128,49,132,53],
        kor4:[132,33,134,33,132,33,130,33,136,35,148,37,154,37,154,37,130,35,128,18,148,34,134,33],
        samic:[120,38,122,42,136,42,134,44,136,42,134,44,128,42,132,42,124,36,130,40,138,48,138,48] },
   witt:{ kissbi:[128,49,128,49,126,49,128,48,134,50,140,51,148,50,146,52,120,45,118,34,142,48,138,50],
        mk:[124,47,128,49,124,47,126,48,132,49,140,50,148,49,146,50,118,44,116,33,142,48,138,49],
-       zxr:[124,47,124,48,128,47,128,48,140,47,140,48,140,47,140,48,112,42,98,36,136,44,130,50],
+       zxr:[124,47,124,48,128,47,128,48,140,47,140,48,140,47,140,48,112,42,98,36,128,46,130,50],
        kor4:[132,32,134,32,132,32,130,32,136,34,148,36,154,36,154,36,130,34,128,17,148,33,134,32],
        samic:[120,37,122,41,136,41,134,43,136,41,134,43,128,41,132,41,124,35,130,39,138,47,138,47] },
   evg:{ kissbi:[128,37,128,38,128,36,128,38,132,37,142,38,150,37,148,38,120,32,118,20,142,37,132,38],
        mk:[126,50,129,50,126,50,127,50,132,50,141,50,148,50,147,51,122,48,120,35,140,48,138,50],
-       zxr:[126,50,126,51,131,50,131,51,141,50,141,51,142,50,142,51,116,45,112,40,137,47,133,53],
+       zxr:[126,50,126,51,131,50,131,51,141,50,141,51,142,50,142,51,116,45,112,40,129,49,133,53],
        kor4:[126,37,128,37,127,37,128,39,131,39,144,40,150,41,149,40,120,37,121,27,141,40,142,39],
        samic:[125,37,122,37,127,37,131,37,133,39,145,41,149,39,152,39,120,37,121,21,141,39,143,39] },
-  alex:{ beer:[128,39,128,39,132,48,140,45,141,46,137,45,127,44,123,38,121,35,130,61,133,41,135,45,128,40,127,40,127,42,127,42] },
+  alex:{ beer:[193,46,193,46,196,59,202,49,204,52,200,52,192,49,190,45,180,52,192,46,202,48,201,50,193,49,192,46,193,47,193,50] },
   x:{ kissbi:[126,38,127,38,126,38,127,38,134,37,145,38,150,38,150,40,117,31,121,21,144,36,132,37],
        mk:[126,51,129,52,126,52,127,50,133,53,141,52,149,52,146,53,118,48,117,39,141,49,139,52],
-       zxr:[126,51,126,52,131,51,131,52,141,52,141,53,142,52,142,53,114,46,99,40,137,48,133,54],
+       zxr:[126,51,126,52,131,51,131,52,141,52,141,53,142,52,142,53,114,46,99,40,129,50,133,54],
        kor4:[126,38,130,38,128,38,126,38,132,39,144,41,150,41,150,42,126,39,124,22,144,38,132,37],
        samic:[116,42,118,46,134,47,132,48,134,47,132,48,124,46,128,47,120,40,128,44,136,52,136,52] }
 };
 // В листах транспорт стоит не на одном месте: сдвиг по x кадров 2, 4, 8, 9, 10, 11 относительно кадра 0. Без поправки курьер дёргается при смене кадра
 const POSES = [2,4,8,9,10,11];
 const RIDE_DX = {
-  dan:{ kissbi:[-1,-1,-1,3,1,0], mk:[-1,1,-2,2,11,8], zxr:[2,8,-3,-8,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] },
-  witt:{ kissbi:[-1,0,0,3,8,6], mk:[0,1,0,4,11,9], zxr:[2,8,-3,-9,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] },
-  evg:{ kissbi:[-1,-1,-1,2,9,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-8,6,4], kor4:[-1,0,-1,4,11,13], samic:[0,1,-1,6,10,13] },
-  x:{ kissbi:[-1,-1,-1,2,11,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-9,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] }
+  dan:{ kissbi:[-1,-1,-1,3,1,0], mk:[-1,1,-2,2,11,8], zxr:[2,8,-3,-8,4,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] },
+  witt:{ kissbi:[-1,0,0,3,8,6], mk:[0,1,0,4,11,9], zxr:[2,8,-3,-9,4,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] },
+  evg:{ kissbi:[-1,-1,-1,2,9,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-8,4,4], kor4:[-1,0,-1,4,11,13], samic:[0,1,-1,6,10,13] },
+  x:{ kissbi:[-1,-1,-1,2,11,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-9,4,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] }
 };
 Object.assign(HEADS.alex, { ...HEADS.evg, ...HEADS.alex }); RIDE_DX.alex = { ...RIDE_DX.evg, beer:[0,0,0,0,0,0] };      // Alex сидит так же, как EVG
+for(const r in RIDERS){ HEADS[r].rocket = HEADS[r].zxr; RIDE_DX[r].rocket = RIDE_DX[r].zxr; }                           // на Rocket сидят так же, как на ZX-R
 const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8, alex:19.9 };
 // Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
 const rideImgs = {};
@@ -2826,8 +2827,9 @@ function pickEnemyTarget(sx){
   return pool[(Math.random()*pool.length)|0];
 }
 // Соперник сильнее, если у игрока транспорт выше уровнем: в гонке это скорость, в «Часе пик» прибавка к ней
-const rivalSpeed = () => (RACE_SPD + RACE_SPD_LVL*(vehicle().lvl-1))*shiftTune('rival'), rivalJump = () => Math.max(RACE_SPD, rivalSpeed());      // прыжок не слабее обычного, иначе не долетит через овраг
-const rushK = () => (1+.03*(vehicle().lvl-1))*shiftTune('rival');
+const foeLvl = () => vehicle().foe || vehicle().lvl;      // foe = сила соперника, когда она не равна уровню на карточке
+const rivalSpeed = () => (RACE_SPD + RACE_SPD_LVL*(foeLvl()-1))*shiftTune('rival'), rivalJump = () => Math.max(RACE_SPD, rivalSpeed());      // прыжок не слабее обычного, иначе не долетит через овраг
+const rushK = () => (1+.03*(foeLvl()-1))*shiftTune('rival');
 const roadAt = x => grounds.some(g => x>g.x+10 && x<g.x+g.w-10);
 // Куда ехать в гонке: ближайший из ресторанов с заказом и своих клиентов. Выбранного держится, пока рядом не появится цель заметно ближе
 const goalNow = { at:null, x:0, y:0, d:0 };              // один объект на всю игру: 120 раз в секунду мусор не нужен
@@ -3002,23 +3004,19 @@ function updateParticles(dt){
 /* ---------- Плавность на улице ----------
    Рисование идёт к новому значению понемногу, сама игра (скорость, столкновения, онлайн) об этом не знает */
 let drawDt = 0, spawnK = 1, flies = [];                    // drawDt = секунд с прошлого кадра, на паузе 0
-const eases = {}, poses = new Map(), arrows = new Map();
+const eases = {}, arrows = new Map();
 function ease(kind, key, to, speed=10, from=0){
   const m = eases[kind] ||= new Map(); let v = m.get(key) ?? from;
   v += (to-v)*(1-Math.exp(-speed*drawDt)); if(Math.abs(to-v)<.005) v = to;
   m.set(key, v); return v;
 }
-function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; poses.clear(); arrows.clear(); for(const k in eases) eases[k].clear(); }
+function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(const k in eases) eases[k].clear(); }
 // Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
 function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
-// Поза сменяется наплывом: новая проявляется поверх старой, потом старая уходит
-function drawPose(who, sheet, i, r, v){
-  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k];
-  const one = n => drawCharacter(sheet, n%4*256, Math.floor(n/4)*256, 256, 256, 104/216, [128+(RIDE_DX[r][k][POSES.indexOf(n)] || 0),252,head[n*2],head[n*2+1]], HAT_W[r]);
-  let p = poses.get(who); if(!p) poses.set(who, p = { i, was:i, k:1 });
-  if(p.i!==i){ const run = n => v==='beer' && (n>11 || n>1 && n<8); p.k = run(i) && run(p.i) ? 1 : 0; p.was = p.i; p.i = i; }      // ноги коня меняются без наплыва
-  p.k = Math.min(1, p.k+drawDt/.11); if(p.k===1){ one(i); return; }
-  const a = ctx.globalAlpha; ctx.globalAlpha = a*Math.min(1, 2-2*p.k); one(p.was); ctx.globalAlpha = a*Math.min(1, 2*p.k); one(i); ctx.globalAlpha = a;
+// Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
+function drawPose(sheet, i, r, v){
+  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], big = v==='beer', c = big ? 320 : 256;      // конь крупнее скутеров, кадр у него 320
+  drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216, [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2],head[i*2+1]], HAT_W[r]);
 }
 // Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
 function zone(k, x, y, w, h, rgb, a){
@@ -3041,7 +3039,8 @@ function drawArrows(){
 }
 // Пакет с заказом перелетает из ресторана в сумку и из сумки к клиенту. to() = где конец пути сейчас
 function fly(x, y, to){ flies.push({ x, y, to, t:0 }); }
-const toBag = () => [P.x, P.y-131];
+const taller = () => vehicle().horse ? 24 : 0;            // на коне курьер сидит выше
+const toBag = () => [P.x, P.y-131-taller()];
 function drawFlies(){
   for(let i=flies.length-1;i>=0;i--){
     const f = flies[i]; f.t += drawDt/.38; if(f.t>=1){ flies.splice(i,1); continue; }
@@ -3713,10 +3712,10 @@ function drawRider(){
     const spd = Math.abs(P.vx); pose = spd<15 ? 0 : pose===4 ? (spd<180 ? 2 : 4) : spd>230 ? 4 : 2;
     const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : vehicle().horse ? horsePose() : pose; poseNow = i;
     const { r, v } = ride(), press = P.onGround && P.landT>0 ? Math.sin(Math.PI*P.landT/.24)*.05 : 0;
-    const tilt = ease('tilt', P, P.onGround ? 0 : Math.max(-1, Math.min(1, P.vy/700))*.1, 11);      // в прыжке нос вверх, в падении вниз
+    const tilt = ease('tilt', P, P.onGround ? 0 : Math.max(-1, Math.min(1, P.vy/700))*.1, P.onGround ? 24 : 11);      // в прыжке нос вверх, в падении вниз
     if(tilt){ ctx.translate(0,-28); ctx.rotate(tilt); ctx.translate(0,28); }
     if(P.onGround) ctx.scale(1+press*.6, 1-press+.006*Math.sin(P.animT*9));          // приземлился: рессоры сжались и выпрямились; в пути лёгкая тряска, колёса на месте
-    drawPose('me', sheet, i, r, v);
+    drawPose(sheet, i, r, v);
   }
   ctx.restore();
 }
@@ -3749,10 +3748,10 @@ function drawStar(x,y,r){
 }
 function drawMarks(){
   if(hotT>0){                                             // сколько ещё греет рогаль
-    const y = P.y-166, l = hotT/HOT_TIME; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(20,22,30,.55)'; ctx.beginPath(); ctx.arc(P.x,y,19,0,7); ctx.fill(); stamp('rollS', P.x, y+10, 36, 26, g => { g.scale(.68,.68); croissant(g); });
+    const y = P.y-166-taller(), l = hotT/HOT_TIME; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(20,22,30,.55)'; ctx.beginPath(); ctx.arc(P.x,y,19,0,7); ctx.fill(); stamp('rollS', P.x, y+10, 36, 26, g => { g.scale(.68,.68); croissant(g); });
     ctx.strokeStyle = '#ffb02e'; ctx.beginPath(); ctx.arc(P.x,y,19,-Math.PI/2,-Math.PI/2+l*2*Math.PI); ctx.stroke();
   }
-  drawSlots(P.x, P.y-138, orders.length, '#7CFC90', courier().capacity);
+  drawSlots(P.x, P.y-138-taller(), orders.length, '#7CFC90', courier().capacity);
   if(!enemy.active) return;
   if(currentMode.rival) drawSlots(enemy.x, enemy.y-142, enemy.carried.length, '#ff6b6b');
   if(enemy.stunT>0) for(let k=0;k<3;k++){ const a=enemy.animT*5+k*2.094; drawStar(enemy.x+Math.cos(a)*24, enemy.y-118+Math.sin(a)*7, 6); }
@@ -3877,25 +3876,25 @@ document.getElementById('playerNameInput').oninput = e => { saveData.profile.nam
 const PICK_TX = {
   ru:{min:'мин',chargeNow:'Зарядить',order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поесть',energy:'запас сил',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
     garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
-    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Самый быстрый, с цепкими тормозами. Разгоняется не сразу',kor4:'Электровелосипед с быстрым разворотом: почти не теряет времени, когда едет обратно. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
+    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Очень быстрый, с цепкими тормозами. Разгоняется не сразу',rocket:'Улучшенный ZX-R: самый быстрый, мгновенно разгоняется и цепко тормозит',kor4:'Электровелосипед с быстрым разворотом: почти не теряет времени, когда едет обратно. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
     needs:'нужен {x}',feed:'🥕 Покормить',go:'Поехать',horseAsk:'{x} ездит только в свободной езде. Поехать на {v}?',beer:'Конь Alex: только для свободной езды. Резво стартует и высоко прыгает',
     alex:'Вездеход: +30% к оплате, погода не снижает скорость, силы уходят вдвое медленнее',
     dan:'Щедрые чаевые: +5% к оплате',witt:'Крепыш: +10% к оплате, толчки соперника вдвое слабее',evg:'Душа компании: +15% к оплате, клиенты ждут на 50% дольше',x:'Форсаж: +25% к оплате, буст на 60% дольше'},
   uk:{min:'хв',chargeNow:'Зарядити',order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поїсти',energy:'запас сил',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
     garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
-    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Найшвидший, із чіпкими гальмами. Розганяється не одразу',kor4:'Електровелосипед із швидким розворотом: майже не втрачає часу, коли їде назад. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
+    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Дуже швидкий, із чіпкими гальмами. Розганяється не одразу',rocket:'Покращений ZX-R: найшвидший, миттєво розганяється і чіпко гальмує',kor4:'Електровелосипед із швидким розворотом: майже не втрачає часу, коли їде назад. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
     needs:'потрібен {x}',feed:'🥕 Погодувати',go:'Поїхати',horseAsk:'{x} їздить лише у вільній їзді. Поїхати на {v}?',beer:'Кінь Alex: лише для вільної їзди. Жваво стартує і високо стрибає',
     alex:'Всюдихід: +30% до оплати, погода не знижує швидкість, сили витрачаються вдвічі повільніше',
     dan:'Щедрі чайові: +5% до оплати',witt:'Міцний: +10% до оплати, поштовхи суперника вдвічі слабші',evg:'Душа компанії: +15% до оплати, клієнти чекають на 50% довше',x:'Форсаж: +25% до оплати, буст на 60% довший'},
   pl:{min:'min',chargeNow:'Naładuj',order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n}?',fix:'🔧 Naprawa',eat:'🍔 Zjedz',energy:'zapas sił',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
     garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
-    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Najszybszy, z mocnymi hamulcami. Rozpędza się nie od razu',kor4:'Rower elektryczny z szybkim nawrotem: prawie nie traci czasu, gdy zawraca. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
+    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Bardzo szybki, z mocnymi hamulcami. Rozpędza się nie od razu',rocket:'Ulepszony ZX-R: najszybszy, błyskawicznie przyspiesza i mocno hamuje',kor4:'Rower elektryczny z szybkim nawrotem: prawie nie traci czasu, gdy zawraca. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
     needs:'wymaga: {x}',feed:'🥕 Nakarm',go:'Jedź',horseAsk:'{x} jeździ tylko w swobodnej jeździe. Pojechać na {v}?',beer:'Koń Alexa: tylko do swobodnej jazdy. Żwawo rusza i wysoko skacze',
     alex:'Na każdą pogodę: +30% do wypłaty, pogoda nie zmniejsza prędkości, siły ubywają dwa razy wolniej',
     dan:'Hojne napiwki: +5% do wypłaty',witt:'Twardziel: +10% do wypłaty, pchnięcia rywala o połowę słabsze',evg:'Urok osobisty: +15% do wypłaty, klienci czekają 50% dłużej',x:'Dopalacz: +25% do wypłaty, boost trwa 60% dłużej'},
   en:{min:'min',chargeNow:'Charge',order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n}?',fix:'🔧 Repair',eat:'🍔 Eat',energy:'energy left',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
     garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
-    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'The fastest, with strong brakes. Takes a while to pick up speed',kor4:'E-bike with a quick turnaround: loses almost no time when heading back. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
+    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'Very fast, with strong brakes. Takes a while to pick up speed',rocket:'An upgraded ZX-R: the fastest, takes off instantly and brakes hard',kor4:'E-bike with a quick turnaround: loses almost no time when heading back. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
     needs:'needs {x}',feed:'🥕 Feed',go:'Ride',horseAsk:'{x} only goes out in Free Roam. Ride {v} instead?',beer:'Alex’s horse: Free Roam only. Quick off the mark and jumps high',
     alex:'All-weather: +30% pay, weather never slows him down, tires half as fast',
     dan:'Big tips: +5% pay',witt:'Tough: +10% pay, rival pushes are half as strong',evg:'Charmer: +15% pay, customers wait 50% longer',x:'Afterburner: +25% pay, boost lasts 60% longer'}
@@ -3907,6 +3906,7 @@ const menuImgs = ['garage', 'garage2', ...Object.values(PICKS).flatMap(p => Obje
 const artBox = (o, cls='') => `<i class="art ${cls}" style="background-image:url(${o.file}.webp);background-position:0 100%"></i>`;
 function thumbStyle(o){
   const img = `background-image:url(${o.file}.webp)`;
+  if(o.horse) return `${img};background-size:360% auto;background-position:-1.9% 100%`;      // чуть мельче, чтобы уши вошли в карточку
   if(!o.bust) return img;
   const [x,y] = o.bust, s = 140;                       // курьер на карточке виден только по грудь
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
@@ -3917,7 +3917,7 @@ function drawStage(k, stage, o){
   box.className = 'stand'; box.style.setProperty('--dir', dir);
   if(k==='garage'){
     const [x,y] = o.lamp || [];
-    box.innerHTML = o.horse ? artBox(o) : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+    box.innerHTML = o.horse ? artBox(o,'horse') : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
   } else {
     box.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
@@ -4010,7 +4010,7 @@ function renderPick(k){
   else note.textContent = tx[id];
   if(!locked) rideSheet();   // подгрузить лист езды заранее
   const S = statsWith(key, id), v = k==='garage' ? o : vehicle(), charge = v.range ? chargeOf(id) : null, hp = k==='courier' ? healthOf(id) : 0;
-  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[o.horse ? tx.hp : tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.25*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.3*100], [tx.bars[4], .8/v.jump*100]];
+  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[o.horse ? tx.hp : tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.3*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.35*100], [tx.bars[4], .8/v.jump*100]];
   const bars = el.querySelector('.spec-bars');
   if(!bars.children.length) bars.innerHTML = rows.map(r => r.length>1 ? '<div class="bar"><span></span><i><b></b></i></div>' : '<div class="bar slots"><span></span><i>'+'<b></b>'.repeat(5)+'</i></div>').join('');
   rows.forEach(([label, val, level], i) => {
