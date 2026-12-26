@@ -19,8 +19,8 @@ const XMAS_ON = true;
 if(XMAS_ON) MAPS.xmas = MAPS.city;
 // Магазин карт: rank = с какого ранга продаётся, zl = цена в злотых, gems = в алмазах, без цены карта своя сразу
 const MAP_SHOP = {
-  city:{}, xmas:{ zl:300 }, wroclaw:{ zl:400, rank:11 }, krakow:{ zl:550, rank:9 }, winter:{ zl:700, rank:7 }, gdansk:{ zl:850, rank:5 },
-  katowice:{ zl:1000, rank:4 }, zakopane:{ zl:1200, rank:3 }, warszawa:{ gems:10, rank:2 }
+  city:{}, xmas:{ zl:300 }, wroclaw:{ zl:400, rank:11 }, krakow:{ zl:550, rank:9 }, winter:{ zl:700, rank:7 }, gdansk:{ zl:850, rank:6 },
+  katowice:{ zl:1000, rank:5 }, zakopane:{ zl:1200, rank:3 }, warszawa:{ gems:10, rank:2 }
 };
 
 const mapTx = id => (MAP_TX[saveData.settings.lang] || MAP_TX.en)[id];        // [название, погода, фишка]

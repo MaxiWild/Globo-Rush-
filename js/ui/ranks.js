@@ -1,9 +1,10 @@
 "use strict";
 // Экран рангов
 
-// Что открывается на рангах от a до b (a выше)
+// Что открывается на рангах от a до b (a выше). Без ранга: доступно с начала, конь приходит вместе со своим курьером
+const openRank = o => o.with ? openRank(RIDERS[o.with]) : o.rank || 12;
 function rankItems(a, b=a){
-  const pack = (list, name, pic) => Object.keys(list).filter(id => list[id].rank>=a && list[id].rank<=b).map(id => ({ id, name:name(id), pic:pic(id) }));
+  const pack = (list, name, pic) => Object.keys(list).filter(id => openRank(list[id])>=a && openRank(list[id])<=b).map(id => ({ id, name:name(id), pic:pic(id) }));
   const thumb = cls => id => `<i class="thumb ${cls}" style="${thumbStyle(itemOf(id))}"></i>`;
   return [...pack(MAP_SHOP, id => mapTx(id)[0], id => `<i class="thumb">${THEMES[id].icon}</i>`), ...pack(RIDERS, id => RIDERS[id].name, thumb('')), ...pack(VEHICLES, id => VEHICLES[id].name, thumb('ride'))];
 }
@@ -14,7 +15,7 @@ function renderRanks(){
   gid('ranksTitle').textContent = tx.title;
   gid('rankInfo').innerHTML = `<div class="rank-main"><i class="medal m${tierOf(now)}">${now}</i><div><b>${tx.names[12-now]}</b><div class="ch-bar"><div style="width:${rankPart()}%"></div></div><span>${next ? fill(tx.left, { r:now-1, n:next-xpShown() }) : tx.top}</span></div></div><span class="rank-how">${tx.how}</span>`;
   gid('rankGrid').innerHTML = RANK_XP.map((xp, i) => {
-    const r = 12-i, items = r===12 ? [] : rankItems(r);
+    const r = 12-i, items = rankItems(r);
     return `<div class="tile${r===now ? ' now' : r<now ? ' far' : ''}"><div class="rank-head"><i class="medal m${tierOf(r)}">${r}</i><div><b>${tx.names[i]}</b><span>${r>=now ? '✅ ' : ''}${xp} ${tx.xp}</span></div></div>
       <div class="rank-items">${items.map(o => `<span>${o.pic}${o.name}</span>`).join('')}</div></div>`;
   }).join('');
