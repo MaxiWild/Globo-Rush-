@@ -141,18 +141,38 @@
   }
   .btn-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
 
-  /* ---------- 7-Second Loading / Splash Screen ---------- */
-  #splashScreen {
-    display:flex; z-index:60; background:radial-gradient(circle at center, #1d2230 0%, #0d0f15 100%);
-    gap:18px;
+  /* ---------- Заставка студии и экран загрузки: общий фон, как в самом ролике ---------- */
+  :root { --rls-bg:#10131a; }
+  #intro {
+    position:fixed; inset:0; z-index:110; overflow:hidden; background:var(--rls-bg);
+    transition:opacity .55s ease;
   }
-  #splashLogo { width:clamp(160px, 34vw, 260px); }
-  .loader-wrap {
-    width:min(320px, 78vw); height:12px; background:rgba(255,255,255,.12);
-    border:1px solid var(--border); border-radius:99px; overflow:hidden;
+  #intro.out { opacity:0; pointer-events:none; }
+  /* Логотип занимает середину кадра, поэтому ролик растянут по логотипу, а края растворяются в фоне */
+  #introVideo {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);
   }
-  #loaderBar { width:100%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transform:scaleX(0); transform-origin:0 50%; transition:transform .12s linear; }
-  #splashText { font-size:13px; letter-spacing:1.5px; opacity:.85; text-transform:uppercase; }
+  #introVideo.wide { height:100%; aspect-ratio:16/9; }
+  #introVideo.tall { height:170%; aspect-ratio:9/16; }
+  @media (orientation:portrait) {
+    #introVideo.wide { height:auto; width:230%; }
+    #introVideo.tall { width:100%; height:100%; aspect-ratio:auto; object-fit:cover; -webkit-mask-image:none; mask-image:none; }
+  }
+  #introStill { position:absolute; inset:0; margin:auto; height:min(78%, 105vw); display:none; }
+  #intro.still #introStill { display:block; animation:rlsIn .7s cubic-bezier(.22,1,.36,1) backwards; }
+  #intro.still #introVideo { display:none; }
+  @keyframes rlsIn { from { opacity:0; transform:scale(.9); } }
+  #splashScreen { display:flex; z-index:60; background:var(--rls-bg); gap:clamp(8px,4vh,30px); }
+  #splashLogo { width:clamp(140px, min(34vw, 52vh), 260px); }
+  #loader { position:relative; width:clamp(84px,24vh,112px); aspect-ratio:1; display:grid; place-items:center; }
+  #loader::before { content:''; position:absolute; inset:-45%; background:radial-gradient(closest-side,rgba(255,110,20,.22),transparent); }
+  #loader svg { position:absolute; inset:0; transform:rotate(-90deg); }
+  #loader circle { fill:none; stroke-width:7; }
+  #loaderRing { stroke:url(#rlsGrad); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .12s linear; }
+  #splashText { position:relative; font-size:clamp(17px,5vh,22px); font-weight:800; font-variant-numeric:tabular-nums; }
+  body.intro #splashScreen > * { animation:none; opacity:0; }
+  #loader { animation:rlsIn .8s cubic-bezier(.22,1,.36,1) .5s backwards; }
 
   /* ---------- Start Screen ---------- */
   #startScreen {
@@ -205,7 +225,7 @@
     display:none; flex-direction:column; align-items:center; justify-content:center;
     gap:20px; z-index:100; padding:20px; text-align:center;
   }
-  @media (orientation: portrait) and (max-width: 768px) { #rotateWarning { display:flex; } }
+  @media (orientation: portrait) and (max-width: 768px) { body:not(.intro) #rotateWarning { display:flex; } }
   kbd { background:#333; border:1px solid #555; border-radius:4px; padding:1px 6px; font-size:12px; }
 
   /* Переходы: только прозрачность и сдвиг, их видеокарта считает без перерисовки */
@@ -231,10 +251,9 @@
   @keyframes fadeOut{to{opacity:0}}
   @keyframes rise{from{opacity:0;transform:translate3d(0,26px,0)}}
   @keyframes logoOut{to{transform:scale(1.3)}}
-  @keyframes logoDrop{0%{opacity:0;transform:translateY(-60px) scale(.7)}100%{opacity:1;transform:none}}
   @keyframes floaty{50%{transform:translateY(-6px)}}
   @keyframes glow{50%{opacity:1}}
-  #splashLogo{animation:logoDrop .9s cubic-bezier(.34,1.56,.64,1) backwards}
+  #splashLogo{animation:rlsIn .8s cubic-bezier(.22,1,.36,1) .35s backwards}
   #startLogo{animation:floaty 4s ease-in-out infinite}
   #startLogo{position:relative} #startLogo img{display:block;width:100%}
   /* при запуске название влетает с разгона, тормозит, и по буквам пробегает блик */
@@ -451,23 +470,26 @@
   .pause-actions{gap:clamp(12px,2vw,22px)}
   .pause-icon-btn{width:clamp(88px,12vw,112px);height:clamp(88px,18vh,112px);border-radius:22px;background:rgba(25,30,40,.88)}
   #countdownScreen{background:rgba(8,10,16,.32)}
-/* Телефон держат вертикально: нарисованный телефон поворачивается, и курьер едет. Двигаются только слои, без перерисовки */
-  #rotateWarning{gap:clamp(16px,5vh,44px);background:linear-gradient(180deg,rgba(8,11,17,.72),rgba(8,11,17,.5) 45%,rgba(8,11,17,.86)),#0c0e14 url('background.jpeg') 30% 50%/cover no-repeat}
-  #rotateWarning>img{width:min(62vw,280px)}
-  #rotateSkipBtn{font-size:14px}
-  .rot-box{position:relative;width:min(74vw,300px);aspect-ratio:1;display:grid;place-items:center;color:var(--accent)}
-  .rot-box svg{position:absolute;inset:0;animation:rotArrows 4.6s ease-in-out infinite}
-  .rot-phone{width:78%;aspect-ratio:2;padding:2.6%;border-radius:22px;background:#10131b;border:3px solid #ffd044;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rotPhone 4.6s cubic-bezier(.65,0,.3,1) infinite}
-  .rot-scene{position:relative;height:100%;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#78b9e6,#cfe3ee 62%,#ffd9a8)}
-  .rot-scene i{position:absolute;display:block}
-  .rot-city{left:0;bottom:26%;width:200%;height:52%;background:linear-gradient(#7f9dbd,#7f9dbd) 0 100%/18% 70% no-repeat,repeating-linear-gradient(90deg,#8eaccb 0 7%,transparent 7% 9%,#7896b6 9% 14%,transparent 14% 16.666%);opacity:.75;clip-path:polygon(0 40%,7% 40%,7% 12%,16% 12%,16% 55%,25% 55%,25% 0,33% 0,33% 40%,50% 40%,57% 40%,57% 12%,66% 12%,66% 55%,75% 55%,75% 0,83% 0,83% 40%,100% 40%,100% 100%,0 100%);animation:rotCity 4.6s linear infinite}
-  .rot-road{left:0;bottom:0;width:200%;height:26%;background:linear-gradient(#b9b0a6,#b9b0a6) 0 0/100% 18% no-repeat,repeating-linear-gradient(90deg,#fff 0 5%,transparent 5% 10%) 0 64%/100% 10% no-repeat,#4a4c57;animation:rotRoad .5s linear infinite}
-  .rot-rider{left:8%;bottom:14%;height:66%;aspect-ratio:1;background:url('ride_dan_kissbi.webp') 66.667% 0/400% auto no-repeat;animation:rotRider 4.6s ease-in-out infinite}
-  @keyframes rotPhone{0%,16%{transform:rotate(90deg)}42%,94%{transform:none}100%{transform:rotate(90deg)}}
-  @keyframes rotArrows{0%,8%{opacity:.25}20%,30%{opacity:1}46%,100%{opacity:.25}}
-  @keyframes rotCity{to{transform:translateX(-50%)}}
-  @keyframes rotRoad{to{transform:translateX(-5%)}}
-  @keyframes rotRider{0%,40%{transform:none}62%{transform:translateX(70%)}78%{transform:translateX(82%)}94%,100%{transform:none}}
+/* Телефон держат вертикально: телефон собирается из полос, как логотип студии, и поворачивается. Двигаются только слои, без перерисовки */
+  #rotateWarning{gap:clamp(28px,7vh,64px);background:var(--rls-bg)}
+  #rotateWarning>#rotateSkipBtn{font-size:14px;color:#ffb21a;background:rgba(255,122,20,.08);border-color:rgba(255,122,20,.55)}
+  .rot-box,#rotateSkipBtn{animation:rotShow .5s ease .35s backwards}
+  @keyframes rotShow{from{opacity:0}}
+  .rot-box{position:relative;width:min(84vw,360px);aspect-ratio:1;display:grid;place-items:center}
+  .rot-box svg,.rot-phone{position:absolute;inset:0;width:100%;height:100%}
+  .rot-box path{fill:none;stroke:url(#rlsGradBox);stroke-width:11}
+  .rot-box path+path{stroke:rgba(70,16,0,.34);stroke-width:4.5}
+  .rot-arrows path{stroke-width:6}
+  .rot-glow{position:absolute;inset:4%;background:radial-gradient(closest-side,rgba(255,110,20,.42),rgba(255,90,10,.12) 60%,transparent);animation:rotGlow 5s ease-in-out infinite}
+  .rot-mark{position:absolute;width:29%;aspect-ratio:1/1.1;background:url('rls_logo.webp') 50% 0/132% auto no-repeat;animation:rotMark 5s ease-in-out infinite}
+  .rot-phone{animation:rotPhone 5s cubic-bezier(.65,0,.25,1) infinite}
+  .rot-phone svg{animation:rotPart 5s cubic-bezier(.22,1,.36,1) infinite}
+  .rot-arrows{animation:rotArrows 5s ease-in-out infinite}
+  @keyframes rotPart{0%{opacity:0;transform:translate(var(--dx),var(--dy))}14%,92%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+  @keyframes rotPhone{0%,30%{transform:none}54%,100%{transform:rotate(-90deg)}}
+  @keyframes rotMark{0%,10%{opacity:0;transform:scale(.7)}20%,92%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+  @keyframes rotGlow{0%,10%{opacity:0}20%{opacity:1}34%,52%{opacity:.45}60%{opacity:1}76%,92%{opacity:.5}100%{opacity:0}}
+  @keyframes rotArrows{0%,18%{opacity:0;transform:rotate(24deg)}30%{opacity:1}54%{opacity:1;transform:rotate(-18deg)}64%,100%{opacity:0;transform:rotate(-24deg)}}
   @media (max-height:520px){
     .settings-box{border-radius:16px}
   }
@@ -994,12 +1016,33 @@
   }
 </style>
 </head>
-<body>
+<body class="intro">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="rlsGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc21a"/><stop offset=".5" stop-color="#ff8a12"/><stop offset="1" stop-color="#ff3d14"/></linearGradient>
+  <linearGradient id="rlsGradBox" gradientUnits="userSpaceOnUse" x1="150" y1="20" x2="50" y2="180"><stop stop-color="#ff4a12"/><stop offset=".45" stop-color="#ffb510"/><stop offset="1" stop-color="#f5331c"/></linearGradient>
+</defs></svg>
+
+<!-- ЗАСТАВКА СТУДИИ: ролик по положению телефона; если телефон не даёт его запустить, тот же логотип картинкой -->
+<div id="intro" role="img" aria-label="RLS Games">
+  <video id="introVideo" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <img id="introStill" src="rls_logo.webp" alt="">
+</div>
+<script>
+  { const v = document.getElementById('introVideo'), tall = matchMedia('(orientation:portrait)').matches;
+    v.className = tall ? 'tall' : 'wide'; v.src = tall ? 'rls_intro_portrait.mp4' : 'rls_intro_landscape.mp4'; }
+</script>
+
 <div id="rotateWarning" role="img">
-  <img src="logo.png" alt="">
   <div class="rot-box">
-    <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M172 62A82 82 0 0 0 62 28M80 10 60 28l20 18M28 138a82 82 0 0 0 110 34M120 190l20-18-20-18"/></svg>
-    <div class="rot-phone"><div class="rot-scene"><i class="rot-city"></i><i class="rot-road"></i><i class="rot-rider"></i></div></div>
+    <i class="rot-glow"></i>
+    <svg class="rot-arrows" viewBox="-20 -20 240 240"><path d="M206 78A108 108 0 0 0 148 3M165 -7 148 3l9 18M-6 122A108 108 0 0 0 52 197M35 207l17-10-9-18"/></svg>
+    <div class="rot-phone">
+      <svg viewBox="-20 -20 240 240" style="--dx:-30%;--dy:-18%"><path d="M58 112V34L78 22H98"/><path d="M58 112V34L78 22H98"/></svg>
+      <svg viewBox="-20 -20 240 240" style="--dx:24%;--dy:-26%"><path d="M112 22H122L142 34V76"/><path d="M112 22H122L142 34V76"/></svg>
+      <svg viewBox="-20 -20 240 240" style="--dx:30%;--dy:16%"><path d="M142 90V166L122 178H92"/><path d="M142 90V166L122 178H92"/></svg>
+      <svg viewBox="-20 -20 240 240" style="--dx:-22%;--dy:26%"><path d="M78 178 58 166V126"/><path d="M78 178 58 166V126"/></svg>
+    </div>
+    <i class="rot-mark"></i>
   </div>
   <button class="ghost" id="rotateSkipBtn">Play Anyway</button>
 </div>
@@ -1034,11 +1077,13 @@
   </div>
 </div></div>
 
-<!-- 7s SPLASH / LOADING SCREEN -->
+<!-- ЭКРАН ЗАГРУЗКИ -->
 <div class="screen active" id="splashScreen">
   <img src="logo.png" alt="Globo Rush" id="splashLogo">
-  <div class="loader-wrap"><div id="loaderBar"></div></div>
-  <div id="splashText">Loading... 0%</div>
+  <div id="loader" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.1)"/><circle id="loaderRing" cx="50" cy="50" r="44" pathLength="100"/></svg>
+    <div id="splashText">0%</div>
+  </div>
 </div>
 
 <!-- START SCREEN -->
@@ -1284,10 +1329,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.12.20261226';
+const BUILD_VERSION = 'v2.27.13.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.13
+- При запуске показывается анимация логотипа студии RLS Games, она плавно переходит в экран загрузки. Касание её пропускает.
+- На экране загрузки вместо полосы кружок.
+- Просьба повернуть телефон нарисована в стиле логотипа студии.
 
 ## Изменения v2.27.12
 - Rocket 125 стал крупнее: в гараже и в езде он того же размера, что MK.
@@ -1297,18 +1347,14 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.27.10
 - Меню разработчика во время смены не подтормаживает: улица под ним замирает, клавиатура сама не появляется.
-- У Beer в гараже больше не белеет нос.
-
-## Изменения v2.27.9
-- Вроцлав и Гданьск: ускоритель больше не срабатывает с платформы над ним и не уносит в овраг.
-- Познань, Варшава, Гданьск и Вроцлав: ускорители у самого края оврага отодвинуты, теперь всегда хватает времени прыгнуть.`;
+- У Beer в гараже больше не белеет нос.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
 
 const I18N = {
   uk: {
-    loading: 'Завантаження...', rotateMsg: 'Поверніть пристрій горизонтально', playAnyway: 'Грати все одно',
+    rotateMsg: 'Поверніть пристрій горизонтально', playAnyway: 'Грати все одно',
     compTitle:'Змагання', compDesc:'Обжени суперника: 10 замовлень першим', rivalLabel:'Суперник', youWin:'Перемога!', youLose:'Поразка', drawRes:'Нічия', compWinsLbl:'Перемог:',
     startDelivery: 'Почати доставку', challenges: '🏅 Челенджі', profile: 'Профіль', riderName: 'Ім’я кур’єра',
     settings: 'Налаштування', selectMode: 'Оберіть режим', classic: 'Класика', classicDesc: '10 замовлень на швидкість',
@@ -1325,7 +1371,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> їзда &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> стрибок &nbsp; <kbd>R</kbd> рестарт &nbsp; <kbd>P</kbd> пауза'
   },
   en: {
-    loading: 'Loading...', rotateMsg: 'Please rotate your device to landscape mode to play', playAnyway: 'Play Anyway',
+    rotateMsg: 'Please rotate your device to landscape mode to play', playAnyway: 'Play Anyway',
     compTitle:'Competition', compDesc:'Beat a rival courier to 10 orders', rivalLabel:'Rival', youWin:'You win!', youLose:'You lose', drawRes:'Draw', compWinsLbl:'Wins:',
     startDelivery: 'Start Delivery', challenges: '🏅 Challenges', profile: 'Profile', riderName: 'Rider Name',
     settings: 'Settings', selectMode: 'Select Mode', classic: 'Classic', classicDesc: 'Deliver 10 orders as fast as you can',
@@ -1342,7 +1388,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> ride &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> jump &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause'
   },
   pl: {
-    loading: 'Ładowanie...', rotateMsg: 'Obróć urządzenie poziomo, aby zagrać', playAnyway: 'Graj mimo to',
+    rotateMsg: 'Obróć urządzenie poziomo, aby zagrać', playAnyway: 'Graj mimo to',
     compTitle:'Zawody', compDesc:'Wyprzedź rywala: 10 zamówień jako pierwszy', rivalLabel:'Rywal', youWin:'Wygrana!', youLose:'Porażka', drawRes:'Remis', compWinsLbl:'Wygrane:',
     startDelivery: 'Rozpocznij dostawę', challenges: '🏅 Wyzwania', profile: 'Profil', riderName: 'Imię kuriera',
     settings: 'Ustawienia', selectMode: 'Wybierz tryb', classic: 'Klasyczny', classicDesc: '10 zamówień na czas',
@@ -1359,7 +1405,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> jazda &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> skok &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pauza'
   },
   ru: {
-    loading: 'Загрузка...', rotateMsg: 'Пожалуйста, поверните устройство горизонтально', playAnyway: 'Играть всё равно',
+    rotateMsg: 'Пожалуйста, поверните устройство горизонтально', playAnyway: 'Играть всё равно',
     compTitle:'Соревнование', compDesc:'Обгони соперника: 10 заказов первым', rivalLabel:'Соперник', youWin:'Победа!', youLose:'Поражение', drawRes:'Ничья', compWinsLbl:'Побед:',
     startDelivery: 'Начать доставку', challenges: '🏅 Челленджи', profile: 'Профиль', riderName: 'Имя курьера',
     settings: 'Настройки', selectMode: 'Выберите режим', classic: 'Классика', classicDesc: '10 заказов как можно быстрее',
@@ -2271,7 +2317,7 @@ menuMusic.loop = true;
 menuMusic.preload = 'auto';
 menuMusic.volume = MENU_MUSIC_VOL;
 let menuFadeTimer = null;
-let musicAllowed = true; // menu music may play only while a menu screen is shown, never during a shift
+let musicAllowed = false; // начнётся после заставки студии; menu music may play only while a menu screen is shown, never during a shift
 
 function startMusic(){
   if(!saveData.settings.music || running || !musicAllowed) return;
@@ -4358,18 +4404,38 @@ fitCanvas(); applyTranslations();
 gid('mapBtn').onclick = () => { renderMaps(); showScreen('mapScreen','flex','fwd'); gid('mapGrid').querySelector('.selected').scrollIntoView({ block:'nearest' }); };
 gid('mapBackBtn').onclick = () => showScreen('modeScreen','flex','back');
 
-// Try starting music immediately on open
-startMusic();
-
-// 5-second splash loading screen
-const SPLASH_MS = 5000;
-const splashStart = performance.now();
-const loaderBar = document.getElementById('loaderBar');
-const splashText = document.getElementById('splashText');
+// Заставка студии, за ней экран загрузки. Касание пропускает заставку
+const INTRO_OUT = 3.3;                                     // с этой секунды ролик сам гаснет: экран загрузки проявляется в то же время
+const bootAt = performance.now();
+let loadAt = 0, loadMs = 0, stillAt = 0;
+const intro = gid('intro'), introVideo = gid('introVideo');
+function introStill(){ if(!stillAt && !loadAt){ stillAt = performance.now(); introVideo.pause(); intro.classList.add('still'); } }
+function endIntro(){
+  if(loadAt) return;
+  loadAt = performance.now(); loadMs = Math.max(2000, 5000-(loadAt-bootAt));      // картинкам игры нужно не меньше 5 секунд от запуска
+  document.body.classList.remove('intro'); intro.classList.add('out');
+  setTimeout(() => { introVideo.pause(); introVideo.removeAttribute('src'); introVideo.load(); intro.remove(); }, 750);
+  musicAllowed = true; if(!document.hidden) startMusic();
+}
+intro.onclick = () => { endIntro(); initAudio(); };
+document.addEventListener('visibilitychange', () => { if(document.hidden && !loadAt){ introVideo.pause(); endIntro(); } });
+introVideo.onerror = introStill;
+if(calm.matches) introStill();
+else {
+  // Со звуком ролик пускают не везде (iPhone требует касания), тогда он идёт без звука. Не пускают и так (режим экономии): картинка
+  introVideo.muted = !saveData.settings.sound;
+  introVideo.play().catch(() => { if(loadAt) return; introVideo.muted = true; return introVideo.play(); }).catch(introStill);
+}
 const splashTick = setInterval(() => {
-  const pct = Math.min(100, Math.round(((performance.now() - splashStart) / SPLASH_MS) * 100));
-  loaderBar.style.transform = `scaleX(${pct/100})`;
-  splashText.textContent = `${t('loading')} ${pct}%`;
+  const now = performance.now();
+  if(!loadAt){
+    if(stillAt ? now-stillAt > 2000 : introVideo.currentTime >= INTRO_OUT || now-bootAt > 8000) endIntro();
+    else if(!stillAt && !introVideo.currentTime && now-bootAt > 2500) introStill();      // сеть медленная, ролик так и не пришёл
+    return;
+  }
+  const pct = Math.min(100, Math.round((now-loadAt)/loadMs*100));
+  gid('loaderRing').style.strokeDashoffset = 100-pct;
+  gid('splashText').textContent = `${pct}%`; gid('loader').setAttribute('aria-valuenow', pct);
   if(pct >= 100){
     clearInterval(splashTick);
     goHome('iris');
