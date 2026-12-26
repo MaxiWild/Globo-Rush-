@@ -1,0 +1,60 @@
+/* Кошелёк, окно вопроса, меню разработчика, расстановка кнопок, обмен */
+
+#purse{position:fixed;z-index:27;top:var(--edge-t);left:var(--edge-l);display:flex;align-items:center;gap:9px;height:44px;padding:0 14px;border-radius:999px;pointer-events:none;
+  background:rgba(14,19,28,.84);border:1px solid rgba(255,255,255,.2);font-size:12px;font-weight:800;color:#ffd044;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .3s ease,translate .3s ease}
+#purse.on{opacity:1;pointer-events:auto;cursor:pointer}
+#purse::after{content:'⇄';color:#fff;opacity:.7}
+#purse::before{content:'';position:absolute;inset:-12px -10px}            /* пальцем легче попасть */
+/* Вопрос в стиле меню вместо системного окна */
+#ask{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,8,14,.62);animation:giftIn .18s ease;touch-action:none}
+#ask[hidden]{display:none}
+/* Расстановка кнопок управления: сами кнопки на время переезжают сюда из смены */
+#padEdit{position:fixed;inset:0;z-index:41;background:rgba(9,12,19,.94);touch-action:none;user-select:none;-webkit-user-select:none}
+#padEdit[hidden]{display:none}
+body.in-game #padEdit{background:rgba(9,12,19,.35)}
+body.pad-on #pauseScreen{visibility:hidden}
+#padEdit #touchControls{display:block;opacity:1;transform:none;transition:none}
+#padEdit :is(.tbtn,#slider){cursor:grab;outline:2px dashed rgba(255,208,68,.8);outline-offset:3px;opacity:1!important}
+#padEdit .drag{outline-style:solid;z-index:1} #padEdit .drag.bad{outline-color:#ff5b5b}
+.pad-bar{position:absolute;z-index:2;top:var(--edge-t);left:50%;translate:-50% 0;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - var(--edge-l) - var(--edge-r));padding:6px 8px 6px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:#1d2230;color:#fff;font-size:14px;font-weight:700}
+.pad-bar button{min-height:40px;margin:0;padding:4px 14px;font-size:14px;border-radius:12px;white-space:nowrap}
+.ask-box{width:min(320px,100%);max-height:100%;overflow-y:auto;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,#262b38,#171b25);
+  box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff;text-align:center;animation:askIn .24s cubic-bezier(.34,1.4,.64,1)}
+@keyframes askIn{from{opacity:0;transform:scale(.9)}}
+#askText{font-size:15px;font-weight:800;line-height:1.35;text-wrap:balance}
+#askBtns{display:flex;gap:8px;margin-top:12px}
+#askBtns button{flex:1 1 0;margin:0;min-height:44px;padding:4px 10px;font-size:14px;border-radius:12px}
+#askBtns.list{display:grid;grid-template-columns:1fr 1fr}
+#askBtns.avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#askBtns.avatars button{position:relative;min-height:0;aspect-ratio:1;padding:0;overflow:hidden;font-size:26px}
+#askBtns.avatars button:nth-child(-n+2){aspect-ratio:auto;min-height:44px;font-size:13px}
+#askBtns.avatars button:nth-child(-n+2){grid-column:span 3}
+#askBtns.avatars .primary:nth-child(n+3){border:3px solid #ffd044}
+#askForm label{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:800}
+#askForm input{flex:1;min-width:0;width:100%;min-height:42px;padding:4px 12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;outline:none;background:rgba(8,12,19,.78);color:#fff;font:800 17px/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
+#askForm input:focus{border-color:#ffd044}
+.ask-box.dev{width:min(660px,100%);touch-action:pan-y;overscroll-behavior:contain}
+.dev #askForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px 20px}
+.dev #askBtns{position:sticky;bottom:-14px;margin:8px -14px -14px;padding:10px 14px 14px;background:#171b25}
+.dev-group{display:flex;flex-direction:column;margin-top:8px;min-width:0}
+.dev-group h4{margin:0;font-size:13px;color:#ffd044;text-align:left}
+.dev-group:has(button){flex-direction:row;gap:8px;grid-column:1/-1}
+.dev-group button{flex:1 1 0;margin:0;min-height:42px;padding:4px 8px;font-size:13px;border-radius:12px;touch-action:pan-y}
+.dev-group button[aria-pressed=true]{border-color:#ffd044;color:#ffd044}
+#askForm .dev-row{margin:0;min-height:40px;font-size:13px;text-align:left}
+#askForm>.dev-row{grid-column:1/-1;margin-top:8px}
+.dev-row span{flex:0 0 40%} .dev-row b{flex:0 0 44px;text-align:right}
+#askForm .dev-row input{min-height:36px;padding:0;border:0;background:none;accent-color:#ffd044;touch-action:pan-y}
+#askForm.nope{animation:nope .4s ease}
+#exchange{position:fixed;z-index:26;top:50%;left:50%;transform:translate(-50%,-50%);width:min(264px,calc(100vw - 28px));padding:8px 12px 12px;border-radius:16px;
+  background:#1e222d;border:1px solid rgba(255,255,255,.2);box-shadow:0 0 0 100vmax rgba(5,8,14,.55);color:#fff;font-size:13px;font-weight:700}
+#exchange[hidden]{display:none}
+#exchange::before{content:'';position:absolute;inset:-100vmax;z-index:-1}      /* нажатие мимо меню только закрывает его */
+#exchange .ex-title{text-align:center;font-size:14px;font-weight:900;color:#ffd044}
+#exchange .ex-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+#exchange .ex-row span{flex:1;text-align:left;white-space:nowrap}
+#exchange button{margin:0;min-width:52px;min-height:44px;padding:4px 10px;font-size:15px;border-radius:12px}
+#exchange button:disabled{opacity:.35;cursor:default}
+#purse span:last-child{color:#8fe3ff}
+#purse.pop{animation:walletPop .4s ease}
+@keyframes walletPop{40%{transform:scale(1.12);color:#fff}}

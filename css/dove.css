@@ -1,0 +1,28 @@
+/* Голубь над меню */
+
+/* Голубь над любым меню, кроме профиля. Касания ловит документ, поэтому кнопкам под ним голубь не мешает. Сам он летит по прямой, внутри качается, крылья = 4 кадра полосой */
+#dove{position:fixed;z-index:26;left:0;top:calc(var(--safe-top) + 2px);width:104px;height:80px;pointer-events:none;animation:doveFly 8s linear both}
+#dove[hidden]{display:none}
+#dove.rev{animation-name:doveBack}
+#dove i{position:absolute;left:18px;top:8px;width:68px;height:51px;animation:doveBob 1.5s ease-in-out infinite alternate}
+#dove s{display:block;width:68px;height:51px;overflow:hidden}
+#dove b{display:block;width:272px;height:51px;background:url('../assets/images/effects/pigeon.webp') 0 0 / 100% 100% no-repeat;animation:doveFlap .44s steps(4) infinite}
+#dove.rev s{transform:scaleX(-1)}
+#dove.hit{animation:none}
+#dove.hit i{animation:doveDrop .7s cubic-bezier(.4,0,.8,.5) forwards}
+#dove.hit b{animation-play-state:paused}
+#dove em{position:absolute;left:50%;top:44%;width:13px;height:6px;border-radius:90% 20%;background:#b9bcc9;border:1px solid #3a3644;opacity:0;animation:doveFeather .8s ease-out both}
+#dove u{position:absolute;left:50%;top:52px;text-decoration:none;white-space:nowrap;padding:3px 12px;border-radius:99px;background:rgba(13,15,21,.88);font-size:21px;font-weight:800;color:#ffd044;animation:dovePay 1.3s ease-out both}
+@keyframes doveFly{from{transform:translate3d(-120px,0,0)}to{transform:translate3d(calc(100vw + 10px),0,0)}}
+@keyframes doveBack{from{transform:translate3d(calc(100vw + 10px),0,0)}to{transform:translate3d(-120px,0,0)}}
+@keyframes doveBob{from{transform:translate3d(0,-3px,0) rotate(-3deg)}to{transform:translate3d(0,5px,0) rotate(3deg)}}
+@keyframes doveFlap{to{transform:translate3d(-100%,0,0)}}
+@keyframes doveDrop{25%{transform:translate3d(0,-14px,0) rotate(-20deg);opacity:1}to{transform:translate3d(18px,130px,0) rotate(160deg) scale(.6);opacity:0}}
+@keyframes doveFeather{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(var(--x),var(--y),0) rotate(var(--r))}}
+@keyframes dovePay{from{opacity:0;transform:translate3d(-50%,10px,0) scale(.6)}18%{opacity:1;transform:translate3d(-50%,0,0) scale(1.1)}70%{opacity:1}to{opacity:0;transform:translate3d(-50%,26px,0)}}
+@keyframes doveShow{0%,100%{opacity:0}8%,92%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  #dove:not(.hit){animation:doveShow 8s linear both!important;transform:translate3d(var(--at),0,0)}
+  #dove:not(.hit) :is(i,b){animation:none!important}
+  #dove u{animation-duration:1.3s!important}
+}

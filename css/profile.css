@@ -1,0 +1,35 @@
+/* Профиль */
+
+#profileScreen{padding-bottom:calc(var(--edge-b) + 60px)!important;gap:clamp(2px,1vh,14px)}
+.menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(900px,94%);display:flex;gap:clamp(5px,1.5vh,12px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
+@media (max-height:350px){#profileTitle{display:none}}
+@media (min-height:351px) and (max-height:400px) and (orientation:landscape){
+  #profileScreen{gap:2px;padding-bottom:calc(var(--edge-b) + 56px)} #profileScreen>.profile{padding:2px 4px}
+  #profileScreen :is(.profile,.profile-side,.owned-row,.tile-grid){row-gap:3px} #profileTitle{margin-bottom:-3px!important} #profileScreen .owned{padding-block:2px}
+}
+/* Цвет значка ранга: 12–10 бронза, 9–7 серебро, 6–4 золото, 3–1 алмаз. --c1 светлый, --c2 тёмный край, --ci надпись */
+.tier4{--rk:#c98a55;--c1:#f0b98a;--c2:#9a5a2c;--ci:#2b1407} .tier3{--rk:#cfd7e2;--c1:#f4f7fb;--c2:#8b98a9;--ci:#1b2230} .tier2{--rk:#ffc629;--c1:#ffe27a;--c2:#e39311;--ci:#2b1d02} .tier1{--rk:#5cc8f2;--c1:#d6f6ff;--c2:#36a9e0;--ci:#06283a}
+/* карточка курьера такая же плитка, как остальные, и одной с ними высоты; цвет ранга только у значка и полосы опыта */
+.pass{--strip:clamp(32px,9vh,44px);position:relative;flex:none;width:clamp(138px,21vw,210px);min-height:clamp(150px,50vh,330px);border-radius:14px;overflow:hidden;overflow:clip;border:2px solid var(--rk);background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.pass-in{position:absolute;inset:0;overflow:hidden;overflow:clip}      /* clip: ввод имени не прокручивает карточку вбок */
+.pass-art{position:absolute;left:50%;top:calc(var(--strip) - 3%);height:calc((100% - var(--strip))*1.5);aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
+.pass-art[hidden]{display:none}
+.pass-pic{position:absolute;inset:var(--strip) 0 0}
+.pass-pic .av{font-size:clamp(64px,25vh,120px)}
+.av{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;font-style:normal;line-height:1;background-size:cover;background-position:50%}
+.av b{height:100%;aspect-ratio:1;background-repeat:no-repeat}
+.pass-name{position:absolute;left:0;right:0;top:0;display:flex;height:var(--strip);padding:0 34px}
+.pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:#ffd044;text-align:center;text-overflow:ellipsis;text-shadow:0 2px 3px rgba(0,0,0,.55);font-size:clamp(14px,4vh,19px);font-weight:900;user-select:text;-webkit-user-select:text}
+#avatarBtn{position:absolute;z-index:2;left:4px;top:calc((var(--strip) - 30px)/2);width:30px;height:30px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff;opacity:.45}
+#avatarBtn::before{content:'';position:absolute;inset:-7px}      /* пальцем легче попасть */
+#avatarBtn svg{width:16px;height:16px;fill:currentColor;transform:scaleX(-1)}
+#rankBtn{position:absolute;left:0;right:0;top:var(--strip);bottom:0;margin:0;padding:0 clamp(8px,1.2vw,14px) clamp(8px,2.4vh,14px);border:0;border-radius:0;background:linear-gradient(transparent 62%,rgba(14,19,28,.88) 88%);box-shadow:none;flex-direction:column;justify-content:flex-end;gap:clamp(5px,1.6vh,9px)}
+#rankBtn:hover,#rankBtn:active{transform:none}
+.rank-plate{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;padding:4px clamp(8px,1.3vw,16px) 5px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:linear-gradient(var(--c1),var(--c2));color:var(--ci);box-shadow:0 3px 8px rgba(0,0,0,.45);text-transform:uppercase;text-align:left;line-height:1.12}
+.rank-plate svg{flex:none;width:clamp(18px,5.4vh,26px);fill:var(--ci);opacity:.85}
+.rank-plate>span{min-width:0}
+.rank-plate small{display:block;font-size:clamp(9px,2.3vh,11px);font-weight:800;letter-spacing:.14em;opacity:.8}
+.rank-plate b{display:block;font-size:clamp(10px,1.45vw,15px);font-weight:900}
+.rank-xp{position:relative;width:100%;height:clamp(15px,4.3vh,20px);border-radius:99px;border:1px solid rgba(255,255,255,.25);background:#1b2331;overflow:hidden}
+.rank-xp i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(var(--c1),var(--c2))}
+.rank-xp b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(10px,2.7vh,12px);font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;font-variant-numeric:tabular-nums}

@@ -1,0 +1,24 @@
+/* Ранги */
+
+/* Ранги */
+#ranksScreen{gap:clamp(6px,1.8vh,12px)}
+#ranksScreen>#ranksBackBtn{position:absolute;z-index:5;margin:0;left:var(--edge-l);bottom:var(--edge-b);min-height:54px;padding:6px 24px;font-size:15px}
+.medal{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:900;font-size:16px;color:#1b1610;border:2px solid rgba(255,255,255,.55)}
+.tile .medal{margin:0;font-size:16px}
+.m4{background:linear-gradient(135deg,#e6a878,#a5673a)} .m3{background:linear-gradient(135deg,#f1f5fa,#98a5b5)} .m2{background:linear-gradient(135deg,#ffe27a,#e79a12)} .m1{background:linear-gradient(135deg,#c9f3ff,#3fb4e6)}
+#rankInfo{flex:none;flex-direction:row;align-items:center;justify-content:space-between;gap:18px;width:min(900px,94%);padding:8px 14px;border-color:#ffd044}
+.rank-main{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.rank-main>div{flex:1;min-width:0}
+.rank-main .medal{width:46px;height:46px;font-size:21px}
+.rank-main .ch-bar{margin:4px 0}
+.rank-how{flex:1}
+#rankGrid{flex:0 1 auto;min-height:0;width:min(900px,94%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:8px;overflow-y:auto;touch-action:pan-y;padding:2px}
+#rankGrid .tile{min-height:104px;justify-content:flex-start;gap:6px;padding:8px 10px}
+#rankGrid .now{border-color:#ffd044;box-shadow:0 0 0 2px rgba(255,198,41,.3)}
+#rankGrid .far .rank-head{opacity:.7}
+.rank-head{display:flex;align-items:center;gap:8px}
+#rankGrid .rank-head b{display:block;font-size:14px;white-space:normal;line-height:1.15}
+.rank-items{display:flex;flex-wrap:wrap;gap:4px 8px}
+.rank-items span{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;opacity:1}
+.rank-items .thumb{width:32px;height:32px;margin:0;border-radius:8px;background-color:rgba(190,208,232,.3);font-size:20px;line-height:32px;text-align:center}
+.rank-items .ride{width:42px;background-size:400% auto;background-position:0 100%}

@@ -6,17 +6,11 @@ on:
     branches: [ main ]
     paths:
       - 'index.html'
-      - '**.js'
+      - 'js/**'
+      - 'css/**'
+      - 'assets/**'
       - 'manifest.json'
       - 'README.md'
-      - '**.png'
-      - '**.jpg'
-      - '**.jpeg'
-      - '**.webp'
-      - '**.mp3'
-      - '**.mp4'
-      - '**.wav'
-      - '**.ogg'
       - '.github/workflows/apk.yml'
       - '.github/scripts/sign-apk.sh'
 
@@ -52,10 +46,9 @@ jobs:
         run: |
           rm -rf www
           mkdir -p www
-          cp index.html www/
-          cp *.png *.jpeg *.webp *.mp3 *.mp4 *.js www/
+          cp -r index.html css js assets www/
           # manifest and home-screen icons are only used by the website
-          rm -f www/icon-512.png www/icon-192.png
+          rm -f www/assets/images/brand/icon-512.png www/assets/images/brand/icon-192.png
           sed -i '/rel="manifest"/d;/rel="icon"/d;/rel="apple-touch-icon"/d' www/index.html
 
       - name: Initialize Capacitor if android/ is missing
@@ -115,9 +108,7 @@ jobs:
           python3 - <<'EOF'
           import pathlib, shutil
 
-          icon_src = pathlib.Path("app_icon_512.png")
-          if not icon_src.exists():
-              icon_src = pathlib.Path("icon-512.png")
+          icon_src = pathlib.Path("assets/images/brand/icon-512.png")
 
           res_root = pathlib.Path("android/app/src/main/res")
           if icon_src.exists() and res_root.exists():
@@ -264,9 +255,9 @@ jobs:
         run: |
           python3 - <<'EOF'
           import pathlib, re
-          m = re.search(r"BUILD_VERSION\s*=\s*['\"]v?(\d+)\.(\d+)\.(\d+)", pathlib.Path("index.html").read_text(encoding="utf-8"))
+          m = re.search(r"BUILD_VERSION\s*=\s*['\"]v?(\d+)\.(\d+)\.(\d+)", pathlib.Path("js/core/version.js").read_text(encoding="utf-8"))
           if not m:
-              raise SystemExit("BUILD_VERSION not found in index.html")
+              raise SystemExit("BUILD_VERSION not found in js/core/version.js")
           major, minor, patch = map(int, m.groups())
           version = f"{major}.{minor}.{patch}"
           number = major * 1000000 + minor * 1000 + patch

@@ -1,0 +1,65 @@
+"use strict";
+// Действия кнопок меню
+
+gid('pauseBtn').onclick = () => { if(running) togglePause(); };
+gid('resumeBtn').onclick = togglePause;
+gid('pauseHomeBtn').onclick = exitShift;
+gid('pauseEndShiftBtn').onclick = endShiftNow;
+gid('endHomeBtn').onclick = exitShift;
+
+gid('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); if(online.home?.()) return online.open(); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
+gid('modeBackBtn').onclick = goHome;
+document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => {
+  const go = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); }, tx = pickTx();
+  if(horseOut(b.dataset.mode)) ask(fill(tx.horseAsk, { x:VEHICLES[saveData.settings.vehicle].name, v:VEHICLES[spare()].name }), tx.go, go); else go();
+});
+
+gid('openProfileBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','card'); };
+gid('profileBackBtn').onclick = () => goHome('card');
+gid('playerNameInput').oninput = () => { saveData.profile.name = gid('playerNameInput').value.trim() || 'Courier'; persistSave(); };
+
+gid('giftBtn').onclick = takeGift;
+gid('chargeBtn').onclick = chargeNow;
+gid('rankBtn').onclick = () => { renderRanks(); showScreen('ranksScreen','flex','fwd'); const box = gid('rankGrid'), el = box.querySelector('.now'); box.scrollTop = el.offsetTop-4; };
+gid('ranksBackBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','back'); };
+gid('ownedRow').onclick = e => { const b = e.target.closest('button'); if(b) openPick(b.dataset.open); };
+
+gid('openChallengesBtn').onclick = () => { renderChallenges(); showScreen('challengesScreen','flex','card'); };
+gid('challengesBackBtn').onclick = () => { gid('chInfo').hidden = true; goHome('card'); };
+gid('chRefreshBtn').onclick = rerollDaily;
+gid('purse').onclick = () => openExchange(gid('exchange').hidden);
+gid('purse').onkeydown = e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openExchange(gid('exchange').hidden); } };
+gid('exchange').onclick = e => {
+  const b = e.target.closest('button'), r = gid('exchange').getBoundingClientRect();
+  if(b) exchange(b.parentNode.dataset.way, +b.dataset.n);
+  else if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) openExchange(false);
+};
+setInterval(() => { if(curScreen==='challengesScreen') renderChallenges(); }, 20000);      // время до 16:00 и сама смена челленджей
+gid('chInfoBtn').onclick = () => { const b = gid('chInfo'); b.hidden = !b.hidden; };
+gid('chInfo').onclick = e => { e.currentTarget.hidden = true; };
+
+gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); };
+gid('settingsBackBtn').onclick = () => goHome('card');
+gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
+gid('ask').onkeydown = e => {
+  if(e.key==='Escape'){ if(closePad()) openDev(); else closeAsk(); return; }
+  if(e.key==='Enter' && e.target.matches('input')){ e.preventDefault(); gid('askBtns').querySelector('.primary').click(); return; }
+  if(e.key!=='Tab') return;                               // выбор не уходит на кнопки под окном
+  const all = [...gid('ask').querySelectorAll('input,button')], i = all.indexOf(document.activeElement);
+  e.preventDefault(); all[(i+(e.shiftKey ? -1 : 1)+all.length)%all.length].focus();
+};
+gid('langBox').onclick = () => openAsk(`🌐 ${t('language')}`, SUPPORTED_LANGS.map(k => [LANG_NAMES[k], () => { saveData.settings.lang = k; persistSave(); applyTranslations(); }, k===saveData.settings.lang]), true);
+gid('toggleSoundBtn').onclick = () => { saveData.settings.sound=!saveData.settings.sound; if(!saveData.settings.sound){ stopAllMp3(); muteScooterSound(); } persistSave(); applyTranslations(); };
+gid('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settings.music) startMusic(); else stopMusic(); persistSave(); applyTranslations(); };
+gid('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
+gid('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
+gid('toggleControlBtn').onclick = gid('guideCtlBtn').onclick = () => { saveData.settings.control = sliderOn() ? 'buttons' : 'slider'; clearTouchButtons(); persistSave(); applyTranslations(); renderGuide(); };
+gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ guideStep++; renderGuide(); guideSlide(1); } else endGuide(); };
+gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); guideSlide(-1); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
+gid('guideSkipBtn').onclick = endGuide;
+gid('howBtn').onclick = () => openGuide(false);
+gid('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; gfx.cap=false; saveGfx(); persistSave(); applyTranslations(); };
+
+gid('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
+gid('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
+gid('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; saveData.dove=d.dove; saveData.dev={ t:saveData.dev.t }; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };

@@ -1,0 +1,50 @@
+"use strict";
+// Сохранение игрока: поля по умолчанию, загрузка, запись. Ключ STORAGE_KEY менять нельзя: пропадёт прогресс
+
+const STORAGE_KEY = 'globo_rush_save_v2';
+
+const defaultSave = () => ({
+  profile: { name: 'Courier' },
+  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, showFps: false, map: 'city', control: 'buttons' },
+  stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, compWins: 0, shifts: 0 },
+  wallet: 0,          // злотые на ремонт и еду
+  gems: 0,            // алмазы: покупки и обновление челленджей
+  daily: null,        // челленджи дня: { day, list:[{ m: задача, n: цель, g: алмазы, v: прогресс, d: выполнено }] }
+  wear: {},           // транспорт: { c: состояние %, e: заряд %, t: когда записан заряд }
+  health: {},         // курьеры: здоровье %
+  energy: {},         // курьеры: запас сил от Monstr %, тратится раньше здоровья
+  owned: {},          // купленные курьеры и транспорт
+  xp: 0,              // опыт: по нему считается ранг
+  xpScale: 2,         // по каким порогам записан опыт
+  rankSeen: 12,       // ранг, за который уже поздравили и наградили
+  login: { day:0, n:0 },   // бонус за вход: последний день и место в серии из 7
+  guided: false,      // обучение уже показано
+  dove: { day:0, n:0 },    // голубь в меню: день и сколько раз за него заплачено
+  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was
+});
+
+let saveData = defaultSave();
+function loadSave(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const parsed = JSON.parse(raw);
+    if(parsed.profile) saveData.profile = { ...saveData.profile, ...parsed.profile };
+    if(parsed.settings){
+      saveData.settings = { ...saveData.settings, ...parsed.settings };
+      if(!SUPPORTED_LANGS.includes(saveData.settings.lang)) saveData.settings.lang = detectDeviceLanguage();
+    }
+    if(parsed.stats) saveData.stats = { ...saveData.stats, ...parsed.stats };
+    saveData.wallet = parsed.wallet ?? saveData.stats.totalEarned;   // раньше деньги было не на что тратить: всё заработанное остаётся
+    saveData.gems = parsed.gems || 0; saveData.daily = parsed.daily || null;
+    saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {};
+    const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
+    saveData.xp = parsed.xp ?? st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win;
+    if(parsed.xpScale!==2) saveData.xp = rescaleXp(saveData.xp);
+    saveData.rankSeen = parsed.rankSeen; saveData.login = parsed.login || saveData.login; saveData.dove = parsed.dove || saveData.dove;
+    if(parsed.dev) saveData.dev = { ...parsed.dev, t:parsed.dev.t || {} };
+    saveData.guided = parsed.guided ?? !!(saveData.stats.shifts || saveData.stats.totalDelivered);
+  } catch(e){}
+}
+function persistSave(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch(e){} }
+loadSave();
