@@ -55,7 +55,7 @@ jobs:
           cp index.html www/
           cp *.png *.jpeg *.webp *.mp3 *.mp4 *.js www/
           # manifest and home-screen icons are only used by the website
-          rm -f www/icon-512.png www/icon-192.png www/app_icon_512.png
+          rm -f www/icon-512.png www/icon-192.png
           sed -i '/rel="manifest"/d;/rel="icon"/d;/rel="apple-touch-icon"/d' www/index.html
 
       - name: Initialize Capacitor if android/ is missing

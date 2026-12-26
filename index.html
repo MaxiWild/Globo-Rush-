@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0f15">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="app_icon_512.png">
+<link rel="icon" type="image/png" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Globo Rush — Scooter Delivery</title>
 <style>
@@ -24,7 +24,6 @@
     --accent-dark: #b8860b;
     --text: #ffffff;
     --ok: #7CFC90;
-    --danger: #ff6b6b;
   }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body {
@@ -43,7 +42,7 @@
   canvas { display:block; width:100%; height:100%; background:#87b5d9; }
 
   /* ---------- Unified Button Style ---------- */
-  button, .ui-btn {
+  button{
     cursor:pointer;
     border:2px solid var(--border);
     border-radius:14px;
@@ -216,7 +215,6 @@
   }
   .ch-item.done { border-color:var(--ok); background:rgba(124,252,144,.12); }
   .ch-head { display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:14px; }
-  .ch-desc { font-size:12px; opacity:.82; }
   .ch-bar { height:7px; background:rgba(255,255,255,.14); border-radius:99px; overflow:hidden; }
   .ch-bar > div { height:100%; background:var(--accent); transform-origin:0 50%; }
   :is(.in-fwd,.in-card) .ch-bar > div, :is(.in-fwd,.in-card) .rank-xp i { animation:grow .7s cubic-bezier(.22,1,.36,1) .12s backwards; transform-origin:0 50%; }
@@ -424,7 +422,7 @@
     .toggle-btn{padding:clamp(3px,1vh,7px) 10px;font-size:clamp(10px,2.7vh,13px);min-width:70px}
     .challenge-list{max-height:calc(100dvh - 105px);gap:6px}
     .ch-item{padding:5px 10px;gap:3px}
-    .ch-head{font-size:clamp(11px,3vh,14px)} .ch-desc{font-size:clamp(9px,2.5vh,12px)} .ch-bar{height:5px}
+    .ch-head{font-size:clamp(11px,3vh,14px)} .ch-bar{height:5px}
     #stats{font-size:clamp(10px,3vh,12px);min-height:0;}
     .tbtn{width:clamp(58px,20.5vh,90px);height:clamp(58px,20.5vh,90px);font-size:clamp(23px,7vh,34px);border-radius:19px}
     .tbtn.jump-btn{width:clamp(82px,28vh,120px);font-size:clamp(12px,4vh,18px)}
@@ -456,9 +454,8 @@
     --accent:#ffc629;
     --accent-dark:#a96d08;
     --ok:#86f0a0;
-    --glass:rgba(18,22,31,.72);
   }
-  button,.ui-btn{
+  button{
     border:1px solid rgba(255,255,255,.2);
     border-radius:15px;
     box-shadow:0 7px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);
@@ -1443,10 +1440,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.19.20261226';
+const BUILD_VERSION = 'v2.27.20.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.20
+- Проверен весь код и файлы игры: убраны неиспользуемые переменные и стили, повтор иконки и лишняя вторая публикация сайта.
 
 ## Изменения v2.27.19
 - Кнопки «Назад», профиль, настройки, «i» и рейтинг стоят ближе к углам и на одном месте во всех меню.
@@ -1464,10 +1464,6 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.27.17
 - Новый старт смены: ваш курьер выезжает на своём транспорте на фоне выбранного города, потом камера отъезжает, а вместо цифр отсчёт ведёт светофор. На зелёный едем.
-
-## Изменения v2.27.16
-- Новый транспорт Kissbi RS, в гараже он между Furia и MK. Это улучшенный Kissbi: быстрее, лучше разгоняется и тормозит, берёт 3 заказа. Цена 9000 żł, открывается с ранга 9.
-
 `;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
@@ -2723,11 +2719,11 @@ let shopsRT = shops.map(s => ({x:s.x, pending:[]}));
 let orders = [], particles = [], popups = [];
 let earningsPLN = 0, delivered = 0, fallsThisShift = 0, shiftT = 0, camX = 0, running = false, paused = false;
 let orderTimer = 8, exhaustTimer = 0, cp = {x:150, y:GROUND_Y};
-let rainActive = false, rainNextAt = 0, rainEndAt = 0, rainDrops = [], rainTransition = 0, rainTransitionDir = 0;
+let rainActive = false, rainNextAt = 0, rainEndAt = 0, rainTransition = 0, rainTransitionDir = 0;
 const ENEMY_SPD = 320, RACE_SPD = 260, RACE_SPD_LVL = 12;
 const hasEnemy = () => currentMode.id==='rush' || !!currentMode.rival;   // none in classic and free ride
 const enemy = { active:false, x:0, y:0, vx:0, vy:0, facing:-1, onGround:true, animT:0, nextSpawnAt:25, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0 };
-let rivalDelivered = 0, rivalT = 14;
+let rivalDelivered = 0;
 let totalPendingCount = 0, targetedCustomers = new Set(), customerOrdersMap = new Map();
 
 function genLayer(seed, count, minH, maxH, colors){
@@ -2851,11 +2847,11 @@ function resetGame(preview){
   rebuildLevelHeights(); clearTouchButtons();
   Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
-  earningsPLN=0; delivered=0; rivalDelivered=0; rivalT=14; banked=0; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
+  earningsPLN=0; delivered=0; rivalDelivered=0; banked=0; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
   for(const p of pads) p.wasInside=false;
   if(live()) online.reset();
   noOrdersSoundPlayed=false; noOrdersTimer=0;
-  rainActive=false; rainEndAt=0; rainNextAt=(20+rnd()*40)*(T.rain||1); rainDrops=[]; rainTransition=0; rainTransitionDir=0;
+  rainActive=false; rainEndAt=0; rainNextAt=(20+rnd()*40)*(T.rain||1); rainTransition=0; rainTransitionDir=0;
   enemy.active=false; enemy.carried=[]; enemy.stunT=0; enemy.stunImm=0; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=hasEnemy()?0:999999;
   resetFeatures(); if(T.land) popups.push({ x:270, y:GROUND_Y-215, txt:`${T.icon} ${mapTx(curMap)[1]}`, t:5, c:'#ffd54f', still:1 }, { x:270, y:GROUND_Y-190, txt:mapTx(curMap)[2], t:5, c:'#fff', still:1 });
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
@@ -2932,7 +2928,6 @@ function update(dt){
     if(ins && !pad.wasInside){ P.boostT=BOOST_TIME*courier().boost; P.vx=P.facing*maxSpd*BOOST_MULT; sfx.boost(); track('boost',1); }
     pad.wasInside = ins;
   }
-  const jp = keys['w']||keys['arrowup']||keys[' ']||touchState.jump||gpState.jump;
   if(P.jumpBuf>0 && (P.onGround || P.coyote>0)){          // one press, one jump
     const high = P.onGround && P.y===GROUND_Y && springAt(P.x);           // с трамплина прыжок вдвое выше
     P.vy=-JUMP_V*(high ? 1.42 : 1); if(high) tone(320,.35,'triangle',.14,520); P.jumpBuf=0; P.coyote=0; P.onGround=false; P.standOn=null; sfx.jump(); track('jump',1);
@@ -3479,7 +3474,7 @@ function updateRain(dt){
     return;
   }
   if(dev ? dev<0 : shiftT>=rainEndAt && rainTransitionDir!==-1) rainTransitionDir=-1;
-  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/RAIN_FADE); if(rainTransition<=0){ rainActive=false; rainNextAt=rainEndAt+RAIN_FADE+(35+rnd()*70)*(T.rain||1); rainDrops=[]; rainTransitionDir=0; return; } }
+  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/RAIN_FADE); if(rainTransition<=0){ rainActive=false; rainNextAt=rainEndAt+RAIN_FADE+(35+rnd()*70)*(T.rain||1); rainTransitionDir=0; return; } }
   
 }
 // The rain is a repeating picture moved by CSS on the GPU: it costs the game canvas nothing
@@ -4515,7 +4510,7 @@ function unlockAll(on){
 function newDay(){                                       // новые челленджи сейчас, бонус за вход на главном экране
   saveData.daily = null; ensureDaily(); saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = 0; renderChallenges(); persistSave();
 }
-const devReport = () => { const tx = devTx(), rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`)].join('\n'); };
+const devReport = () => { const rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`)].join('\n'); };
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; } catch(e){}
   const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();      // старый WebView
