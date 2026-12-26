@@ -834,7 +834,8 @@
   #courierScreen .showroom{gap:clamp(12px,12vw,130px)}      /* поднятая рука не задевает заголовок */
   #garageScreen .stage-box{height:auto;width:min(46vw,92vh);aspect-ratio:320/236}
   .stage-box::before{content:'';position:absolute;left:12%;right:12%;bottom:-2%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,12,.72),transparent)}
-  .stage-box[data-art=Beer]::before{left:-4%;right:-6%;bottom:-6%;height:17%;background:radial-gradient(closest-side,rgba(12,8,12,.85),rgba(12,8,12,.5) 55%,transparent)}
+  #garageScreen .stage-box::before{left:-3%;right:-3%;bottom:-5%;height:15%;background:radial-gradient(closest-side,rgba(12,8,12,.85),rgba(12,8,12,.5) 55%,transparent)}
+  #garageScreen .stage-box[data-art=Beer]::before{left:-4%;right:-6%;bottom:-6%;height:17%}
   .art{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% auto}
   /* Дыхание: ноги стоят, а корпус от пояса плавно приподнимается. Половины сходятся на поясе, поэтому шва нет */
   .hero .art{left:50%;margin-left:calc(var(--h)/-2);width:var(--h)}
@@ -1277,7 +1278,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Новый рисунок коня Beer: гнедой, с тёмной гривой, седлом и сумкой, крупнее прежнего. В гараже у него снова видны уши.
 - ZX-R: новый рисунок в гараже, на боку надпись ZX-R, в езде она тоже есть.
 - Новый скутер Rocket 125: улучшенный ZX-R, самый быстрый и с мощным разгоном. 35000 ${CUR}, с ранга 5.
-- В гараже весь транспорт стоит одинаково, подножка ZX-R ровная, тень под Beer больше.
+- В гараже весь транспорт стоит одинаково, подножка ZX-R ровная, у Samic появилась центральная подножка, тени больше.
 
 ## Изменения v2.27.4
 - Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
