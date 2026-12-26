@@ -220,9 +220,8 @@
   @keyframes grow { from { transform:scaleX(0); } }
   .ch-item.done .ch-bar > div { background:var(--ok); }
 
-  #countdownScreen { z-index:30; background:rgba(8,10,16,.45); pointer-events:none; }
-  #countdownNumber { font-size:clamp(88px,22vw,160px); line-height:1; font-weight:900; color:var(--accent); text-shadow:0 7px 0 #9b6b00; }
-  #countdownCaption { font-size:clamp(15px,3vw,22px); font-weight:800; letter-spacing:4px; }
+  #countdownScreen { z-index:30; background:rgba(8,10,16,.32); pointer-events:none; justify-content:flex-end; }
+  #countdownCaption { margin-bottom:6vh; font-size:clamp(15px,3vw,22px); font-weight:800; letter-spacing:4px; text-shadow:0 2px 6px rgba(0,0,0,.6); }
 
   #rotateWarning {
     position:fixed; inset:0; background:rgba(12,14,20,.98); color:#fff;
@@ -298,12 +297,57 @@
   @keyframes curLogo{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
   @keyframes curLogoOut{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
 
-  /* Countdown + GO! */
-  #countdownNumber.pop{animation:cdPop .8s cubic-bezier(.2,1.3,.4,1) both}
-  @keyframes cdPop{0%{opacity:0;transform:scale(2.4)}35%{opacity:1;transform:scale(.95)}60%{transform:scale(1)}100%{opacity:1;transform:scale(1)}}
-  #goFlash{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;font-size:clamp(80px,22vw,170px);font-weight:900;color:var(--accent);text-shadow:0 7px 0 #9b6b00;pointer-events:none;opacity:0}
-  #goFlash.run{animation:goPop .75s cubic-bezier(.2,1.2,.4,1) both}
-  @keyframes goPop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+  /* Выезд на смену: курьер въезжает вместе с ночной улицей, потом уезжает вправо и открывает город. Двигаются только слои */
+  #dash{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;pointer-events:auto;color:#fff}
+  #dash.on{display:block}
+  .dash-in,.dash-edge,.dash-bg{position:absolute;inset:0 -30vh}
+  .dash-in{inset:0}
+  .dash-edge{inset:0 -34vh;background:var(--accent);clip-path:polygon(28vh 0,100% 0,calc(100% - 28vh) 100%,0 100%)}
+  .dash-bg{overflow:hidden;background:linear-gradient(180deg,#0f1420,#232c40 74%,#2b303c 74%,#171a22);clip-path:polygon(28vh 0,100% 0,calc(100% - 28vh) 100%,0 100%)}
+  .dash-bg i{position:absolute;left:0;height:3px;width:46vw;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.34));animation:dashWind .7s linear infinite;animation-delay:calc(var(--k)*-.19s);top:calc(12vh + var(--k)*14vh)}
+  .dash-bg u{position:absolute;left:0;right:-24vh;top:86vh;height:1.8vh;background:repeating-linear-gradient(90deg,var(--accent) 0 13vh,transparent 13vh 24vh);animation:dashRoad .2s linear infinite}
+  #dashTown{position:absolute;left:0;bottom:26vh;width:calc(100vw + 60vh);height:70vh;background:none;opacity:.5;animation:dashTown 2.6s linear both}
+  @keyframes dashTown{to{transform:translateX(-7vh)}}
+  #dashRider{position:absolute;left:calc(3vw + var(--safe-left));width:auto;background:none}
+  .dash-txt{position:absolute;left:max(47vw, calc(4vw + var(--safe-left) + var(--w)));right:calc(14px + var(--safe-right));top:38vh;transform:translateY(-50%);text-align:left}
+  .dash-txt b{display:inline-block;padding:.25em .7em;border-radius:99px;background:var(--accent);color:#181a20;font-size:clamp(13px,4.4vh,24px);font-weight:900}
+  .dash-txt strong{display:block;margin:.12em 0 .1em;font-size:min(15vh,7.6vw);line-height:1.05;font-weight:900;text-shadow:0 .06em 0 rgba(0,0,0,.45)}
+  .dash-txt p{margin:0;font-size:clamp(13px,4.6vh,26px);font-weight:700;color:rgba(255,255,255,.82)}
+  #dash.cover .dash-in{animation:dashIn .5s cubic-bezier(.3,.7,.3,1) both}
+  #dash.cover #dashRider{animation:riderIn .62s cubic-bezier(.2,.8,.3,1.12) .12s both}
+  #dash.cover .dash-txt>*{animation:dashTxt .4s cubic-bezier(.22,1,.36,1) calc(.26s + var(--k)*70ms) both}
+  #dash.reveal .dash-in{animation:dashOut .56s cubic-bezier(.6,0,.7,.6) .17s both}
+  #dash.reveal #dashRider{animation:riderOut .56s cubic-bezier(.6,-.12,.8,.6) both}
+  #dash.reveal .dash-txt>*{animation:dashTxtOut .2s ease-in both}
+  @keyframes dashIn{from{transform:translateX(calc(-100% - 68vh))}}
+  @keyframes dashOut{to{transform:translateX(calc(100% + 68vh))}}
+  @keyframes riderIn{from{transform:translateX(-75vw)}}
+  @keyframes riderOut{to{transform:translateX(115vw)}}
+  @keyframes dashTxt{from{opacity:0;transform:translateX(14vw)}}
+  @keyframes dashTxtOut{to{opacity:0;transform:translateX(6vw)}}
+  @keyframes dashRoad{to{transform:translateX(-24vh)}}
+  @keyframes dashWind{from{transform:translateX(150vw)}to{transform:translateX(-60vw)}}
+
+  /* Отсчёт: светофор. Красный 3 и 2, красный с жёлтым 1, зелёный «поехали» */
+  #light{position:fixed;inset:0;z-index:35;display:none;justify-content:center;align-items:flex-start;pointer-events:none}
+  #light.on{display:flex}
+  .tl{--d:clamp(44px,16.5vh,104px);position:relative;margin-top:15vh;display:grid;gap:calc(var(--d)*.13);padding:calc(var(--d)*.17);border-radius:calc(var(--d)*.36);background:linear-gradient(90deg,#2b3140,#151922);border:3px solid #0b0d13;box-shadow:0 10px 26px rgba(0,0,0,.45);transform-origin:50% -15vh;animation:tlDrop .6s cubic-bezier(.3,1.35,.5,1) .3s both}
+  .tl:before{content:'';position:absolute;left:50%;bottom:100%;width:8px;height:60vh;margin-left:-4px;background:#0b0d13}
+  .tl i{width:var(--d);height:var(--d);border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,var(--off),#0d0f15 78%);font-style:normal;color:rgba(20,12,0,.86)}
+  .tl .r{--off:#4a1a1c;--lit:#ff4b41;--hi:#ffa79c} .tl .y{--off:#4a3a12;--lit:#ffc629;--hi:#fff0b0} .tl .g{--off:#143c22;--lit:#38d96b;--hi:#bcffd0}
+  .tl .lit{background:radial-gradient(circle at 42% 32%,var(--hi),var(--lit) 58%);box-shadow:0 0 calc(var(--d)*.5) var(--lit)}
+  .tl i span{display:block;font-size:calc(var(--d)*.66);font-weight:900}
+  .tl i span.pop{animation:cdPop .45s cubic-bezier(.2,1.3,.4,1) both}
+  #light.go .tl{animation:tlUp .42s cubic-bezier(.6,-.3,.8,.5) .1s both}
+  @keyframes tlDrop{from{transform:translateY(-110vh) rotate(5deg)}}
+  @keyframes tlUp{to{transform:translateY(-110vh)}}
+  @keyframes cdPop{from{opacity:0;transform:scale(1.9)}}
+  /* Камера отъезжает от курьера, пока горит красный */
+  #c.cam{animation:camOut 2.2s cubic-bezier(.45,0,.2,1) .45s both}
+  @keyframes camOut{from{transform:scale(1.55)}}
+  #goFlash{position:fixed;inset:0;z-index:36;display:flex;align-items:center;justify-content:center;font-size:clamp(80px,20vw,170px);font-weight:900;font-style:italic;color:#4fe37f;text-shadow:0 7px 0 #0d6b30;pointer-events:none;opacity:0}
+  #goFlash.run{animation:goPop .9s linear .26s both}
+  @keyframes goPop{0%{opacity:0;transform:translateX(-60vw);animation-timing-function:cubic-bezier(.2,.8,.3,1)}28%{opacity:1;transform:translateX(-1vw)}68%{opacity:1;transform:translateX(1vw);animation-timing-function:cubic-bezier(.6,0,.9,.5)}100%{opacity:0;transform:translateX(70vw)}}
   .pause-actions {
     display:flex; gap:18px; flex-wrap:wrap; justify-content:center; align-items:center;
   }
@@ -473,7 +517,6 @@
   #pauseScreen{background:rgba(7,10,16,.8)}
   .pause-actions{gap:clamp(12px,2vw,22px)}
   .pause-icon-btn{width:clamp(88px,12vw,112px);height:clamp(88px,18vh,112px);border-radius:22px;background:rgba(25,30,40,.88)}
-  #countdownScreen{background:rgba(8,10,16,.32)}
 /* Телефон держат вертикально: телефон собирается из полос, как логотип студии, и поворачивается. Двигаются только слои, без перерисовки */
   #rotateWarning{gap:clamp(28px,7vh,64px);background:var(--rls-bg)}
   .rot-box{animation:rotShow .5s ease backwards}
@@ -1274,7 +1317,6 @@
 </div>
 
 <div class="screen" id="countdownScreen" aria-live="assertive">
-  <div id="countdownNumber">3</div>
   <div id="countdownCaption">GET READY!</div>
 </div>
 
@@ -1324,6 +1366,12 @@
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askText" hidden><div class="ask-box"><div id="askText"></div><div id="askForm"></div><div id="askBtns"></div></div></div>
 <div id="confetti" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
+<div id="dash" aria-hidden="true">
+  <div class="dash-in"><div class="dash-edge"></div><div class="dash-bg"><canvas id="dashTown"></canvas><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><u></u></div></div>
+  <div class="dash-txt"><b id="dashMode" style="--k:0"></b><strong id="dashCity" style="--k:1"></strong><p id="dashGoal" style="--k:2"></p></div>
+  <canvas id="dashRider"></canvas>
+</div>
+<div id="light" aria-hidden="true"><div class="tl"><i class="r"><span></span></i><i class="y"><span></span></i><i class="g"></i></div></div>
 <div id="goFlash">GO!</div>
 
 <script>
@@ -3871,10 +3919,10 @@ function togglePause(){
   if(live()){ if(curScreen==='pauseScreen') dismissScreen('pauseScreen'); else { clearTouchButtons(); showScreen('pauseScreen'); } return; }      // живого соперника на паузу не поставить
   paused=!paused; if(paused) showScreen('pauseScreen'); else dismissScreen('pauseScreen');
 }
-// Shutter curtain: covers the screen, runs mid() unseen, then lifts
-function curtain(mid){
+// Shutter curtain: covers the screen, runs mid() unseen, then lifts. На смену выезжаем с другой шторкой, #dash
+function curtain(mid, id = 'curtain'){
   if(busy) return; busy = true;
-  const c = gid('curtain'); c.className = 'on cover';
+  const c = gid(id); c.className = 'on cover';
   setTimeout(() => { mid(); c.className = 'on reveal'; setTimeout(() => { c.className = ''; busy = false; }, 760); }, 900);
 }
 let fromOnline = false;                                   // смену начали из меню «Онлайн»: туда и вернёмся
@@ -4343,6 +4391,23 @@ document.getElementById('resetSaveBtn').onclick = () => { ask(t('resetConfirm'),
 let countdownInterval = null;
 function clearShiftTimers(){
   if(countdownInterval){ clearInterval(countdownInterval); countdownInterval=null; }
+  gid('light').className = ''; cvs.classList.remove('cam');
+}
+// Шторка выезда: выбранный курьер на своём транспорте, режим и город
+function paintDash(){
+  const id = currentMode.id, [name, goal] = live() ? online.title() : { classic:['classic','classicDesc'], rush:['rush','rushDesc'], free_roam:['freeRoam','freeRoamDesc'], competition:['compTitle','compDesc'] }[id].map(t);
+  gid('dashMode').textContent = name; gid('dashCity').textContent = mapTx(curMap)[0]; gid('dashGoal').textContent = goal;
+  swap = horseOut(id) ? spare() : null;                   // тот же транспорт, что будет в смене
+  // Силуэт города с его достопримечательностью: тот же дальний слой, что на улице
+  const tw = gid('dashTown'), tg = tw.getContext('2d'), k = layerFar.width/2200, kh = layerFar.height/(H-layerFar.top0), top = GROUND_Y-H*.7;
+  tw.width = Math.round(W+H*.6)/2; tw.height = Math.round(H*.35);
+  tg.drawImage(layerFar, 0, (top-layerFar.top0)*kh, tw.width*2*k, H*.7*kh, 0, 0, tw.width, tw.height);
+  tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(62,78,112,.82)'; tg.fillRect(0, 0, tw.width, tw.height);
+  const cv = gid('dashRider'), sheet = rideSheet(), c = vehicle().horse ? 320 : 256, foot = c===320 ? 312 : 252, vh = c===320 ? .235 : .27;
+  const draw = () => cv.getContext('2d').drawImage(sheet, 2*c, 0, c, c, 0, 0, c, c);
+  cv.width = cv.height = c; cv.style.height = `${c*vh}vh`; cv.style.top = `${91-foot*vh}vh`;      // колёса стоят на дороге
+  cv.parentElement.style.setProperty('--w', `${c*vh*.97}vh`);
+  if(sheet.complete && sheet.naturalWidth) draw(); else sheet.addEventListener('load', draw, { once:true });
 }
 function startGameCountdown(fromMenu){
   if(busy) return;
@@ -4350,7 +4415,7 @@ function startGameCountdown(fromMenu){
   musicAllowed = false;                       // menu music must never play during a shift
   fromMenu===true ? fadeOutMenuMusic(900) : stopMusic();
   initAudio(); tryImmersiveFullscreen();
-  curtain(beginShift);
+  paintDash(); curtain(beginShift, 'dash');
 }
 function beginShift(){
   clearShiftTimers();
@@ -4359,16 +4424,22 @@ function beginShift(){
 }
 function startRun(){ running=true; paused=false; hideAllScreens(); updateHUD(); if(document.hidden) handleAppBackground(); }      // свернули во время отсчёта: ждём на паузе
 function runCountdown(){
-  const num = gid('countdownNumber'); let sec = 3;
+  const light = gid('light'), [red, amber, green] = light.querySelectorAll('i'); let sec = 3;
   resetGame(true);                            // build the scene so it is visible during the countdown
-  const tick = () => { num.textContent = sec; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); };
-  showScreen('countdownScreen','flex','fade'); tick();
+  const tick = () => {
+    const now = sec===1 ? amber : red;
+    red.classList.toggle('lit', sec>0); amber.classList.toggle('lit', sec===1); green.classList.toggle('lit', !sec);
+    for(const s of light.querySelectorAll('span')){ s.className = ''; s.textContent = ''; }
+    if(sec){ const s = now.firstElementChild; s.textContent = sec; void s.offsetWidth; s.className = 'pop'; }
+  };
+  showScreen('countdownScreen','flex','fade'); light.className = 'on'; tick();
+  cvs.style.transformOrigin = `${P.x/W*100}% ${(GROUND_Y-50)/H*100}%`; cvs.classList.add('cam');
   playMp3(Math.random() < 0.5 ? startMp3 : startMp3Alt);
   countdownInterval = setInterval(() => {
     sec--;
     if(sec > 0){ tick(); return; }
     clearInterval(countdownInterval); countdownInterval = null;
-    const run = () => { startRun(); gatePause(); const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run'); };
+    const run = () => { tick(); light.classList.add('go'); cvs.classList.remove('cam'); setTimeout(() => { if(light.classList.contains('go')) light.className = ''; }, 700); startRun(); gatePause(); const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run'); };
     live() ? online.go(run) : run();
   }, 1000);
 }

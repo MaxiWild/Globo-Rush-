@@ -482,6 +482,7 @@ Object.assign(online, {
     });
   },
   sync(){ if(room?.data) syncOrders(); },
+  title: () => isDuo() ? [tx().m2, tx().to20] : [tx().m1, tx().to10],      // для шторки перед стартом
   go(start){                                              // оба стартуют в одну и ту же секунду
     const R = room; if(!R) return; const wait = R.start-srvNow();
     if(wait>20) setTimeout(() => { if(room===R && inGame) start(); }, Math.min(wait, 8000)); else start();
