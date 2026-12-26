@@ -289,6 +289,7 @@
     display:flex; flex-direction:column; gap:6px; padding:10px;
     font-size:12px; font-weight:800; letter-spacing:.4px;
   }
+  .pause-icon-btn[hidden] { display:none; }
   .pause-icon-btn svg { flex:none; }
   .pause-icon-btn small { font-size:11px; font-weight:700; color:#ff9d9d; }
   .pause-icon-btn small:empty { display:none; }
@@ -901,6 +902,18 @@
   #askForm label{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:800}
   #askForm input{flex:1;min-width:0;width:100%;min-height:42px;padding:4px 12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;outline:none;background:rgba(8,12,19,.78);color:#fff;font:800 17px/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
   #askForm input:focus{border-color:#ffd044}
+  .ask-box.dev{width:min(660px,100%);touch-action:pan-y;overscroll-behavior:contain}
+  .dev #askForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px 20px}
+  .dev #askBtns{position:sticky;bottom:-14px;margin:8px -14px -14px;padding:10px 14px 14px;background:#171b25}
+  .dev-group{display:flex;flex-direction:column;margin-top:8px;min-width:0}
+  .dev-group h4{margin:0;font-size:13px;color:#ffd044;text-align:left}
+  .dev-group:has(button){flex-direction:row;gap:8px;grid-column:1/-1}
+  .dev-group button{flex:1 1 0;margin:0;min-height:42px;padding:4px 8px;font-size:13px;border-radius:12px;touch-action:pan-y}
+  .dev-group button[aria-pressed=true]{border-color:#ffd044;color:#ffd044}
+  #askForm .dev-row{margin:0;min-height:40px;font-size:13px;text-align:left}
+  #askForm>.dev-row{grid-column:1/-1;margin-top:8px}
+  .dev-row span{flex:0 0 40%} .dev-row b{flex:0 0 44px;text-align:right}
+  #askForm .dev-row input{min-height:36px;padding:0;border:0;background:none;accent-color:#ffd044;touch-action:pan-y}
   #askForm.nope{animation:nope .4s ease}
   #exchange{position:fixed;z-index:26;top:50%;left:50%;transform:translate(-50%,-50%);width:min(264px,calc(100vw - 28px));padding:8px 12px 12px;border-radius:16px;
     background:#1e222d;border:1px solid rgba(255,255,255,.2);box-shadow:0 0 0 100vmax rgba(5,8,14,.55);color:#fff;font-size:13px;font-weight:700}
@@ -1229,6 +1242,10 @@
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg>
       <span id="lblHome">Home</span><small id="pauseLost"></small>
     </button>
+    <button class="ghost pause-icon-btn" id="pauseDevBtn" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z"/></svg>
+      <span></span>
+    </button>
   </div>
 </div>
 
@@ -1263,10 +1280,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.4.20261226';
+const BUILD_VERSION = 'v2.27.5.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.5
+- Меню разработчика: ползунки сложности и денег, выбор погоды и ранга, «Открыть всё», «Новый день», копирование настроек и возврат к значениям по умолчанию. На онлайн-гонку ползунки и погода не влияют.
 
 ## Изменения v2.27.4
 - Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
@@ -1295,11 +1315,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Меньше микрофризов, предметы не растут сквозь платформы. Вроцлав и Познань поменялись местами в списке карт.
 - Kor4 теперь называется Broiller 747, надпись Globo на сумках ровнее и тоньше.
 - Название игры больше и влетает при запуске, заставка идёт 5 секунд вместо 9.
-
-## Изменения v2.27.1
-- Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
-- Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
-- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.`;
+`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1400,7 +1416,8 @@ const defaultSave = () => ({
   xpScale: 2,         // по каким порогам записан опыт
   rankSeen: 12,       // ранг, за который уже поздравили и наградили
   login: { day:0, n:0 },   // бонус за вход: последний день и место в серии из 7
-  guided: false       // обучение уже показано
+  guided: false,      // обучение уже показано
+  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was
 });
 
 /* Ранги: 12 новичок, 1 самый высокий. RANK_XP = сколько всего опыта нужно для рангов 12, 11 ... 1 */
@@ -1433,6 +1450,7 @@ function loadSave(){
     saveData.xp = parsed.xp ?? st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win;
     if(parsed.xpScale!==2) saveData.xp = rescaleXp(saveData.xp);
     saveData.rankSeen = parsed.rankSeen; saveData.login = parsed.login || saveData.login;
+    if(parsed.dev) saveData.dev = { ...parsed.dev, t:parsed.dev.t || {} };
     saveData.guided = parsed.guided ?? !!(saveData.stats.shifts || saveData.stats.totalDelivered);
   } catch(e){}
 }
@@ -1461,8 +1479,14 @@ const RANK_TX = {
 const rankTx = () => RANK_TX[saveData.settings.lang] || RANK_TX.en;
 const rankAt = xp => 13 - RANK_XP.filter(n => xp>=n).length;
 const rankNow = () => rankAt(saveData.xp);
+/* Настройки из меню разработчика. Середина ползунка = множитель ровно 1, край = число из TUNE. Гонка в онлайне всегда идёт без них */
+const TUNE = { rival:1.5, patience:.5, wear:2, gap:2, pay:2, gain:2, price:2, fix:2 };
+const tune = k => TUNE[k]**((saveData.dev.t[k] || 0)/10), shiftTune = k => live() ? 1 : tune(k);
+const gain = v => Math.max(1, Math.round(v*tune('gain')));                                // награды: вход, ранги, челленджи
+const devRain = () => live() ? 0 : saveData.dev.rain || 0;                                 // 1 = осадки, -1 = ясно, 0 = погода сама
+const xpShown = () => saveData.dev.rank ? RANK_XP[12-saveData.dev.rank] : saveData.xp, rankShown = () => rankAt(xpShown());      // награды и онлайн смотрят на настоящий ранг
 saveData.rankSeen ??= rankNow();                          // старое сохранение: за ранги прошлых смен не награждаем
-const unlocked = o => rankNow() <= (o.rank || 12);
+const unlocked = o => rankShown() <= (o.rank || 12);
 const rankLabel = r => `${rankTx().rank} ${r}`;
 let shiftXp0 = 0;                                        // опыт в начале смены
 function addXp(n){
@@ -1487,15 +1511,15 @@ function nextGift(){
   if(busy){ setTimeout(nextGift, 300); return; }               // шторка закрывает экран: окно не должно всплыть поверх новой смены
   const tx = giftTx(), r = rankNow(), was = saveData.rankSeen, { day, n } = saveData.login; let html;
   if(r<was){
-    let gems = 0; for(let i=r;i<was;i++) gems += RANK_GEMS(i);
+    let gems = 0; for(let i=r;i<was;i++) gems += gain(RANK_GEMS(i));
     html = `<i class="medal big m${Math.ceil(r/3)}">${r}</i><h1>${fill(rankTx().up, { r })}</h1><b class="gift-name">${rankTx().names[12-r]}</b>
       <span>${tx.opened}</span><div class="rank-items">${rankItems(r, was-1).map(o => `<span>${o.pic}${o.name}</span>`).join('')}</div><b class="gift-prize">+${gems} 💎</b>`;
     giftTake = () => { saveData.rankSeen = r; saveData.gems += gems; };
     celebrate(false);
   } else if(curScreen==='startScreen' && today()>day){
     const d = today()-day===1 ? n%7+1 : 1;
-    html = `<h1>${tx.login}</h1><div class="gift-days">${[...LOGIN_ZL.map(v => `${v} ${CUR}`), `${LOGIN_GEMS} 💎`].map((v, i) => `<div class="tile${i+1===d ? ' now' : i+1<d ? ' got' : ''}"><span>${tx.day} ${i+1}</span><i>${i+1<d ? '✅' : i<6 ? '💰' : '💎'}</i><b>${v}</b></div>`).join('')}</div><span>${tx.note}</span>`;
-    giftTake = () => { saveData.login = { day:today(), n:d }; d<7 ? addMoney(LOGIN_ZL[d-1]) : saveData.gems += LOGIN_GEMS; };
+    html = `<h1>${tx.login}</h1><div class="gift-days">${[...LOGIN_ZL.map(v => `${gain(v)} ${CUR}`), `${gain(LOGIN_GEMS)} 💎`].map((v, i) => `<div class="tile${i+1===d ? ' now' : i+1<d ? ' got' : ''}"><span>${tx.day} ${i+1}</span><i>${i+1<d ? '✅' : i<6 ? '💰' : '💎'}</i><b>${v}</b></div>`).join('')}</div><span>${tx.note}</span>`;
+    giftTake = () => { saveData.login = { day:today(), n:d }; d<7 ? addMoney(gain(LOGIN_ZL[d-1])) : saveData.gems += gain(LOGIN_GEMS); };
   } else return;
   gid('giftBody').innerHTML = html; gid('giftBtn').textContent = tx.take; gid('gift').hidden = false;
 }
@@ -1525,16 +1549,16 @@ const DAILY_BEST = ['rush','row','kmrow'], DAILY_TIME = ['classic'];
 const DAILY_TX = {
   ru:{ deliver:'Доставить заказов: {n}', earn:'Заработать {n} '+CUR, shift:'Закончить смены с 5+ заказами: {n}', clean:'Смены с 5+ заказами без падений: {n}', km:'Проехать {n} км', ekm:'Проехать {n} км на Broiller 747 или Samic', boost:'Проехать по ускорителям: {n}', jump:'Прыгнуть раз: {n}', rain:'Доставить под дождём: {n}', fast:'Доставить быстрее 12 секунд: {n}', high:'Доставить на высокие платформы: {n}', stun:'Оглушить соперника прыжком: {n}', pit:'Столкнуть оглушённого соперника в овраг: {n}', efree:'Заработать {n} '+CUR+' в свободной езде', win:'Выиграть соревнований: {n}', spend:'Потратить {n} '+CUR+' на ремонт и еду', rush:'Заработать {n} '+CUR+' за один «Час пик»', row:'Доставить за смену без падений: {n}', classic:'Пройти «Классику» быстрее {t}', mode:'Доставить в режиме «{x}»: {n}', pair:'Забрать заказ, пока везёшь другой: {n}', kmrow:'Проехать {n} км за смену без падений', map:'Доставить на карте «{x}»: {n}', who:'Доставить за {x}: {n}', on:'Доставить на {x}: {n}',
     refresh:'🔄 Обновить', ask:'Заменить все 16 челленджей на новые за {n}? Прогресс невыполненных пропадёт.', gems:'за челленджи',
-    info:'Каждый день в 16:00 появляются 16 новых челленджей. За лёгкие ты сразу получаешь 40 '+CUR+', за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 16 за {p} 💎.' },
+    info:'Каждый день в 16:00 появляются 16 новых челленджей. За лёгкие ты сразу получаешь {z} '+CUR+', за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 16 за {p} 💎.' },
   uk:{ deliver:'Доставити замовлень: {n}', earn:'Заробити {n} '+CUR, shift:'Завершити зміни з 5+ замовленнями: {n}', clean:'Зміни з 5+ замовленнями без падінь: {n}', km:'Проїхати {n} км', ekm:'Проїхати {n} км на Broiller 747 або Samic', boost:'Проїхати по прискорювачах: {n}', jump:'Стрибнути разів: {n}', rain:'Доставити під дощем: {n}', fast:'Доставити швидше 12 секунд: {n}', high:'Доставити на високі платформи: {n}', stun:'Оглушити суперника стрибком: {n}', pit:'Зіштовхнути оглушеного суперника в яр: {n}', efree:'Заробити {n} '+CUR+' у вільній їзді', win:'Виграти змагань: {n}', spend:'Витратити {n} '+CUR+' на ремонт і їжу', rush:'Заробити {n} '+CUR+' за одну «Годину пік»', row:'Доставити за зміну без падінь: {n}', classic:'Пройти «Класику» швидше {t}', mode:'Доставити в режимі «{x}»: {n}', pair:'Забрати замовлення, поки везеш інше: {n}', kmrow:'Проїхати {n} км за зміну без падінь', map:'Доставити на карті «{x}»: {n}', who:'Доставити за {x}: {n}', on:'Доставити на {x}: {n}',
     refresh:'🔄 Оновити', ask:'Замінити всі 16 челенджів на нові за {n}? Прогрес невиконаних зникне.', gems:'за челенджі',
-    info:'Щодня о 16:00 з’являються 16 нових челенджів. За легкі ти одразу отримуєш 40 '+CUR+', за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 16 за {p} 💎.' },
+    info:'Щодня о 16:00 з’являються 16 нових челенджів. За легкі ти одразу отримуєш {z} '+CUR+', за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 16 за {p} 💎.' },
   pl:{ deliver:'Dostarcz zamówienia: {n}', earn:'Zarób {n} '+CUR, shift:'Ukończ zmiany z 5+ zamówieniami: {n}', clean:'Zmiany z 5+ zamówieniami bez upadku: {n}', km:'Przejedź {n} km', ekm:'Przejedź {n} km na Broiller 747 lub Samic', boost:'Przejedź po przyspieszaczach: {n}', jump:'Skocz razy: {n}', rain:'Dostarcz w deszczu: {n}', fast:'Dostarcz szybciej niż w 12 sekund: {n}', high:'Dostarcz na wysokie platformy: {n}', stun:'Ogłusz rywala skokiem: {n}', pit:'Zepchnij ogłuszonego rywala do rowu: {n}', efree:'Zarób {n} '+CUR+' w swobodnej jeździe', win:'Wygraj zawody: {n}', spend:'Wydaj {n} '+CUR+' na naprawy i jedzenie', rush:'Zarób {n} '+CUR+' w jednej „Godzinie szczytu”', row:'Dostarcz w jednej zmianie bez upadku: {n}', classic:'Ukończ „Klasykę” szybciej niż {t}', mode:'Dostarcz w trybie „{x}”: {n}', pair:'Odbierz zamówienie, wioząc inne: {n}', kmrow:'Przejedź {n} km w jednej zmianie bez upadku', map:'Dostarcz na mapie „{x}”: {n}', who:'Dostarcz jako {x}: {n}', on:'Dostarcz na {x}: {n}',
     refresh:'🔄 Odśwież', ask:'Wymienić wszystkie 16 wyzwań na nowe za {n}? Postęp nieukończonych przepadnie.', gems:'za wyzwania',
-    info:'Codziennie o 16:00 pojawia się 16 nowych wyzwań. Za łatwe od razu dostajesz 40 '+CUR+', za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 16 za {p} 💎.' },
+    info:'Codziennie o 16:00 pojawia się 16 nowych wyzwań. Za łatwe od razu dostajesz {z} '+CUR+', za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 16 za {p} 💎.' },
   en:{ deliver:'Deliver orders: {n}', earn:'Earn {n} '+CUR, shift:'Finish shifts with 5+ orders: {n}', clean:'Shifts with 5+ orders and no falls: {n}', km:'Ride {n} km', ekm:'Ride {n} km on Broiller 747 or Samic', boost:'Ride over boost pads: {n}', jump:'Jump times: {n}', rain:'Deliver in the rain: {n}', fast:'Deliver in under 12 seconds: {n}', high:'Deliver to high platforms: {n}', stun:'Stun the rival with a jump: {n}', pit:'Push the stunned rival into a gap: {n}', efree:'Earn {n} '+CUR+' in Free Roam', win:'Win competitions: {n}', spend:'Spend {n} '+CUR+' on repairs and food', rush:'Earn {n} '+CUR+' in one Rush Hour', row:'Deliver in one shift without falling: {n}', classic:'Finish Classic faster than {t}', mode:'Deliver in {x} mode: {n}', pair:'Pick up an order while carrying another: {n}', kmrow:'Ride {n} km in one shift without falling', map:'Deliver on the {x} map: {n}', who:'Deliver as {x}: {n}', on:'Deliver on {x}: {n}',
     refresh:'🔄 Refresh', ask:'Replace all 16 challenges with new ones for {n}? Unfinished progress will be lost.', gems:'from challenges',
-    info:'16 new challenges appear every day at 16:00. Easy ones pay 40 '+CUR+' right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 16 at once for {p} 💎.' }
+    info:'16 new challenges appear every day at 16:00. Easy ones pay {z} '+CUR+' right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 16 at once for {p} 💎.' }
 };
 const dailyTx = () => DAILY_TX[saveData.settings.lang] || DAILY_TX.en;
 const fill = (str, o) => str.replace(/\{(\w)\}/g, (_, k) => o[k]);
@@ -1550,9 +1574,9 @@ function minutesToDaily(){ const now = new Date(), next = new Date(now); next.se
 // Задачи на то, что ещё не куплено, не выпадают
 function canDo(m){
   const [kind, id] = m.split('_');
-  if(m==='ekm') return owns('kor4') || owns('samic');
-  if(kind==='m') return !!MAPS[id] && owns(id);
-  return kind==='r' || kind==='v' ? owns(id) : true;
+  if(m==='ekm') return bought('kor4') || bought('samic');
+  if(kind==='m') return !!MAPS[id] && bought(id);
+  return kind==='r' || kind==='v' ? bought(id) : true;
 }
 function rollDaily(skip=[]){
   const mix = a => { for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
@@ -1580,14 +1604,14 @@ function ensureDaily(){
 }
 let shiftGems = 0, shiftBonus = 0;                       // награды за челленджи в этой смене
 const DAILY_ICON = { deliver:'📦', earn:'💰', shift:'🏁', clean:'✨', km:'🛣️', ekm:'🔋', boost:'🚀', jump:'🦘', rain:'🌧️', fast:'⏱️', high:'🏢', stun:'💫', pit:'🕳️', efree:'💵', win:'🏆', spend:'🔧', pair:'🎒', kmrow:'🛡️', rush:'⚡', row:'🔥', classic:'⏱️', g:'🎮', m:'🗺️', r:'🧢', v:'🛵' };
-const easy = c => c.g===1, gemsFor = c => c.g-1, prize = c => easy(c) ? `💰 ${EASY_PAY} ${CUR}` : `💎 ${gemsFor(c)}`;
+const easy = c => c.g===1, gemsFor = c => gain(c.g-1), easyPay = () => gain(EASY_PAY), prize = c => easy(c) ? `💰 ${easyPay()} ${CUR}` : `💎 ${gemsFor(c)}`;
 function track(m, v){
   for(const c of saveData.daily?.list || []){
     if(c.m!==m || c.d) continue;
     if(DAILY_TIME.includes(m)){ c.v = c.v ? Math.min(c.v,v) : v; c.d = v<=c.n; }
     else { c.v = DAILY_BEST.includes(m) ? Math.max(c.v,v) : c.v+v; c.d = c.v>=c.n; }
     if(!c.d) continue;
-    if(easy(c)){ addMoney(EASY_PAY); shiftBonus += EASY_PAY; } else { saveData.gems += gemsFor(c); shiftGems += gemsFor(c); }
+    if(easy(c)){ addMoney(easyPay()); shiftBonus += easyPay(); } else { saveData.gems += gemsFor(c); shiftGems += gemsFor(c); }
     addXp(easy(c) ? XP.easy : c.g*XP.gem);
     persistSave(); updatePurse();
     [988,1319,1568].forEach((f,i) => setTimeout(() => tone(f,.14,'triangle',.13), i*90));
@@ -1611,7 +1635,7 @@ function renderChallenges(){
     const state = c.d ? t('done') : time ? (c.v ? formatTime(c.v) : '—') : `${num(c.v)}/${c.n}`;
     return `<div class="ch-item${c.d ? ' done' : ''}"><div class="ch-head"><span>${c.d ? '✅' : DAILY_ICON[c.m] || DAILY_ICON[c.m[0]]} ${dailyText(c)}</span><span class="ch-side">${state}<b${easy(c) ? ' class="zl"' : ''}>${prize(c)}</b></span></div><div class="ch-bar"><div style="width:${pct}%"></div></div></div>`;
   }).join('');
-  gid('chInfoText').textContent = `${tx.info} ${fill(tx.next, { h:Math.floor(left/60), m:left%60 })} ${fill(tx.price, { p:REROLL_PRICE })}`;
+  gid('chInfoText').textContent = `${fill(tx.info, { z:easyPay() })} ${fill(tx.next, { h:Math.floor(left/60), m:left%60 })} ${fill(tx.price, { p:REROLL_PRICE })}`;
   const btn = gid('chRefreshBtn'), price = REROLL_PRICE;
   btn.firstChild.textContent = tx.refresh; btn.disabled = saveData.gems<price; btn.lastChild.textContent = `${btn.disabled ? saveData.gems+' / ' : ''}${price} 💎`;
 }
@@ -1648,7 +1672,7 @@ function openAsk(text, buttons, list){                    // buttons: [надп�
     b.onclick = () => { closeAsk(); act?.(); };
     return b;
   }));
-  gid('ask').hidden = false; (box.querySelector(list ? '.primary' : 'button') || box.firstChild).focus({ preventScroll:true });
+  document.querySelector('.ask-box').classList.remove('dev'); gid('ask').hidden = false; (box.querySelector(list ? '.primary' : 'button') || box.firstChild).focus({ preventScroll:true });
 }
 function closeAsk(){ if(gid('ask').hidden) return; gid('ask').hidden = true; askFrom?.focus?.({ preventScroll:true }); askFrom = null; }
 function ask(text, yes, act){ openAsk(text, [[askTx().no], [yes, act, true]]); }
@@ -2099,9 +2123,13 @@ const RIDERS = {
   alex:{ name:'ALEX',       file:'Alex', bust:[78,12],      pay:1.3,  push:1,  patience:1,   boost:1, hardy:true, tire:.5, gems:200, rank:3 }      // hardy = погода не мешает ехать, tire = как быстро уходят силы
 };
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, растёт с уровнем
-const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' '+CUR, have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
+const costOf = o => {
+  const n = Math.round((o.zl || o.gems || 0)*tune('price'));
+  return o.zl ? { n, txt:n+' '+CUR, have:Math.floor(saveData.wallet) } : { n, txt:n+' 💎', have:saveData.gems };
+};
 const itemOf = id => RIDERS[id] || VEHICLES[id] || MAP_SHOP[id];
-const owns = id => itemOf(id).with ? owns(itemOf(id).with) : !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
+const bought = id => itemOf(id).with ? bought(itemOf(id).with) : !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
+const owns = id => !!saveData.dev.all || bought(id);           // «Открыть всё» покупок не записывает
 function dropLocked(){                                   // выбранным может быть только своё
   const st = saveData.settings;
   if(!RIDERS[st.courier] || !owns(st.courier)) st.courier = 'dan';
@@ -2131,8 +2159,8 @@ const wearOf = id => saveData.wear[id] ??= { c:100, e:100, t:0 };
 const healthOf = id => saveData.health[id] ??= 100;
 const chargeOf = id => { const w = wearOf(id); return inGame && id===ride().v ? w.e : clamp100(w.e + Math.max(0, Date.now()-w.t)/CHARGE_MS); };
 const MONSTR_PRICE = 3, energyOf = id => saveData.energy[id] || 0;                   // Monstr: здоровье 100% и ещё столько же сверху
-function hurt(v){ if(!live()) v *= rider().tire || 1; const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
-function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear); }
+function hurt(v){ v *= shiftTune('wear'); if(!live()) v *= rider().tire || 1; const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
+function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear*shiftTune('wear')); }
 // Характеристики пары «курьер + транспорт» с учётом состояния. В смене пересчитываются 15 раз в секунду
 function rideStats(){
   if(live()) return online.stats();
@@ -2147,7 +2175,7 @@ function rideStats(){
 let RS = null, inGame = false;
 const hardy = () => !live() && !!rider().hardy;             // Alex едет в дождь, ветер, снег и лёд как в ясный день
 const courier = () => RS ||= rideStats();
-const patience = () => PATIENCE*courier().patience;
+const patience = () => PATIENCE*courier().patience*shiftTune('patience');
 // Макушка в каждом из 12 кадров листа езды [x,y, x,y, ...]: туда садится шапка на карте «Рождество». У furia те же кадры, что у kissbi
 const HEADS = {
   dan:{ kissbi:[126,38,125,38,126,38,127,38,131,37,143,38,149,38,148,39,119,32,120,21,134,37,131,37],
@@ -2573,6 +2601,7 @@ const EARLY_TX = {
 };
 const earlyTx = () => EARLY_TX[saveData.settings.lang] || EARLY_TX.en;
 function renderPause(){
+  const dev = gid('pauseDevBtn'); dev.hidden = !devOpen || live(); dev.lastElementChild.textContent = devTx()[4];
   const fine = earlyFine();
   gid('pauseFine').textContent = fine ? `−${fine} ${CUR}` : ''; gid('pauseLost').textContent = freeRide() || live() || earningsPLN<.5 ? '' : `−${Math.round(earningsPLN)} ${CUR}`;
 }
@@ -2680,7 +2709,7 @@ function resetGame(preview){
 }
 
 // Чем больше багажник, тем чаще приходят заказы: иначе дорогой транспорт ждёт работу и не окупается
-const orderGap = () => Math.min(currentMode.rival || live() ? 5 : 8, 16/courier().capacity);
+const orderGap = () => Math.min(currentMode.rival || live() ? 5 : 8, 16/courier().capacity)*shiftTune('gap');
 function spawnOrder(){
   if(live()){ online.sync(); return false; }                // заказы общие с соперником, список на сервере
   if(totalPendingCount + orders.length + enemy.carried.length >= courier().capacity+(currentMode.rival?5:2)) return false;
@@ -2710,9 +2739,9 @@ function wearTick(dt){
 function saveRide(){ wearOf(ride().v).t = Date.now(); persistSave(); }
 // Заработок получают за смену, доведённую до конца. В свободной езде концом считается и выход
 let banked = 0, shiftBooked = true;
-function bank(){
+function bank(){                                         // в статистику и рейтинг друзей заработок идёт без ползунка оплаты
   const sum = +(earningsPLN-banked).toFixed(2); banked = earningsPLN; if(!sum) return;
-  addMoney(sum); saveData.stats.totalEarned = Math.max(0, +(saveData.stats.totalEarned+sum).toFixed(2));
+  addMoney(sum); saveData.stats.totalEarned = Math.max(0, +(saveData.stats.totalEarned+sum/shiftTune('pay')).toFixed(2));
   if(sum>0){ track('earn', sum); if(freeRide()) track('efree', sum); }
 }
 const freeRide = () => currentMode.id==='free_roam';
@@ -2790,8 +2819,8 @@ function pickEnemyTarget(sx){
   return pool[(Math.random()*pool.length)|0];
 }
 // Соперник сильнее, если у игрока транспорт выше уровнем: в гонке это скорость, в «Часе пик» прибавка к ней
-const rivalSpeed = () => RACE_SPD + RACE_SPD_LVL*(vehicle().lvl-1);
-const rushK = () => 1+.03*(vehicle().lvl-1);
+const rivalSpeed = () => (RACE_SPD + RACE_SPD_LVL*(vehicle().lvl-1))*shiftTune('rival'), rivalJump = () => Math.max(RACE_SPD, rivalSpeed());      // прыжок не слабее обычного, иначе не долетит через овраг
+const rushK = () => (1+.03*(vehicle().lvl-1))*shiftTune('rival');
 const roadAt = x => grounds.some(g => x>g.x+10 && x<g.x+g.w-10);
 // Куда ехать в гонке: ближайший из ресторанов с заказом и своих клиентов. Выбранного держится, пока рядом не появится цель заметно ближе
 const goalNow = { at:null, x:0, y:0, d:0 };              // один объект на всю игру: 120 раз в секунду мусор не нужен
@@ -2831,7 +2860,7 @@ function updateEnemy(dt){
   const tx = goal ? goal.x : P.x;
   const tdx = tx - enemy.x;
   if(!stunned && Math.abs(tdx)>10 && !(racing && !enemy.onGround && !roadAt(enemy.x))) enemy.facing = Math.sign(tdx);      // над оврагом не разворачивается
-  const pace = racing ? (enemy.onGround ? Math.min(rivalSpeed(), Math.abs(tdx)*6) : rivalSpeed()) : (biker ? (enemy.dashT>0 ? 540 : 380) : ENEMY_SPD)*rushK();      // к цели притормаживает, чтобы не проскочить
+  const pace = racing ? (enemy.onGround ? Math.min(rivalSpeed(), Math.abs(tdx)*6) : rivalJump()) : (biker ? (enemy.dashT>0 ? 540 : 380) : ENEMY_SPD)*rushK();      // к цели притормаживает, чтобы не проскочить
   enemy.vx += (((!stunned && !(racing && enemy.onGround && enemy.busyT>0) && Math.abs(tdx)>14) ? enemy.facing*pace : 0) - enemy.vx)*Math.min(1, (stunned?10:7)*dt);
   // оглушённого можно толкать колесом, пока едешь на него: так он попадает в овраг
   const side = Math.sign(enemy.x-P.x);
@@ -2840,11 +2869,11 @@ function updateEnemy(dt){
     enemy.vx = P.vx; enemy.shovedAt = shiftT;
   }
   if(!stunned && enemy.onGround && !collisionSurfaces.some(c => c.y>=enemy.y-6 && c.y<=(enemy.y<GROUND_Y-6 ? GROUND_Y : enemy.y+6) && (enemy.x+enemy.facing*35)>c.x && (enemy.x+enemy.facing*35)<c.x+c.w) && Math.abs(enemy.vx)>30){
-    enemy.vy=-JUMP_V; enemy.onGround=false; if(racing) enemy.vx = enemy.facing*Math.max(rivalSpeed(), Math.abs(enemy.vx));      // через овраг только с разгона
+    enemy.vy=-JUMP_V; enemy.onGround=false; if(racing) enemy.vx = enemy.facing*Math.max(rivalJump(), Math.abs(enemy.vx));      // через овраг только с разгона
   }
   // с платформы прямо в овраг: перепрыгивает его
   if(racing && !stunned && enemy.onGround && enemy.y<GROUND_Y-6 && Math.abs(enemy.vx)>30 && !collisionSurfaces.some(c => Math.abs(c.y-enemy.y)<6 && enemy.x+enemy.facing*25>c.x-20 && enemy.x+enemy.facing*25<c.x+c.w+20)
-    && !roadAt(enemy.x+enemy.facing*(25+rivalSpeed()*Math.sqrt(2*(GROUND_Y-enemy.y)/GRAV)))){ enemy.vy=-JUMP_V; enemy.onGround=false; enemy.vx=enemy.facing*rivalSpeed(); }
+    && !roadAt(enemy.x+enemy.facing*(25+rivalJump()*Math.sqrt(2*(GROUND_Y-enemy.y)/GRAV)))){ enemy.vy=-JUMP_V; enemy.onGround=false; enemy.vx=enemy.facing*rivalJump(); }
   if(!biker && !stunned && hunt && enemy.onGround && enemy.y>=GROUND_Y-6 && collisionSurfaces.some(c => Math.abs(c.y-P.floorY)<2 && P.x>c.x-20 && P.x<c.x+c.w+20 && enemy.x>c.x-30 && enemy.x<c.x+c.w+30)){
     enemy.vy=-JUMP_V; enemy.onGround=false;
   }
@@ -2938,7 +2967,7 @@ function updateOrders(dt){
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
       if(fumbled(o, tg.x, tg.y, 'missGive')) continue;
       // чаевые тают за половину терпения клиента: сразу 8 zł, через 45 секунд ничего
-      const k = currentMode.payoutMult*courier().pay, tip = +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
+      const k = currentMode.payoutMult*courier().pay*shiftTune('pay'), tip = +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
       earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++; hurt(.2);
       const id = ride();
       for(const m of ['deliver','m_'+curMap,'g_'+currentMode.id.split('_')[0],'r_'+id.r,'v_'+id.v]) track(m,1);
@@ -3259,7 +3288,9 @@ function drawSnow(){
     for(let i=0;i<420;i++) snowFlakes.push({x:Math.random(), y:Math.random(), r:1+Math.random()*2.2, v:.5+Math.random()*.9, ph:Math.random()*6.28, a:.5+Math.random()*.45});
     snowNextAt=now+20+Math.random()*25;
   }
-  if(T.snow==='light'){ snowTarget=0; snowK=0; }   // light steady snow, no blizzard
+  const dev = devRain();
+  if(dev>0){ snowTarget=1; snowEndAt=now; } else if(dev<0) snowTarget=0;
+  else if(T.snow==='light'){ snowTarget=0; snowK=0; }   // light steady snow, no blizzard
   else if(snowTarget===0 && now>=snowNextAt){ snowTarget=1; snowEndAt=now+12+Math.random()*10; }
   else if(snowTarget===1 && now>=snowEndAt){ snowTarget=0; snowNextAt=now+30+Math.random()*40; }
   snowK += (snowTarget-snowK)*Math.min(1,dt*0.6);
@@ -3277,17 +3308,19 @@ function drawSnow(){
   ctx.restore();
 }
 function updateRain(dt){
-  if(!T.rain) return;
+  const dev = devRain(); if(!T.rain && !rainActive && !(dev>0 && !T.snow)) return;      // из меню разработчика дождь идёт и там, где его обычно нет
+  if(dev>0 && rainTransitionDir===-1) rainTransitionDir = 1;
   if(rainTransitionDir===1){ rainTransition=Math.min(1,rainTransition+dt/RAIN_FADE); if(rainTransition>=1) rainTransitionDir=0; }
   if(!rainActive){
-    if(shiftT>=rainNextAt){
+    if(dev>0 || !dev && shiftT>=rainNextAt){
+      if(dev) rainNextAt = shiftT;
       rainActive=true; rainEndAt=rainNextAt+15+rnd()*25; rainTransition=0; rainTransitionDir=1;
             playMp3(Math.random()<0.5?rainMp3A:rainMp3B);
     }
     return;
   }
-  if(shiftT>=rainEndAt && rainTransitionDir!==-1) rainTransitionDir=-1;
-  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/RAIN_FADE); if(rainTransition<=0){ rainActive=false; rainNextAt=rainEndAt+RAIN_FADE+(35+rnd()*70)*T.rain; rainDrops=[]; rainTransitionDir=0; return; } }
+  if(dev ? dev<0 : shiftT>=rainEndAt && rainTransitionDir!==-1) rainTransitionDir=-1;
+  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/RAIN_FADE); if(rainTransition<=0){ rainActive=false; rainNextAt=rainEndAt+RAIN_FADE+(35+rnd()*70)*(T.rain||1); rainDrops=[]; rainTransitionDir=0; return; } }
   
 }
 // The rain is a repeating picture moved by CSS on the GPU: it costs the game canvas nothing
@@ -3323,7 +3356,7 @@ function paintSky(){
   g.fillStyle=sg; g.fillRect(sx-100,0,200,195); g.fillStyle=ball; g.beginPath(); g.arc(sx,84,34,0,7); g.fill();
 }
 function drawSky(){
-  const key = `${curMap}:${cvs.width}x${cvs.height}`, dark = T.rain ? rainEase() : 0;
+  const key = `${curMap}:${cvs.width}x${cvs.height}`, dark = rainEase();
   if(!skyGrad || key!==skyKey){ paintSky(); skyKey=key; }
   const low = lowEdge(), pw = cvs.width, ph = Math.round(low*cvs.height/H);
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(skyCache,0,0,pw,ph,0,0,pw,ph); ctx.restore();
@@ -3595,7 +3628,7 @@ function warmUp(){
   popups = [`${tx.order} (0/5)`, `⚡ ${giftTx().tip} +-0123456789.,/() ${CUR}`, tx.missTake, tx.missGive, '🍔 x1x2'].flatMap((txt, i) => [0,.25,.5,.75].map(q => ({ txt, x:W/2+q, y:60+i*30, t:2, c:'#fff' })));
   drawPopups(); popups = own;
   unpacked(rideSheet()); if(hasEnemy()) unpacked(isBiker() ? bikerSheet : rawEnemySprite);
-  if(T.rain) paintRain();
+  if(T.rain || devRain()>0) paintRain();
   for(const type of ['square','triangle','sawtooth','sine']) tone(440, .02, type, .0002);      // неслышно: первый звук каждого вида браузер готовит дольше остальных
   if(saveData.settings.sound && AC){ initScooterSound(); const g = AC.createGain(), src = AC.createBufferSource(); g.gain.value = 0; src.buffer = AC.createBuffer(1, 1, AC.sampleRate); src.connect(g).connect(AC.destination); src.start(); }
 }
@@ -3896,7 +3929,7 @@ function setLevel(b, v){ setBar(b, v); b.classList.toggle('ok', v>=FIT); b.class
 const setBar = (b, v) => { b.style.transform = `scaleX(${v/100})`; };      // сдвигом, а не шириной: страница не пересчитывается
 function fixCost(k){
   const { r, v } = ride();
-  const c = k==='courier' ? (100-healthOf(r))*FOOD_PRICE : (100-wearOf(v).c)*vehicle().fix;
+  const c = (k==='courier' ? (100-healthOf(r))*FOOD_PRICE : (100-wearOf(v).c)*vehicle().fix)*tune('fix');
   return Math.ceil(c*100-1e-6)/100;
 }
 // Чинит или кормит на столько, на сколько хватает денег
@@ -4064,7 +4097,7 @@ function renderProfile(){
   const own = avatarOf(saveData.profile.avatar), art = gid('profileScreen').querySelector('.pass-art');
   art.hidden = !!own; art.style.backgroundImage = `url(${rider().file}.webp)`;
   gid('passPic').innerHTML = own; gid('avatarBtn').setAttribute('aria-label', avatarTx().title);
-  const rb = gid('rankBtn'); rb.firstChild.textContent = `🎖️ ${rankLabel(rankNow())} · ${rankTx().names[12-rankNow()]} ›`; rb.querySelector('b').style.width = rankPart()+'%';
+  const rb = gid('rankBtn'); rb.firstChild.textContent = `🎖️ ${rankLabel(rankShown())} · ${rankTx().names[12-rankShown()]} ›`; rb.querySelector('b').style.width = rankPart()+'%';
   gid('ownedRow').innerHTML = ['courier','garage'].map((k, i) => {
     const { list, key } = PICKS[k], ids = Object.keys(list);
     return `<button class="mode-card owned" data-open="${k}"><span class="owned-head">${tx[8+i]} <b>${ids.filter(owns).length}/${ids.length}</b></span><span class="owned-list">${
@@ -4078,11 +4111,11 @@ function rankItems(a, b=a){
   return [...pack(MAP_SHOP, id => mapTx(id)[0], id => `<i class="thumb">${THEMES[id].icon}</i>`), ...pack(RIDERS, id => RIDERS[id].name, thumb('')), ...pack(VEHICLES, id => VEHICLES[id].name, thumb('ride'))];
 }
 // Доля пути от нынешнего ранга к следующему, %
-function rankPart(){ const i = 12-rankNow(), a = RANK_XP[i], b = RANK_XP[i+1]; return b ? (saveData.xp-a)/(b-a)*100 : 100; }
+function rankPart(){ const i = 12-rankShown(), a = RANK_XP[i], b = RANK_XP[i+1]; return b ? (xpShown()-a)/(b-a)*100 : 100; }
 function renderRanks(){
-  const tx = rankTx(), now = rankNow(), next = RANK_XP[13-now];
+  const tx = rankTx(), now = rankShown(), next = RANK_XP[13-now];
   gid('ranksTitle').textContent = tx.title;
-  gid('rankInfo').innerHTML = `<div class="rank-main"><i class="medal m${Math.ceil(now/3)}">${now}</i><div><b>${tx.names[12-now]}</b><div class="ch-bar"><div style="width:${rankPart()}%"></div></div><span>${next ? fill(tx.left, { r:now-1, n:next-saveData.xp }) : tx.top}</span></div></div><span class="rank-how">${tx.how}</span>`;
+  gid('rankInfo').innerHTML = `<div class="rank-main"><i class="medal m${Math.ceil(now/3)}">${now}</i><div><b>${tx.names[12-now]}</b><div class="ch-bar"><div style="width:${rankPart()}%"></div></div><span>${next ? fill(tx.left, { r:now-1, n:next-xpShown() }) : tx.top}</span></div></div><span class="rank-how">${tx.how}</span>`;
   gid('rankGrid').innerHTML = RANK_XP.map((xp, i) => {
     const r = 12-i, items = r===12 ? [] : rankItems(r);
     return `<div class="tile${r===now ? ' now' : r<now ? ' far' : ''}"><div class="rank-head"><i class="medal m${Math.ceil(r/3)}">${r}</i><div><b>${tx.names[i]}</b><span>${r>=now ? '✅ ' : ''}${xp} ${tx.xp}</span></div></div>
@@ -4154,8 +4187,21 @@ document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highH
 /* Меню разработчика: «Об игре», нажатие на версию. Репозиторий открытый: пароль защищает от случайных нажатий, а не от того, кто читает код */
 const DEV_PIN = '1601', DEV_MAX = 9999999;
 let devOpen = false;
-const DEV_TX = { ru:['Меню разработчика','Пароль','Открыть','Сохранить'], uk:['Меню розробника','Пароль','Відкрити','Зберегти'], pl:['Menu dewelopera','Hasło','Otwórz','Zapisz'], en:['Developer menu','Password','Open','Save'] };
-const devTx = () => DEV_TX[saveData.settings.lang] || DEV_TX.en;
+// заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия
+const DEV_TX = {
+  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано'],
+  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано'],
+  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano'],
+  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied']
+};
+const DEV_ROWS = {
+  ru:{ rival:'Скорость соперника', patience:'Терпение клиентов', wear:'Усталость и износ', gap:'Пауза между заказами', pay:'Оплата за заказ', gain:'Награды', price:'Цены покупок', fix:'Ремонт и еда' },
+  uk:{ rival:'Швидкість суперника', patience:'Терпіння клієнтів', wear:'Втома і знос', gap:'Пауза між замовленнями', pay:'Оплата за замовлення', gain:'Нагороди', price:'Ціни покупок', fix:'Ремонт і їжа' },
+  pl:{ rival:'Prędkość rywala', patience:'Cierpliwość klientów', wear:'Zmęczenie i zużycie', gap:'Przerwa między zamówieniami', pay:'Zapłata za zamówienie', gain:'Nagrody', price:'Ceny zakupów', fix:'Naprawa i jedzenie' },
+  en:{ rival:'Rival speed', patience:'Customer patience', wear:'Fatigue and wear', gap:'Gap between orders', pay:'Pay per order', gain:'Rewards', price:'Shop prices', fix:'Repair and food' }
+};
+const devTx = () => DEV_TX[saveData.settings.lang] || DEV_TX.en, devRows = () => DEV_ROWS[saveData.settings.lang] || DEV_ROWS.en;
+const tunePct = k => Math.round(tune(k)*100)+'%';
 function askFields(fields){                               // поля ввода в окне: [подпись, значение, тип]
   gid('askForm').replaceChildren(...fields.map(([label, value, type]) => {
     const l = document.createElement('label'), i = document.createElement('input');
@@ -4171,19 +4217,61 @@ function openDev(wrong){
     gid('askForm').classList.toggle('nope', wrong===true); if(wrong===true) vibrate(40,.4);
     return;
   }
-  openAsk('🔓 '+title, [[askTx().no], [save, () => {
-    const [zl, gems] = f.map(i => parseFloat(i.value.replace(',','.')));
-    if(zl>=0) saveData.wallet = Math.min(DEV_MAX, Math.round(zl*100)/100);
-    if(gems>=0) saveData.gems = Math.min(DEV_MAX, Math.floor(gems));
-    persistSave(); updatePurse(true);
-  }, true]]);
-  gid('askForm').classList.remove('nope');
-  f = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]]); f[0].inputMode = 'decimal';
+  const tx = devTx(), rows = devRows(), dev = saveData.dev, form = gid('askForm'), box = document.querySelector('.ask-box'), changed = () => { persistSave(); vibrate(10,.15); };
+  openAsk('🔓 '+title, [[tx[7]], [save, null, true]]);
+  gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0 }; unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
+  box.classList.add('dev'); form.classList.remove('nope');
+  const money = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]]); money[0].inputMode = 'decimal'; money[0].blur();
+  money.forEach((i, n) => i.onchange = () => {
+    const v = Math.min(DEV_MAX, parseFloat(i.value.replace(',','.')));
+    if(v>=0) n ? saveData.gems = Math.floor(v) : saveData.wallet = Math.round(v*100)/100;
+    i.value = n ? saveData.gems : saveData.wallet; persistSave(); updatePurse(true);
+  });
+  const slider = (label, min, max, value, text, set) => {
+    const l = document.createElement('label'), name = document.createElement('span'), i = document.createElement('input'), out = document.createElement('b');
+    l.className = 'dev-row'; name.textContent = label; i.type = 'range'; i.min = min; i.max = max; i.value = value; out.textContent = text();
+    i.oninput = () => { set(+i.value); out.textContent = text(); }; i.onchange = changed;
+    let was; i.onpointerdown = () => { was = i.value; }; i.onpointercancel = () => setTimeout(() => { i.value = was; i.oninput(); changed(); });      // палец прокручивал окно, а не двигал ползунок
+    l.append(name, i, out); return l;
+  };
+  const head = text => { const h = document.createElement('h4'); h.textContent = text; return h; };
+  const button = (text, act) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = text; b.onclick = () => act(b); return b; };
+  const group = (...items) => { const d = document.createElement('div'); d.className = 'dev-group'; d.append(...items); return d; };
+  const column = (title, keys) => group(head(title), ...keys.map(k => slider(rows[k], -10, 10, dev.t[k] || 0, () => tunePct(k), v => { dev.t[k] = v; })));
+  const weather = group(...[0,-1,1].map((v, i) => button(tx[10][i], () => { dev.rain = v; if(v>0) paintRain(); mark(); changed(); })));
+  const mark = () => [0,-1,1].forEach((v, i) => weather.children[i].setAttribute('aria-pressed', (dev.rain || 0)===v)); mark();
+  form.append(column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']), weather);
+  if(!inGame){                                            // посреди смены карту, курьера и задания не меняем
+    const all = button('🔓 '+tx[11], () => { unlockAll(!dev.all); all.setAttribute('aria-pressed', !!dev.all); vibrate(30,.3); }); all.setAttribute('aria-pressed', !!dev.all);
+    form.append(slider('🎖️ '+tx[8], 0, 12, dev.rank ? 13-dev.rank : 0, () => dev.rank || tx[9], v => { dev.rank = v && 13-v; updateSaveUI(); }), group(all, button('📅 '+tx[12], b => { newDay(); b.textContent = '✅ '+tx[14]; vibrate(30,.3); })));
+  }
+  form.append(group(button('📋 '+tx[13], async b => { if(await copyText(devReport())) b.textContent = '✅ '+tx[15]; })));
+  box.scrollTop = 0;
 }
+// «Открыть всё»: покупки не трогаем, а выбранные вещи помним, чтобы вернуть их при выключении
+function unlockAll(on){
+  const dev = saveData.dev, st = saveData.settings, keys = ['courier','vehicle','map','spare'];
+  if(on===!!dev.all) return persistSave();
+  if(on) dev.was = Object.fromEntries(keys.map(k => [k, st[k]]));
+  else for(const k of keys) if(st[k] && !bought(st[k])) st[k] = dev.was?.[k];
+  dev.all = on; if(!on) delete dev.was;
+  dropLocked(); if(!inGame) applyMap(st.map);
+  updateMapBtn(); updateSaveUI(); persistSave();
+}
+function newDay(){                                       // новые челленджи сейчас, бонус за вход на главном экране
+  saveData.daily = null; ensureDaily(); saveData.login.day = Math.min(saveData.login.day, today()-1); renderChallenges(); persistSave();
+}
+const devReport = () => { const tx = devTx(), rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`)].join('\n'); };
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch(e){}
+  const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();      // старый WebView
+  let ok = false; try { ok = document.execCommand('copy'); } catch(e){} t.remove(); return ok;
+}
+gid('pauseDevBtn').onclick = () => openDev();
 gid('buildVersionBtn').onclick = () => openDev();
 document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
-document.getElementById('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };
+document.getElementById('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; saveData.dev={ t:saveData.dev.t }; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };
 
 let countdownInterval = null;
 function clearShiftTimers(){
