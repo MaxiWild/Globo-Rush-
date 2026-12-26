@@ -10,7 +10,7 @@ const FB_CONFIG = {
   databaseURL: 'https://globorush-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'globorush',
   storageBucket: 'globorush.firebasestorage.app', messagingSenderId: '639957826931', appId: '1:639957826931:web:452ff78178af0879319906'
 };
-const ONLINE_VER = 5, GOAL = 10, TEAM_GOAL = 20, RACE_MS = 300e3, TEAM_MS = 480e3, SEND_MS = 125, HOLD_MS = 300, GONE_MS = 10e3, FAR = 200, ASK_MS = 60e3;      // ASK_MS = сколько живёт приглашение
+const ONLINE_VER = 6, GOAL = 10, TEAM_GOAL = 20, RACE_MS = 300e3, TEAM_MS = 480e3, SEND_MS = 125, HOLD_MS = 300, GONE_MS = 10e3, FAR = 200, ASK_MS = 60e3;      // ASK_MS = сколько живёт приглашение
 
 const TX = {
   ru:{ playOn:'Играть онлайн', m1:'1 на 1', m2:'2 на 2', fast:'Быстрая игра', fast1:'Соперника и карту подберёт игра', fast2:'Напарника и карту подберёт игра', pick:'Выбрать игрока', pickD:'Кто сейчас ищет игру', list:'Список', friends:'Друзья', friendsD:'Позовите друга и выберите карту', openF:'Открыть', inNet:'В сети', streak:'Серия побед', bonus:'награда больше на',
