@@ -11,7 +11,7 @@ let stage = '', spent = 0, silent = false;                 // stage: '' ждём
 const intro = gid('intro'), introVideo = gid('introVideo');
 const toStage = s => { stage = s; spent = 0; };
 // Ролик идёт без звука: вместо него сразу главная мелодия. Если браузер не пускает и её, она начнётся с первым касанием
-function introMusic(){ musicAllowed = true; startMusic(); silent = saveData.settings.music; }
+function introMusic(){ musicAllowed = true; startMusic(); silent = saveData.settings.sound && saveData.settings.music; }
 function introStill(){ if(stage==='video'){ toStage('still'); introVideo.pause(); intro.classList.add('still'); introMusic(); } }
 function startIntro(){
   if(stage || gate.matches) return;

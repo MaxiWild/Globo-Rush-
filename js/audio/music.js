@@ -11,7 +11,7 @@ let menuFadeTimer = null;
 let musicAllowed = false; // начнётся после заставки студии; menu music may play only while a menu screen is shown, never during a shift
 
 function startMusic(){
-  if(!saveData.settings.music || running || !musicAllowed) return;
+  if(!saveData.settings.sound || !saveData.settings.music || running || !musicAllowed) return;
   if(menuFadeTimer){ clearInterval(menuFadeTimer); menuFadeTimer = null; }
   menuMusic.volume = MENU_MUSIC_VOL;
   const p = menuMusic.play();
