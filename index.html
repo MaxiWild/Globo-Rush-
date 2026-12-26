@@ -103,15 +103,22 @@
   .touch-right { right:max(8px, calc(var(--safe-right) - 24px)); }
   .tbtn {
     -webkit-touch-callout:none;
-    width:90px; height:90px; border-radius:22px;
+    --w:90px; --h:90px; width:var(--w); height:var(--h); border-radius:22px;
     background:var(--panel); border:2px solid var(--border);
     color:#fff; font-size:30px; font-weight:800;
     display:flex; align-items:center; justify-content:center; touch-action:none; pointer-events:auto;
     box-shadow:0 4px 14px rgba(0,0,0,.35); transition:transform .09s ease-out;
   }
+  /* Свои места кнопок из меню разработчика: --px и --py = середина кнопки в процентах экрана, за край и под верхнюю строку не заходит */
+  #touchControls.free .touch-group { position:static; }
+  #touchControls.free :is(.tbtn,#slider) {
+    position:absolute; translate:-50% -50%;
+    left:clamp(var(--w)/2 + 4px, var(--px)*1%, 100% - var(--w)/2 - 4px);
+    top:clamp(var(--h)/2 + 72px, var(--py)*1%, 100% - var(--h)/2 - 4px);
+  }
   .tbtn.active { background:var(--accent); border-color:var(--accent); color:#181a20; transform:scale(0.94); }
   .tbtn.jump-btn {
-    width:120px; height:90px; font-size:18px; letter-spacing:.5px;
+    --w:120px; font-size:18px; letter-spacing:.5px;
     border-color:rgba(255,193,7,.75); color:var(--accent);
   }
   .tbtn.jump-btn.active { background:var(--accent); color:#181a20; }
@@ -422,8 +429,8 @@
     .ch-item{padding:5px 10px;gap:3px}
     .ch-head{font-size:clamp(11px,3vh,14px)} .ch-bar{height:5px}
     #stats{font-size:clamp(10px,3vh,12px);min-height:0;}
-    .tbtn{width:clamp(58px,20.5vh,90px);height:clamp(58px,20.5vh,90px);font-size:clamp(23px,7vh,34px);border-radius:19px}
-    .tbtn.jump-btn{width:clamp(82px,28vh,120px);font-size:clamp(12px,4vh,18px)}
+    .tbtn{--w:clamp(58px,20.5vh,90px);--h:var(--w);font-size:clamp(23px,7vh,34px);border-radius:19px}
+    .tbtn.jump-btn{--w:clamp(82px,28vh,120px);--h:90px;font-size:clamp(12px,4vh,18px)}
   }
   .map-btn{position:absolute;top:clamp(8px,2.4vh,18px);right:clamp(8px,2vw,18px);display:flex;align-items:center;gap:6px;padding:clamp(6px,1.6vh,10px) clamp(10px,2vw,16px);border-radius:999px;font-size:clamp(11px,3vh,15px);font-weight:800;background:rgba(20,22,30,.72);border:2px solid rgba(255,193,7,.55)}
   .map-btn:active{transform:scale(.94)}
@@ -543,7 +550,7 @@
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
   .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25)}
   /* Второй режим управления: ползунок слева, прыжок по всей правой половине */
-  #slider{display:none;position:relative;width:clamp(150px,22vw,210px);height:clamp(50px,15.5vh,70px);align-items:center;justify-content:space-between;padding:0 12px;border-radius:999px;
+  #slider{--w:clamp(150px,22vw,210px);--h:clamp(50px,15.5vh,70px);display:none;position:relative;width:var(--w);height:var(--h);align-items:center;justify-content:space-between;padding:0 12px;border-radius:999px;
     background:rgba(13,18,27,.28);border:1px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none;color:rgba(255,255,255,.6);font-size:20px;font-weight:800}
   #slider i{display:flex;font-style:normal}
   .tbtn svg,#slider svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -1026,6 +1033,16 @@
   /* Вопрос в стиле меню вместо системного окна */
   #ask{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,8,14,.62);animation:giftIn .18s ease;touch-action:none}
   #ask[hidden]{display:none}
+  /* Расстановка кнопок управления: сами кнопки на время переезжают сюда из смены */
+  #padEdit{position:fixed;inset:0;z-index:41;background:rgba(9,12,19,.94);touch-action:none;user-select:none;-webkit-user-select:none}
+  #padEdit[hidden]{display:none}
+  body.in-game #padEdit{background:rgba(9,12,19,.35)}
+  body.pad-on #pauseScreen{visibility:hidden}
+  #padEdit #touchControls{display:block;opacity:1;transform:none;transition:none}
+  #padEdit :is(.tbtn,#slider){cursor:grab;outline:2px dashed rgba(255,208,68,.8);outline-offset:3px;opacity:1!important}
+  #padEdit .drag{outline-style:solid;z-index:1} #padEdit .drag.bad{outline-color:#ff5b5b}
+  .pad-bar{position:absolute;z-index:2;top:var(--edge-t);left:50%;translate:-50% 0;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - var(--edge-l) - var(--edge-r));padding:6px 8px 6px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:#1d2230;color:#fff;font-size:14px;font-weight:700}
+  .pad-bar button{min-height:40px;margin:0;padding:4px 14px;font-size:14px;border-radius:12px;white-space:nowrap}
   .ask-box{width:min(320px,100%);max-height:100%;overflow-y:auto;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,#262b38,#171b25);
     box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff;text-align:center;animation:askIn .24s cubic-bezier(.34,1.4,.64,1)}
   @keyframes askIn{from{opacity:0;transform:scale(.9)}}
@@ -1425,6 +1442,7 @@
 </div>
 
 <div id="menuBackdrop"></div>
+<div id="padEdit" hidden><div class="pad-bar"><span></span><button class="ghost"></button><button class="primary"></button></div></div>
 <div id="purse" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="exchange"><span></span><span></span></div>
 <div id="dove" hidden aria-hidden="true"><i><s><b></b></s></i></div>
 <div id="exchange" role="dialog" aria-labelledby="exTitle" hidden>
@@ -1448,35 +1466,25 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.21.20261226';
+const BUILD_VERSION = 'v2.27.22.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
-## Изменения v2.27.21
-- Итоги смены открываются в окне, подписи короче, флаги с двух сторон.
-- Прыжок плавнее: скутер не дёргается, нос мягко поднимается и опускается.
-- Голубь летает во всех разделах меню, кроме профиля.
-- Рейтинг друзей показывает K/D: победы и поражения онлайн против живых игроков.
-- Обводка аватара в цвет ранга, портреты курьеров у друзей ровные.
-- Заголовки всех меню на одной высоте, Kissbi RS одного размера с Kissbi.
+## Новый профиль и меню, v2.27.18
+- Карточка курьера с рангом и опытом, статистика и средняя оплата за заказ.
+- Фон меню меняется по сезону, а в меню прилетает голубь: поймайте его и получите злотые.
 
-## Изменения v2.27.20
-- Проверен весь код и файлы игры: убраны неиспользуемые переменные и стили, повтор иконки и лишняя вторая публикация сайта.
+## Новый транспорт Kissbi RS, v2.27.16
+- Улучшенный Kissbi: быстрее, лучше разгоняется и тормозит, берёт 3 заказа.
 
-## Изменения v2.27.19
-- Кнопки «Назад», профиль, настройки, «i» и рейтинг стоят ближе к углам и на одном месте во всех меню.
-- Профиль в одном стиле с остальными меню: карточка курьера вровень с плитками, есть заголовок, карандаш слева.
-- Гараж, челленджи и курьер вылетают из своей кнопки и возвращаются в неё.
-- Голубь меньше, прилетает раз в две минуты и даёт от 2 до 5 żł, до 20 раз в день.
-- Название игры на экране загрузки крупнее.
+## Курьер ALEX, конь Beer и Rocket 125, v2.27.5
+- ALEX: +30% к оплате, и погода ему не мешает. Вместе с ним приходит Beer.
+- Rocket 125: самый быстрый скутер в игре.
 
-## Изменения v2.27.18
-- Новый профиль: карточка курьера с именем, рангом и опытом, плитки со значками. Цвет ранга: Bronze (12–10), Silver (9–7), Gold (6–4), Diamond (3–1).
-- В профиле видна средняя оплата за заказ.
-- Карточка вылетает из значка профиля в меню и улетает обратно. Настройки открываются так же, из шестерёнки.
-- Фон главного меню меняется по дате: с 1 декабря зимний, с 20 декабря по 10 января праздничный, с 1 марта обычный.
-- Над главным меню иногда пролетает голубь. Тап по нему даёт 5 żł, до 10 раз в день.
+## Онлайн «2 на 2» и друзья, v2.27.2
+- Вы с напарником против двух ботов, до 20 заказов на команду.
+- Список друзей, код друга и приглашения в гонку.
 `;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
@@ -2015,7 +2023,7 @@ function applyTranslations(){
   document.getElementById('lblFps').textContent = {ru:'Показывать FPS в игре',uk:'Показувати FPS у грі',pl:'Pokazuj FPS w grze',en:'Show FPS in game'}[saveData.settings.lang] || 'Show FPS in game';
   const [ctlName, ctlKinds, ctlHints] = CONTROL_TX[sel] || CONTROL_TX.en, ctl = sliderOn() ? 1 : 0;
   gid('lblControl').textContent = ctlName; gid('controlHint').textContent = ctlHints[ctl]; gid('toggleControlBtn').textContent = ctlKinds[ctl];
-  document.body.classList.toggle('ctl-slider', sliderOn());
+  document.body.classList.toggle('ctl-slider', sliderOn()); applyPad();
   setToggle('toggleHzBtn', saveData.settings.highHz, saveData.settings.highHz ? '120 Hz' : '60 Hz');
   updateSaveUI();
   renderChallenges();
@@ -2637,9 +2645,12 @@ const sliderEl = document.getElementById('slider'), knobEl = document.getElement
 let sliderRect = null;
 // Сторона экрана выбирается в момент касания, дальше палец может уезжать куда угодно
 function sliderTouch(ptr, down){
-  if(!ptr.btn) ptr.btn = ptr.x > innerWidth/2 ? 'jump' : 'slide';
+  if(!sliderRect || performance.now()-rectsAt > 250){ rectsAt = performance.now(); sliderRect = sliderEl.getBoundingClientRect(); refreshBtnRects(); }
+  if(!ptr.btn){                                          // ползунок можно переставить и вправо: прыжок тогда на другой половине, а сама кнопка прыжка работает везде
+    const mid = innerWidth/2, own = (ptr.x>mid) === (sliderRect.left+sliderRect.width/2>mid);
+    ptr.btn = !own || distToRect(btnRects.jump, ptr.x, ptr.y)<distToRect(sliderRect, ptr.x, ptr.y) && distToRect(btnRects.jump, ptr.x, ptr.y)<12 ? 'jump' : 'slide';
+  }
   if(ptr.btn==='jump'){ down.jump = true; return; }
-  if(!sliderRect || performance.now()-rectsAt > 250){ rectsAt = performance.now(); sliderRect = sliderEl.getBoundingClientRect(); }
   down.axis = Math.max(-1, Math.min(1, (ptr.x-sliderRect.left-sliderRect.width/2)/((sliderRect.width-sliderRect.height)/2)));
   down.held = true; down.left = down.axis < -DEAD_ZONE; down.right = down.axis > DEAD_ZONE;
 }
@@ -2663,6 +2674,46 @@ function recomputeTouchState(){
   btnLeftEl?.classList.toggle('active', down.left); btnRightEl?.classList.toggle('active', down.right);
   if(down.jump && !prevJ) flashJump();
 }
+// Свои места кнопок: saveData.dev.pad[режим][кнопка] = [x, y], середина в процентах экрана. У кнопок и у ползунка они свои
+const PAD_KEYS = { buttons:['btnLeft','btnRight','btnJump'], slider:['slider','btnJump'] }, padMode = () => sliderOn() ? 'slider' : 'buttons';
+function applyPad(){
+  const pad = saveData.dev.pad?.[padMode()]; gid('touchControls').classList.toggle('free', !!pad);
+  if(pad) for(const id of PAD_KEYS[padMode()]){ gid(id).style.setProperty('--px', pad[id][0]); gid(id).style.setProperty('--py', pad[id][1]); }
+  rectsAt = 0; btnRects = sliderRect = null;
+}
+const padShot = () => Object.fromEntries(PAD_KEYS[padMode()].map(id => {
+  const b = gid(id).getBoundingClientRect(), a = gid('touchControls').getBoundingClientRect();
+  return [id, [(b.left+b.width/2-a.left)/a.width*100, (b.top+b.height/2-a.top)/a.height*100].map(v => +v.toFixed(1))];
+}));
+function openPad(){
+  const tx = devTx(), box = gid('padEdit'), [hint, reset, done] = box.querySelector('.pad-bar').children;
+  clearTouchButtons(); hint.textContent = tx[18]; reset.textContent = tx[7]; done.textContent = tx[3];
+  box.append(gid('touchControls')); box.hidden = false; document.body.classList.add('pad-on'); applyPad();
+  reset.onclick = () => { if(saveData.dev.pad) delete saveData.dev.pad[padMode()]; persistSave(); applyPad(); vibrate(30,.3); };
+  done.onclick = () => { closePad(); openDev(); };
+}
+function closePad(){
+  if(gid('padEdit').hidden) return false;
+  gid('stage').append(gid('touchControls')); gid('padEdit').hidden = true; document.body.classList.remove('pad-on'); applyPad(); return true;
+}
+document.getElementById('padEdit').addEventListener('pointerdown', e => {
+  e.stopPropagation(); const el = e.target.closest('.tbtn,#slider'), box = gid('padEdit'); if(!el || box.querySelector('.drag')) return;      // двигается одна кнопка за раз
+  const dev = saveData.dev, m = padMode(), was = padShot(), b = el.getBoundingClientRect(), a = gid('touchControls').getBoundingClientRect(), dx = b.left+b.width/2-e.clientX, dy = b.top+b.height/2-e.clientY;
+  (dev.pad ??= {})[m] = { ...was }; applyPad(); el.classList.add('drag'); let bad = false;
+  const move = v => {
+    if(v.pointerId!==e.pointerId) return;
+    dev.pad[m][el.id] = [(v.clientX+dx-a.left)/a.width*100, (v.clientY+dy-a.top)/a.height*100]; applyPad();
+    const r = el.getBoundingClientRect(); bad = PAD_KEYS[m].some(id => { const q = gid(id).getBoundingClientRect(); return id!==el.id && r.left<q.right && r.right>q.left && r.top<q.bottom && r.bottom>q.top; });
+    el.classList.toggle('bad', bad);
+  };
+  const end = v => {
+    if(v.pointerId!==e.pointerId) return;
+    for(const [t, f] of [['pointermove',move],['pointerup',end],['pointercancel',end]]) removeEventListener(t, f, true);
+    el.classList.remove('drag','bad'); if(dev.pad?.[m]) dev.pad[m] = bad ? was : padShot();      // на другую кнопку поставить нельзя: возвращается на место
+    applyPad(); persistSave(); vibrate(bad ? 40 : 12, .3);
+  };
+  for(const [t, f] of [['pointermove',move],['pointerup',end],['pointercancel',end]]) addEventListener(t, f, true);
+});
 let jumpFlash = 0;
 function flashJump(){
   btnJumpEl?.classList.add('active'); clearTimeout(jumpFlash);
@@ -2957,12 +3008,12 @@ function update(dt){
   const wasG = P.onGround; P.onGround=false; P.standOn=null;
   for(const s of collisionSurfaces){
     if(P.x+20<s.x || P.x-20>s.x+s.w) continue;             // без выхода по порядку: трамвай проезжает мимо соседних платформ
-    if(P.vy>=0 && P.prevY<=s.y+6 && P.y>=s.y){ P.y=s.y; P.vy=0; P.onGround=true; P.standOn=(s===mover)?mover:null; break; }
+    if(P.vy>=0 && P.prevY<=s.y+6 && P.y>=s.y){ P.y=s.y; if(!wasG) landPuff(P.x, P.y, P.vy, P.vx); P.vy=0; P.onGround=true; P.standOn=(s===mover)?mover:null; break; }
   }
   if(P.standOn) P.x += P.standOn.dx;
   if(P.onGround) P.floorY = P.y;
   if(wasG && !P.onGround && P.vy>=0) P.coyote=COYOTE; else if(P.onGround) P.coyote=0; else if(P.coyote>0) P.coyote=Math.max(0,P.coyote-dt);
-  if(!wasG && P.onGround){ P.landT=0.24; sfx.land(); for(let i=0;i<4;i++) spawnParticle(P.x+(i-1.5)*18, P.y-2, '#c9b18a', 70); }
+  if(!wasG && P.onGround){ P.landT=0.24; sfx.land(); }
   if(P.landT>0) P.landT-=dt;
   if(P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<0.5) cp={x:P.x, y:P.y};
   if(P.y > H+200){
@@ -3082,7 +3133,7 @@ function updateEnemy(dt){
   }
   enemy.prevY=enemy.y; enemy.vy=Math.min(950, enemy.vy+GRAV*dt); enemy.x=Math.max(40,Math.min(WORLD_W-40,enemy.x+enemy.vx*dt)); enemy.y+=enemy.vy*dt;
   enemy.onGround=false;
-  if(enemy.vy>=0) for(const c of collisionSurfaces){ if(enemy.x+20<c.x||enemy.x-20>c.x+c.w || (enemy.dropT>0 && !c.ground)) continue; if(enemy.prevY<=c.y+6 && enemy.y>=c.y){ enemy.y=c.y; enemy.vy=0; enemy.onGround=true; break; } }
+  if(enemy.vy>=0) for(const c of collisionSurfaces){ if(enemy.x+20<c.x||enemy.x-20>c.x+c.w || (enemy.dropT>0 && !c.ground)) continue; if(enemy.prevY<=c.y+6 && enemy.y>=c.y){ enemy.y=c.y; if(enemy.vy>250) landPuff(enemy.x, enemy.y, enemy.vy, enemy.vx); enemy.vy=0; enemy.onGround=true; break; } }
   if(enemy.y>H+200){
     if(enemy.stunT>0 || shiftT-enemy.shovedAt<1.5){ track('pit',1); popups.push({ x:enemy.x, y:GROUND_Y-90, txt:'🕳️ 💥', t:1.4, c:'#ffd54f' }); }
     const kept = racing && shiftT-enemy.shovedAt>=1.5 && enemy.stunT<=0 ? { x:enemy.safeX, carried } : null;
@@ -3162,8 +3213,16 @@ function updateOrders(dt){
 }
 
 function spawnParticle(x,y,c,spd,ex=false){ particles.push({x,y,vx:(Math.random()-0.5)*spd,vy:-Math.random()*spd*0.7-(ex?25:10),life:0.5+Math.random()*0.4,maxLife:0.9,color:c,r:ex?4+Math.random()*4:2+Math.random()*3,exhaust:ex}); }
+// Клубы из-под колёс при приземлении: чем быстрее падал, тем больше, расходятся в обе стороны вдоль земли
+function landPuff(x, y, v, vx=0){
+  const k = Math.min(1, v/750), n = Math.round((lite ? 6 : 10)+k*(lite ? 4 : 8));
+  for(let i=0;i<n;i++){
+    const side = i%2 ? 1 : -1, life = .45+Math.random()*.35+k*.2;
+    particles.push({ x:x+side*(14+Math.random()*30), y:y-3-Math.random()*5, vx:vx*.6+side*(30+Math.random()*130)*(.5+k*.5), vy:-Math.random()*26, life, maxLife:life*1.25, color:T.snow ? '#f7fafd' : i%3 ? '#e9e4da' : '#c9c0b2', r:4+Math.random()*5+k*4, exhaust:true, drag:3 });
+  }
+}
 function updateParticles(dt){
-  for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.exhaust){ p.vy-=30*dt; p.r+=6*dt; } else p.vy+=300*dt; if(p.life<=0) particles.splice(i,1); }
+  for(let i=particles.length-1;i>=0;i--){ const p=particles[i]; p.life-=dt; if(p.drag) p.vx -= p.vx*Math.min(1, p.drag*dt); p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.exhaust){ p.vy-=30*dt; p.r+=6*dt; } else p.vy+=300*dt; if(p.life<=0) particles.splice(i,1); }
   for(let i=popups.length-1;i>=0;i--){ const t=popups[i]; t.t-=dt; if(!t.still) t.y-=40*dt; if(t.t<=0) popups.splice(i,1); }
 }
 
@@ -3182,7 +3241,7 @@ function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease(
 // Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
 const RIDE_K = { rs:1.055 };                             // на листе Kissbi RS курьер и колёса мельче, чем у Kissbi: выравнивается здесь
 function drawPose(sheet, i, r, v){
-  if((i===8 || i===9) && v!=='beer') i = 10;
+  if(i>7 && i<11 && v!=='beer') i = 2;
   const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], big = v==='beer', c = big ? 320 : 256;      // конь крупнее скутеров, кадр у него 320
   drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216*(RIDE_K[v] || 1), [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2],head[i*2+1]], HAT_W[r]);
 }
@@ -3870,7 +3929,7 @@ function horsePose(){
   return i;
 }
 let pose = 0, poseNow = 0;                               // poseNow = кадр листа, его видит соперник в онлайне
-// В воздухе скутер всегда на одном ровном кадре (10), нос плавно поднимает и опускает только поворот. На кадрах 8 и 9 колёса уже наклонены, их смена давала рывок.
+// В воздухе скутер остаётся на ровном кадре езды (2), нос плавно поднимает и опускает только поворот. На кадрах 8 и 9 колёса уже наклонены, а на кадре 10 нарисована пыль из-под колеса.
 // У коня кадры прыжка разные: там двигаются ноги. Номер по скорости уходит и сопернику в онлайне
 const airPose = vy => vy<-180 ? 8 : vy<180 ? 9 : 10;
 function airTilt(who, horse, ground, vy){
@@ -3969,7 +4028,7 @@ const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','prof
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','in-card','out-card','out-fade','out-iris','out-over','out-under','in-under'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
-function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); doveCheck(); }
+function hideAllScreens(){ closeAsk(); closePad(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); doveCheck(); }
 // anim: fwd | back | iris (с заставки) | fade
 // Карточка курьера вылетает из значка профиля на главном экране и возвращается в него
 const CARD_OF = { profileScreen:['.pass','openProfileBtn'], settingsScreen:['.settings-box','openSettingsBtn'],
@@ -3984,6 +4043,7 @@ function flyCard(id, from, back){
   setTimeout(() => { a.cancel(); if(curScreen==='startScreen') bump(btn, 1.16); }, 345);
 }
 function showScreen(id, displayMode='flex', anim='fade'){
+  closePad();
   const cardFrom = anim==='card' && CARD_OF[id] ? gid(CARD_OF[id][1]).getBoundingClientRect() : null;
   if(id==='pauseScreen') renderPause();
   if(id==='modeScreen') for(const b of gid('modeScreen').querySelectorAll('.mode-card')) b.classList.toggle('no-horse', horseOut(b.dataset.mode));
@@ -4073,6 +4133,7 @@ function exitShift(){ if(busy) return; curtain(() => goHome('fade', fromOnline ?
 
 // Кнопка и жест «Назад» в приложении: пауза в смене, в меню шаг назад, на главном экране приложение сворачивается
 window.onAndroidBack = () => {
+  if(closePad()){ openDev(); return ''; }
   if(busy || curScreen==='splashScreen' || curScreen==='countdownScreen') return '';
   if(running){ if(!paused) togglePause(); return ''; }
   if(!gid('ask').hidden){ closeAsk(); return ''; }
@@ -4448,7 +4509,7 @@ document.getElementById('openSettingsBtn').onclick = () => { showScreen('setting
 document.getElementById('settingsBackBtn').onclick = () => goHome('card');
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
-  if(e.key==='Escape'){ closeAsk(); return; }
+  if(e.key==='Escape'){ if(closePad()) openDev(); else closeAsk(); return; }
   if(e.key==='Enter' && e.target.matches('input')){ e.preventDefault(); gid('askBtns').querySelector('.primary').click(); return; }
   if(e.key!=='Tab') return;                               // выбор не уходит на кнопки под окном
   const all = [...gid('ask').querySelectorAll('input,button')], i = all.indexOf(document.activeElement);
@@ -4468,12 +4529,12 @@ document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highH
 /* Меню разработчика: «Об игре», нажатие на версию. Репозиторий открытый: пароль защищает от случайных нажатий, а не от того, кто читает код */
 const DEV_PIN = '1601', DEV_MAX = 9999999;
 let devOpen = false;
-// заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия, разрешение само
+// заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия, разрешение само, расположение кнопок, подсказка к нему
 const DEV_TX = {
-  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано','авто'],
-  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано','авто'],
-  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano','auto'],
-  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied','auto']
+  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано','авто','Расположение кнопок','Перетащите кнопки'],
+  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано','авто','Розташування кнопок','Перетягніть кнопки'],
+  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano','auto','Układ przycisków','Przeciągnij przyciski'],
+  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied','auto','Button layout','Drag the buttons']
 };
 const DEV_ROWS = {
   ru:{ rival:'Скорость соперника', patience:'Терпение клиентов', wear:'Усталость и износ', gap:'Пауза между заказами', pay:'Оплата за заказ', gain:'Награды', price:'Цены покупок', fix:'Ремонт и еда', res:'Разрешение' },
@@ -4527,6 +4588,7 @@ function openDev(wrong){
     const all = button('🔓 '+tx[11], () => { unlockAll(!dev.all); all.setAttribute('aria-pressed', !!dev.all); vibrate(30,.3); }); all.setAttribute('aria-pressed', !!dev.all);
     form.append(slider('🎖️ '+tx[8], 0, 12, dev.rank ? 13-dev.rank : 0, () => dev.rank || tx[9], v => { dev.rank = v && 13-v; updateSaveUI(); }), group(all, button('📅 '+tx[12], b => { newDay(); b.textContent = '✅ '+tx[14]; vibrate(30,.3); })));
   }
+  form.append(group(button('🕹️ '+tx[17], () => { closeAsk(); openPad(); })));
   form.append(group(button('📋 '+tx[13], async b => { if(await copyText(devReport())) b.textContent = '✅ '+tx[15]; })));
   box.scrollTop = 0;
 }
@@ -4543,7 +4605,8 @@ function unlockAll(on){
 function newDay(){                                       // новые челленджи сейчас, бонус за вход на главном экране
   saveData.daily = null; ensureDaily(); saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = 0; renderChallenges(); persistSave();
 }
-const devReport = () => { const rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`)].join('\n'); };
+const devReport = () => { const rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`),
+  ...Object.entries(saveData.dev.pad || {}).map(([m, p]) => `${devTx()[17]} (${m}): ${Object.entries(p).map(([id, v]) => `${id} ${v.join('/')}`).join(', ')}`)].join('\n'); };
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; } catch(e){}
   const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();      // старый WebView
