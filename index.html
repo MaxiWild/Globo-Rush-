@@ -157,6 +157,15 @@
   #introStill { position:absolute; inset:0; margin:auto; height:78%; display:none; }
   #intro.still #introStill { display:block; animation:rlsIn .7s cubic-bezier(.22,1,.36,1) backwards; }
   #intro.still #introVideo { display:none; }
+  #introTap { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:clamp(14px,5vh,26px); cursor:pointer; }
+  #intro.tap #introTap { display:flex; animation:rlsIn .6s cubic-bezier(.22,1,.36,1) backwards; }
+  #introTap svg { width:clamp(110px,36vh,150px); overflow:visible; }
+  #introTap path { fill:none; stroke:url(#rlsGradTap); stroke-width:9; }
+  #introTap path + path { stroke:rgba(70,16,0,.34); stroke-width:3.5; }
+  #introTap .tap-play { fill:url(#rlsGradTap); stroke:none; }
+  #introTap .tap-glow { fill:url(#rlsGlow); animation:tapGlow 1.8s ease-in-out infinite; }
+  #introTap b { font-size:clamp(16px,5vh,22px); letter-spacing:.6px; color:#fff; }
+  @keyframes tapGlow { 50% { opacity:.35; } }
   @keyframes rlsIn { from { opacity:0; transform:scale(.9); } }
   #splashScreen { display:flex; z-index:60; background:var(--rls-bg); gap:clamp(8px,4vh,30px); }
   #splashLogo { width:clamp(140px, min(34vw, 52vh), 260px); }
@@ -1015,6 +1024,8 @@
 </head>
 <body class="intro">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="rlsGradTap" gradientUnits="userSpaceOnUse" x1="80" y1="5" x2="20" y2="105"><stop stop-color="#ff4a12"/><stop offset=".45" stop-color="#ffb510"/><stop offset="1" stop-color="#f5331c"/></linearGradient>
+  <radialGradient id="rlsGlow"><stop stop-color="#ff6e14" stop-opacity=".45"/><stop offset="1" stop-color="#ff6e14" stop-opacity="0"/></radialGradient>
   <linearGradient id="rlsGradBox" gradientUnits="userSpaceOnUse" x1="150" y1="20" x2="50" y2="180"><stop stop-color="#ff4a12"/><stop offset=".45" stop-color="#ffb510"/><stop offset="1" stop-color="#f5331c"/></linearGradient>
 </defs></svg>
 
@@ -1022,6 +1033,7 @@
 <div id="intro" role="img" aria-label="RLS Games">
   <video id="introVideo" src="rls_intro_landscape.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <img id="introStill" src="rls_logo.webp" alt="">
+  <div id="introTap" role="button"><svg viewBox="0 0 100 112"><circle class="tap-glow" cx="50" cy="56" r="78"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path class="tap-play" d="M38 35 74 56 38 77Z"/></svg><b id="introTapText"></b></div>
 </div>
 
 <div id="rotateWarning" role="img">
@@ -1325,7 +1337,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.27.14
 - Пока телефон стоит вертикально, виден только экран «поверните». Заставка и загрузка начинаются после поворота.
-- Если ролик заставки идёт без звука, сразу играет главная мелодия. В браузере она включается с первым касанием.
+- Заставка идёт со звуком. В браузере для этого сначала нужно коснуться экрана.
 - Эмблема студии в заставке держится на экране дольше.
 - Вернулась полоса загрузки, она идёт 5 секунд.
 - Меню разработчика прокручивается и из паузы.
@@ -1347,7 +1359,7 @@ const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Украї�
 
 const I18N = {
   uk: {
-    loading: 'Завантаження...', rotateMsg: 'Поверніть пристрій горизонтально',
+    loading: 'Завантаження...', tapStart: 'Торкніться, щоб почати', rotateMsg: 'Поверніть пристрій горизонтально',
     compTitle:'Змагання', compDesc:'Обжени суперника: 10 замовлень першим', rivalLabel:'Суперник', youWin:'Перемога!', youLose:'Поразка', drawRes:'Нічия', compWinsLbl:'Перемог:',
     startDelivery: 'Почати доставку', challenges: '🏅 Челенджі', profile: 'Профіль', riderName: 'Ім’я кур’єра',
     settings: 'Налаштування', selectMode: 'Оберіть режим', classic: 'Класика', classicDesc: '10 замовлень на швидкість',
@@ -1364,7 +1376,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> їзда &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> стрибок &nbsp; <kbd>R</kbd> рестарт &nbsp; <kbd>P</kbd> пауза'
   },
   en: {
-    loading: 'Loading...', rotateMsg: 'Please rotate your device to landscape mode to play',
+    loading: 'Loading...', tapStart: 'Tap to start', rotateMsg: 'Please rotate your device to landscape mode to play',
     compTitle:'Competition', compDesc:'Beat a rival courier to 10 orders', rivalLabel:'Rival', youWin:'You win!', youLose:'You lose', drawRes:'Draw', compWinsLbl:'Wins:',
     startDelivery: 'Start Delivery', challenges: '🏅 Challenges', profile: 'Profile', riderName: 'Rider Name',
     settings: 'Settings', selectMode: 'Select Mode', classic: 'Classic', classicDesc: 'Deliver 10 orders as fast as you can',
@@ -1381,7 +1393,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> ride &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> jump &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause'
   },
   pl: {
-    loading: 'Ładowanie...', rotateMsg: 'Obróć urządzenie poziomo, aby zagrać',
+    loading: 'Ładowanie...', tapStart: 'Dotknij, aby rozpocząć', rotateMsg: 'Obróć urządzenie poziomo, aby zagrać',
     compTitle:'Zawody', compDesc:'Wyprzedź rywala: 10 zamówień jako pierwszy', rivalLabel:'Rywal', youWin:'Wygrana!', youLose:'Porażka', drawRes:'Remis', compWinsLbl:'Wygrane:',
     startDelivery: 'Rozpocznij dostawę', challenges: '🏅 Wyzwania', profile: 'Profil', riderName: 'Imię kuriera',
     settings: 'Ustawienia', selectMode: 'Wybierz tryb', classic: 'Klasyczny', classicDesc: '10 zamówień na czas',
@@ -1398,7 +1410,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> jazda &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> skok &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pauza'
   },
   ru: {
-    loading: 'Загрузка...', rotateMsg: 'Пожалуйста, поверните устройство горизонтально',
+    loading: 'Загрузка...', tapStart: 'Коснитесь, чтобы начать', rotateMsg: 'Пожалуйста, поверните устройство горизонтально',
     compTitle:'Соревнование', compDesc:'Обгони соперника: 10 заказов первым', rivalLabel:'Соперник', youWin:'Победа!', youLose:'Поражение', drawRes:'Ничья', compWinsLbl:'Побед:',
     startDelivery: 'Начать доставку', challenges: '🏅 Челленджи', profile: 'Профиль', riderName: 'Имя курьера',
     settings: 'Настройки', selectMode: 'Выберите режим', classic: 'Классика', classicDesc: '10 заказов как можно быстрее',
@@ -1818,6 +1830,7 @@ function endGuide(){ saveData.guided = true; persistSave(); guideFirst ? showScr
 function applyTranslations(){
   document.documentElement.lang = saveData.settings.lang;
   gid('rotateWarning').setAttribute('aria-label', t('rotateMsg'));
+  if(gid('introTapText')) gid('introTapText').textContent = t('tapStart');
   document.getElementById('startBtn').textContent = t('startDelivery');
   document.getElementById('openChallengesBtn').textContent = t('challenges');
   renderCouriers();
@@ -4401,7 +4414,7 @@ const gatePause = () => { if(gate.matches && running && !paused && !live()) togg
 
 // Заставка студии, за ней экран загрузки. Касание пропускает заставку
 const INTRO_OUT = 3.2, INTRO_HOLD = 1800, SPLASH_MS = 5000;      // на INTRO_OUT секунде готовая эмблема замирает на INTRO_HOLD мс, потом ролик гаснет сам и проявляется экран загрузки
-let stage = '', spent = 0, silent = false;                 // stage: '' ждём поворота | video | hold | still | load; spent: сколько он уже длится
+let stage = '', spent = 0, silent = false;                 // stage: '' ждём поворота | tap ждём касания | video | hold | still | load; spent: сколько он уже длится
 const intro = gid('intro'), introVideo = gid('introVideo');
 const toStage = s => { stage = s; spent = 0; };
 // Ролик идёт без звука: вместо него сразу главная мелодия. Если браузер не пускает и её, она начнётся с первым касанием
@@ -4413,8 +4426,14 @@ function startIntro(){
   if(calm.matches || introVideo.error) return introStill();
   introVideo.muted = !saveData.settings.sound;
   if(introVideo.muted) introMusic();
-  introVideo.play().catch(() => { if(stage!=='video' || gate.matches) return; introVideo.muted = true; introMusic(); return introVideo.play(); }).catch(() => { if(!gate.matches) introStill(); });
+  // Браузер не даёт звук до касания: просим коснуться и пускаем ролик уже со звуком. В приложении и после касания экрана поворота этого не нужно
+  introVideo.play().catch(e => {
+    if(stage!=='video' || gate.matches) return;
+    if(e.name!=='NotAllowedError' || introVideo.muted) return introStill();
+    toStage('tap'); intro.classList.add('tap');
+  });
 }
+function tapIntro(){ toStage('video'); menuMusic.load(); intro.classList.remove('tap'); introVideo.play().catch(introStill); }
 function endIntro(){
   if(!stage || stage==='load') return;
   if(stage==='hold') introVideo.play().catch(() => {});
@@ -4423,19 +4442,20 @@ function endIntro(){
   setTimeout(() => { introVideo.pause(); introVideo.removeAttribute('src'); introVideo.load(); intro.remove(); }, 750);
   musicAllowed = true; if(!document.hidden) startMusic();
 }
-intro.onclick = () => { if(silent) silent = false; else endIntro(); };      // без звука первое касание включает мелодию, второе пропускает
-gid('rotateWarning').onclick = () => { if(!stage) introVideo.load(); };      // касание до поворота даёт ролику право на звук
+intro.onclick = () => { if(stage==='tap') tapIntro(); else if(silent) silent = false; else endIntro(); };      // без звука первое касание включает мелодию, следующее пропускает
+addEventListener('keydown', () => { if(stage==='tap') tapIntro(); });
+gid('rotateWarning').onclick = () => { if(!stage){ introVideo.load(); menuMusic.load(); } };      // iPhone даёт право на звук каждому плееру отдельно: load() в момент касания включает его и ролику, и мелодии
 introVideo.onerror = introStill;
 gate.addEventListener('change', () => {
   gatePause();
   if(stage==='video'){ if(gate.matches) introVideo.pause(); else introVideo.play().catch(introStill); }
   startIntro();
 });
-document.addEventListener('visibilitychange', () => { if(document.hidden) endIntro(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden && stage!=='tap') endIntro(); });
 let tickAt = performance.now();
 const splashTick = setInterval(() => {
   const now = performance.now(), dt = now-tickAt; tickAt = now;
-  if(!stage || gate.matches) return;
+  if(!stage || stage==='tap' || gate.matches) return;
   spent += dt;
   if(stage==='still'){ if(spent > 3500) endIntro(); return; }
   if(stage==='hold'){ if(spent > INTRO_HOLD) endIntro(); return; }
