@@ -595,9 +595,9 @@
   #challengesScreen .tile-grid{display:flex}
   #readmeBody{grid-template-columns:minmax(0,1fr);width:min(720px,94%)}
   #readmeBody{-webkit-text-size-adjust:100%;text-size-adjust:100%}      /* iPhone в горизонтальном положении сам увеличивает длинный текст */
-  #studio{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0 10px;font-size:15px;font-weight:800;letter-spacing:.4px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
-  #studio i{flex:none;width:54px;aspect-ratio:1/1.1;background:url('rls_logo.webp') 50% 0/132% auto no-repeat}
-  #studio sup{margin-left:2px;font-size:11px;line-height:0}
+  /* Студия стоит внизу между «Назад» и версией, список версий прокручивается над ней */
+  #studio{position:absolute;z-index:5;left:0;right:0;bottom:max(12px, var(--safe-bottom));height:54px;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;font-size:clamp(12px,1.9vw,16px);font-weight:800;letter-spacing:.3px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+  #studio i{flex:none;height:54px;aspect-ratio:1/1.1;background:url('rls_logo.webp') 50% 0/132% auto no-repeat}
   #readmeBody b{font-size:13px}
   #readmeBody ul{margin:2px 0;padding-left:16px;font-size:11px;line-height:1.4}
   .tile-grid .setting-row{min-height:clamp(42px,11.8vh,62px);padding:2px 14px;justify-content:flex-start}
@@ -1261,6 +1261,7 @@
 <div class="screen menu-bg" id="readmeScreen">
   <h1 id="readmeTitle">About</h1>
   <div class="settings-box tile-grid" id="readmeBody"></div>
+  <div id="studio"><i></i><span>RLS games studio © 2027</span></div>
   <button class="ghost" id="readmeBackBtn">← Back</button>
   <button class="ghost" id="buildVersionBtn"></button>
 </div>
@@ -1338,6 +1339,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.27.15
 - Приложение для Android: перед заставкой больше не мелькает серая картинка.
+- «Об игре»: логотип и название студии закреплены внизу экрана.
 
 ## Изменения v2.27.14
 - Пока телефон стоит вертикально, виден только экран «поверните». Заставка и загрузка начинаются после поворота.
@@ -4108,7 +4110,7 @@ function renderReadme(){
   gid('readmeBody').innerHTML = README_TEXT.split('\n## ').slice(1).map(part => {
     const [head, ...lines] = part.split('\n').filter(Boolean);
     return `<div class="tile"><b>${head}</b><ul>${lines.map(l => `<li>${l.slice(2)}</li>`).join('')}</ul></div>`;
-  }).join('')+'<div id="studio"><i></i><span>RLS games studio 2027<sup>™</sup></span></div>';
+  }).join('');
 }
 // Профиль: пропуск курьера, показатели и купленное
 const PROFILE_TX = {
