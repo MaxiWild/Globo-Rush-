@@ -935,6 +935,7 @@
   .ch-head>span:first-child{text-align:left}
   .menu-bg>.fix-btn{position:absolute;margin:0;z-index:5;right:max(14px, var(--safe-right));bottom:max(12px, var(--safe-bottom));min-height:54px;min-width:112px;padding:5px 14px;
     flex-direction:column;gap:1px;font-size:15px;line-height:1.2}
+  .pick-screen>.fix-btn{min-width:124px}      /* одна ширина при любой надписи: лента карточек не дёргается */
   .menu-bg>#chargeBtn{top:max(12px, env(safe-area-inset-top));bottom:auto;min-height:46px;min-width:86px;padding:3px 10px;font-size:14px}
   #chargeBtn[hidden]{display:none}
   .fix-btn small{font-size:12px;font-weight:700;opacity:.85}
@@ -960,23 +961,23 @@
   .menu-bg>.fix-btn.buy:not(:disabled){background:linear-gradient(135deg,#a9ecff,#3fb4e6);border-color:#c9f3ff;color:#08202c}
   #vitals span.low{color:#ff8a80}
   /* Лента карточек: стоит между «Назад» и кнопкой справа (границы ставит fitRow), лишние карточки пролистываются пальцем */
-  .menu-bg>.pick-row{--fl:0px;--fr:0px;position:absolute;left:0;right:0;bottom:calc(var(--foot) - 7px);z-index:2;display:flex;gap:7px;align-items:flex-end;padding:9px 6px 7px;
+  .menu-bg>.pick-row{--fl:0px;--fr:0px;position:absolute;left:0;right:0;bottom:calc(var(--foot) - 7px);z-index:2;display:flex;gap:7px;align-items:flex-end;padding:9px 20px 7px;scroll-snap-type:x mandatory;scroll-padding:0 20px;
     overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
   .pick-row::-webkit-scrollbar{display:none}
-  .pick-row.more-l{--fl:30px} .pick-row.more-r{--fr:30px}      /* край тает: там есть ещё карточки */
+  .pick-row.more-l{--fl:20px} .pick-row.more-r{--fr:20px}      /* по краям выглядывает полоска соседней карточки: там есть ещё */
   .pick-row .mode-card:first-child{margin-left:auto} .pick-row .mode-card:last-child{margin-right:auto}
-  .pick-row .mode-card{flex:none;width:78px;height:76px;min-height:0;gap:2px;padding:4px 3px 5px;border-radius:13px;
+  .pick-row .mode-card{flex:none;scroll-snap-align:start;width:var(--cw,78px);height:76px;min-height:0;gap:2px;padding:4px 3px 5px;border-radius:13px;
     background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
   .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
-  .pick-row .mode-title{font-size:11px;white-space:nowrap}
+  .pick-row .mode-title{white-space:nowrap}
+  .pick-row .mode-card :is(.mode-title,.price){font-size:min(11px,calc(var(--cw,78px)/5.4))}
   #garageScreen .thumb{max-width:100%}
   .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
   .thumb{display:block;width:48px;height:48px;background-repeat:no-repeat}
   #garageScreen .thumb{width:62px;height:auto;aspect-ratio:62/46;background-size:400% auto;background-position:0 100%}
   /* Заголовок стоит по центру над блоком с информацией: половина (сцена + отступ) и сдвиг самого блока */
   @media (orientation:landscape){
-    #courierScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/5 - 7px),78px)}
     .pick-screen h1{position:relative;left:calc((var(--stage-w) + var(--gap))/2 + clamp(14px,3.2vw,44px))}
     #garageScreen{--stage-w:min(46vw,92vh);--gap:clamp(12px,3vw,40px)}
     #courierScreen{--stage-w:calc(min(100dvh - var(--row) - 14px,76vh)*.75);--gap:clamp(12px,12vw,130px)}
@@ -984,9 +985,7 @@
   @media (orientation:portrait){
     .screen.menu-bg{padding-top:60px}
     .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
-    .menu-bg>.pick-row{bottom:calc(var(--foot) + 57px);gap:5px}
-    .pick-row .mode-card{width:clamp(58px,17vw,78px)}
-    .pick-row .mode-title{font-size:10px}
+    .menu-bg>.pick-row{bottom:calc(var(--foot) + 57px)}
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
     #garageScreen .stage-box{width:min(88vw,56vh)}
@@ -1285,10 +1284,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.10.20261226';
+const BUILD_VERSION = 'v2.27.11.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.11
+- Гараж: на экране видны ровно пять карточек, остальные пролистываются.
 
 ## Изменения v2.27.10
 - Меню разработчика во время смены не подтормаживает: улица под ним замирает, клавиатура сама не появляется.
@@ -1299,11 +1301,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Познань, Варшава, Гданьск и Вроцлав: ускорители у самого края оврага отодвинуты, теперь всегда хватает времени прыгнуть.
 
 ## Изменения v2.27.8
-- На экранах 90 Гц при настройке «60 Гц» картинка идёт плавно: раньше выходило около 45 кадров, теперь до 90. На экранах 144 Гц при настройке «120 Гц» кадров тоже больше.
-
-## Изменения v2.27.7
-- Гараж и курьеры: карточки больше не заходят под кнопки «Назад» и «Ремонт». Если все не помещаются, их можно пролистать пальцем.
-- Транспорт и курьеры в меню меняются сразу, без анимации. У Samic новая ровная подножка.`;
+- На экранах 90 Гц при настройке «60 Гц» картинка идёт плавно: раньше выходило около 45 кадров, теперь до 90. На экранах 144 Гц при настройке «120 Гц» кадров тоже больше.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -3974,18 +3972,20 @@ function drinkMonstr(){
   [392,587,784,1175].forEach((f,i) => setTimeout(() => tone(f,.14,'sawtooth',.07), i*70));
   renderPick('courier'); updatePurse(true);
 }
-// Лента карточек: место между кнопками снизу и выбранная карточка на виду. now = экран только открыли или повернули
+// Лента карточек: между кнопками снизу целиком видны ROW_CARDS карточек, остальные пролистываются. now = экран только открыли или повернули
+const ROW_CARDS = 5, ROW_GAP = 7, ROW_SIDE = 20;             // отступы те же, что у .pick-row в стилях
 function fitRow(k, now){
   const el = gid(k+'Screen'), row = el.querySelector('.pick-row'), back = gid(k+'BackBtn'), fix = gid(k+'FixBtn'); if(!el.clientWidth) return;
   const side = innerWidth>innerHeight;                       // вертикально карточки стоят над кнопками
-  row.style.left = side ? back.offsetLeft+back.offsetWidth+4+'px' : ''; row.style.right = side ? el.clientWidth-fix.offsetLeft+4+'px' : '';
+  const from = side ? back.offsetLeft+back.offsetWidth+4 : 0, to = side ? fix.offsetLeft-4 : el.clientWidth;
+  const extra = 2*ROW_SIDE+(ROW_CARDS-1)*ROW_GAP, card = Math.min(78, Math.floor((to-from-extra)/ROW_CARDS)), w = card*ROW_CARDS+extra;
+  row.style.setProperty('--cw', card+'px'); row.style.left = Math.round(from+(to-from-w)/2)+'px'; row.style.right = 'auto'; row.style.width = w+'px';
   const b = row.querySelector('.selected');
-  if(b && now) row.scrollLeft = b.offsetLeft-(row.clientWidth-b.offsetWidth)/2;
-  else if(b && row.dataset.at!==b.dataset.id){               // нажали на карточку у края: лента сдвигается ровно настолько, чтобы её и соседа было видно
-    const l = b.offsetLeft-40, r = b.offsetLeft+b.offsetWidth+40-row.clientWidth;
-    if(row.scrollLeft>l) row.scrollLeft = l; else if(row.scrollLeft<r) row.scrollLeft = r;
+  if(b && (now || row.dataset.at!==b.dataset.id)){           // при открытии видны первые пять; лента сдвигается, только если выбранная карточка дальше
+    const l = b.offsetLeft-ROW_SIDE, r = b.offsetLeft+card+ROW_SIDE-w;
+    if(now) row.scrollLeft = Math.max(0, r); else if(row.scrollLeft>l) row.scrollLeft = l; else if(row.scrollLeft<r) row.scrollLeft = r;
+    row.dataset.at = b.dataset.id;
   }
-  if(b) row.dataset.at = b.dataset.id;
   rowEdges(row);
 }
 function rowEdges(row){
@@ -3996,7 +3996,7 @@ for(const k in PICKS){
   const row = gid(k+'Screen').querySelector('.pick-row'), watch = new ResizeObserver(() => fitRow(k, true));      // поворот экрана, вырез, другая ширина кнопок
   watch.observe(gid(k+'Screen'));
   row.addEventListener('scroll', () => rowEdges(row), { passive:true });
-  row.addEventListener('wheel', e => { if(!e.deltaX) row.scrollLeft += e.deltaY; }, { passive:true });
+  let wheelAt = 0; row.addEventListener('wheel', e => { if(e.deltaX || e.timeStamp-wheelAt<90) return; wheelAt = e.timeStamp; row.scrollLeft += Math.sign(e.deltaY)*(row.lastElementChild.offsetWidth+ROW_GAP); }, { passive:true });
 }
 function renderPick(k){ fillPick(k); fitRow(k); }
 function fillPick(k){
