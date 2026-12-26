@@ -1326,6 +1326,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.27.14
 - Пока телефон стоит вертикально, виден только экран «поверните». Заставка и загрузка начинаются после поворота.
 - Если ролик заставки идёт без звука, сразу играет главная мелодия. В браузере она включается с первым касанием.
+- Эмблема студии в заставке держится на экране дольше.
 - Вернулась полоса загрузки, она идёт 5 секунд.
 - Меню разработчика прокручивается и из паузы.
 - В «Об игре» появился знак студии.
@@ -4399,8 +4400,8 @@ const gate = matchMedia('(orientation:portrait) and (max-width:768px), (orientat
 const gatePause = () => { if(gate.matches && running && !paused && !live()) togglePause(); };
 
 // Заставка студии, за ней экран загрузки. Касание пропускает заставку
-const INTRO_OUT = 3.3, SPLASH_MS = 5000;                   // INTRO_OUT: с этой секунды ролик сам гаснет, экран загрузки проявляется в то же время
-let stage = '', spent = 0, silent = false;                 // stage: '' ждём поворота | video | still | load; spent: сколько он уже длится
+const INTRO_OUT = 3.2, INTRO_HOLD = 1800, SPLASH_MS = 5000;      // на INTRO_OUT секунде готовая эмблема замирает на INTRO_HOLD мс, потом ролик гаснет сам и проявляется экран загрузки
+let stage = '', spent = 0, silent = false;                 // stage: '' ждём поворота | video | hold | still | load; spent: сколько он уже длится
 const intro = gid('intro'), introVideo = gid('introVideo');
 const toStage = s => { stage = s; spent = 0; };
 // Ролик идёт без звука: вместо него сразу главная мелодия. Если браузер не пускает и её, она начнётся с первым касанием
@@ -4415,7 +4416,8 @@ function startIntro(){
   introVideo.play().catch(() => { if(stage!=='video' || gate.matches) return; introVideo.muted = true; introMusic(); return introVideo.play(); }).catch(() => { if(!gate.matches) introStill(); });
 }
 function endIntro(){
-  if(stage!=='video' && stage!=='still') return;
+  if(!stage || stage==='load') return;
+  if(stage==='hold') introVideo.play().catch(() => {});
   toStage('load');
   document.body.classList.remove('intro'); intro.classList.add('out');
   setTimeout(() => { introVideo.pause(); introVideo.removeAttribute('src'); introVideo.load(); intro.remove(); }, 750);
@@ -4435,9 +4437,11 @@ const splashTick = setInterval(() => {
   const now = performance.now(), dt = now-tickAt; tickAt = now;
   if(!stage || gate.matches) return;
   spent += dt;
-  if(stage==='still'){ if(spent > 2000) endIntro(); return; }
+  if(stage==='still'){ if(spent > 3500) endIntro(); return; }
+  if(stage==='hold'){ if(spent > INTRO_HOLD) endIntro(); return; }
   if(stage==='video'){
-    if(introVideo.currentTime >= INTRO_OUT || spent > 8000) endIntro();
+    if(introVideo.currentTime >= INTRO_OUT){ toStage('hold'); introVideo.pause(); }
+    else if(spent > 8000) endIntro();
     else if(!introVideo.currentTime && spent > 2500) introStill();      // сеть медленная, ролик так и не пришёл
     return;
   }
