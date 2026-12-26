@@ -131,6 +131,6 @@ function updateEnemy(dt){
   }
   // bump the player
   if(!racing && Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
-    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(.12); hurt(.8); sfx.bump();
+    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(.06); hurt(.8); sfx.bump();
   }
 }

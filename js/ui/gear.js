@@ -31,7 +31,7 @@ function fillGear(){
   gid('courierTitle').textContent = tx.title; gid('courierBackBtn').textContent = pickTx().back;
   if(!row.children.length) for(const n of gearIds(gearTab)){
     const it = GEAR[n], b = document.createElement('button'); b.className = 'mode-card gear-card'; b.dataset.id = n;
-    b.innerHTML = `<i class="thumb" style="${it ? gearThumb(it) : thumbStyle(RIDERS[r])}"></i><div class="mode-title">${it ? it.short : tx.own}</div>${it && costOf(it).n ? `<span class="price${it.zl ? ' zl' : ''}">${costOf(it).txt}</span>` : ''}`; b.setAttribute('aria-label', it ? it.name : tx.ownName);
+    b.innerHTML = `<i class="thumb" style="${it ? gearThumb(it) : thumbStyle(RIDERS[r])}"></i><div class="mode-title">${it ? it.short : tx.own}</div>${it && costOf(it).n ? `<span class="price${it.zl ? ' zl' : ''}${unlocked(it) ? '' : ' rank'}">${unlocked(it) ? costOf(it).txt : rankLabel(it.rank)}</span>` : ''}`; b.setAttribute('aria-label', it ? it.name : tx.ownName);
     b.onclick = () => { if(hasGear(n, r)){ trying = null; wear(r, n, gearTab); } else trying = n; vibrate(20,.3); delete row.dataset.at; renderPick('courier'); };
     row.append(b);
   }
@@ -43,9 +43,11 @@ function fillGear(){
   drawStage('courier', el.querySelector('.stage-box'), RIDERS[r]); if(!locked) rideSheet();
   const btn = gid('courierFixBtn'); btn.classList.remove('off','monstr','hold'); btn.removeAttribute('aria-disabled'); btn.classList.toggle('buy', locked);
   if(!locked){ btn.firstChild.textContent = '✓ '+tx.on; btn.lastChild.textContent = ''; btn.disabled = true; return; }
-  const cost = costOf(o), short = cost.have<cost.n; btn.firstChild.textContent = '🔓 '+pickTx().buy; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`; btn.disabled = short;
+  const cost = costOf(o), short = cost.have<cost.n;
+  if(!unlocked(o)){ btn.firstChild.textContent = '🔒 '+rankLabel(o.rank); btn.lastChild.textContent = cost.txt; btn.disabled = true; return; }
+  btn.firstChild.textContent = '🔓 '+pickTx().buy; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`; btn.disabled = short;
 }
 function buyGear(){
-  const id = trying, o = GEAR[id], cost = o && costOf(o); if(!o || owns(id) || cost.have<cost.n) return;
+  const id = trying, o = GEAR[id], cost = o && costOf(o); if(!o || owns(id) || !unlocked(o) || cost.have<cost.n) return;
   ask(fill(pickTx().askBuy, { x:o.name, n:cost.txt }), pickTx().buy, () => { pay(id); trying = null; wear(ride().r, id, o.kind); renderPick('courier'); updatePurse(true); });
 }

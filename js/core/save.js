@@ -14,6 +14,7 @@ const defaultSave = () => ({
   health: {},         // курьеры: здоровье %
   energy: {},         // курьеры: запас сил от Monstr %, тратится раньше здоровья
   owned: {},          // купленные курьеры и транспорт
+  gearPrice: 2,       // цены экипировки: 2 = с v2.27.39
   gear: {},           // экипировка: курьер → { h: шлем, b: сумка }
   xp: 0,              // опыт: по нему считается ранг
   xpScale: 2,         // по каким порогам записан опыт
@@ -41,6 +42,8 @@ function loadSave(){
     saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {}; saveData.gear = parsed.gear || {};
     // шлемы из v2.27.35 заменены новыми: деньги за купленные возвращаются
     for(const [id, zl, gems] of [['g_s1',4000,0],['g_s2',5000,0],['g_s3',0,25],['g_c1',6000,0],['g_c2',7000,0],['g_c3',0,35]]) if(saveData.owned[id]){ delete saveData.owned[id]; saveData.wallet += zl; saveData.gems += gems; }
+    // v2.27.39: экипировка подешевела, купившим раньше возвращается разница
+    if(parsed.gearPrice!==2) for(const [id, zl, gems] of [['g_neon',2800,0],['g_balt',3200,0],['g_scrap',3500,0],['g_walt',3000,0],['g_cyber',0,10],['g_sami',0,5]]) if(saveData.owned[id]){ saveData.wallet += zl; saveData.gems += gems; }
     const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
     saveData.xp = parsed.xp ?? st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win;
     if(parsed.xpScale!==2) saveData.xp = rescaleXp(saveData.xp);

@@ -2,16 +2,17 @@
 // Экипировка курьера: шлемы и сумки, цены, небольшие бонусы, что на ком надето
 
 // h = шлем, b = сумка. col = столбец в assets/images/gear/gear.webp, short = подпись на карточке.
+// Цены ниже, чем у транспорта: бонус маленький, и вещь не должна надолго откладывать покупку скутера. rank = с какого ранга продаётся
 // Бонусы намеренно маленькие: push = сила чужих толчков, tire = как быстро уходят силы, pay = прибавка к оплате, patience = терпение клиентов, boost = длина ускорения
 const GEAR = {
-  g_neon: { kind:'h', col:0, name:'Neon Arcade',  short:'Neon',    push:.9, zl:4000 },
-  g_cyber:{ kind:'h', col:1, name:'Cyber Outlaw', short:'Cyber',   push:.9, gems:25 },
-  g_scrap:{ kind:'h', col:2, name:'Scavenger',    short:'Scrap',   tire:.9, zl:6000 },
-  g_mech: { kind:'h', col:3, name:'Orbital',      short:'Orbital', tire:.9, gems:35 },
+  g_neon: { kind:'h', col:0, name:'Neon Arcade',  short:'Neon',    push:.9, zl:1200, rank:10 },
+  g_cyber:{ kind:'h', col:1, name:'Cyber Outlaw', short:'Cyber',   push:.9, gems:15, rank:8 },
+  g_scrap:{ kind:'h', col:2, name:'Scavenger',    short:'Scrap',   tire:.9, zl:2500, rank:7 },
+  g_mech: { kind:'h', col:3, name:'Orbital',      short:'Orbital', tire:.9, gems:40, rank:1 },
   g_globo:{ kind:'b', col:0, bag:'globo', name:'Globo', short:'Globo' },
-  g_balt: { kind:'b', col:1, bag:'balt',  name:'Balt',  short:'Balt', pay:.02, zl:4000 },
-  g_walt: { kind:'b', col:2, bag:'walt',  name:'Walt',  short:'Walt', patience:1.05, zl:6000 },
-  g_sami: { kind:'b', col:3, bag:'sami',  name:'Sami',  short:'Sami', boost:1.1, gems:30 }
+  g_balt: { kind:'b', col:1, bag:'balt',  name:'Balt',  short:'Balt', pay:.02, zl:800, rank:11 },
+  g_walt: { kind:'b', col:2, bag:'walt',  name:'Walt',  short:'Walt', patience:1.05, zl:3000, rank:6 },
+  g_sami: { kind:'b', col:3, bag:'sami',  name:'Sami',  short:'Sami', boost:1.1, gems:25, rank:5 }
 };
 const ownBag = r => 'g_'+(RIDERS[r].bag || 'globo');      // с этой сумкой курьер нарисован, она у него сразу
 const hasGear = (id, r) => !id || id===ownBag(r) || owns(id);

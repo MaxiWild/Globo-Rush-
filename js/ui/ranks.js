@@ -1,12 +1,12 @@
 "use strict";
 // Экран рангов
 
-// Что открывается на рангах от a до b (a выше). Без ранга: доступно с начала, конь приходит вместе со своим курьером
-const openRank = o => o.with ? openRank(RIDERS[o.with]) : o.rank || 12;
+// Что открывается на рангах от a до b (a выше). Доступное с начала здесь не пишется, кроме Kissbi. Конь приходит вместе со своим курьером
+const openRank = o => o.with ? RIDERS[o.with].rank : o===VEHICLES.kissbi ? 12 : o.rank;
 function rankItems(a, b=a){
   const pack = (list, name, pic) => Object.keys(list).filter(id => openRank(list[id])>=a && openRank(list[id])<=b).map(id => ({ id, name:name(id), pic:pic(id) }));
   const thumb = cls => id => `<i class="thumb ${cls}" style="${thumbStyle(itemOf(id))}"></i>`;
-  return [...pack(MAP_SHOP, id => mapTx(id)[0], id => `<i class="thumb">${THEMES[id].icon}</i>`), ...pack(RIDERS, id => RIDERS[id].name, thumb('')), ...pack(VEHICLES, id => VEHICLES[id].name, thumb('ride'))];
+  return [...pack(MAP_SHOP, id => mapTx(id)[0], id => `<i class="thumb">${THEMES[id].icon}</i>`), ...pack(RIDERS, id => RIDERS[id].name, thumb('')), ...pack(VEHICLES, id => VEHICLES[id].name, thumb('ride')), ...pack(GEAR, id => GEAR[id].name, id => `<i class="thumb" style="${gearThumb(GEAR[id])}"></i>`)];
 }
 // Доля пути от нынешнего ранга к следующему, %
 function rankPart(){ const i = 12-rankShown(), a = RANK_XP[i], b = RANK_XP[i+1]; return b ? (xpShown()-a)/(b-a)*100 : 100; }
