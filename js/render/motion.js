@@ -14,7 +14,7 @@ function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(c
 // Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
 function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
 // Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
-const HELMET_HAT = { sport:[25,0,-6], cross:[23,-4,-11] };      // новогодняя шапка на шлеме из экипировки: ширина и сдвиг. На кроссовом она выше, чтобы был виден козырёк
+const HELMET_HAT = { g_neon:[24,0,-6], g_cyber:[24,0,-6], g_scrap:[23,-3,-9], g_mech:[23,1,-7] };      // новогодняя шапка на шлеме из экипировки: ширина и сдвиг. На кроссовом она выше, чтобы был виден козырёк
 const RIDE_K = { rs:1.055 };                             // на листе Kissbi RS курьер и колёса мельче, чем у Kissbi: выравнивается здесь
 function drawPose(sheet, i, r, v){
   if(i>7 && i<11 && v!=='beer') i = 2;

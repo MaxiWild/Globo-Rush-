@@ -39,6 +39,8 @@ function loadSave(){
     saveData.wallet = parsed.wallet ?? saveData.stats.totalEarned;   // раньше деньги было не на что тратить: всё заработанное остаётся
     saveData.gems = parsed.gems || 0; saveData.daily = parsed.daily || null;
     saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {}; saveData.gear = parsed.gear || {};
+    // шлемы из v2.27.35 заменены новыми: деньги за купленные возвращаются
+    for(const [id, zl, gems] of [['g_s1',4000,0],['g_s2',5000,0],['g_s3',0,25],['g_c1',6000,0],['g_c2',7000,0],['g_c3',0,35]]) if(saveData.owned[id]){ delete saveData.owned[id]; saveData.wallet += zl; saveData.gems += gems; }
     const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
     saveData.xp = parsed.xp ?? st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win;
     if(parsed.xpScale!==2) saveData.xp = rescaleXp(saveData.xp);

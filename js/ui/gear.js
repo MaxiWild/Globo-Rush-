@@ -9,7 +9,7 @@ const GEAR_TX = {
 };
 const gearTx = () => GEAR_TX[saveData.settings.lang] || GEAR_TX.en;
 let gearTab = '', trying = null;                            // gearTab: '' курьеры, 'h' шлемы, 'b' сумки. trying = товар, который ещё не куплен
-const gearThumb = o => `background-image:url(${IMG}gear/gear.webp);background-size:600% 300%;background-position:${o.col*20}% ${o.kind==='h' ? 0 : 100}%`;
+const gearThumb = o => `background-image:url(${IMG}gear/gear.webp);background-size:400% 300%;background-position:${o.col*100/3}% ${o.kind==='h' ? 0 : 100}%`;
 const gearIds = kind => [...(kind==='h' ? [''] : []), ...Object.keys(GEAR).filter(id => GEAR[id].kind===kind)];
 const wornNow = r => { const g = gearOf(r); return trying ? { ...g, [gearTab]:trying } : g; };
 function openGearTab(tab){
@@ -22,7 +22,7 @@ function fillTabs(){
   if(!box.children.length) for(const tab of ['', 'h', 'b']){
     const b = document.createElement('button'); b.className = 'mode-card'; b.innerHTML = '<i class="thumb"></i><div class="mode-title"></div>'; b.onclick = () => { if(gearTab!==tab){ vibrate(20,.3); openGearTab(tab); } }; box.append(b);
   }
-  const pics = [thumbStyle(RIDERS[r]), gearThumb(g.h ? GEAR[g.h] : GEAR.g_s1), gearThumb(GEAR[g.b])], names = [tx.who, tx.h, tx.b];
+  const pics = [thumbStyle(RIDERS[r]), gearThumb(g.h ? GEAR[g.h] : GEAR.g_neon), gearThumb(GEAR[g.b])], names = [tx.who, tx.h, tx.b];
   [...box.children].forEach((b, i) => { const on = ['', 'h', 'b'][i]===gearTab; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); b.firstChild.style = pics[i]; b.lastChild.textContent = names[i]; });
 }
 function fillGear(){

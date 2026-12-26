@@ -4,12 +4,10 @@
 // h = шлем, b = сумка. col = столбец в assets/images/gear/gear.webp, short = подпись на карточке.
 // Бонусы намеренно маленькие: push = сила чужих толчков, tire = как быстро уходят силы, pay = прибавка к оплате, patience = терпение клиентов, boost = длина ускорения
 const GEAR = {
-  g_s1:{ kind:'h', col:0, name:'Sprint Red',    short:'Red',    push:.9, zl:4000 },
-  g_s2:{ kind:'h', col:1, name:'Sprint Blue',   short:'Blue',   push:.9, zl:5000 },
-  g_s3:{ kind:'h', col:2, name:'Sprint Neon',   short:'Neon',   push:.9, gems:25 },
-  g_c1:{ kind:'h', col:3, name:'Cross Orange',  short:'Orange', tire:.9, zl:6000 },
-  g_c2:{ kind:'h', col:4, name:'Cross Violet',  short:'Violet', tire:.9, zl:7000 },
-  g_c3:{ kind:'h', col:5, name:'Cross Green',   short:'Green',  tire:.9, gems:35 },
+  g_neon: { kind:'h', col:0, name:'Neon Arcade',  short:'Neon',    push:.9, zl:4000 },
+  g_cyber:{ kind:'h', col:1, name:'Cyber Outlaw', short:'Cyber',   push:.9, gems:25 },
+  g_scrap:{ kind:'h', col:2, name:'Scavenger',    short:'Scrap',   tire:.9, zl:6000 },
+  g_mech: { kind:'h', col:3, name:'Orbital',      short:'Orbital', tire:.9, gems:35 },
   g_globo:{ kind:'b', col:0, bag:'globo', name:'Globo', short:'Globo' },
   g_balt: { kind:'b', col:1, bag:'balt',  name:'Balt',  short:'Balt', pay:.02, zl:4000 },
   g_walt: { kind:'b', col:2, bag:'walt',  name:'Walt',  short:'Walt', patience:1.05, zl:6000 },
