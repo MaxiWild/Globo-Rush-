@@ -15,6 +15,8 @@
 <style>
   :root {
     --safe-top:env(safe-area-inset-top); --safe-right:env(safe-area-inset-right); --safe-bottom:env(safe-area-inset-bottom); --safe-left:env(safe-area-inset-left);
+    /* углы меню: здесь стоят все кнопки «Назад», профиль, настройки, «i», рейтинг и кошелёк. Вырез телефона по центру края, поэтому угол ближе безопасной зоны */
+    --edge-l:max(14px, calc(var(--safe-left) - 30px)); --edge-r:max(14px, calc(var(--safe-right) - 30px)); --edge-t:max(12px, var(--safe-top)); --edge-b:max(12px, calc(var(--safe-bottom) - 6px));
     --bg: #14161c;
     --panel: rgba(20, 22, 30, 0.78);
     --border: rgba(255, 255, 255, 0.22);
@@ -169,7 +171,7 @@
   @keyframes tapGlow { 50% { opacity:.35; } }
   @keyframes rlsIn { from { opacity:0; transform:scale(.9); } }
   #splashScreen { display:flex; z-index:60; background:var(--rls-bg); gap:clamp(8px,4vh,30px); }
-  #splashLogo { width:clamp(140px, min(34vw, 52vh), 260px); }
+  #splashLogo { --w:clamp(220px, min(80vw, 112vh), 640px); width:var(--w); margin:calc(var(--w)*-.2) 0 calc(var(--w)*-.24); }      /* у картинки большие прозрачные поля */
   .loader-wrap {
     width:min(320px, 78vw); height:12px; background:rgba(255,255,255,.12);
     border:1px solid var(--border); border-radius:99px; overflow:hidden;
@@ -186,11 +188,11 @@
     padding:0;
   }
   .menu-corner-btn {
-    position:absolute; top:max(14px, var(--safe-top)); z-index:5;
+    position:absolute; top:var(--edge-t); z-index:5;
     width:52px; height:52px; padding:0; font-size:22px;
   }
-  #openProfileBtn { left:max(8px, calc(var(--safe-left) - 24px)); }
-  #openSettingsBtn { right:max(8px, calc(var(--safe-right) - 24px)); }
+  #openProfileBtn { left:var(--edge-l); }
+  #openSettingsBtn { right:var(--edge-r); }
   #startTopHalf, #startBottomHalf {
     position:relative; z-index:2;
     display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
@@ -217,7 +219,7 @@
   .ch-desc { font-size:12px; opacity:.82; }
   .ch-bar { height:7px; background:rgba(255,255,255,.14); border-radius:99px; overflow:hidden; }
   .ch-bar > div { height:100%; background:var(--accent); transform-origin:0 50%; }
-  .in-fwd .ch-bar > div, :is(.in-fwd,.in-card) .rank-xp i { animation:grow .7s cubic-bezier(.22,1,.36,1) .12s backwards; transform-origin:0 50%; }
+  :is(.in-fwd,.in-card) .ch-bar > div, :is(.in-fwd,.in-card) .rank-xp i { animation:grow .7s cubic-bezier(.22,1,.36,1) .12s backwards; transform-origin:0 50%; }
   @keyframes grow { from { transform:scaleX(0); } }
   .ch-item.done .ch-bar > div { background:var(--ok); }
 
@@ -248,7 +250,9 @@
   .in-card .rank-plate{animation:popIn .36s cubic-bezier(.34,1.5,.64,1) .36s backwards}
   .out-card :is(.profile-side,#resetSaveBtn,#profileBackBtn){animation:sideOut .16s ease-in forwards}
   .in-card>h1{animation:popIn .36s cubic-bezier(.34,1.5,.64,1) .1s backwards}
-  #settingsScreen.out-card>:not(.settings-box){animation:fadeAway .14s ease-in forwards}
+  .menu-bg.out-card:not(.pick-screen)>:not(.settings-box):not(.profile){animation:fadeAway .14s ease-in forwards}
+  .pick-screen.in-card>*{animation:none}
+  .pick-screen.leaving.out-card{z-index:21}
   @keyframes fadeAway{to{opacity:0}}
   @keyframes cardSide{from{opacity:0;transform:translate3d(44px,0,0)}}
   @keyframes sideOut{to{opacity:0;transform:translate3d(44px,0,0)}}
@@ -293,18 +297,18 @@
   #menuBackdrop.dim::after{opacity:1}
   body.in-game #menuBackdrop{display:none}
   /* Голубь над главным меню: кнопка летит по прямой, внутри качается, крылья = 4 кадра полосой */
-  #dove{position:absolute;z-index:4;left:0;top:calc(var(--safe-top) + 2px);width:112px;height:84px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;touch-action:manipulation;animation:doveFly 8s linear both}
+  #dove{position:absolute;z-index:4;left:0;top:calc(var(--safe-top) + 2px);width:104px;height:80px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;touch-action:manipulation;animation:doveFly 8s linear both}
   #dove[hidden]{display:none}
   #dove.rev{animation-name:doveBack}
-  #dove i{position:absolute;left:6px;top:4px;width:100px;height:75px;animation:doveBob 1.5s ease-in-out infinite alternate}
-  #dove s{display:block;width:100px;height:75px;overflow:hidden}
-  #dove b{display:block;width:400px;height:75px;background:url('pigeon.webp') 0 0 / 100% 100% no-repeat;animation:doveFlap .44s steps(4) infinite}
+  #dove i{position:absolute;left:18px;top:8px;width:68px;height:51px;animation:doveBob 1.5s ease-in-out infinite alternate}
+  #dove s{display:block;width:68px;height:51px;overflow:hidden}
+  #dove b{display:block;width:272px;height:51px;background:url('pigeon.webp') 0 0 / 100% 100% no-repeat;animation:doveFlap .44s steps(4) infinite}
   #dove.rev s{transform:scaleX(-1)}
   #dove.hit{animation:none;pointer-events:none}
   #dove.hit i{animation:doveDrop .7s cubic-bezier(.4,0,.8,.5) forwards}
   #dove.hit b{animation-play-state:paused}
   #dove em{position:absolute;left:50%;top:44%;width:13px;height:6px;border-radius:90% 20%;background:#b9bcc9;border:1px solid #3a3644;opacity:0;animation:doveFeather .8s ease-out both}
-  #dove u{position:absolute;left:50%;top:62px;text-decoration:none;white-space:nowrap;padding:3px 12px;border-radius:99px;background:rgba(13,15,21,.88);font-size:21px;font-weight:800;color:#ffd044;animation:dovePay 1.3s ease-out both}
+  #dove u{position:absolute;left:50%;top:52px;text-decoration:none;white-space:nowrap;padding:3px 12px;border-radius:99px;background:rgba(13,15,21,.88);font-size:21px;font-weight:800;color:#ffd044;animation:dovePay 1.3s ease-out both}
   @keyframes doveFly{from{transform:translate3d(-120px,0,0)}to{transform:translate3d(calc(100vw + 10px),0,0)}}
   @keyframes doveBack{from{transform:translate3d(calc(100vw + 10px),0,0)}to{transform:translate3d(-120px,0,0)}}
   @keyframes doveBob{from{transform:translate3d(0,-3px,0) rotate(-3deg)}to{transform:translate3d(0,5px,0) rotate(3deg)}}
@@ -505,9 +509,8 @@
   #startTopHalf,#startBottomHalf{gap:clamp(10px,2vh,18px)}
   #startBtn{min-width:min(270px,72vw);letter-spacing:.045em}
   #startBottomHalf>button:not(#startBtn){min-width:190px;background:rgba(18,22,31,.76)}
-  #startScreen .menu-corner-btn{top:max(8px, var(--safe-top));width:44px!important;height:44px!important;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044}
+  .screen>.menu-corner-btn{position:absolute;z-index:5;margin:0;top:var(--edge-t);width:44px!important;height:44px!important;min-height:0;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044;font:900 22px/1 Georgia,serif;align-items:center;justify-content:center}
   .menu-corner-btn svg{width:24px;height:24px;display:block}
-  .menu-corner-btn{border-radius:17px}
   .settings-box{
     background:linear-gradient(145deg,rgba(34,39,50,.84),rgba(15,19,27,.88));
     border:1px solid rgba(255,255,255,.2);border-radius:22px;
@@ -592,7 +595,7 @@
   /* ---------- Menu: fixed corner controls, only content scrolls ---------- */
   .screen.menu-bg{
     overflow:hidden;
-    padding-bottom:calc(max(12px, var(--safe-bottom)) + 58px);
+    padding-bottom:calc(var(--edge-b) + 58px);
   }
   .menu-bg>h1{flex-shrink:0}
   .menu-bg>.settings-box{
@@ -604,14 +607,14 @@
   #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,
   #resetSaveBtn,#modeScreen>#mapBtn{
     position:absolute;top:auto;margin:0;z-index:5;
-    bottom:max(12px, var(--safe-bottom));
+    bottom:var(--edge-b);
   }
   #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn{
-    left:max(14px, var(--safe-left));right:auto;
+    left:var(--edge-l);right:auto;
   }
-  #resetSaveBtn,#modeScreen>#mapBtn{right:max(14px, var(--safe-right));left:auto}
+  #resetSaveBtn,#modeScreen>#mapBtn{right:var(--edge-r);left:auto}
 
-  .screen.menu-bg{padding-bottom:calc(max(12px, var(--safe-bottom)) + 70px)}
+  .screen.menu-bg{padding-bottom:calc(var(--edge-b) + 70px)}
   #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
   #resetSaveBtn,#modeScreen>#mapBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
   #guideScreen{gap:clamp(8px,2.4vh,18px)}
@@ -623,18 +626,17 @@
   #guideDots{display:flex;gap:8px}
   #guideDots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}
   #guideDots i.on{background:#ffd044}
-  #guideScreen>#guideBackBtn{position:absolute;z-index:5;margin:0;left:max(14px, var(--safe-left));bottom:max(12px, var(--safe-bottom))}
-  #guideScreen>#guideSkipBtn{position:absolute;z-index:5;margin:0;top:max(12px, var(--safe-top));right:max(14px, var(--safe-right));min-height:44px;padding:4px 16px;font-size:14px}
+  #guideScreen>#guideBackBtn{position:absolute;z-index:5;margin:0;left:var(--edge-l);bottom:var(--edge-b)}
+  #guideScreen>#guideSkipBtn{position:absolute;z-index:5;margin:0;top:var(--edge-t);right:var(--edge-r);min-height:44px;padding:4px 16px;font-size:14px}
   #settingsScreen>#howBtn,#readmeScreen>#buildVersionBtn,#guideScreen>#guideNextBtn{
     position:absolute;z-index:5;margin:0;
-    right:max(14px, var(--safe-right));bottom:max(12px, var(--safe-bottom));
+    right:var(--edge-r);bottom:var(--edge-b);
   }
-  #challengesScreen>#chInfoBtn{position:absolute;right:max(14px, var(--safe-right));border-radius:50%;font-family:Georgia,serif;font-weight:900}
-  #settingsScreen>#aboutBtn{position:absolute;z-index:5;margin:0;left:auto;top:max(12px, var(--safe-top));right:max(14px, var(--safe-right));width:44px!important;height:44px!important;
-    border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044;font:900 22px/1 Georgia,serif}
+  #challengesScreen>#chInfoBtn{right:var(--edge-r)}
+  #settingsScreen>#aboutBtn{left:auto;right:var(--edge-r)}
   #challengesScreen>#chInfo{
-    position:absolute;z-index:6;right:max(14px, var(--safe-right));
-    top:calc(max(14px, var(--safe-top)) + 60px);
+    position:absolute;z-index:6;right:var(--edge-r);
+    top:calc(var(--edge-t) + 54px);
     max-width:min(360px,80vw);text-align:left;padding:14px 18px;border-radius:16px;
     background:#1e222d;border:1px solid rgba(255,255,255,.2);font-size:13px;line-height:1.4;
   }
@@ -652,7 +654,7 @@
 
   #startScreen #openChallengesBtn,#startScreen #openCourierBtn,#startScreen #openGarageBtn{min-width:170px;min-height:48px;font-size:16px}
   #startBottomHalf .btn-row button{background:rgba(18,22,31,.76)}
-  .pick-screen .back-btn{position:absolute;margin:0;z-index:5;left:max(14px, var(--safe-left));bottom:max(12px, var(--safe-bottom));min-height:54px;padding:6px 24px;font-size:15px}
+  .pick-screen .back-btn{position:absolute;margin:0;z-index:5;left:var(--edge-l);bottom:var(--edge-b);min-height:54px;padding:6px 24px;font-size:15px}
 
   #fpsBox{position:absolute;top:calc(max(8px, var(--safe-top)) + 66px);right:max(14px, var(--safe-right));font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7)}
   #fpsBox[hidden]{display:none}
@@ -680,7 +682,7 @@
   #readmeBody{grid-template-columns:minmax(0,1fr);width:min(720px,94%)}
   #readmeBody{-webkit-text-size-adjust:100%;text-size-adjust:100%}      /* iPhone в горизонтальном положении сам увеличивает длинный текст */
   /* Студия стоит внизу между «Назад» и версией, список версий прокручивается над ней */
-  #studio{position:absolute;z-index:5;left:0;right:0;bottom:max(12px, var(--safe-bottom));height:54px;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;font-size:clamp(12px,1.9vw,16px);font-weight:800;letter-spacing:.3px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+  #studio{position:absolute;z-index:5;left:0;right:0;bottom:var(--edge-b);height:54px;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;font-size:clamp(12px,1.9vw,16px);font-weight:800;letter-spacing:.3px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
   #studio i{flex:none;height:54px;aspect-ratio:1/1.1;background:url('rls_logo.webp') 50% 0/132% auto no-repeat}
   #readmeBody b{font-size:13px}
   #readmeBody ul{margin:2px 0;padding-left:16px;font-size:11px;line-height:1.4}
@@ -691,7 +693,7 @@
   #settingsScreen .tile-grid{grid-auto-rows:1fr}                       /* слева звук, вибрация, музыка; справа управление, FPS, частота */
   #settingsScreen .setting-row{min-height:clamp(48px,15.5vh,76px)}
   #settingsScreen .toggle-btn{min-width:104px;min-height:36px}
-  #langBox{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));display:flex;align-items:center;gap:10px;min-height:54px;padding:4px 8px 4px 16px;
+  #langBox{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:var(--edge-b);display:flex;align-items:center;gap:10px;min-height:54px;padding:4px 8px 4px 16px;
     border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(18,22,31,.8);font-size:15px;font-weight:700}
   #langBox i{font-style:normal;font-size:20px}
   #langBox b{display:flex;align-items:center;min-height:40px;padding:4px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(8,12,19,.78);color:#fff}
@@ -728,7 +730,7 @@
   .on-ping{display:flex;gap:4px;margin-top:5px}
   .on-ping i{width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
   .on-ping[data-n='3'] i{background:#4cd964} .on-ping[data-n='2'] i:nth-child(-n+2){background:#ffd044} .on-ping[data-n='1'] i:first-child{background:#ff5a5a}
-  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--ok)}
+  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:var(--edge-b);min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--ok)}
   .on-mine{flex-direction:row}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:clamp(10px,5vh,26px)}
   .on-code{margin:0;font-size:clamp(38px,14vh,64px);line-height:1.1;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#ffd044;user-select:text;-webkit-user-select:text}
@@ -737,9 +739,9 @@
   @keyframes onSpin{to{transform:rotate(360deg)}}
   #onlineBackBtn[hidden]{display:none}
   .on-list{display:flex;gap:12px;max-width:100%;overflow-x:auto;touch-action:pan-x;padding:2px 4px 6px}
-  .on-foot{position:fixed;z-index:5;left:0;margin:0;bottom:max(12px, var(--safe-bottom));pointer-events:none}
+  .on-foot{position:fixed;z-index:5;left:0;margin:0;bottom:var(--edge-b);pointer-events:none}
   .on-foot button{pointer-events:auto;min-width:170px;min-height:54px;font-size:15px}
-  .on-auto{position:fixed;z-index:5;right:max(8px, var(--safe-right));top:max(4px, var(--safe-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);cursor:pointer}
+  .on-auto{position:fixed;z-index:5;right:var(--edge-r);top:var(--edge-t);display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);cursor:pointer}
   .on-auto input{width:17px;height:17px;margin:0;accent-color:#8d97a8;opacity:.75}
   #onlineScreen:is([data-part=wait],[data-part=found]){justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
   #onlineScreen:is([data-part=wait],[data-part=found]) h1{margin:0 0 clamp(6px,2vh,14px)}
@@ -767,9 +769,9 @@
   #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]){justify-content:flex-start;padding-top:max(8px, var(--safe-top));gap:8px}
   #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]) h1{margin:0;font-size:clamp(22px,7.6vh,34px)}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:0;gap:clamp(6px,2.2vh,12px)}
-  .on-right{position:fixed;z-index:5;margin:0;right:max(14px, var(--safe-right));bottom:max(12px, var(--safe-bottom));min-height:54px;padding:6px 24px;font-size:15px}
+  .on-right{position:fixed;z-index:5;margin:0;right:var(--edge-r);bottom:var(--edge-b);min-height:54px;padding:6px 24px;font-size:15px}
   .on-mine{color:#fff} .on-mine b{margin-left:8px;color:#ffd044;letter-spacing:.08em}
-  .on-line{position:fixed;z-index:5;left:0;right:0;bottom:max(12px, var(--safe-bottom));display:flex;justify-content:center;pointer-events:none}
+  .on-line{position:fixed;z-index:5;left:0;right:0;bottom:var(--edge-b);display:flex;justify-content:center;pointer-events:none}
   .on-line button{pointer-events:auto;margin:0;font-size:17px;min-width:200px;min-height:54px}
   .on-line button:disabled,.on-friends button:disabled{opacity:.42}
   .on-friends{display:flex;flex-direction:column;gap:8px;width:100%;max-height:calc(100vh - 134px);overflow-y:auto;touch-action:pan-y}
@@ -779,8 +781,8 @@
   .on-friends .nm{flex:1;min-width:0;text-align:left} .nm b{font-size:16px} .on-friends .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .on-friends .nm i{font-style:normal;font-size:12px;font-weight:700;color:var(--ok)} .on-friends .off .nm i{color:rgba(255,255,255,.55)}
   .on-friends .st{display:flex;gap:14px;text-align:center} .on-friends .st span{font-size:11px;font-weight:600;color:rgba(255,255,255,.7)} .on-friends .st b{display:block;font-size:16px;color:#ffd044}
-  #onlineScreen>.menu-corner-btn{display:none;position:absolute;z-index:5;margin:0;top:max(8px, var(--safe-top));width:44px!important;height:44px!important;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044;font:900 22px/1 Georgia,serif;align-items:center;justify-content:center}
-  #onlineScreen[data-part=menu]>.menu-corner-btn{display:flex} #onRateBtn{left:max(14px, var(--safe-left))} #onInfoBtn{right:max(14px, var(--safe-right))}
+  #onlineScreen>.menu-corner-btn{display:none}
+  #onlineScreen[data-part=menu]>.menu-corner-btn{display:flex} #onRateBtn{left:var(--edge-l)} #onInfoBtn{right:var(--edge-r)}
   .on-dot{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;background:#7b8494} .on-dot.on{background:#3ddc84} .on-dot.play{background:#ffc629} .on-dot.off{background:#ff5a4d}
   .on-av{position:relative} #onlineScreen .on-av .av,#onCall .av{border-radius:50%;margin:0;font-size:28px;font-style:normal} .on-av:has(.av){background-image:none!important} .on-av .on-dot{position:absolute;right:-2px;bottom:-1px;width:15px;height:15px;border:2px solid #161b26}
   .tile.on-palbox{gap:clamp(4px,1.4vh,8px)} .on-pals{flex:1 1 0;min-height:66px;width:100%;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:4px;cursor:pointer}
@@ -790,7 +792,7 @@
   .on-info p{margin:2px 0 0;font-size:13px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.85)} .on-info .on-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px} .on-info .on-key .on-dot:not(:first-child){margin-left:10px}
   #onlineScreen[data-part=found]{padding-bottom:8px} .on-friends .nm i.play{color:#ffd044} .on-friends .nm i.off{color:#ff8f85}
   @media (max-height:350px){ #onlineScreen .on-card .mode-icon{font-size:30px;line-height:1.1} .tile.on-card{padding:6px 10px;gap:3px} .on-card .on-row button{min-height:40px} .on-pals{min-height:60px} }
-  .on-top{position:fixed;z-index:5;margin:0;right:max(14px, var(--safe-right));top:max(6px, var(--safe-top));min-height:42px;padding:4px 14px;font-size:13px;border-radius:13px}
+  .on-top{position:fixed;z-index:5;margin:0;right:var(--edge-r);top:var(--edge-t);min-height:42px;padding:4px 14px;font-size:13px;border-radius:13px}
   .on-chips{display:flex;justify-content:center;gap:10px} .on-chips span{padding:7px 14px;border-radius:999px;background:rgba(12,16,24,.8);border:1px solid rgba(255,255,255,.16);font-size:clamp(13px,1.9vw,16px);font-weight:800;white-space:nowrap}
   .on-player.bot{--c:#ff7a6b;--g:rgba(255,110,90,.45)}
   .on-vs.four{gap:clamp(5px,1.1vw,10px)} .on-vs.four .on-player{width:clamp(116px,17.5vw,160px)}
@@ -834,24 +836,26 @@
     #endTiles{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 
-  .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(1000px,96%);display:flex;gap:clamp(8px,1.4vw,16px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
-  #profileScreen{padding-top:max(10px, var(--safe-top))}
+  #profileScreen{padding-top:max(8px, var(--safe-top));padding-bottom:calc(var(--edge-b) + 60px);gap:clamp(2px,1vh,14px)}
+  #profileTitle{margin:0;line-height:1.15;font-size:clamp(20px,7.2vh,38px)}
+  .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(900px,94%);display:flex;gap:clamp(5px,1.5vh,12px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
+  @media (max-height:350px){#profileTitle{display:none}}
   /* Цвет значка ранга: 12–10 бронза, 9–7 серебро, 6–4 золото, 3–1 алмаз. --c1 светлый, --c2 тёмный край, --ci надпись */
   .tier4{--c1:#f0b98a;--c2:#9a5a2c;--ci:#2b1407} .tier3{--c1:#f4f7fb;--c2:#8b98a9;--ci:#1b2230} .tier2{--c1:#ffe27a;--c2:#e39311;--ci:#2b1d02} .tier1{--c1:#d6f6ff;--c2:#36a9e0;--ci:#06283a}
-  .pass{--strip:clamp(36px,10.5vh,52px);position:relative;flex:none;width:clamp(156px,27vw,280px);min-height:clamp(180px,60vh,400px);border-radius:18px;padding:3px;overflow:hidden;overflow:clip;background:linear-gradient(150deg,var(--c1),var(--c2) 45%,var(--c1) 75%,var(--c2));box-shadow:0 6px 18px rgba(0,0,0,.4)}
-  .pass-in{position:absolute;inset:3px;border-radius:15px;overflow:hidden;overflow:clip;      /* clip: ввод имени не прокручивает карточку вбок */
-    background:radial-gradient(circle at 50% 46%,#5d7076,#2b3644 62%,#1c2431)}
+  /* карточка курьера такая же плитка, как остальные, и одной с ними высоты; цвет ранга только у значка и полосы опыта */
+  .pass{--strip:clamp(32px,9vh,44px);position:relative;flex:none;width:clamp(138px,21vw,210px);min-height:clamp(150px,50vh,330px);border-radius:14px;overflow:hidden;overflow:clip;border:1px solid rgba(255,255,255,.18);background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .pass-in{position:absolute;inset:0;overflow:hidden;overflow:clip}      /* clip: ввод имени не прокручивает карточку вбок */
   .pass-art{position:absolute;left:50%;top:calc(var(--strip) - 3%);height:calc((100% - var(--strip))*1.5);aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
   .pass-art[hidden]{display:none}
   .pass-pic{position:absolute;inset:var(--strip) 0 0}
   .pass-pic .av{font-size:clamp(64px,25vh,120px)}
   .av{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;font-style:normal;line-height:1;background-size:cover;background-position:50%}
   .av b{height:100%;aspect-ratio:1;background-repeat:no-repeat}
-  .pass-name{position:absolute;left:0;right:0;top:0;display:flex;height:var(--strip);padding:0 42px;background:linear-gradient(#333e50,#232c3b);border-bottom:1px solid rgba(255,255,255,.14)}
-  .pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:#ffd666;text-align:center;text-overflow:ellipsis;text-shadow:0 2px 3px rgba(0,0,0,.55);font:900 clamp(15px,4.6vh,23px)/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
-  #avatarBtn{position:absolute;z-index:2;right:6px;top:calc((var(--strip) - 30px)/2);width:30px;height:30px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:9px;background:rgba(255,255,255,.12);box-shadow:none;color:#fff}
+  .pass-name{position:absolute;left:0;right:0;top:0;display:flex;height:var(--strip);padding:0 34px}
+  .pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:#ffd044;text-align:center;text-overflow:ellipsis;text-shadow:0 2px 3px rgba(0,0,0,.55);font-size:clamp(14px,4vh,19px);font-weight:900;user-select:text;-webkit-user-select:text}
+  #avatarBtn{position:absolute;z-index:2;left:4px;top:calc((var(--strip) - 30px)/2);width:30px;height:30px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff;opacity:.45}
   #avatarBtn::before{content:'';position:absolute;inset:-7px}      /* пальцем легче попасть */
-  #avatarBtn svg{width:16px;height:16px;fill:currentColor}
+  #avatarBtn svg{width:16px;height:16px;fill:currentColor;transform:scaleX(-1)}
   #rankBtn{position:absolute;left:0;right:0;top:var(--strip);bottom:0;margin:0;padding:0 clamp(8px,1.2vw,14px) clamp(8px,2.4vh,14px);border:0;border-radius:0;background:linear-gradient(transparent 62%,rgba(14,19,28,.88) 88%);box-shadow:none;flex-direction:column;justify-content:flex-end;gap:clamp(5px,1.6vh,9px)}
   #rankBtn:hover,#rankBtn:active{transform:none}
   .rank-plate{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;padding:4px clamp(8px,1.3vw,16px) 5px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:linear-gradient(var(--c1),var(--c2));color:var(--ci);box-shadow:0 3px 8px rgba(0,0,0,.45);text-transform:uppercase;text-align:left;line-height:1.12}
@@ -864,7 +868,7 @@
   .rank-xp b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(10px,2.7vh,12px);font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;font-variant-numeric:tabular-nums}
   /* Ранги */
   #ranksScreen{gap:clamp(6px,1.8vh,12px)}
-  #ranksScreen>#ranksBackBtn{position:absolute;z-index:5;margin:0;left:max(14px, var(--safe-left));bottom:max(12px, var(--safe-bottom));min-height:54px;padding:6px 24px;font-size:15px}
+  #ranksScreen>#ranksBackBtn{position:absolute;z-index:5;margin:0;left:var(--edge-l);bottom:var(--edge-b);min-height:54px;padding:6px 24px;font-size:15px}
   .medal{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:900;font-size:16px;color:#1b1610;border:2px solid rgba(255,255,255,.55)}
   .tile .medal{margin:0;font-size:16px}
   .m4{background:linear-gradient(135deg,#e6a878,#a5673a)} .m3{background:linear-gradient(135deg,#f1f5fa,#98a5b5)} .m2{background:linear-gradient(135deg,#ffe27a,#e79a12)} .m1{background:linear-gradient(135deg,#c9f3ff,#3fb4e6)}
@@ -926,27 +930,27 @@
   #endTiles .rank-up b{white-space:normal;font-size:clamp(12px,1.7vw,16px);line-height:1.15}
   #endTiles .rank-up{border-color:#ffd044;background:rgba(96,70,8,.72)}
   @media (orientation:portrait){#rankGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#rankInfo{flex-direction:column;align-items:stretch;gap:8px}}
-  .profile-side{flex:1;min-width:0;min-height:max-content;display:flex;flex-direction:column;gap:clamp(5px,1.7vh,12px);padding:clamp(6px,1.9vh,14px);border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(28,34,46,.66)}
-  .tiles{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.25fr 1fr 1fr;gap:clamp(5px,1.7vh,12px)}
-  .tiles .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(6px,.9vw,11px);padding:clamp(3px,1.1vh,10px) clamp(6px,.9vw,12px)}
+  .profile-side{flex:1;min-width:0;min-height:max-content;display:flex;flex-direction:column;gap:clamp(5px,1.5vh,12px)}
+  .tiles{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.25fr 1fr 1fr;gap:clamp(5px,1.5vh,12px)}
+  .tiles .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(6px,.9vw,11px);padding:clamp(2px,.8vh,10px) clamp(6px,.9vw,12px)}
   .tiles .tile>div{min-width:0}
   .tiles .tile svg{flex:none;width:clamp(24px,7.6vh,40px);height:clamp(24px,7.6vh,40px)}
   .tiles .tile span{display:block;font-size:clamp(9px,1.2vw,13px);font-weight:700;line-height:1.14;opacity:.92;overflow-wrap:anywhere}
   .tiles .tile b{display:block;margin-top:1px;font-size:clamp(14px,1.9vw,20px);line-height:1.15}
-  .tiles .big{border:2px solid #e9b949;background:linear-gradient(145deg,rgba(58,60,62,.95),rgba(24,29,39,.96));box-shadow:0 0 12px rgba(255,200,70,.18)}
-  .tiles .big svg{width:clamp(28px,10vh,52px);height:clamp(28px,10vh,52px)}
+  .tiles .big{border-color:rgba(255,198,41,.5)}
+  .tiles .big svg{width:clamp(26px,9vh,52px);height:clamp(26px,9vh,52px)}
   @media (max-width:700px){.tiles .big svg{width:24px;height:24px}}
   .tiles .big b{font-size:clamp(14px,2.350vw,28px)}
   .tile{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:clamp(5px,1.6vh,12px) 10px;text-align:left}
   .tile b{font-size:clamp(14px,2vw,21px);font-weight:900;color:#ffd044;white-space:nowrap;font-variant-numeric:tabular-nums}
   .tile i{font-style:normal;font-size:.85em;margin-right:5px}
   .tile span{font-size:clamp(10px,1.35vw,13px);font-weight:600;line-height:1.2;opacity:.85}
-  .owned-row{display:grid;grid-template-columns:var(--cols,2fr 3fr);gap:clamp(6px,1.8vh,12px)}
-  .owned-row .owned{min-height:0;padding:clamp(5px,1.5vh,10px) 10px;gap:4px;align-items:stretch;border-radius:14px}
+  .owned-row{display:grid;grid-template-columns:var(--cols,2fr 3fr);gap:clamp(5px,1.5vh,12px)}
+  .owned-row .owned{min-height:0;padding:clamp(3px,1vh,10px) 10px;gap:3px;align-items:stretch;border-radius:14px}
   .owned-head{display:flex;align-items:center;justify-content:space-between;font-size:clamp(11px,1.5vw,14px);text-transform:uppercase}
   .owned-head b{padding:1px 9px;border-radius:99px;background:rgba(8,12,19,.6);color:#ffd044}
   .owned-list{display:flex;justify-content:space-between;gap:4px}
-  .owned-list .thumb{flex:0 1 clamp(34px,11vh,46px);min-width:0;aspect-ratio:1;height:auto;align-self:center;border-radius:9px;border:1px solid rgba(255,255,255,.2);background-color:rgba(176,196,222,.34)}
+  .owned-list .thumb{flex:0 1 clamp(28px,8.4vh,46px);min-width:0;aspect-ratio:1;height:auto;align-self:center;border-radius:9px;border:1px solid rgba(255,255,255,.2);background-color:rgba(176,196,222,.34)}
   .owned-list .no{opacity:.5;filter:grayscale(1)}
   .owned-list .now{border-color:#ffd044;box-shadow:0 0 7px rgba(255,200,70,.6);background-color:rgba(255,198,41,.14)}
   [data-open=garage] .thumb{background-size:400% auto;background-position:0 100%}
@@ -958,7 +962,7 @@
   }
 
   .pick-screen{
-    --foot:max(12px, var(--safe-bottom));      /* нижний край карточек = нижний край кнопки «Назад» */
+    --foot:var(--edge-b);      /* нижний край карточек = нижний край кнопки «Назад» */
     --row:calc(var(--foot) + 76px + clamp(8px,2.4vh,22px));
     background:linear-gradient(180deg,rgba(8,11,17,.42),rgba(8,11,17,.1) 34%,rgba(8,11,17,.34)),#2a2226 url('garage.webp') center bottom/cover no-repeat;
   }
@@ -1011,9 +1015,8 @@
   .bar b.low{background:#ff5a4f}
   .bar span{white-space:nowrap}
   .spec-note.warn{color:#ffb39a}
-  #purse{position:fixed;z-index:27;top:max(12px, var(--safe-top));left:max(14px, var(--safe-left));display:flex;align-items:center;gap:9px;height:34px;padding:0 12px;border-radius:999px;pointer-events:none;
+  #purse{position:fixed;z-index:27;top:var(--edge-t);left:var(--edge-l);display:flex;align-items:center;gap:9px;height:44px;padding:0 14px;border-radius:999px;pointer-events:none;
     background:rgba(14,19,28,.84);border:1px solid rgba(255,255,255,.2);font-size:12px;font-weight:800;color:#ffd044;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .3s ease,translate .3s ease}
-  #purse[data-at=profileScreen]{top:auto;bottom:calc(max(12px, var(--safe-bottom)) + 10px);left:50%;translate:-50% 0}
   #purse.on{opacity:1;pointer-events:auto;cursor:pointer}
   #purse::after{content:'⇄';color:#fff;opacity:.7}
   #purse::before{content:'';position:absolute;inset:-12px -10px}            /* пальцем легче попасть */
@@ -1064,7 +1067,7 @@
   .ch-side b{padding:2px 8px;border-radius:999px;background:rgba(143,227,255,.16);color:#8fe3ff;font-size:.92em}
   .ch-side b.zl{background:rgba(255,208,68,.16);color:#ffd044}
   .ch-head>span:first-child{text-align:left}
-  .menu-bg>.fix-btn{position:absolute;margin:0;z-index:5;right:max(14px, var(--safe-right));bottom:max(12px, var(--safe-bottom));min-height:54px;min-width:112px;padding:5px 14px;
+  .menu-bg>.fix-btn{position:absolute;margin:0;z-index:5;right:var(--edge-r);bottom:var(--edge-b);min-height:54px;min-width:112px;padding:5px 14px;
     flex-direction:column;gap:1px;font-size:15px;line-height:1.2}
   .pick-screen>.fix-btn{min-width:124px}      /* одна ширина при любой надписи: лента карточек не дёргается */
   .menu-bg>#chargeBtn{top:max(12px, env(safe-area-inset-top));bottom:auto;min-height:46px;min-width:86px;padding:3px 10px;font-size:14px}
@@ -1286,6 +1289,7 @@
 
 <!-- PROFILE SCREEN (Name + Full Stats) -->
 <div class="screen menu-bg" id="profileScreen">
+  <h1 id="profileTitle">Profile</h1>
   <div class="profile">
     <div class="pass"><div class="pass-in">
       <i class="pass-art"></i>
@@ -1319,7 +1323,7 @@
     <div class="challenge-list" id="challengeList"></div>
   </div>
   <button class="ghost" id="challengesBackBtn">← Back</button>
-  <button class="menu-corner-btn" id="chInfoBtn" aria-label="Info">I</button>
+  <button class="menu-corner-btn" id="chInfoBtn" aria-label="Info">i</button>
   <button class="primary fix-btn" id="chRefreshBtn"><span></span><small></small></button>
   <div id="chInfo" hidden><p id="chInfoText"></p></div>
 </div>
@@ -1439,10 +1443,17 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.18.20261226';
+const BUILD_VERSION = 'v2.27.19.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.19
+- Кнопки «Назад», профиль, настройки, «i» и рейтинг стоят ближе к углам и на одном месте во всех меню.
+- Профиль в одном стиле с остальными меню: карточка курьера вровень с плитками, есть заголовок, карандаш слева.
+- Гараж, челленджи и курьер вылетают из своей кнопки и возвращаются в неё.
+- Голубь меньше, прилетает раз в две минуты и даёт от 2 до 5 żł, до 20 раз в день.
+- Название игры на экране загрузки крупнее.
 
 ## Изменения v2.27.18
 - Новый профиль: карточка курьера с именем, рангом и опытом, плитки со значками. Цвет ранга: Bronze (12–10), Silver (9–7), Gold (6–4), Diamond (3–1).
@@ -1457,9 +1468,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.27.16
 - Новый транспорт Kissbi RS, в гараже он между Furia и MK. Это улучшенный Kissbi: быстрее, лучше разгоняется и тормозит, берёт 3 заказа. Цена 9000 żł, открывается с ранга 9.
 
-## Изменения v2.27.15
-- Приложение для Android: перед заставкой больше не мелькает серая картинка.
-- «Об игре»: логотип и название студии закреплены внизу экрана.`;
+`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1785,7 +1794,7 @@ function renderChallenges(){
   btn.firstChild.textContent = tx.refresh; btn.disabled = saveData.gems<price; btn.lastChild.textContent = `${btn.disabled ? saveData.gems+' / ' : ''}${price} 💎`;
 }
 // Злотые и алмазы видны там, где их тратят или получают; в главном меню и настройках их нет
-const PURSE_ON = ['profileScreen','challengesScreen','courierScreen','garageScreen','ranksScreen','mapScreen'];
+const PURSE_ON = ['challengesScreen','courierScreen','garageScreen','mapScreen'];      // только там, где деньги тратят или получают
 // Обмен валют: алмаз покупают дороже, чем продают, чтобы челленджи оставались выгоднее
 const GEM_BUY = 300, GEM_SELL = 50;
 const EX_TX = {
@@ -3942,9 +3951,10 @@ function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SC
 function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
 // anim: fwd | back | iris (с заставки) | fade
 // Карточка курьера вылетает из значка профиля на главном экране и возвращается в него
-const CARD_OF = { profileScreen:['.pass','openProfileBtn'], settingsScreen:['.settings-box','openSettingsBtn'] };      // экран: что вылетает и из какой кнопки
+const CARD_OF = { profileScreen:['.pass','openProfileBtn'], settingsScreen:['.settings-box','openSettingsBtn'],
+  challengesScreen:['.settings-box','openChallengesBtn'], garageScreen:['','openGarageBtn'], courierScreen:['','openCourierBtn'] };      // экран: что вылетает (пусто = весь экран) и из какой кнопки
 function flyCard(id, from, back){
-  const card = gid(id).querySelector(CARD_OF[id][0]), btn = gid(CARD_OF[id][1]), b = from || btn.getBoundingClientRect(), c = card.getBoundingClientRect();
+  const card = CARD_OF[id][0] ? gid(id).querySelector(CARD_OF[id][0]) : gid(id), btn = gid(CARD_OF[id][1]), b = from || btn.getBoundingClientRect(), c = card.getBoundingClientRect();
   card.getAnimations?.().forEach(a => a.cancel()); if(calm.matches || !card.animate || !c.width || !b.width) return;
   const k = Math.min(b.width/c.width, b.height/c.height), small = `translate3d(${b.left+(b.width-c.width*k)/2-c.left}px,${b.top+(b.height-c.height*k)/2-c.top}px,0) scale(${k})`;
   card.style.transformOrigin = '0 0';
@@ -3970,7 +3980,7 @@ function showScreen(id, displayMode='flex', anim='fade'){
   gid('menuBackdrop').classList.toggle('dim', id!=='startScreen' && id!=='splashScreen');
   el.style.display = displayMode; curScreen = id; updatePurse();
   if(anim==='card'){ const back = id==='startScreen', c = back ? prev?.id : id; if(CARD_OF[c]) flyCard(c, cardFrom, back); }
-  if(id==='startScreen'){ menuArt(); doveSoon(DOVE_FIRST); } else clearTimeout(doveTimer);
+  if(id==='startScreen'){ menuArt(); doveSoon(); } else clearTimeout(doveTimer);
   requestAnimationFrame(() => el.classList.add('active'));
   scrTimers[id] = setTimeout(() => el.classList.remove('in-fwd','in-back','in-card'), 1100);      // появление закончилось: обновление экрана его не повторит
 }
@@ -3979,28 +3989,29 @@ function menuArt(now = new Date()){
   const d = (now.getMonth()+1)*100 + now.getDate(), f = d>=1220 || d<=110 ? 'background_holiday.webp' : d>=1201 || d<301 ? 'background_winter.webp' : 'background.jpeg', css = `url('${f}')`, st = gid('menuBackdrop').style;
   if(st.getPropertyValue('--menu-art')!==css) st.setProperty('--menu-art', css);
 }
-/* Голубь пролетает над главным меню, за тап платит DOVE_PAY. Пойманных за день не больше DOVE_MAX, потом до завтра не прилетает */
-const DOVE_PAY = 5, DOVE_MAX = 10, DOVE_FIRST = [4e3, 8e3], DOVE_NEXT = [12e3, 22e3], dove = gid('dove');
-let doveTimer = null;
+/* Голубь пролетает над главным меню раз в DOVE_GAP, за тап платит от 2 до 5. Оплат за день не больше DOVE_MAX, потом до завтра не прилетает */
+const DOVE_MIN = 2, DOVE_TOP = 5, DOVE_MAX = 20, DOVE_GAP = 120e3, dove = gid('dove');
+let doveTimer = null, doveNext = Date.now()+20e3;
 const doveLeft = () => DOVE_MAX - (saveData.dove.day===today() ? saveData.dove.n : 0);
-function doveSoon([a, b]){ clearTimeout(doveTimer); dove.hidden = true; doveTimer = setTimeout(doveGo, a+Math.random()*(b-a)); }
+function doveSoon(){ clearTimeout(doveTimer); dove.hidden = true; doveTimer = setTimeout(doveGo, Math.max(3e3+Math.random()*3e3, Math.min(DOVE_GAP, doveNext-Date.now()))); }
 function doveGo(){
   if(curScreen!=='startScreen' || doveLeft()<=0) return;
-  if(document.hidden || busy || giftTake || !gid('ask').hidden || document.body.classList.contains('intro')) return doveSoon([3e3, 5e3]);
+  if(document.hidden || busy || giftTake || !gid('ask').hidden || document.body.classList.contains('intro')) return doveSoon();
+  doveNext = Date.now()+DOVE_GAP;
   dove.querySelectorAll('em,u').forEach(e => e.remove());
   dove.style.transform = ''; dove.className = Math.random()<.5 ? 'rev' : ''; dove.style.setProperty('--at', `${15+Math.random()*50}vw`); dove.hidden = false;
 }
 menuArt();
-dove.onanimationend = e => { if(e.target===dove) doveSoon(DOVE_NEXT); };
+dove.onanimationend = e => { if(e.target===dove) doveSoon(); };
 dove.onpointerdown = () => {
   if(curScreen!=='startScreen' || dove.classList.contains('hit') || doveLeft()<=0) return;
-  const x = dove.getBoundingClientRect().left - gid('startScreen').getBoundingClientRect().left, pay = gain(DOVE_PAY);
+  const x = dove.getBoundingClientRect().left - gid('startScreen').getBoundingClientRect().left, pay = gain(DOVE_MIN+Math.floor(Math.random()*(DOVE_TOP-DOVE_MIN+1)));
   dove.classList.add('hit'); dove.style.transform = `translate3d(${x}px,0,0)`;
   saveData.dove = { day:today(), n:DOVE_MAX-doveLeft()+1 }; addMoney(pay); persistSave(); updatePurse(true);
   if(!calm.matches) for(let i=0;i<7;i++){ const f = document.createElement('em'), a = i/7*6.28; f.style.cssText = `--x:${Math.cos(a)*(34+i*5)|0}px;--y:${Math.sin(a)*30+34|0}px;--r:${i*70-200}deg`; dove.append(f); }
   const u = document.createElement('u'); u.textContent = `+${pay} ${CUR}`; dove.append(u);
   tone(420,.14,'sine',.16,-160); [988,1319].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.12), 110+i*80)); vibrate(30,.4);
-  clearTimeout(doveTimer); doveTimer = setTimeout(() => doveSoon(DOVE_NEXT), 1350);
+  clearTimeout(doveTimer); doveTimer = setTimeout(() => doveSoon(), 1350);
 };
 function dismissScreen(id){
   const e = gid(id); e.classList.add('leaving','out-fade');
@@ -4263,10 +4274,10 @@ function renderReadme(){
 }
 // Профиль: пропуск курьера, показатели и купленное
 const PROFILE_TX = {
-  ru:['Заработано всего','Доставлено заказов','Классика: лучшее время','Час пик: рекорд','Заказов в свободной езде','Смен без падений','Побед над соперником','Закончено смен','Курьеры','Транспорт','Средняя за заказ'],
-  uk:['Зароблено всього','Доставлено замовлень','Класика: найкращий час','Година пік: рекорд','Замовлень у вільній їзді','Змін без падінь','Перемог над суперником','Завершено змін','Кур’єри','Транспорт','Середня за замовлення'],
-  pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy','Średnio za zamówienie'],
-  en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles','Average per order']
+  ru:['Заработано всего','Доставлено заказов','Классика: лучшее время','Час пик: рекорд','Заказов в свободной езде','Смен без падений','Побед над соперником','Закончено смен','Курьеры','Транспорт','Средняя за заказ','Профиль'],
+  uk:['Зароблено всього','Доставлено замовлень','Класика: найкращий час','Година пік: рекорд','Замовлень у вільній їзді','Змін без падінь','Перемог над суперником','Завершено змін','Кур’єри','Транспорт','Середня за замовлення','Профіль'],
+  pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy','Średnio za zamówienie','Profil'],
+  en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles','Average per order','Profile']
 };
 const RANK_TIER = ['Diamond','Gold','Silver','Bronze'];      // одинаково на всех языках
 // Значки показателей в профиле
@@ -4332,6 +4343,7 @@ function renderProfile(){
     ['map',tx[4],num(s.freeDelivered)], ['shield',tx[5],num(s.cleanShifts || 0)], ['watch',tx[2],s.bestClassicTime!==null ? formatTime(s.bestClassicTime) : '—'],
     ['cup',tx[6],num(s.compWins || 0)], ['bolt',tx[3],s.bestRushEarned>0 ? zl(s.bestRushEarned) : '—'], ['days',tx[7],num(s.shifts || 0)]];
   gid('statTiles').innerHTML = vals.map(([icon, name, v], i) => `<div class="tile${i<3 ? ' big' : ''}" style="--n:${i}"><svg viewBox="0 0 48 48" aria-hidden="true">${STAT_ICON[icon]}</svg><div><span>${name}</span><b>${v}</b></div></div>`).join('');
+  gid('profileTitle').textContent = tx[11];
   const own = avatarOf(saveData.profile.avatar), art = gid('profileScreen').querySelector('.pass-art');
   art.hidden = !!own; art.style.backgroundImage = `url(${rider().file}.webp)`;
   gid('passPic').innerHTML = own; gid('avatarBtn').setAttribute('aria-label', avatarTx().title);
@@ -4368,15 +4380,15 @@ gid('chargeBtn').onclick = chargeNow;
 gid('rankBtn').onclick = () => { renderRanks(); showScreen('ranksScreen','flex','fwd'); const box = gid('rankGrid'), el = box.querySelector('.now'); box.scrollTop = el.offsetTop-4; };
 gid('ranksBackBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','back'); };
 gid('ownedRow').onclick = e => { const b = e.target.closest('button'); if(b) openPick(b.dataset.open); };
-function openPick(k){ looking = null; monstr = false; delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
+function openPick(k, anim = 'fwd'){ looking = null; monstr = false; delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex',anim); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
 }
 rideSheet();
 for(const k in PICKS){
-  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k);
-  gid(k+'BackBtn').onclick = goHome;
+  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k, 'card');
+  gid(k+'BackBtn').onclick = () => goHome('card');
   gid(k+'FixBtn').onclick = () => looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
 }
 {
@@ -4390,8 +4402,8 @@ for(const k in PICKS){
   btn.addEventListener('click', e => { if(held && e.detail){ held = false; e.stopImmediatePropagation(); } }, true);      // отпускание после долгого нажатия ничего не покупает
   btn.addEventListener('contextmenu', e => e.preventDefault());
 }
-document.getElementById('openChallengesBtn').onclick = () => { renderChallenges(); showScreen('challengesScreen','flex','fwd'); };
-document.getElementById('challengesBackBtn').onclick = () => { document.getElementById('chInfo').hidden = true; goHome(); };
+document.getElementById('openChallengesBtn').onclick = () => { renderChallenges(); showScreen('challengesScreen','flex','card'); };
+document.getElementById('challengesBackBtn').onclick = () => { document.getElementById('chInfo').hidden = true; goHome('card'); };
 gid('chRefreshBtn').onclick = rerollDaily;
 gid('purse').onclick = () => openExchange(gid('exchange').hidden);
 gid('purse').onkeydown = e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openExchange(gid('exchange').hidden); } };
