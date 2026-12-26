@@ -1,0 +1,19 @@
+/* Главный экран */
+
+/* ---------- Start Screen ---------- */
+#startScreen {
+  display:none;
+  grid-template-rows:1fr 1fr;
+  padding:0;
+}
+.menu-corner-btn {
+  position:absolute; top:var(--edge-t); z-index:5;
+  width:52px; height:52px; padding:0; font-size:22px;
+}
+#openProfileBtn { left:var(--edge-l); }
+#openSettingsBtn { right:var(--edge-r); }
+#startTopHalf, #startBottomHalf {
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
+}
+#startBtn { font-size:clamp(16px, 2.4vw, 20px); padding:13px 32px; border-radius:16px; text-transform:uppercase; }
