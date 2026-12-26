@@ -94,7 +94,7 @@
   /* ---------- Touch Controls (Slightly larger & unified style) ---------- */
   #touchControls { display:none; position:absolute; inset:0; pointer-events:none; z-index:6; }
   .touch-group {
-    position:absolute; bottom:max(10px, calc(var(--safe-bottom) - 8px));
+    position:absolute; bottom:max(38px, calc(var(--safe-bottom) + 14px));      /* нижние ~32dp Android отдаёт жесту «Домой» */
     display:flex; gap:18px; pointer-events:none;
   }
   /* вырез экрана посередине высоты, поэтому в углах можно зайти за его границу */
@@ -106,7 +106,7 @@
     background:var(--panel); border:2px solid var(--border);
     color:#fff; font-size:30px; font-weight:800;
     display:flex; align-items:center; justify-content:center; touch-action:none; pointer-events:auto;
-    box-shadow:0 4px 14px rgba(0,0,0,.35);
+    box-shadow:0 4px 14px rgba(0,0,0,.35); transition:transform .09s ease-out;
   }
   .tbtn.active { background:var(--accent); border-color:var(--accent); color:#181a20; transform:scale(0.94); }
   .tbtn.jump-btn {
@@ -122,7 +122,7 @@
     #btns { top:max(8px, var(--safe-top)); right:max(8px, var(--safe-right)); }
   }
   @media (max-height: 440px) and (pointer: coarse) {
-    .touch-group { bottom:max(6px, calc(var(--safe-bottom) - 8px)); gap:16px; }
+    .touch-group { gap:16px; }
   }
 
   /* ---------- Screens ---------- */
@@ -151,7 +151,7 @@
     width:min(320px, 78vw); height:12px; background:rgba(255,255,255,.12);
     border:1px solid var(--border); border-radius:99px; overflow:hidden;
   }
-  #loaderBar { width:100%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transform:scaleX(0); transform-origin:0 50%; }
+  #loaderBar { width:100%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transform:scaleX(0); transform-origin:0 50%; transition:transform .12s linear; }
   #splashText { font-size:13px; letter-spacing:1.5px; opacity:.85; text-transform:uppercase; }
 
   /* ---------- Start Screen ---------- */
@@ -181,7 +181,7 @@
   .setting-row input[type="text"]:focus { border-color:var(--accent); }
   .toggle-btn { min-width:86px; padding:7px 12px; font-size:13px; border-radius:10px; }
   .toggle-btn.on { background:var(--ok); color:#102013; border-color:var(--ok); }
-  #buildVersionBtn { display:block; font-size:10px; font-weight:600; opacity:.6; line-height:1.2; }
+  #readmeScreen>#buildVersionBtn { min-height:0; padding:14px 0 6px 20px; border:0; background:none; box-shadow:none; font-size:10px; font-weight:600; opacity:.6; line-height:1.2; }
   .challenge-list { display:flex; flex-direction:column; gap:10px; max-height:52vh; overflow-y:auto; padding-right:4px; }
   .ch-item {
     background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
@@ -191,7 +191,9 @@
   .ch-head { display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:14px; }
   .ch-desc { font-size:12px; opacity:.82; }
   .ch-bar { height:7px; background:rgba(255,255,255,.14); border-radius:99px; overflow:hidden; }
-  .ch-bar > div { height:100%; background:var(--accent); }
+  .ch-bar > div { height:100%; background:var(--accent); transform-origin:0 50%; }
+  .in-fwd .ch-bar > div, .in-fwd #rankBtn i b { animation:grow .7s cubic-bezier(.22,1,.36,1) .12s backwards; transform-origin:0 50%; }
+  @keyframes grow { from { transform:scaleX(0); } }
   .ch-item.done .ch-bar > div { background:var(--ok); }
 
   #countdownScreen { z-index:30; background:rgba(8,10,16,.45); pointer-events:none; }
@@ -212,7 +214,10 @@
   .screen.leaving{opacity:1;pointer-events:none;z-index:19}
   .screen.in-fwd{animation:inR .32s cubic-bezier(.22,1,.36,1) backwards}
   .screen.in-back{animation:inL .32s cubic-bezier(.22,1,.36,1) backwards}
-  .screen.out-fwd,.screen.out-back,.screen.out-fade{animation:fadeOut .18s ease forwards}
+  .screen.out-fade{animation:fadeOut .2s ease forwards}
+  .screen.out-fwd{--to:-30px;animation:slideOut .2s ease-in forwards}
+  .screen.out-back{--to:30px;animation:slideOut .2s ease-in forwards}
+  @keyframes slideOut{to{opacity:0;transform:translate3d(var(--to),0,0)}}
   /* у гаража и «Курьера» свой фон на весь экран: он проявляется поверх меню и растворяется над ним, меню под ним неподвижно */
   .screen.in-under{animation:none;transition:none;opacity:1}
   .screen.pick-screen.in-fwd{animation:none;transition:opacity .28s ease}
@@ -423,7 +428,9 @@
   #delivered{color:#ffd044}
   #score.versus #shiftTime{color:#4dd0ff}
   #score.bots #shiftTime{color:#ff8a80}
-  #score.hurry{border-color:#ff6b6b}
+  #score.hurry{border-color:#ff6b6b;animation:hurry 1s ease-in-out infinite}
+  @keyframes hurry{50%{scale:1.05}}
+  #delivered,#shiftTime{will-change:transform}      /* свой слой заранее: подпрыгивание цифр не даёт рывка */
   #score.hurry #shiftTime{color:#ff8a80}
   #btns .icon-btn{width:46px;height:46px;border-radius:13px}
   .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25)}
@@ -435,7 +442,7 @@
   #knob{position:absolute;top:4px;bottom:4px;left:50%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:linear-gradient(135deg,#ffd54a,#ffad18);opacity:.6;transition:transform .16s ease-out,opacity .16s ease}
   #slider.held #knob{transition:opacity .16s ease;opacity:.8}
   body.ctl-slider #slider{display:flex}
-  body.ctl-slider .touch-left{left:max(4px, calc(var(--safe-left) - 30px));bottom:calc(max(10px, var(--safe-bottom)) + clamp(18px,8vh,36px))}
+  body.ctl-slider .touch-left{left:max(4px, calc(var(--safe-left) - 30px));bottom:calc(max(38px, calc(var(--safe-bottom) + 14px)) + clamp(8px,3vh,14px))}
   body.ctl-slider #btnLeft,body.ctl-slider #btnRight{display:none}
   body.ctl-slider .jump-btn:not(.active){opacity:.45}
   .tbtn.jump-btn{background:rgba(42,34,15,.78);border-color:rgba(255,198,41,.65);color:#ffd044}
@@ -443,7 +450,23 @@
   .pause-actions{gap:clamp(12px,2vw,22px)}
   .pause-icon-btn{width:clamp(88px,12vw,112px);height:clamp(88px,18vh,112px);border-radius:22px;background:rgba(25,30,40,.88)}
   #countdownScreen{background:rgba(8,10,16,.32)}
-  #rotateWarning{background:radial-gradient(circle at center,#1d2431,#090c12)}
+/* Телефон держат вертикально: нарисованный телефон поворачивается, и курьер едет. Двигаются только слои, без перерисовки */
+  #rotateWarning{gap:clamp(16px,5vh,44px);background:linear-gradient(180deg,rgba(8,11,17,.72),rgba(8,11,17,.5) 45%,rgba(8,11,17,.86)),#0c0e14 url('background.jpeg') 30% 50%/cover no-repeat}
+  #rotateWarning>img{width:min(62vw,280px)}
+  #rotateSkipBtn{font-size:14px}
+  .rot-box{position:relative;width:min(74vw,300px);aspect-ratio:1;display:grid;place-items:center;color:var(--accent)}
+  .rot-box svg{position:absolute;inset:0;animation:rotArrows 4.6s ease-in-out infinite}
+  .rot-phone{width:78%;aspect-ratio:2;padding:2.6%;border-radius:22px;background:#10131b;border:3px solid #ffd044;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rotPhone 4.6s cubic-bezier(.65,0,.3,1) infinite}
+  .rot-scene{position:relative;height:100%;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#78b9e6,#cfe3ee 62%,#ffd9a8)}
+  .rot-scene i{position:absolute;display:block}
+  .rot-city{left:0;bottom:26%;width:200%;height:52%;background:linear-gradient(#7f9dbd,#7f9dbd) 0 100%/18% 70% no-repeat,repeating-linear-gradient(90deg,#8eaccb 0 7%,transparent 7% 9%,#7896b6 9% 14%,transparent 14% 16.666%);opacity:.75;clip-path:polygon(0 40%,7% 40%,7% 12%,16% 12%,16% 55%,25% 55%,25% 0,33% 0,33% 40%,50% 40%,57% 40%,57% 12%,66% 12%,66% 55%,75% 55%,75% 0,83% 0,83% 40%,100% 40%,100% 100%,0 100%);animation:rotCity 4.6s linear infinite}
+  .rot-road{left:0;bottom:0;width:200%;height:26%;background:linear-gradient(#b9b0a6,#b9b0a6) 0 0/100% 18% no-repeat,repeating-linear-gradient(90deg,#fff 0 5%,transparent 5% 10%) 0 64%/100% 10% no-repeat,#4a4c57;animation:rotRoad .5s linear infinite}
+  .rot-rider{left:8%;bottom:14%;height:66%;aspect-ratio:1;background:url('ride_dan_kissbi.webp') 66.667% 0/400% auto no-repeat;animation:rotRider 4.6s ease-in-out infinite}
+  @keyframes rotPhone{0%,16%{transform:rotate(90deg)}42%,94%{transform:none}100%{transform:rotate(90deg)}}
+  @keyframes rotArrows{0%,8%{opacity:.25}20%,30%{opacity:1}46%,100%{opacity:.25}}
+  @keyframes rotCity{to{transform:translateX(-50%)}}
+  @keyframes rotRoad{to{transform:translateX(-5%)}}
+  @keyframes rotRider{0%,40%{transform:none}62%{transform:translateX(70%)}78%{transform:translateX(82%)}94%,100%{transform:none}}
   @media (max-height:520px){
     .settings-box{border-radius:16px}
   }
@@ -569,15 +592,17 @@
   #resetSaveBtn{color:#ff9d9d;border-color:rgba(255,107,107,.5)}
 
   .menu-bg>.mode-grid{flex:0 1 auto;min-height:0;width:min(940px,94%);padding:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.1vw,12px);overflow-y:auto;touch-action:pan-y}
-  .mode-grid .mode-card{min-height:clamp(170px,50vh,300px);flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.6vh,12px);padding:clamp(10px,3vh,22px) 10px clamp(8px,2vh,14px);border-radius:16px;
+  .mode-grid .mode-card{min-height:clamp(170px,50vh,300px);flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.6vh,12px);padding:clamp(14px,6.5vh,42px) 10px clamp(8px,2vh,14px);border-radius:16px;
     background:linear-gradient(145deg,rgba(38,44,57,.94),rgba(15,19,28,.96));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .mode-icon{font-size:clamp(32px,12vh,56px);line-height:1.1}
   .mode-grid .mode-title{font-size:clamp(12px,1.72vw,18px)}
+  .mode-card.no-horse .mode-icon,.mode-card.no-horse .mode-title,.mode-card.no-horse .mode-desc{opacity:.5} .mode-card.no-horse{position:relative} .mode-card.no-horse::after{content:'🐴🚫';position:absolute;top:8px;right:10px;font-size:15px}
   .mode-desc{font-size:clamp(11px,1.5vw,15px);line-height:1.35;font-weight:600;color:rgba(255,255,255,.85)}
   .mode-best{margin-top:auto;width:100%;padding-top:clamp(5px,1.6vh,10px);border-top:1px solid rgba(255,255,255,.14);font-size:clamp(11px,1.5vw,14px);font-weight:800;color:var(--ok);white-space:nowrap}
   .mode-best.none{color:rgba(255,255,255,.45)}
 
   /* Онлайн: поиск соперника, код для друга, пара */
+  #onlineBody,.on-friends,.on-list,.on-pals{scrollbar-width:none} :is(#onlineBody,.on-friends,.on-list,.on-pals)::-webkit-scrollbar{display:none}
   #onlineBody{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.8vh,16px);width:min(680px,94%);min-height:0;overflow-y:auto;touch-action:pan-y;padding:4px}
   .on-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
   .tile.on-card{align-items:center;text-align:center;gap:clamp(4px,1.6vh,10px);padding:clamp(8px,2.6vh,18px) 12px}
@@ -598,8 +623,8 @@
   .on-foot button{pointer-events:auto;min-width:170px;min-height:54px;font-size:15px}
   .on-auto{position:fixed;z-index:5;right:max(8px, var(--safe-right));top:max(4px, var(--safe-top));display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);cursor:pointer}
   .on-auto input{width:17px;height:17px;margin:0;accent-color:#8d97a8;opacity:.75}
-  #onlineScreen[data-part=wait]{justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
-  #onlineScreen[data-part=wait] h1{margin:0 0 clamp(6px,2vh,14px)}
+  #onlineScreen:is([data-part=wait],[data-part=found]){justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
+  #onlineScreen:is([data-part=wait],[data-part=found]) h1{margin:0 0 clamp(6px,2vh,14px)}
   .on-vs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,26px)}
   .on-vs em{font-style:normal;font-size:clamp(24px,5vw,38px);font-weight:900}
   .on-player{--c:#ffc629;--g:rgba(255,198,41,.5);--h:clamp(92px,33vh,168px);position:relative;display:flex;flex-direction:column;align-items:center;width:clamp(138px,21vw,184px);overflow:hidden;border-radius:18px;border:2px solid var(--c);text-align:center;
@@ -610,42 +635,62 @@
   .on-player small{width:100%;padding:1px 6px 7px;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);background:rgba(8,11,17,.72);white-space:nowrap}
   .on-list .on-player{flex:none;--h:clamp(56px,calc(100vh - 274px),168px)} .on-player>*{flex:none} .on-list button{margin:auto 8px 8px;align-self:stretch;min-height:44px;padding:4px 8px;font-size:14px;border-radius:12px}
   /* Переключатели, 2 на 2, друзья, приглашение */
-  .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,16,24,.86)}
-  .seg button{margin:0;min-width:126px;min-height:40px;padding:4px 16px;border:0;border-radius:999px;background:none;box-shadow:none;color:rgba(255,255,255,.75);font-size:15px;font-weight:800;text-transform:none}
+  .seg{display:inline-flex;gap:4px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,16,24,.86)}
+  .seg button{margin:0;min-width:126px;min-height:32px;padding:2px 16px;border:0;border-radius:999px;background:none;box-shadow:none;color:rgba(255,255,255,.75);font-size:15px;font-weight:800;text-transform:none}
   .seg button.on{background:linear-gradient(180deg,#ffd44d,#ffb21a);color:#1b1508}
   #homeMode{display:flex;align-items:center;justify-content:center;gap:6px}
   #startScreen #homeMode .home-arrow{flex:none;margin:0;min-width:0;width:48px;height:56px;min-height:0;padding:10px;border:0;background:none;box-shadow:none;color:#ffd044;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
   .home-arrow svg{display:block;width:28px;height:36px;margin:auto;animation:nudge 1.8s ease-in-out infinite} #homePrev svg{--to:-4px} #homeNext svg{--to:4px}
   @keyframes nudge{50%{transform:translateX(var(--to))}}
-  .on-grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .on-grid.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:12px}
   #onlineScreen[data-part=menu] #onlineBody{width:min(780px,96%)}
-  #onlineScreen[data-part=wait] #onlineBody:has(.four){width:min(800px,98%)}
+  #onlineScreen:is([data-part=wait],[data-part=found]) #onlineBody:has(.four){width:min(800px,98%)}
   #onlineScreen[data-part=friends] #onlineBody,#onlineScreen[data-part=lobby] #onlineBody{width:min(780px,96%)}
-  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby]){justify-content:flex-start;padding-top:max(8px, var(--safe-top));gap:8px}
-  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby]) h1{margin:0;font-size:clamp(22px,7.6vh,34px)}
+  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]){justify-content:flex-start;padding-top:max(8px, var(--safe-top));gap:8px}
+  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]) h1{margin:0;font-size:clamp(22px,7.6vh,34px)}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:0;gap:clamp(6px,2.2vh,12px)}
   .on-right{position:fixed;z-index:5;margin:0;right:max(14px, var(--safe-right));bottom:max(12px, var(--safe-bottom));min-height:54px;padding:6px 24px;font-size:15px}
   .on-mine{color:#fff} .on-mine b{margin-left:8px;color:#ffd044;letter-spacing:.08em}
   .on-line{position:fixed;z-index:5;left:0;right:0;bottom:max(12px, var(--safe-bottom));display:flex;justify-content:center;pointer-events:none}
-  .on-line button{pointer-events:auto;margin:0;min-width:200px;min-height:54px}
+  .on-line button{pointer-events:auto;margin:0;font-size:17px;min-width:200px;min-height:54px}
   .on-line button:disabled,.on-friends button:disabled{opacity:.42}
-  .on-friends{display:flex;flex-direction:column;gap:8px;width:100%;max-height:calc(100vh - 212px);overflow-y:auto;touch-action:pan-y}
+  .on-friends{display:flex;flex-direction:column;gap:8px;width:100%;max-height:calc(100vh - 134px);overflow-y:auto;touch-action:pan-y}
   .on-friends .tile{flex:none;flex-direction:row;align-items:center;gap:12px;padding:6px 10px}
   .on-friends button{margin:0;min-width:104px;min-height:44px;padding:4px 12px;font-size:14px} .on-friends button.mini{min-width:44px;padding:4px 8px}
   .on-av{flex:none;width:50px;height:50px;border-radius:50%;border:2px solid #4dd0ff;background:#21405a no-repeat -42px 0/536px auto} .on-av.off{border-color:#5a6372;filter:grayscale(.8)}
   .on-friends .nm{flex:1;min-width:0;text-align:left} .nm b{font-size:16px} .on-friends .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .on-friends .nm i{font-style:normal;font-size:12px;font-weight:700;color:var(--ok)} .on-friends .off .nm i{color:rgba(255,255,255,.55)}
   .on-friends .st{display:flex;gap:14px;text-align:center} .on-friends .st span{font-size:11px;font-weight:600;color:rgba(255,255,255,.7)} .on-friends .st b{display:block;font-size:16px;color:#ffd044}
+  #onlineScreen>.menu-corner-btn{display:none;position:absolute;z-index:5;margin:0;top:max(8px, var(--safe-top));width:44px!important;height:44px!important;border:1px solid rgba(255,198,41,.5);border-radius:50%;background:rgba(14,19,28,.84);box-shadow:none;color:#ffd044;font:900 22px/1 Georgia,serif;align-items:center;justify-content:center}
+  #onlineScreen[data-part=menu]>.menu-corner-btn{display:flex} #onRateBtn{left:max(14px, var(--safe-left))} #onInfoBtn{right:max(14px, var(--safe-right))}
+  .on-dot{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;background:#7b8494} .on-dot.on{background:#3ddc84} .on-dot.play{background:#ffc629} .on-dot.off{background:#ff5a4d}
+  .on-av{position:relative} #onlineScreen .on-av .av,#onCall .av{border-radius:50%;margin:0;font-size:28px;font-style:normal} .on-av:has(.av){background-image:none!important} .on-av .on-dot{position:absolute;right:-2px;bottom:-1px;width:15px;height:15px;border:2px solid #161b26}
+  .tile.on-palbox{gap:clamp(4px,1.4vh,8px)} .on-pals{flex:1 1 0;min-height:66px;width:100%;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+  .on-pals div{flex:none;display:flex;align-items:center;gap:7px;min-height:30px;padding:0 9px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13px;font-weight:800} .on-pals b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left} .on-pals span{flex:none;color:#ffd044}
+  .on-pals.empty{justify-content:center} .on-pals p{margin:0;font-size:13px;font-weight:600;line-height:1.3;color:rgba(255,255,255,.8)}
+  .on-rate,.on-info{max-width:620px;max-height:calc(100vh - 142px)} .on-info{max-height:calc(100vh - 124px)} .on-rate em,.on-info em{flex:none;width:34px;font-style:normal;font-size:22px;font-weight:900;text-align:center} .on-rate .st b{font-size:19px} .on-rate .st{min-width:96px;justify-content:center} .on-rate .me{background:rgba(255,198,41,.16)} .on-friends.on-rate .nm i{color:rgba(255,255,255,.75)}
+  .on-info p{margin:2px 0 0;font-size:13px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.85)} .on-info .on-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px} .on-info .on-key .on-dot:not(:first-child){margin-left:10px}
+  #onlineScreen[data-part=found]{padding-bottom:8px} .on-friends .nm i.play{color:#ffd044} .on-friends .nm i.off{color:#ff8f85}
+  @media (max-height:350px){ #onlineScreen .on-card .mode-icon{font-size:30px;line-height:1.1} .tile.on-card{padding:6px 10px;gap:3px} .on-card .on-row button{min-height:40px} .on-pals{min-height:60px} }
+  .on-top{position:fixed;z-index:5;margin:0;right:max(14px, var(--safe-right));top:max(6px, var(--safe-top));min-height:42px;padding:4px 14px;font-size:13px;border-radius:13px}
+  .on-chips{display:flex;justify-content:center;gap:10px} .on-chips span{padding:7px 14px;border-radius:999px;background:rgba(12,16,24,.8);border:1px solid rgba(255,255,255,.16);font-size:clamp(13px,1.9vw,16px);font-weight:800;white-space:nowrap}
   .on-player.bot{--c:#ff7a6b;--g:rgba(255,110,90,.45)}
   .on-vs.four{gap:clamp(5px,1.1vw,10px)} .on-vs.four .on-player{width:clamp(116px,17.5vw,160px)}
-  #onlineScreen[data-part=lobby] .on-player{--h:clamp(70px,28vh,150px)}
-  .on-player.slot{justify-content:space-evenly;gap:6px;padding:8px;align-self:stretch} .on-player.slot>*{background:none;padding:0} .on-player.slot .on-num{font-size:30px;letter-spacing:.06em;color:#ffd044} .on-player.slot button{margin:0;width:100%;min-height:44px;padding:4px 6px;font-size:13px}
+  #onlineScreen[data-part=lobby] .on-player{--h:clamp(56px,min(28vh,calc(100vh - 268px)),150px)}
+  .on-player.slot{justify-content:space-evenly;gap:6px;padding:8px;align-self:stretch} .on-player.slot>*{background:none;padding:0} .on-player.slot .on-num{font-size:clamp(22px,3.6vw,30px);letter-spacing:.03em;text-overflow:clip;color:#ffd044} .on-player.slot button{margin:0;width:100%;min-height:44px;padding:4px 6px;font-size:13px}
   .on-map{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800} .on-map span{min-width:180px} .on-map button{margin:0;min-width:48px;min-height:42px;padding:0;font-size:20px}
   #onCall{position:fixed;z-index:60;left:50%;top:max(6px, var(--safe-top));translate:-50% 0;width:max-content;max-width:94vw;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 8px;border-radius:14px;background:#121721;box-shadow:0 6px 18px rgba(0,0,0,.5);color:#fff;text-align:left;font-size:13px}
   #onCall[hidden],#onFriendBtn[hidden]{display:none} #onCall b{color:#ffd044} #onCall p{margin:1px 0 0;font-size:11px;font-weight:600;color:rgba(255,255,255,.75)} #onCall .on-av{zoom:.64;border:0}
   #onCall button{position:relative;margin:0;min-height:34px;min-width:0;padding:2px 12px;font-size:13px;border-radius:10px;box-shadow:none} #onCall button::after{content:'';position:absolute;inset:-6px -3px} #onCall button.ghost{border:0;background:none;padding:2px 10px}
   .on-player.wait{border-style:dashed} .on-player.wait .on-pic{animation:onWait 1.6s ease-in-out infinite}
   @keyframes onWait{50%{opacity:.35}}
+
+  /* Разделы «Онлайн» сменяются плавно. Двигаются только сами карточки: у прижатых к краю кнопок своё место */
+  #onlineBody.swap{animation:giftIn .26s ease}
+  #onlineBody.swap>:not(.on-foot,.on-line,.on-right,.on-here,.on-auto){animation:cardIn .36s cubic-bezier(.22,1,.36,1)}
+  [data-part=found] .swap .on-vs>*{animation:sideIn .5s cubic-bezier(.22,1,.36,1) .08s backwards;--from:-90px} [data-part=found] .swap .on-vs>em~*{--from:90px}
+  [data-part=found] .swap .on-vs>em{animation:popIn .45s cubic-bezier(.34,1.56,.64,1) .32s backwards}
+  @keyframes sideIn{from{opacity:0;transform:translate3d(var(--from),0,0)}}
 
   /* Итоги смены: главный результат и плитки */
   #endScreen{background:#0b0e15}
@@ -673,10 +718,19 @@
 
   .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(940px,94%);display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
   .pass{position:relative;flex:none;width:clamp(150px,25vw,250px);min-height:clamp(190px,56vh,340px);border-radius:18px;overflow:hidden;border:2px solid var(--accent);background:#2a2226 url('garage.webp') 50% 100%/auto 135% no-repeat}
-  .pass-art{position:absolute;left:50%;bottom:clamp(38px,11vh,52px);height:calc(100% - clamp(42px,12vh,58px));aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
-  .pass-name{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:6px;height:clamp(38px,11vh,52px);padding:0 12px;background:linear-gradient(135deg,#ffd54a,#ffad18);color:#211b0d}
+  .pass{--strip:clamp(38px,11vh,52px)}
+  .pass-art{position:absolute;left:50%;bottom:0;height:calc(100% - var(--strip) - 4px);aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
+  .pass-art[hidden]{display:none}
+  .pass-pic{position:absolute;inset:var(--strip) 0 0}
+  .pass-pic .av{font-size:clamp(64px,25vh,120px)}
+  .av{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;font-style:normal;line-height:1;background-size:cover;background-position:50%}
+  .av b{height:100%;aspect-ratio:1;background-repeat:no-repeat}
+  .pass-name{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;height:var(--strip);padding:0 12px;background:linear-gradient(135deg,#ffd54a,#ffad18);color:#211b0d}
   .pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:inherit;font:900 clamp(15px,4.2vh,20px)/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
-  #rankBtn{position:absolute;left:0;right:0;top:0;bottom:clamp(38px,11vh,52px);margin:0;padding:0 8px 8px;border:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;justify-content:flex-end;gap:0}
+  #avatarBtn{position:absolute;z-index:2;left:8px;top:calc(var(--strip) + 8px);width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(12,16,24,.35);box-shadow:none;color:#fff;opacity:.8}
+  #avatarBtn::before{content:'';position:absolute;inset:-7px}      /* пальцем легче попасть */
+  #avatarBtn svg{width:16px;height:16px;fill:currentColor}
+  #rankBtn{position:absolute;left:0;right:0;top:var(--strip);bottom:0;margin:0;padding:0 8px 8px;border:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;justify-content:flex-end;gap:0}
   #rankBtn:hover,#rankBtn:active{transform:none}
   #rankBtn span{width:100%;padding:6px 6px 5px;border-radius:10px 10px 0 0;background:rgba(12,16,24,.86);color:#ffd044;font-size:clamp(10px,1.5vw,14px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #rankBtn i{width:100%;height:7px;border-radius:0 0 10px 10px;background:rgba(70,78,96,.95);overflow:hidden}
@@ -708,6 +762,24 @@
     background:radial-gradient(circle at 50% 38%,rgba(255,190,40,.3),transparent 58%),rgba(8,10,16,.94);animation:giftIn .3s ease}
   #gift[hidden]{display:none}
   @keyframes giftIn{from{opacity:0}}
+  /* Окна закрываются плавно. Старый браузер без allow-discrete просто закроет их сразу */
+  #ask,#gift,#exchange,#chInfo,#onCall{transition:opacity .18s ease,scale .18s ease,display .18s allow-discrete}
+  :is(#ask,#gift,#exchange,#chInfo,#onCall)[hidden]{opacity:0;pointer-events:none}
+  :is(#exchange,#chInfo,#onCall)[hidden]{scale:.95}
+  #exchange,#chInfo{animation:boxIn .22s cubic-bezier(.34,1.4,.64,1)} #chInfo{transform-origin:100% 0}
+  @keyframes boxIn{from{opacity:0;scale:.92}}
+  #onCall{animation:callIn .4s cubic-bezier(.22,1,.36,1)} @keyframes callIn{from{opacity:0;transform:translateY(-70px)}}
+  /* Карточки, итоги смены и пауза появляются друг за другом */
+  @keyframes cardIn{from{opacity:0;transform:translate3d(0,22px,0)}}
+  @keyframes popIn{from{opacity:0;transform:scale(.8)}}
+  #modeScreen .mode-card,#endScreen>:not(#endBlur,.result),.result-main,#endTiles .tile,#giftBody>*,.gift-days .tile{animation:cardIn .42s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--n,0)*45ms)}
+  .pause-icon-btn{animation:popIn .3s cubic-bezier(.34,1.4,.64,1) backwards;animation-delay:calc(var(--n,0)*45ms)}
+  :is(.mode-grid,#endTiles,.pause-actions,#giftBody,.gift-days)>:nth-child(2){--n:1}
+  :is(.mode-grid,#endTiles,.pause-actions,#giftBody,.gift-days)>:nth-child(3){--n:2}
+  :is(.mode-grid,#endTiles,.pause-actions,#giftBody,.gift-days)>:nth-child(4){--n:3}
+  :is(#endTiles,#giftBody,.gift-days)>:nth-child(n+5){--n:4}
+  #endScreen .result-main{--n:1} #endTiles{--n:3} #endTiles .tile{animation-delay:calc(var(--n,0)*50ms + 120ms)} #endScreen .btn-row{--n:7}
+  #giftBody .medal.big{animation:medalIn .6s cubic-bezier(.34,1.56,.64,1) backwards}
   #giftBody{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.6vh,12px);font-size:14px;font-weight:600}
   #giftBody h1{font-size:clamp(24px,8vh,40px);font-weight:900;color:#ffd044}
   .medal.big{width:clamp(64px,21vh,110px);height:clamp(64px,21vh,110px);font-size:clamp(32px,11vh,58px);border-width:4px;animation:medalIn .6s cubic-bezier(.34,1.56,.64,1) backwards}
@@ -738,7 +810,7 @@
   .owned-head{display:flex;justify-content:space-between;font-size:clamp(11px,1.5vw,14px)}
   .owned-head b{color:#ffd044}
   .owned-list{display:flex;justify-content:space-between;gap:4px}
-  .owned-list .thumb{flex:0 1 48px;min-width:0;height:clamp(34px,11vh,46px);border-radius:9px;border:1px solid transparent}
+  .owned-list .thumb{flex:0 1 clamp(34px,11vh,46px);min-width:0;aspect-ratio:1;height:auto;align-self:center;border-radius:9px;border:1px solid transparent}
   .owned-list .no{opacity:.5;filter:grayscale(1)}
   .owned-list .now{border-color:#ffd044;background-color:rgba(255,198,41,.14)}
   [data-open=garage] .thumb{background-size:400% auto;background-position:0 100%}
@@ -766,10 +838,22 @@
   /* Дыхание: ноги стоят, а корпус от пояса плавно приподнимается. Половины сходятся на поясе, поэтому шва нет */
   .hero .art{left:50%;margin-left:calc(var(--h)/-2);width:var(--h)}
   .hero{--h:min(calc(100dvh - var(--row) - 14px),76vh);position:absolute;inset:0}
+  /* Смена товара: новый въезжает, старый уходит в ту же сторону */
+  .stand{position:absolute;inset:0} .stand.come{animation:showIn .34s cubic-bezier(.22,1,.36,1) backwards} .stand.gone{animation:showOut .2s ease-in forwards}
+  @keyframes showIn{from{opacity:0;transform:translate3d(calc(var(--dir)*46px),0,0)}}
+  @keyframes showOut{to{opacity:0;transform:translate3d(calc(var(--dir)*-46px),0,0)}}
+  .pick-screen.in-fwd .stage-box{--from:-40px;animation:sideIn .45s cubic-bezier(.22,1,.36,1) backwards} .pick-screen.in-fwd .spec{--from:40px;animation:sideIn .45s cubic-bezier(.22,1,.36,1) backwards}
+  .pick-screen.in-fwd .pick-row{animation:cardIn .45s cubic-bezier(.22,1,.36,1) .06s backwards}
   .hero .legs{clip-path:inset(54% 0 0 0)}
   .hero .body{clip-path:inset(0 0 45% 0);transform-origin:50% 55%;will-change:transform;animation:breathe 4.4s ease-in-out infinite}
   @keyframes breathe{0%,100%{transform:none}42%,52%{transform:scale(1.004,1.013)}}
   #garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
+  /* Beer.webp: 4×2 кадра 480×624 (сверху запас, чтобы соседний ряд не попал в карточку), стоит в левом нижнем. По высоте 100% = нижний ряд, 30.2% = верхний */
+  #garageScreen .art.stomp{animation:stomp 1.7s step-end .2s}
+  @keyframes stomp{
+    0%,100%{background-position:0 100%} 6%,46%{background-position:0 30.2%} 12%,52%{background-position:33.333% 30.2%} 19%,59%{background-position:66.667% 30.2%}
+    29%,69%{background-position:100% 30.2%} 34%,74%{background-position:33.333% 100%} 40%,80%{background-position:100% 100%} 88%{background-position:66.667% 100%}
+  }
   .lamp{position:absolute;width:0;height:0;opacity:0}
   .lamp::before,.lamp::after{content:'';position:absolute}
   .lamp::before{width:12vh;height:12vh;left:-6vh;top:-6vh;border-radius:50%;background:radial-gradient(closest-side,#fff6cf,rgba(255,214,110,.75) 28%,transparent)}
@@ -785,7 +869,7 @@
   .perk{display:block;font-size:clamp(12px,3.2vh,15px);font-weight:800;color:#7CFC90;margin:2px 0 1px}
   .bar{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:6px;font-size:11px;margin-top:2px}
   .bar i{height:6px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
-  .bar b{display:block;height:100%;background:#ffc629;transition:width .45s ease}
+  .bar b{display:block;height:100%;background:#ffc629;transform-origin:0 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
   .bar.slots i{background:none;display:flex;gap:3px;height:10px;border-radius:0}
   .bar.slots b{flex:none;width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.14)}
   .bar.slots b.on{background:#7CFC90}
@@ -809,6 +893,15 @@
   #askBtns{display:flex;gap:8px;margin-top:12px}
   #askBtns button{flex:1 1 0;margin:0;min-height:44px;padding:4px 10px;font-size:14px;border-radius:12px}
   #askBtns.list{display:grid;grid-template-columns:1fr 1fr}
+  #askBtns.avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+  #askBtns.avatars button{position:relative;min-height:0;aspect-ratio:1;padding:0;overflow:hidden;font-size:26px}
+  #askBtns.avatars button:nth-child(-n+2){aspect-ratio:auto;min-height:44px;font-size:13px}
+  #askBtns.avatars button:nth-child(-n+2){grid-column:span 3}
+  #askBtns.avatars .primary:nth-child(n+3){border:3px solid #ffd044}
+  #askForm label{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:800}
+  #askForm input{flex:1;min-width:0;width:100%;min-height:42px;padding:4px 12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;outline:none;background:rgba(8,12,19,.78);color:#fff;font:800 17px/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
+  #askForm input:focus{border-color:#ffd044}
+  #askForm.nope{animation:nope .4s ease}
   #exchange{position:fixed;z-index:26;top:50%;left:50%;transform:translate(-50%,-50%);width:min(264px,calc(100vw - 28px));padding:8px 12px 12px;border-radius:16px;
     background:#1e222d;border:1px solid rgba(255,255,255,.2);box-shadow:0 0 0 100vmax rgba(5,8,14,.55);color:#fff;font-size:13px;font-weight:700}
   #exchange[hidden]{display:none}
@@ -833,7 +926,7 @@
   .menu-bg>.fix-btn:disabled,.menu-bg>.fix-btn.off{opacity:.62;background:rgba(24,28,38,.86);color:#fff;border-color:rgba(255,255,255,.22);box-shadow:none;cursor:default}
   .fix-btn:disabled:hover,.fix-btn:disabled:active{transform:none}
   .hp{display:block;width:88%;height:9px;margin-top:4px;border-radius:5px;background:rgba(8,12,19,.75);border:1px solid rgba(255,255,255,.3);overflow:hidden}
-  .hp b{display:block;height:100%;background:#7CFC90;transition:width .5s ease}
+  .hp b{display:block;height:100%;background:#7CFC90;transform-origin:0 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
   .hp b.mid{background:#ffb02e}
   .hp b.low{background:#ff5a4f}
   .spec-name small{font-size:.62em;font-weight:700;color:#fff;opacity:.75}
@@ -856,13 +949,15 @@
     background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
   .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
   .pick-row .mode-title{font-size:11px;white-space:nowrap}
-  #garageScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/6 - 7px),78px)}      /* шесть карточек не задевают «Назад» */
+  #garageScreen .mode-card{width:clamp(44px,calc((100vw - 310px)/7 - 7px),78px)}      /* семь карточек не задевают «Назад» */
   #garageScreen .thumb{max-width:100%}
-  .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
+  .pick-row .selected{animation:pickPop .3s ease-out;border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
+  @keyframes pickPop{40%{transform:scale(1.07)}}
   .thumb{display:block;width:48px;height:48px;background-repeat:no-repeat}
   #garageScreen .thumb{width:62px;height:46px;background-size:400% auto;background-position:0 100%}
   /* Заголовок стоит по центру над блоком с информацией: половина (сцена + отступ) и сдвиг самого блока */
   @media (orientation:landscape){
+    #courierScreen .mode-card{width:clamp(58px,calc((100vw - 290px)/5 - 7px),78px)}
     .pick-screen h1{position:relative;left:calc((var(--stage-w) + var(--gap))/2 + clamp(14px,3.2vw,44px))}
     #garageScreen{--stage-w:min(46vw,92vh);--gap:clamp(12px,3vw,40px)}
     #courierScreen{--stage-w:calc(min(100dvh - var(--row) - 14px,76vh)*.75);--gap:clamp(12px,12vw,130px)}
@@ -872,7 +967,7 @@
     .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
     .menu-bg>.pick-row{bottom:calc(var(--foot) + 64px);gap:5px}
     .pick-row .mode-card{width:clamp(58px,17vw,78px)}
-    #garageScreen .mode-card{width:calc((100vw - 24px)/6 - 5px);max-width:78px}
+    #garageScreen .mode-card{width:calc((100vw - 24px)/7 - 5px);max-width:78px}
     .pick-row .mode-title{font-size:10px}
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
@@ -883,10 +978,13 @@
 </style>
 </head>
 <body>
-<div id="rotateWarning" aria-hidden="true">
-  <div style="font-size:64px;line-height:1;color:#FFC107;">🔄</div>
-  <p id="rotateMsg" style="font-size:clamp(16px,4vw,22px);max-width:300px;">Please rotate your device to landscape mode to play</p>
-  <button class="primary" id="rotateSkipBtn">Play Anyway</button>
+<div id="rotateWarning" role="img">
+  <img src="logo.png" alt="">
+  <div class="rot-box">
+    <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M172 62A82 82 0 0 0 62 28M80 10 60 28l20 18M28 138a82 82 0 0 0 110 34M120 190l20-18-20-18"/></svg>
+    <div class="rot-phone"><div class="rot-scene"><i class="rot-city"></i><i class="rot-road"></i><i class="rot-rider"></i></div></div>
+  </div>
+  <button class="ghost" id="rotateSkipBtn">Play Anyway</button>
 </div>
 
 <div id="wrap"><div id="stage">
@@ -895,7 +993,7 @@
 
   <div id="hud">
     <div class="panel" id="stats">
-      <div class="stats-row"><i>💰</i><b id="earnings">0.00 zł</b></div>
+      <div class="stats-row"><i>💰</i><b id="earnings"></b></div>
       <div class="stats-row" id="vitals"><span id="vCond"></span><span id="vCharge"></span><span id="vHp"></span></div>
     </div>
     <div id="fpsBox" hidden></div>
@@ -1013,6 +1111,8 @@
 <!-- Online: rival search and friend codes, filled in by online.js -->
 <div class="screen menu-bg" id="onlineScreen">
   <h1 id="onlineTitle"></h1>
+  <button class="menu-corner-btn" id="onRateBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-8h5v8H3Zm6.5 0V4h5v16h-5Zm6.5 0V9h5v11h-5Z"/></svg></button>
+  <button class="menu-corner-btn" id="onInfoBtn">i</button>
   <div id="onlineBody"></div>
   <button class="ghost" id="onlineBackBtn">← Back</button>
 </div>
@@ -1023,8 +1123,11 @@
   <div class="profile">
     <div class="pass">
       <i class="pass-art"></i>
+      <div class="pass-pic" id="passPic"></div>
       <button id="rankBtn"><span></span><i><b></b></i></button>
       <label class="pass-name"><span aria-hidden="true">✏️</span><input type="text" id="playerNameInput" maxlength="20" placeholder="Courier"></label>
+      <button id="avatarBtn"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25ZM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg></button>
+      <input type="file" id="avatarFile" accept="image/*" hidden>
     </div>
     <div class="profile-side">
       <div class="tiles" id="statTiles"></div>
@@ -1095,7 +1198,7 @@
   <h1 id="readmeTitle">About</h1>
   <div class="settings-box tile-grid" id="readmeBody"></div>
   <button class="ghost" id="readmeBackBtn">← Back</button>
-  <small id="buildVersionBtn"></small>
+  <button class="ghost" id="buildVersionBtn"></button>
 </div>
 
 <div class="screen menu-bg" id="guideScreen">
@@ -1151,7 +1254,7 @@
   <div class="ex-row" data-way="sell"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
 </div>
 <div id="gift" role="dialog" aria-modal="true" hidden><div id="giftBody"></div><button class="primary" id="giftBtn"></button></div>
-<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askText" hidden><div class="ask-box"><div id="askText"></div><div id="askBtns"></div></div></div>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askText" hidden><div class="ask-box"><div id="askText"></div><div id="askForm"></div><div id="askBtns"></div></div></div>
 <div id="confetti" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="logo.png" alt=""></div>
 <div id="goFlash">GO!</div>
@@ -1160,9 +1263,20 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.3.20261225';
+const BUILD_VERSION = 'v2.27.4.20261226';
+const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.4
+- Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
+- Новый курьер ALEX: 200 💎, с ранга 3. +30% к оплате, погода не мешает ему ехать, силы уходят вдвое медленнее. Вместе с ним бесплатно открывается конь Beer, на нём можно ездить в свободной езде.
+- Профиль: имя сверху, ранг снизу. Аватар можно выбрать или поставить своё фото, оно остаётся только на вашем телефоне.
+- Курьер плавно меняет позы, заказы перелетают в сумку и к клиенту, меню и окна сменяются плавно. Если держать телефон вертикально, анимация показывает, как его повернуть.
+- После смены игра возвращается к выбору режима или в меню «Онлайн».
+- Broiller 747: новый перк, быстрый плавный разворот. Разгон у него теперь слабее.
+- Кнопки управления выше, чтобы палец не задевал жесты Android. Валюта называется «золотые», знак żł.
+- Игра легче для слабых телефонов: чёткость сама подстраивается под видеокарту. Если телефон не тянет 120 кадров, игра держит ровные 60.
 
 ## Изменения v2.27.3
 - Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
@@ -1176,7 +1290,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - На главном экране смахните «Начать доставку» или нажмите стрелку сбоку, и игра переключится на онлайн. Меню «Онлайн» новое.
 - Соперник в онлайне едет ровно. В онлайне и в «Соревновании» вверху счёт обоих вместо времени.
 - «Соревнование»: соперник сильнее и зависит от вашего транспорта, предела времени больше нет.
-- Оплата за заказ ниже. Досрочно закончить смену можно со штрафом 20 zł, при выходе в меню заработок пропадает, в свободной езде он сохраняется.
+- Оплата за заказ ниже. Досрочно закончить смену можно со штрафом 20 ${CUR}, при выходе в меню заработок пропадает, в свободной езде он сохраняется.
 - Вопросы и выбор языка открываются в окнах в стиле меню. Стрелки управления теперь «<» и «>». Валюты нет в главном меню и настройках.
 - Меньше микрофризов, предметы не растут сквозь платформы. Вроцлав и Познань поменялись местами в списке карт.
 - Kor4 теперь называется Broiller 747, надпись Globo на сумках ровнее и тоньше.
@@ -1185,13 +1299,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 ## Изменения v2.27.1
 - Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
 - Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
-- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.
-
-## Изменения v2.27.0
-- Онлайн: заказы общие. Кто первый приехал в ресторан, тот и забрал, на карте всегда ждут три заказа.
-- Соперник больше не полупрозрачный. Мешать друг другу всё так же нельзя, транспорт у обоих едет одинаково.
-- Карта выбирается случайно из тех, что открыты у вас или у соперника.
-- Соперника можно выбрать из списка. С галочкой «Авто» игра подберёт его сама. Кнопка «Отмена» стоит ниже.`;
+- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1208,7 +1316,7 @@ const I18N = {
    
     resetProgress: 'Скинути прогрес', resetConfirm: 'Скинути весь прогрес?',
     delivered: 'Доставлено:', jump: 'СТРИБОК',
-    getReady: 'ПРИГОТУЙТЕСЬ!', resume: 'Продовжити', finishShift: 'Завершити зміну', home: 'Додому',
+    getReady: 'ПРИГОТУЙТЕСЬ!', resume: 'Продовжити', finishShift: 'Завершити зміну', home: 'У меню',
     shiftComplete: '🏁 ЗМІНУ ЗАВЕРШЕНО', timeToComplete: 'ЧАС 10 ЗАМОВЛЕНЬ', rushResultLabel: 'ЗАРОБІТОК ЗА 120 СЕК',
     freeResultLabel: 'ЧАС ВІЛЬНОЇ ЇЗДИ', totalEarnedEnd: 'Всього зароблено:', avgEarnedEnd: 'Середнє за замовлення:',
     playAgain: 'Грати знову', bestPrefix: 'Рекорд:', done: 'Виконано',
@@ -1225,7 +1333,7 @@ const I18N = {
    
     resetProgress: 'Reset Progress', resetConfirm: 'Reset all saved progress?',
     delivered: 'Delivered:', jump: 'JUMP',
-    getReady: 'GET READY!', resume: 'Resume', finishShift: 'Finish Shift', home: 'Home',
+    getReady: 'GET READY!', resume: 'Resume', finishShift: 'Finish Shift', home: 'Menu',
     shiftComplete: '🏁 SHIFT COMPLETE', timeToComplete: 'TIME TO COMPLETE 10 ORDERS', rushResultLabel: 'EARNED IN 120 SECONDS',
     freeResultLabel: 'FREE ROAM TIME', totalEarnedEnd: 'Total earned:', avgEarnedEnd: 'Average per order:',
     playAgain: 'Play Again', bestPrefix: 'Best:', done: 'Done',
@@ -1242,7 +1350,7 @@ const I18N = {
    
     resetProgress: 'Resetuj postęp', resetConfirm: 'Zresetować cały postęp?',
     delivered: 'Dostarczono:', jump: 'SKOK',
-    getReady: 'GOTOWY!', resume: 'Wznów', finishShift: 'Zakończ zmianę', home: 'Strona główna',
+    getReady: 'GOTOWY!', resume: 'Wznów', finishShift: 'Zakończ zmianę', home: 'Do menu',
     shiftComplete: '🏁 ZMIANA ZAKOŃCZONA', timeToComplete: 'CZAS 10 ZAMÓWIEŃ', rushResultLabel: 'ZAROBEK W 120 SEKUND',
     freeResultLabel: 'CZAS SWOBODNEJ JAZDY', totalEarnedEnd: 'Łącznie zarobiono:', avgEarnedEnd: 'Średnia za zamówienie:',
     playAgain: 'Zagraj ponownie', bestPrefix: 'Rekord:', done: 'Gotowe',
@@ -1259,7 +1367,7 @@ const I18N = {
    
     resetProgress: 'Сбросить прогресс', resetConfirm: 'Сбросить весь сохранённый прогресс?',
     delivered: 'Доставлено:', jump: 'ПРЫЖОК',
-    getReady: 'ПРИГОТОВЬТЕСЬ!', resume: 'Продолжить', finishShift: 'Завершить смену', home: 'Домой',
+    getReady: 'ПРИГОТОВЬТЕСЬ!', resume: 'Продолжить', finishShift: 'Завершить смену', home: 'В меню',
     shiftComplete: '🏁 СМЕНА ЗАВЕРШЕНА', timeToComplete: 'ВРЕМЯ ВЫПОЛНЕНИЯ 10 ЗАКАЗОВ', rushResultLabel: 'ЗАРАБОТАНО ЗА 120 СЕКУНД',
     freeResultLabel: 'ВРЕМЯ В СВОБОДНОЙ ЕЗДЕ', totalEarnedEnd: 'Всего заработано:', avgEarnedEnd: 'Среднее за заказ:',
     playAgain: 'Играть снова', bestPrefix: 'Рекорд:', done: 'Выполнено',
@@ -1375,7 +1483,7 @@ const giftTx = () => GIFT_TX[saveData.settings.lang] || GIFT_TX.en;
 const today = () => Math.floor(Date.now()/864e5 - new Date().getTimezoneOffset()/1440);      // номер дня по времени телефона
 let giftTake = null;
 function nextGift(){
-  if(giftTake || running || !['startScreen','endScreen'].includes(curScreen)) return;
+  if(giftTake || running || !['startScreen','modeScreen','endScreen'].includes(curScreen)) return;
   if(busy){ setTimeout(nextGift, 300); return; }               // шторка закрывает экран: окно не должно всплыть поверх новой смены
   const tx = giftTx(), r = rankNow(), was = saveData.rankSeen, { day, n } = saveData.login; let html;
   if(r<was){
@@ -1386,7 +1494,7 @@ function nextGift(){
     celebrate(false);
   } else if(curScreen==='startScreen' && today()>day){
     const d = today()-day===1 ? n%7+1 : 1;
-    html = `<h1>${tx.login}</h1><div class="gift-days">${[...LOGIN_ZL.map(v => `${v} zł`), `${LOGIN_GEMS} 💎`].map((v, i) => `<div class="tile${i+1===d ? ' now' : i+1<d ? ' got' : ''}"><span>${tx.day} ${i+1}</span><i>${i+1<d ? '✅' : i<6 ? '💰' : '💎'}</i><b>${v}</b></div>`).join('')}</div><span>${tx.note}</span>`;
+    html = `<h1>${tx.login}</h1><div class="gift-days">${[...LOGIN_ZL.map(v => `${v} ${CUR}`), `${LOGIN_GEMS} 💎`].map((v, i) => `<div class="tile${i+1===d ? ' now' : i+1<d ? ' got' : ''}"><span>${tx.day} ${i+1}</span><i>${i+1<d ? '✅' : i<6 ? '💰' : '💎'}</i><b>${v}</b></div>`).join('')}</div><span>${tx.note}</span>`;
     giftTake = () => { saveData.login = { day:today(), n:d }; d<7 ? addMoney(LOGIN_ZL[d-1]) : saveData.gems += LOGIN_GEMS; };
   } else return;
   gid('giftBody').innerHTML = html; gid('giftBtn').textContent = tx.take; gid('gift').hidden = false;
@@ -1410,23 +1518,23 @@ const DAILY_POOL = {
   rush:[[100,1],[180,2],[270,3]], row:[[6,1],[10,2],[18,3]], classic:[[150,1],[110,2],[80,3]],
   m_city:[[8,1],[18,2]], m_winter:[[8,1],[18,2]], m_xmas:[[8,1],[18,2]],
   m_warszawa:[[8,1],[18,2]], m_krakow:[[8,1],[18,2]], m_gdansk:[[8,1],[18,2]], m_zakopane:[[8,1],[18,2]], m_wroclaw:[[8,1],[18,2]], m_katowice:[[8,1],[18,2]],
-  r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]],
+  r_dan:[[6,1],[15,2]], r_witt:[[6,1],[15,2]], r_evg:[[6,1],[15,2]], r_x:[[6,1],[15,2]], r_alex:[[6,1],[15,2]],
   v_kissbi:[[6,1],[15,2]], v_furia:[[6,1],[15,2]], v_mk:[[6,1],[15,2]], v_zxr:[[6,1],[15,2]], v_kor4:[[6,1],[15,2]], v_samic:[[6,1],[15,2]]
 };
 const DAILY_BEST = ['rush','row','kmrow'], DAILY_TIME = ['classic'];
 const DAILY_TX = {
-  ru:{ deliver:'Доставить заказов: {n}', earn:'Заработать {n} zł', shift:'Закончить смены с 5+ заказами: {n}', clean:'Смены с 5+ заказами без падений: {n}', km:'Проехать {n} км', ekm:'Проехать {n} км на Broiller 747 или Samic', boost:'Проехать по ускорителям: {n}', jump:'Прыгнуть раз: {n}', rain:'Доставить под дождём: {n}', fast:'Доставить быстрее 12 секунд: {n}', high:'Доставить на высокие платформы: {n}', stun:'Оглушить соперника прыжком: {n}', pit:'Столкнуть оглушённого соперника в овраг: {n}', efree:'Заработать {n} zł в свободной езде', win:'Выиграть соревнований: {n}', spend:'Потратить {n} zł на ремонт и еду', rush:'Заработать {n} zł за один «Час пик»', row:'Доставить за смену без падений: {n}', classic:'Пройти «Классику» быстрее {t}', mode:'Доставить в режиме «{x}»: {n}', pair:'Забрать заказ, пока везёшь другой: {n}', kmrow:'Проехать {n} км за смену без падений', map:'Доставить на карте «{x}»: {n}', who:'Доставить за {x}: {n}', on:'Доставить на {x}: {n}',
+  ru:{ deliver:'Доставить заказов: {n}', earn:'Заработать {n} '+CUR, shift:'Закончить смены с 5+ заказами: {n}', clean:'Смены с 5+ заказами без падений: {n}', km:'Проехать {n} км', ekm:'Проехать {n} км на Broiller 747 или Samic', boost:'Проехать по ускорителям: {n}', jump:'Прыгнуть раз: {n}', rain:'Доставить под дождём: {n}', fast:'Доставить быстрее 12 секунд: {n}', high:'Доставить на высокие платформы: {n}', stun:'Оглушить соперника прыжком: {n}', pit:'Столкнуть оглушённого соперника в овраг: {n}', efree:'Заработать {n} '+CUR+' в свободной езде', win:'Выиграть соревнований: {n}', spend:'Потратить {n} '+CUR+' на ремонт и еду', rush:'Заработать {n} '+CUR+' за один «Час пик»', row:'Доставить за смену без падений: {n}', classic:'Пройти «Классику» быстрее {t}', mode:'Доставить в режиме «{x}»: {n}', pair:'Забрать заказ, пока везёшь другой: {n}', kmrow:'Проехать {n} км за смену без падений', map:'Доставить на карте «{x}»: {n}', who:'Доставить за {x}: {n}', on:'Доставить на {x}: {n}',
     refresh:'🔄 Обновить', ask:'Заменить все 16 челленджей на новые за {n}? Прогресс невыполненных пропадёт.', gems:'за челленджи',
-    info:'Каждый день в 16:00 появляются 16 новых челленджей. За лёгкие ты сразу получаешь 40 zł, за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 16 за {p} 💎.' },
-  uk:{ deliver:'Доставити замовлень: {n}', earn:'Заробити {n} zł', shift:'Завершити зміни з 5+ замовленнями: {n}', clean:'Зміни з 5+ замовленнями без падінь: {n}', km:'Проїхати {n} км', ekm:'Проїхати {n} км на Broiller 747 або Samic', boost:'Проїхати по прискорювачах: {n}', jump:'Стрибнути разів: {n}', rain:'Доставити під дощем: {n}', fast:'Доставити швидше 12 секунд: {n}', high:'Доставити на високі платформи: {n}', stun:'Оглушити суперника стрибком: {n}', pit:'Зіштовхнути оглушеного суперника в яр: {n}', efree:'Заробити {n} zł у вільній їзді', win:'Виграти змагань: {n}', spend:'Витратити {n} zł на ремонт і їжу', rush:'Заробити {n} zł за одну «Годину пік»', row:'Доставити за зміну без падінь: {n}', classic:'Пройти «Класику» швидше {t}', mode:'Доставити в режимі «{x}»: {n}', pair:'Забрати замовлення, поки везеш інше: {n}', kmrow:'Проїхати {n} км за зміну без падінь', map:'Доставити на карті «{x}»: {n}', who:'Доставити за {x}: {n}', on:'Доставити на {x}: {n}',
+    info:'Каждый день в 16:00 появляются 16 новых челленджей. За лёгкие ты сразу получаешь 40 '+CUR+', за остальные алмазы 💎. Невыполненные сгорают.', next:'Новые появятся через {h} ч {m} мин.', price:'Кнопка «Обновить» сразу заменит все 16 за {p} 💎.' },
+  uk:{ deliver:'Доставити замовлень: {n}', earn:'Заробити {n} '+CUR, shift:'Завершити зміни з 5+ замовленнями: {n}', clean:'Зміни з 5+ замовленнями без падінь: {n}', km:'Проїхати {n} км', ekm:'Проїхати {n} км на Broiller 747 або Samic', boost:'Проїхати по прискорювачах: {n}', jump:'Стрибнути разів: {n}', rain:'Доставити під дощем: {n}', fast:'Доставити швидше 12 секунд: {n}', high:'Доставити на високі платформи: {n}', stun:'Оглушити суперника стрибком: {n}', pit:'Зіштовхнути оглушеного суперника в яр: {n}', efree:'Заробити {n} '+CUR+' у вільній їзді', win:'Виграти змагань: {n}', spend:'Витратити {n} '+CUR+' на ремонт і їжу', rush:'Заробити {n} '+CUR+' за одну «Годину пік»', row:'Доставити за зміну без падінь: {n}', classic:'Пройти «Класику» швидше {t}', mode:'Доставити в режимі «{x}»: {n}', pair:'Забрати замовлення, поки везеш інше: {n}', kmrow:'Проїхати {n} км за зміну без падінь', map:'Доставити на карті «{x}»: {n}', who:'Доставити за {x}: {n}', on:'Доставити на {x}: {n}',
     refresh:'🔄 Оновити', ask:'Замінити всі 16 челенджів на нові за {n}? Прогрес невиконаних зникне.', gems:'за челенджі',
-    info:'Щодня о 16:00 з’являються 16 нових челенджів. За легкі ти одразу отримуєш 40 zł, за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 16 за {p} 💎.' },
-  pl:{ deliver:'Dostarcz zamówienia: {n}', earn:'Zarób {n} zł', shift:'Ukończ zmiany z 5+ zamówieniami: {n}', clean:'Zmiany z 5+ zamówieniami bez upadku: {n}', km:'Przejedź {n} km', ekm:'Przejedź {n} km na Broiller 747 lub Samic', boost:'Przejedź po przyspieszaczach: {n}', jump:'Skocz razy: {n}', rain:'Dostarcz w deszczu: {n}', fast:'Dostarcz szybciej niż w 12 sekund: {n}', high:'Dostarcz na wysokie platformy: {n}', stun:'Ogłusz rywala skokiem: {n}', pit:'Zepchnij ogłuszonego rywala do rowu: {n}', efree:'Zarób {n} zł w swobodnej jeździe', win:'Wygraj zawody: {n}', spend:'Wydaj {n} zł na naprawy i jedzenie', rush:'Zarób {n} zł w jednej „Godzinie szczytu”', row:'Dostarcz w jednej zmianie bez upadku: {n}', classic:'Ukończ „Klasykę” szybciej niż {t}', mode:'Dostarcz w trybie „{x}”: {n}', pair:'Odbierz zamówienie, wioząc inne: {n}', kmrow:'Przejedź {n} km w jednej zmianie bez upadku', map:'Dostarcz na mapie „{x}”: {n}', who:'Dostarcz jako {x}: {n}', on:'Dostarcz na {x}: {n}',
+    info:'Щодня о 16:00 з’являються 16 нових челенджів. За легкі ти одразу отримуєш 40 '+CUR+', за решту алмази 💎. Невиконані згорають.', next:'Нові з’являться через {h} год {m} хв.', price:'Кнопка «Оновити» одразу замінить усі 16 за {p} 💎.' },
+  pl:{ deliver:'Dostarcz zamówienia: {n}', earn:'Zarób {n} '+CUR, shift:'Ukończ zmiany z 5+ zamówieniami: {n}', clean:'Zmiany z 5+ zamówieniami bez upadku: {n}', km:'Przejedź {n} km', ekm:'Przejedź {n} km na Broiller 747 lub Samic', boost:'Przejedź po przyspieszaczach: {n}', jump:'Skocz razy: {n}', rain:'Dostarcz w deszczu: {n}', fast:'Dostarcz szybciej niż w 12 sekund: {n}', high:'Dostarcz na wysokie platformy: {n}', stun:'Ogłusz rywala skokiem: {n}', pit:'Zepchnij ogłuszonego rywala do rowu: {n}', efree:'Zarób {n} '+CUR+' w swobodnej jeździe', win:'Wygraj zawody: {n}', spend:'Wydaj {n} '+CUR+' na naprawy i jedzenie', rush:'Zarób {n} '+CUR+' w jednej „Godzinie szczytu”', row:'Dostarcz w jednej zmianie bez upadku: {n}', classic:'Ukończ „Klasykę” szybciej niż {t}', mode:'Dostarcz w trybie „{x}”: {n}', pair:'Odbierz zamówienie, wioząc inne: {n}', kmrow:'Przejedź {n} km w jednej zmianie bez upadku', map:'Dostarcz na mapie „{x}”: {n}', who:'Dostarcz jako {x}: {n}', on:'Dostarcz na {x}: {n}',
     refresh:'🔄 Odśwież', ask:'Wymienić wszystkie 16 wyzwań na nowe za {n}? Postęp nieukończonych przepadnie.', gems:'za wyzwania',
-    info:'Codziennie o 16:00 pojawia się 16 nowych wyzwań. Za łatwe od razu dostajesz 40 zł, za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 16 za {p} 💎.' },
-  en:{ deliver:'Deliver orders: {n}', earn:'Earn {n} zł', shift:'Finish shifts with 5+ orders: {n}', clean:'Shifts with 5+ orders and no falls: {n}', km:'Ride {n} km', ekm:'Ride {n} km on Broiller 747 or Samic', boost:'Ride over boost pads: {n}', jump:'Jump times: {n}', rain:'Deliver in the rain: {n}', fast:'Deliver in under 12 seconds: {n}', high:'Deliver to high platforms: {n}', stun:'Stun the rival with a jump: {n}', pit:'Push the stunned rival into a gap: {n}', efree:'Earn {n} zł in Free Roam', win:'Win competitions: {n}', spend:'Spend {n} zł on repairs and food', rush:'Earn {n} zł in one Rush Hour', row:'Deliver in one shift without falling: {n}', classic:'Finish Classic faster than {t}', mode:'Deliver in {x} mode: {n}', pair:'Pick up an order while carrying another: {n}', kmrow:'Ride {n} km in one shift without falling', map:'Deliver on the {x} map: {n}', who:'Deliver as {x}: {n}', on:'Deliver on {x}: {n}',
+    info:'Codziennie o 16:00 pojawia się 16 nowych wyzwań. Za łatwe od razu dostajesz 40 '+CUR+', za pozostałe diamenty 💎. Nieukończone przepadają.', next:'Nowe pojawią się za {h} godz. {m} min.', price:'Przycisk „Odśwież” od razu wymienia wszystkie 16 za {p} 💎.' },
+  en:{ deliver:'Deliver orders: {n}', earn:'Earn {n} '+CUR, shift:'Finish shifts with 5+ orders: {n}', clean:'Shifts with 5+ orders and no falls: {n}', km:'Ride {n} km', ekm:'Ride {n} km on Broiller 747 or Samic', boost:'Ride over boost pads: {n}', jump:'Jump times: {n}', rain:'Deliver in the rain: {n}', fast:'Deliver in under 12 seconds: {n}', high:'Deliver to high platforms: {n}', stun:'Stun the rival with a jump: {n}', pit:'Push the stunned rival into a gap: {n}', efree:'Earn {n} '+CUR+' in Free Roam', win:'Win competitions: {n}', spend:'Spend {n} '+CUR+' on repairs and food', rush:'Earn {n} '+CUR+' in one Rush Hour', row:'Deliver in one shift without falling: {n}', classic:'Finish Classic faster than {t}', mode:'Deliver in {x} mode: {n}', pair:'Pick up an order while carrying another: {n}', kmrow:'Ride {n} km in one shift without falling', map:'Deliver on the {x} map: {n}', who:'Deliver as {x}: {n}', on:'Deliver on {x}: {n}',
     refresh:'🔄 Refresh', ask:'Replace all 16 challenges with new ones for {n}? Unfinished progress will be lost.', gems:'from challenges',
-    info:'16 new challenges appear every day at 16:00. Easy ones pay 40 zł right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 16 at once for {p} 💎.' }
+    info:'16 new challenges appear every day at 16:00. Easy ones pay 40 '+CUR+' right away, the rest pay diamonds 💎. Unfinished ones expire.', next:'New ones appear in {h} h {m} min.', price:'Refresh replaces all 16 at once for {p} 💎.' }
 };
 const dailyTx = () => DAILY_TX[saveData.settings.lang] || DAILY_TX.en;
 const fill = (str, o) => str.replace(/\{(\w)\}/g, (_, k) => o[k]);
@@ -1472,7 +1580,7 @@ function ensureDaily(){
 }
 let shiftGems = 0, shiftBonus = 0;                       // награды за челленджи в этой смене
 const DAILY_ICON = { deliver:'📦', earn:'💰', shift:'🏁', clean:'✨', km:'🛣️', ekm:'🔋', boost:'🚀', jump:'🦘', rain:'🌧️', fast:'⏱️', high:'🏢', stun:'💫', pit:'🕳️', efree:'💵', win:'🏆', spend:'🔧', pair:'🎒', kmrow:'🛡️', rush:'⚡', row:'🔥', classic:'⏱️', g:'🎮', m:'🗺️', r:'🧢', v:'🛵' };
-const easy = c => c.g===1, gemsFor = c => c.g-1, prize = c => easy(c) ? `💰 ${EASY_PAY} zł` : `💎 ${gemsFor(c)}`;
+const easy = c => c.g===1, gemsFor = c => c.g-1, prize = c => easy(c) ? `💰 ${EASY_PAY} ${CUR}` : `💎 ${gemsFor(c)}`;
 function track(m, v){
   for(const c of saveData.daily?.list || []){
     if(c.m!==m || c.d) continue;
@@ -1520,7 +1628,7 @@ function renderExchange(){
   gid('exTitle').textContent = exTx().title;
   gid('exchange').querySelectorAll('.ex-row').forEach(row => {
     const buying = row.dataset.way==='buy';
-    row.firstElementChild.textContent = buying ? `💰 ${GEM_BUY} zł → 💎 1` : `💎 1 → 💰 ${GEM_SELL} zł`;
+    row.firstElementChild.textContent = buying ? `💰 ${GEM_BUY} ${CUR} → 💎 1` : `💎 1 → 💰 ${GEM_SELL} ${CUR}`;
     row.querySelectorAll('button').forEach(b => { b.disabled = buying ? saveData.wallet < GEM_BUY*b.dataset.n : saveData.gems < +b.dataset.n; });
   });
 }
@@ -1534,13 +1642,13 @@ let askFrom = null;                                       // кнопка, от�
 function openAsk(text, buttons, list){                    // buttons: [надпись, действие, главная ли]
   askFrom = document.activeElement;
   gid('askText').textContent = text;
-  const box = gid('askBtns'); box.classList.toggle('list', !!list);
+  const box = gid('askBtns'); box.className = list===true ? 'list' : list || ''; gid('askForm').replaceChildren();
   box.replaceChildren(...buttons.map(([label, act, main]) => {
     const b = document.createElement('button'); b.className = main ? 'primary' : 'ghost'; b.textContent = label;
     b.onclick = () => { closeAsk(); act?.(); };
     return b;
   }));
-  gid('ask').hidden = false; box.querySelector(list ? '.primary' : 'button').focus({ preventScroll:true });
+  gid('ask').hidden = false; (box.querySelector(list ? '.primary' : 'button') || box.firstChild).focus({ preventScroll:true });
 }
 function closeAsk(){ if(gid('ask').hidden) return; gid('ask').hidden = true; askFrom?.focus?.({ preventScroll:true }); askFrom = null; }
 function ask(text, yes, act){ openAsk(text, [[askTx().no], [yes, act, true]]); }
@@ -1548,7 +1656,7 @@ function openExchange(open){ if(open) renderExchange(); gid('exchange').hidden =
 function exchange(way, n, sure){
   const buying = way==='buy', zl = n*(buying ? GEM_BUY : GEM_SELL);
   if(buying ? saveData.wallet<zl : saveData.gems<n) return;
-  const a = `${zl} zł`, b = `${n} 💎`;
+  const a = `${zl} ${CUR}`, b = `${n} 💎`;
   if(n>1 && !sure){ ask(fill(exTx().ask, buying ? { a, b } : { a:b, b:a }), askTx().swap, () => exchange(way, n, true)); return; }
   addMoney(buying ? -zl : zl); saveData.gems += buying ? n : -n; persistSave(); vibrate(30,.3);
   [988,1319].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.12), i*80));
@@ -1613,23 +1721,23 @@ const CONTROL_TX = {
 const GUIDE_TX = {
   ru:{ how:'Как играть', skip:'Пропустить', next:'Дальше', go:'Поехали!', done:'Понятно', way:'Режим: ', steps:[
     ['🎮','Управление',['Слева стрелки, справа прыжок.\nПерепрыгивай ямы и забирайся на платформы.','Слева ползунок: чем дальше, тем сильнее газ. Отпустишь, и скутер тормозит.\nПрыжок: нажми справа.']],
-    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nРаньше времени жми «Завершить смену»: штраф 20 zł. Если выйти в меню, заработок пропадёт. В свободной езде он сохраняется всегда.'],
+    ['📦','Заказы','Жёлтая стрелка и рамка ведут к ресторану, зелёные к клиенту. Чем быстрее привезёшь, тем больше чаевые.\nРаньше времени жми «Завершить смену»: штраф 20 '+CUR+'. Если выйти в меню, заработок пропадёт. В свободной езде он сохраняется всегда.'],
     ['🔧','Гараж','Транспорт изнашивается. Ниже 70% он едет хуже, тогда нажми «Ремонт».\nBroiller 747 и Samic работают от батареи, она сама заряжается в гараже за 30 минут или сразу за 5 💎.'],
     ['❤️','Здоровье','Курьер устаёт, и заказ может не отдаться сразу. Накорми его кнопкой «Поесть».\nЕсли подержать эту кнопку, появится Monstr: 100% здоровья и ещё запас сил.'],
-    ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают злотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
+    ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают золотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
     ['🎖️','Ранги','За заказы, смены и челленджи дают опыт. С каждым рангом открываются новые карты, курьеры и транспорт, потом их можно купить.\nНажми на курьера в профиле, чтобы увидеть все 12 рангов.'],
     ['🌐','Онлайн','Смахни кнопку «Начать доставку» или нажми стрелку сбоку от неё: игра переключится на онлайн.\nТам есть гонка 1 на 1 и заезд 2 на 2 против ботов. Друга можно позвать к себе в команду.']] },
   uk:{ how:'Як грати', skip:'Пропустити', next:'Далі', go:'Поїхали!', done:'Зрозуміло', way:'Режим: ', steps:[
     ['🎮','Керування',['Ліворуч стрілки, праворуч стрибок.\nПерестрибуй ями й забирайся на платформи.','Ліворуч повзунок: що далі, то сильніший газ. Відпустиш, і скутер гальмує.\nСтрибок: натисни праворуч.']],
-    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nРаніше часу тисни «Завершити зміну»: штраф 20 zł. Якщо вийти в меню, заробіток пропаде. У вільній їзді він зберігається завжди.'],
+    ['📦','Замовлення','Жовта стрілка й рамка ведуть до ресторану, зелені до клієнта. Що швидше привезеш, то більші чайові.\nРаніше часу тисни «Завершити зміну»: штраф 20 '+CUR+'. Якщо вийти в меню, заробіток пропаде. У вільній їзді він зберігається завжди.'],
     ['🔧','Гараж','Транспорт зношується. Нижче 70% він їде гірше, тоді натисни «Ремонт».\nBroiller 747 і Samic працюють від батареї, вона сама заряджається в гаражі за 30 хвилин або одразу за 5 💎.'],
     ['❤️','Здоров’я','Кур’єр втомлюється, і замовлення може не віддатися одразу. Нагодуй його кнопкою «Поїсти».\nЯкщо потримати цю кнопку, з’явиться Monstr: 100% здоров’я і ще запас сил.'],
-    ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають злоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
+    ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають золоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
     ['🎖️','Ранги','За замовлення, зміни й челенджі дають досвід. З кожним рангом відкриваються нові карти, кур’єри та транспорт, потім їх можна купити.\nНатисни на кур’єра в профілі, щоб побачити всі 12 рангів.'],
     ['🌐','Онлайн','Змахни кнопку «Почати доставку» або натисни стрілку збоку від неї: гра перемкнеться на онлайн.\nТам є перегони 1 на 1 і заїзд 2 на 2 проти ботів. Друга можна покликати до себе в команду.']] },
   pl:{ how:'Jak grać', skip:'Pomiń', next:'Dalej', go:'Jedziemy!', done:'Jasne', way:'Tryb: ', steps:[
     ['🎮','Sterowanie',['Strzałki po lewej, skok po prawej.\nPrzeskakuj dziury i wskakuj na platformy.','Suwak po lewej: im dalej, tym więcej gazu. Puść, a skuter hamuje.\nSkok: dotknij po prawej.']],
-    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nPrzed czasem naciśnij „Zakończ zmianę”: kara 20 zł. Wyjście do menu kasuje zarobek. W swobodnej jeździe zostaje zawsze.'],
+    ['📦','Zamówienia','Żółta strzałka i ramka prowadzą do restauracji, zielone do klienta. Im szybciej dowieziesz, tym większy napiwek.\nPrzed czasem naciśnij „Zakończ zmianę”: kara 20 '+CUR+'. Wyjście do menu kasuje zarobek. W swobodnej jeździe zostaje zawsze.'],
     ['🔧','Garaż','Pojazd się zużywa. Poniżej 70% jeździ gorzej, wtedy naciśnij „Naprawa”.\nBroiller 747 i Samic mają baterię: w garażu ładuje się sama w 30 minut albo od razu za 5 💎.'],
     ['❤️','Zdrowie','Kurier się męczy i może nie oddać zamówienia od razu. Nakarm go przyciskiem „Zjedz”.\nPrzytrzymaj ten przycisk, a pojawi się Monstr: 100% zdrowia i dodatkowy zapas sił.'],
     ['💎','Wyzwania','Codziennie o 16:00 pojawia się 16 zadań. Dają złote i diamenty na kurierów i pojazdy elektryczne.\nNaciśnij swój portfel, żeby wymienić walutę.'],
@@ -1637,10 +1745,10 @@ const GUIDE_TX = {
     ['🌐','Online','Przesuń przycisk „Rozpocznij dostawę” albo naciśnij strzałkę obok niego: gra przełączy się na online.\nJest tam wyścig 1 na 1 i jazda 2 na 2 z botami. Do drużyny możesz zaprosić znajomego.']] },
   en:{ how:'How to play', skip:'Skip', next:'Next', go:"Let's go!", done:'Got it', way:'Mode: ', steps:[
     ['🎮','Controls',['Arrows on the left, jump on the right.\nJump over gaps and climb the platforms.','Slider on the left: the further, the more throttle. Let go to brake.\nJump: tap on the right.']],
-    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nTo stop early, press Finish Shift: the fine is 20 zł. Leaving to the menu loses the money. In free roam you always keep it.'],
+    ['📦','Orders','The yellow arrow and frame lead to a restaurant, the green ones to a customer. Faster delivery means a bigger tip.\nTo stop early, press Finish Shift: the fine is 20 '+CUR+'. Leaving to the menu loses the money. In free roam you always keep it.'],
     ['🔧','Garage','Your ride wears out. Below 70% it gets worse, so press Repair.\nBroiller 747 and Samic run on a battery: it recharges in the garage in 30 minutes, or right away for 5 💎.'],
     ['❤️','Health','A tired courier may not hand over an order right away. Press Eat to feed them.\nHold that button and Monstr appears: 100% health plus extra energy.'],
-    ['💎','Challenges','16 tasks arrive every day at 16:00. They pay złoty and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
+    ['💎','Challenges','16 tasks arrive every day at 16:00. They pay gold and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
     ['🎖️','Ranks','Orders, shifts and challenges give XP. Each rank unlocks new maps, couriers and rides, which you can then buy.\nTap the courier in your profile to see all 12 ranks.'],
     ['🌐','Online','Swipe the “Start Delivery” button or tap an arrow next to it: the game switches to online.\nThere is a 1 vs 1 race and a 2 vs 2 run against bots. You can invite a friend to your team.']] }
 };
@@ -1655,11 +1763,12 @@ function renderGuide(){
   gid('guideNextBtn').textContent = guideStep<tx.steps.length-1 ? tx.next : guideFirst ? tx.go : tx.done;
   gid('guideSkipBtn').hidden = !guideFirst;
 }
+function guideSlide(dir){ for(const id of ['guideTitle','guideCard']) move(gid(id), [{ opacity:0, transform:`translateX(${dir*44}px)` }, { opacity:1, transform:'none' }], 300); }
 function openGuide(first){ guideStep = 0; guideFirst = first; renderGuide(); showScreen('guideScreen','flex','fwd'); }
 function endGuide(){ saveData.guided = true; persistSave(); guideFirst ? showScreen('modeScreen','flex','fwd') : showScreen('settingsScreen','flex','back'); }
 function applyTranslations(){
   document.documentElement.lang = saveData.settings.lang;
-  document.getElementById('rotateMsg').textContent = t('rotateMsg');
+  gid('rotateWarning').setAttribute('aria-label', t('rotateMsg'));
   document.getElementById('rotateSkipBtn').textContent = t('playAnyway');
   document.getElementById('startBtn').textContent = t('startDelivery');
   document.getElementById('openChallengesBtn').textContent = t('challenges');
@@ -1821,16 +1930,16 @@ const mapTx = id => (MAP_TX[saveData.settings.lang] || MAP_TX.en)[id];        //
 const MAP_TX = {
   ru:{ city:['Оструда','Солнце и ливни','Спокойные улицы, удобно начинать'], winter:['Познань','Мороз и метели','Горячий рогаль спасает ото льда'], xmas:['Рождество','Лёгкий снег','Гирлянды, Санта и сугробы'],
     warszawa:['Варшава','Ночь, дожди','Прокатись на крыше трамвая'], krakow:['Краков','Густой туман','Голуби взлетают из-под колёс'], gdansk:['Гданьск','Шторм с моря','Порывы ветра сносят в прыжке'],
-    zakopane:['Закопане','Снег в горах','Прыгай с трамплина на высокие крыши'], wroclaw:['Вроцлав','Золотая осень','Собирай гномов: +2 zł за каждого'], katowice:['Катовице','Гроза','Конвейеры несут вперёд или назад'] },
+    zakopane:['Закопане','Снег в горах','Прыгай с трамплина на высокие крыши'], wroclaw:['Вроцлав','Золотая осень','Собирай гномов: +2 '+CUR+' за каждого'], katowice:['Катовице','Гроза','Конвейеры несут вперёд или назад'] },
   uk:{ city:['Оструда','Сонце і зливи','Спокійні вулиці, зручно починати'], winter:['Познань','Мороз і хуртовини','Гарячий рогаль рятує від льоду'], xmas:['Різдво','Легкий сніг','Гірлянди, Санта і замети'],
     warszawa:['Варшава','Ніч, дощі','Прокотися на даху трамвая'], krakow:['Краків','Густий туман','Голуби злітають з-під коліс'], gdansk:['Гданськ','Шторм з моря','Пориви вітру зносять у стрибку'],
-    zakopane:['Закопане','Сніг у горах','Стрибай з трампліна на високі дахи'], wroclaw:['Вроцлав','Золота осінь','Збирай гномів: +2 zł за кожного'], katowice:['Катовіце','Гроза','Конвеєри несуть уперед або назад'] },
+    zakopane:['Закопане','Сніг у горах','Стрибай з трампліна на високі дахи'], wroclaw:['Вроцлав','Золота осінь','Збирай гномів: +2 '+CUR+' за кожного'], katowice:['Катовіце','Гроза','Конвеєри несуть уперед або назад'] },
   pl:{ city:['Ostróda','Słońce i ulewy','Spokojne ulice, dobre na start'], winter:['Poznań','Mróz i zamiecie','Gorący rogal ratuje na lodzie'], xmas:['Święta','Lekki śnieg','Girlandy, Mikołaj i zaspy'],
     warszawa:['Warszawa','Noc, deszcze','Przejedź się na dachu tramwaju'], krakow:['Kraków','Gęsta mgła','Gołębie zrywają się spod kół'], gdansk:['Gdańsk','Sztorm od morza','Porywy wiatru znoszą w skoku'],
-    zakopane:['Zakopane','Śnieg w górach','Skacz ze skoczni na wysokie dachy'], wroclaw:['Wrocław','Złota jesień','Zbieraj krasnale: +2 zł za każdego'], katowice:['Katowice','Burza','Taśmociągi niosą w przód lub w tył'] },
+    zakopane:['Zakopane','Śnieg w górach','Skacz ze skoczni na wysokie dachy'], wroclaw:['Wrocław','Złota jesień','Zbieraj krasnale: +2 '+CUR+' za każdego'], katowice:['Katowice','Burza','Taśmociągi niosą w przód lub w tył'] },
   en:{ city:['Ostroda','Sun and showers','Calm streets, good for a start'], winter:['Poznan','Frost and blizzards','A hot croissant beats the ice'], xmas:['Christmas','Light snow','Garlands, Santa and snowdrifts'],
     warszawa:['Warsaw','Night, rain','Ride on the roof of a tram'], krakow:['Krakow','Thick fog','Pigeons fly up from under your wheels'], gdansk:['Gdansk','Sea storm','Gusts of wind push you in the air'],
-    zakopane:['Zakopane','Mountain snow','Jump off ramps to reach high roofs'], wroclaw:['Wroclaw','Golden autumn','Collect gnomes: +2 zł each'], katowice:['Katowice','Thunderstorm','Conveyor belts carry you along or back'] }
+    zakopane:['Zakopane','Mountain snow','Jump off ramps to reach high roofs'], wroclaw:['Wroclaw','Golden autumn','Collect gnomes: +2 '+CUR+' each'], katowice:['Katowice','Thunderstorm','Conveyor belts carry you along or back'] }
 };
 Object.assign(MAPS, {
   warszawa: { grounds:[{x:-200,w:1900},{x:1840,w:2000},{x:3980,w:1150},{x:5270,w:1300}], pads:[{x:460,w:110},{x:5400,w:110}], shops:[300,2050,4200,5900],
@@ -1907,7 +2016,7 @@ function renderMaps(){
 function buyMap(id, done){
   const o = MAP_SHOP[id], cost = costOf(o), card = gid('mapGrid').querySelector(`[data-id=${id}]`);
   if(!unlocked(o) || cost.have<cost.n){                 // рано или мало денег: карточка качает головой
-    if(unlocked(o)) card.children[4].textContent = `${rankTx().short} ${cost.n-cost.have} ${o.zl ? 'zł' : '💎'}`;
+    if(unlocked(o)) card.children[4].textContent = `${rankTx().short} ${cost.n-cost.have} ${o.zl ? CUR : '💎'}`;
     card.classList.remove('nope'); void card.offsetWidth; card.classList.add('nope'); vibrate(40,.4); return;
   }
   ask(fill(pickTx().askBuy, { x:mapTx(id)[0], n:cost.txt }), pickTx().buy, () => { pay(id); done(); });
@@ -1925,13 +2034,37 @@ function rebuildLevelHeights(){
   collisionSurfaces.sort((a,b) => a.x - b.x);
   for(let i=0;i<customers.length;i++){ customers[i].x = CUSTOMER_SPECS[i].x; customers[i].y = GROUND_Y - CUSTOMER_SPECS[i].dy; }
 }
-let renderScale = 1;
+/* Чёткость под телефон: слабая видеокарта начинает с меньшего разрешения, остальные снижают его сами, если не успевают.
+   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = не больше 60 кадров, top = выше не поднимать, good = ровных смен подряд */
+function weakGpu(){
+  try{
+    const g = document.createElement('canvas').getContext('webgl'), i = g.getExtension('WEBGL_debug_renderer_info'), name = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER));
+    g.getExtension('WEBGL_lose_context')?.loseContext(); return slowChip(name);
+  }catch(e){ return false; }
+}
+function slowChip(name){                                   // Snapdragon 6xx и 7xx, Helio, младшие Dimensity и Exynos
+  const a = +(/Adreno\D*(\d{3})/i.exec(name)||[])[1];
+  if(a) return a<640 || (a>=642 && a<=644) || (a>=700 && a<=723) || (a>=800 && a<=819);
+  return /Mali-(T|G[3-5]\d\b|G6[18]\b|G61[05])|PowerVR/i.test(name);
+}
+const GFX_KEY = 'globo_rush_gfx';
+let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){}
+if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
+const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); }catch(e){} };
+let renderScale = gfx.s, baseScale = gfx.s, lite = gfx.s<.9;      // baseScale = чёткость домов и предметов, меняется только между сменами; lite = меньше снега, листьев и тумана
+let tried = 0, dropped = false, playT = 0;
+function tuneGfx(){                                        // перед сменой, под шторкой
+  if(playT>40 && !dropped && gfx.s<gfx.top && ++gfx.good>=5){ tried = gfx.s; gfx.s = Math.min(gfx.top, gfx.s/.85); gfx.good = 0; renderScale = gfx.s; }
+  if(playT) saveGfx();
+  playT = 0; dropped = false; slowT = 0; paceWas = 0; if(!scaleLock) pace = 1/60; lite = renderScale<.9;
+  if(baseScale!==renderScale){ baseScale = renderScale; fitCanvas(); }
+}
 function fitCanvas(){
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
-  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH)));
-  const k = dpr*renderScale;                               // домам и предметам хватает прежних картинок: перерисовка посреди смены заметна как рывок
+  const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH)))*baseScale;
+  const k = dpr*renderScale/baseScale;                               // домам и предметам хватает прежних картинок: перерисовка посреди смены заметна как рывок
   W = logicalW; H = logicalH;
   cvs.width = Math.round(W*k); cvs.height = Math.round(H*k);
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -1951,31 +2084,44 @@ const VEHICLES = {
   furia: { name:'Furia',  file:'Furia',  lamp:[257,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:14, zl:6000, rank:10 },
   mk:    { name:'MK',     file:'MK',     lamp:[260,194], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:3, fix:20, zl:12000, rank:8 },
   zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,200], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:4, fix:24, zl:25000, rank:6 },
-  kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:38, range:60, gems:240, rank:1 }  // jump = множитель гравитации в полёте
+  kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,188], cap:4, speed:1.05,  accel:1.3, turn:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:5, fix:34, range:45, gems:120, rank:5 },
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,217], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:6, fix:38, range:60, gems:240, rank:1 },  // jump = множитель гравитации в полёте, turn = во сколько раз быстрее гасит скорость при развороте
+  beer:  { name:'Beer',   file:'Beer',   horse:true, with:'alex', only:'free_roam', cap:3, speed:1.05, accel:1.2, brake:1, jump:.85, push:.9, wear:.8, fix:4 }
 };
+// with = открывается вместе с этим курьером и ездит только с ним, only = единственный режим
 // lamp = фара на кадре 320×320 листа
 // Курьеры: чем дороже, тем больше прибавка к оплате (pay), и ещё у каждого платного свой перк. bust = где на картинке голова и плечи для карточки
 const RIDERS = {
   dan: { name:'DAN',        file:'Dan', bust:[79,10],       pay:1.05, push:1,  patience:1,   boost:1 },
   witt:{ name:'WITT',       file:'Witt', bust:[79,10],      pay:1.1,  push:.5, patience:1,   boost:1, gems:30, rank:9 },
   evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1.15, push:1,  patience:1.5, boost:1, gems:80, rank:7 },
-  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[78,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 }
+  x:   { name:'VLADIMIR X', file:'VladimirX', bust:[78,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 },
+  alex:{ name:'ALEX',       file:'Alex', bust:[78,12],      pay:1.3,  push:1,  patience:1,   boost:1, hardy:true, tire:.5, gems:200, rank:3 }      // hardy = погода не мешает ехать, tire = как быстро уходят силы
 };
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, растёт с уровнем
-const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' zł', have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
+const costOf = o => o.zl ? { n:o.zl, txt:o.zl+' '+CUR, have:Math.floor(saveData.wallet) } : { n:o.gems || 0, txt:o.gems+' 💎', have:saveData.gems };
 const itemOf = id => RIDERS[id] || VEHICLES[id] || MAP_SHOP[id];
-const owns = id => !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
+const owns = id => itemOf(id).with ? owns(itemOf(id).with) : !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
 function dropLocked(){                                   // выбранным может быть только своё
   const st = saveData.settings;
   if(!RIDERS[st.courier] || !owns(st.courier)) st.courier = 'dan';
   if(!VEHICLES[st.vehicle] || !owns(st.vehicle)) st.vehicle = 'kissbi';
   if(!MAPS[st.map] || !owns(st.map)) st.map = 'city';
+  if((VEHICLES[st.vehicle].with || st.courier)!==st.courier) st.vehicle = spare();
+}
+// Конь возит только своего курьера. spare = на чём ехать без коня: последний выбранный транспорт
+const spare = () => { const v = saveData.settings.spare; return VEHICLES[v] && !VEHICLES[v].with && owns(v) ? v : 'kissbi'; };
+function choose(key, id){
+  const st = saveData.settings; st[key] = id;
+  const own = VEHICLES[st.vehicle].with;
+  if(!own) st.spare = st.vehicle; else if(key==='vehicle') st.courier = own; else if(own!==id) st.vehicle = spare();
 }
 dropLocked();
+let swap = null;                                          // в этой смене коня заменяет другой транспорт
+const horseOut = mode => { const o = VEHICLES[saveData.settings.vehicle]; return !!o?.only && o.only!==mode; };
 const rider = () => RIDERS[saveData.settings.courier] || RIDERS.dan;
-const vehicle = () => VEHICLES[saveData.settings.vehicle] || VEHICLES.kissbi;
-const ride = () => ({ r: RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan', v: VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi' });
+const vehicle = () => VEHICLES[swap || saveData.settings.vehicle] || VEHICLES.kissbi;
+const ride = () => ({ r: RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan', v: swap || (VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi') });
 
 /* Износ, заряд и здоровье. До 70% всё работает в полную силу, ниже характеристики плавно падают */
 const FIT = 70, KM = 2500, CHARGE_MS = 18000, FOOD_PRICE = .5, CHARGE_GEMS = 5;     // KM = пикселей в километре, CHARGE_MS = 1% заряда в гараже, полный за 30 минут; CHARGE_GEMS = зарядить сразу
@@ -1985,7 +2131,7 @@ const wearOf = id => saveData.wear[id] ??= { c:100, e:100, t:0 };
 const healthOf = id => saveData.health[id] ??= 100;
 const chargeOf = id => { const w = wearOf(id); return inGame && id===ride().v ? w.e : clamp100(w.e + Math.max(0, Date.now()-w.t)/CHARGE_MS); };
 const MONSTR_PRICE = 3, energyOf = id => saveData.energy[id] || 0;                   // Monstr: здоровье 100% и ещё столько же сверху
-function hurt(v){ const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
+function hurt(v){ if(!live()) v *= rider().tire || 1; const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
 function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear); }
 // Характеристики пары «курьер + транспорт» с учётом состояния. В смене пересчитываются 15 раз в секунду
 function rideStats(){
@@ -1993,12 +2139,13 @@ function rideStats(){
   const r = rider(), v = vehicle(), id = ride(), k = fitness(wearOf(id.v).c), h = fitness(healthOf(id.r)), flat = v.range && chargeOf(id.v)<=0;
   return {
     capacity: v.cap, jump: v.jump,
-    speed: v.speed*(.7+.3*k)*(flat ? .6 : 1), accel: v.accel*(.55+.45*k)*(flat ? .6 : 1), brake: v.brake*(.6+.4*k),
+    speed: v.speed*(.7+.3*k)*(flat ? .6 : 1), accel: v.accel*(.55+.45*k)*(flat ? .6 : 1), brake: v.brake*(.6+.4*k), turn: v.turn || 1,
     push: v.push*(1+(r.push-1)*h), pay: 1+(r.pay-1)*h, patience: 1+(r.patience-1)*h, boost: 1+(r.boost-1)*h,
     miss: (1-h)*.6                                       // шанс уставшего курьера не взять или не отдать заказ с первого раза
   };
 }
 let RS = null, inGame = false;
+const hardy = () => !live() && !!rider().hardy;             // Alex едет в дождь, ветер, снег и лёд как в ясный день
 const courier = () => RS ||= rideStats();
 const patience = () => PATIENCE*courier().patience;
 // Макушка в каждом из 12 кадров листа езды [x,y, x,y, ...]: туда садится шапка на карте «Рождество». У furia те же кадры, что у kissbi
@@ -2018,6 +2165,7 @@ const HEADS = {
        zxr:[126,50,126,51,131,50,131,51,141,50,141,51,142,50,142,51,116,45,112,40,137,47,133,53],
        kor4:[126,37,128,37,127,37,128,39,131,39,144,40,150,41,149,40,120,37,121,27,141,40,142,39],
        samic:[125,37,122,37,127,37,131,37,133,39,145,41,149,39,152,39,120,37,121,21,141,39,143,39] },
+  alex:{ beer:[128,39,128,39,132,48,140,45,141,46,137,45,127,44,123,38,121,35,130,61,133,41,135,45,128,40,127,40,127,42,127,42] },
   x:{ kissbi:[126,38,127,38,126,38,127,38,134,37,145,38,150,38,150,40,117,31,121,21,144,36,132,37],
        mk:[126,51,129,52,126,52,127,50,133,53,141,52,149,52,146,53,118,48,117,39,141,49,139,52],
        zxr:[126,51,126,52,131,51,131,52,141,52,141,53,142,52,142,53,114,46,99,40,137,48,133,54],
@@ -2032,7 +2180,8 @@ const RIDE_DX = {
   evg:{ kissbi:[-1,-1,-1,2,9,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-8,6,4], kor4:[-1,0,-1,4,11,13], samic:[0,1,-1,6,10,13] },
   x:{ kissbi:[-1,-1,-1,2,11,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-9,6,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] }
 };
-const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8 };
+Object.assign(HEADS.alex, { ...HEADS.evg, ...HEADS.alex }); RIDE_DX.alex = { ...RIDE_DX.evg, beer:[0,0,0,0,0,0] };      // Alex сидит так же, как EVG
+const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8, alex:19.9 };
 // Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
 const rideImgs = {};
 function rideSheet(){
@@ -2177,6 +2326,7 @@ const sfx = {
   finish: () => { tone(523,.12,'triangle',.14); setTimeout(()=>tone(659,.12,'triangle',.14),120); setTimeout(()=>tone(784,.14,'triangle',.14),240); setTimeout(()=>tone(1046,.28,'triangle',.16),380); vibrate(80,0.6); },
   boost:  () => { tone(200,.3,'sawtooth',.08,+700); vibrate(40,0.4); },
   fall:   () => { playMp3(fallMp3); vibrate(90,0.8); },
+  hoof:   k => { tone(520,.035,'triangle',.1*k,-300); tone(150,.05,'triangle',.16*k,-60); },
   bump:   () => { tone(90,.16,'triangle',.18,-30); vibrate(60,0.7); },
   steal:  () => { tone(300,.12,'square',.12,-120); setTimeout(()=>tone(200,.18,'sawtooth',.1,-80),110); }
 };
@@ -2198,7 +2348,7 @@ function initScooterSound(){
 const MOTOR = { kor4:{ base:95, rise:210, ratio:3.02, vol:.022 }, samic:{ base:140, rise:330, ratio:2.51, vol:.026 } };
 let soundTick = 0;
 function updateScooterSound(ratio, onGround){
-  if(!saveData.settings.sound || !AC){ muteScooterSound(); return; }
+  if(!saveData.settings.sound || !AC || vehicle().horse){ muteScooterSound(); return; }
   const s = initScooterSound(); if(!s) return;
   const spd = Math.min(1.6, Math.abs(ratio)), t = AC.currentTime;
   const E = MOTOR[ride().v], flat = E && wearOf(ride().v).e<=0;
@@ -2405,7 +2555,7 @@ function genRow([seed,,minH,maxH,colors]){
 let bldFar = genLayer(1234, 16, 120, 260, ['#7fa8c9','#8fb4d2','#749dc0']);
 let bldNear = genLayer(9876, 14, 160, 330, ['#5d7f9e','#6b8aa8','#527492','#75939f']);
 
-function formatPLN(v){ return `${v.toFixed(2)} zł`; }
+function formatPLN(v){ return `${v.toFixed(2)} ${CUR}`; }
 function formatTime(sec){ const c = Math.max(0, sec); return `${Math.floor(c/60)}:${Math.floor(c%60).toString().padStart(2,'0')}`; }
 function recalcPendingCount(){ let n=0; for(const s of shopsRT) n+=s.pending.length; totalPendingCount=n; }
 function recalcTargetedCustomers(){ targetedCustomers.clear(); for(const o of orders) if(o.target) targetedCustomers.add(o.target); }
@@ -2424,7 +2574,7 @@ const EARLY_TX = {
 const earlyTx = () => EARLY_TX[saveData.settings.lang] || EARLY_TX.en;
 function renderPause(){
   const fine = earlyFine();
-  gid('pauseFine').textContent = fine ? `−${fine} zł` : ''; gid('pauseLost').textContent = freeRide() || live() || earningsPLN<.5 ? '' : `−${Math.round(earningsPLN)} zł`;
+  gid('pauseFine').textContent = fine ? `−${fine} ${CUR}` : ''; gid('pauseLost').textContent = freeRide() || live() || earningsPLN<.5 ? '' : `−${Math.round(earningsPLN)} ${CUR}`;
 }
 function endShiftNow(){
   if(freeRide()) return finishShift();
@@ -2456,14 +2606,14 @@ function finishShift(early=false, fine=0){
   gid('endTimeLabel').textContent = compRes ? live() ? online.endLabel() : `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : early ? earlyTx().label : t('timeToComplete');
   gid('completionTime').textContent = compRes ? live() ? online.score().slice(0,2).join(' : ') : `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
-  const won = [shiftBonus && `+${shiftBonus} zł`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
+  const won = [shiftBonus && `+${shiftBonus} ${CUR}`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
-    fine ? ['', `−${fine} zł`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
+    fine ? ['', `−${fine} ${CUR}`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
-  blurGame(); showScreen('endScreen'); if(live()) online.ended();
+  blurGame(); showScreen('endScreen'); if(live()) online.ended(); online.mark?.(); online.publish?.();
   sfx.finish(); updateHUD();
   if(newRecord) celebrate(true); else clearRecord();
   if(up) setTimeout(nextGift, newRecord ? 2200 : 900);
@@ -2504,7 +2654,9 @@ function celebrate(record){
 }
 
 function resetGame(preview){
+  tuneGfx();
   bookShift(); clearRecord(); ensureDaily(); shiftGems = shiftBonus = 0; shiftXp0 = saveData.xp; rowCount = 0; rowKm = 0;
+  swap = horseOut(currentMode.id) ? spare() : null; gait = 0; hoofAt = -1;
   wearOf(ride().v).e = chargeOf(ride().v); RS = null; shiftBooked = false;
   rebuildLevelHeights(); clearTouchButtons();
   Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
@@ -2517,11 +2669,11 @@ function resetGame(preview){
   enemy.active=false; enemy.carried=[]; enemy.stunT=0; enemy.stunImm=0; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=hasEnemy()?0:999999;
   resetFeatures(); if(T.land) popups.push({ x:270, y:GROUND_Y-215, txt:`${T.icon} ${mapTx(curMap)[1]}`, t:5, c:'#ffd54f', still:1 }, { x:270, y:GROUND_Y-190, txt:mapTx(curMap)[2], t:5, c:'#fff', still:1 });
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
-  spawnOrder(); spawnOrder();
+  spawnOrder(); spawnOrder(); calmStreet();
   for(camX=0; camX<WORLD_W; camX+=W) drawWorld();          // подготовить картинки улицы до старта, чтобы не дёргалось в пути
   camX=0; warmUp();
   paused=false; inGame=true; document.body.classList.add('in-game');
-  if(!preview){ running=true; hideAllScreens(); }
+  if(!preview){ running=true; hideAllScreens(); online.mark?.(); }
   gid('restartBtn').style.display = live() ? 'none' : '';
   document.getElementById('pauseEndShiftBtn').style.display = live() ? 'none' : 'inline-flex';
   updateHUD();
@@ -2549,7 +2701,7 @@ function wearTick(dt){
   const v = vehicle(), id = ride(), w = wearOf(id.v), px = Math.abs(P.vx)*dt;
   if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear);
   if(v.range) w.e = clamp100(w.e - px/KM/v.range*100);
-  hurt((rainActive ? .04 : .025)*dt);          // под дождём силы уходят быстрее
+  hurt((rainActive && !hardy() ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
   if(++wearTicks%8===0){ RS = rideStats(); track('km',kmPart); if(v.range) track('ekm',kmPart); track('kmrow', rowKm += kmPart); kmPart = 0; }
   if(wearTicks%600===0) saveRide();
@@ -2575,15 +2727,15 @@ function update(dt){
   if(currentMode.timeLimit && shiftT >= currentMode.timeLimit){ shiftT = currentMode.timeLimit; finishShift(); return; }
   updateRain(dt); updateFeatures(dt, P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1);
   const onStreet = P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1;
-  const icy = T.ice && hotT<=0 && onStreet && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
+  const icy = T.ice && hotT<=0 && onStreet && !hardy() && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
   const dir = (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
-  const maxSpd = MAX_SPD*courier().speed*(rainActive?RAIN_SPEED_FACTOR:1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
-  if(dir !== 0 && !over){ P.facing = dir; P.vx += dir*pw*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(icy?.25:1)*dt; }
+  const maxSpd = MAX_SPD*courier().speed*(rainActive && !hardy() ? RAIN_SPEED_FACTOR : 1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
+  if(dir !== 0 && !over){ P.facing = dir; P.vx += dir*pw*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(courier().turn || 1)*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
   const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
-  if(onStreet && hotT<=0 && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
+  if(onStreet && hotT<=0 && !hardy() && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){
     const ins = P.onGround && P.x>pad.x && P.x<pad.x+pad.w;
@@ -2607,18 +2759,18 @@ function update(dt){
   if(P.standOn) P.x += P.standOn.dx;
   if(P.onGround) P.floorY = P.y;
   if(wasG && !P.onGround && P.vy>=0) P.coyote=COYOTE; else if(P.onGround) P.coyote=0; else if(P.coyote>0) P.coyote=Math.max(0,P.coyote-dt);
-  if(!wasG && P.onGround){ P.landT=0.24; sfx.land(); }
+  if(!wasG && P.onGround){ P.landT=0.24; sfx.land(); for(let i=0;i<4;i++) spawnParticle(P.x+(i-1.5)*18, P.y-2, '#c9b18a', 70); }
   if(P.landT>0) P.landT-=dt;
   if(P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<0.5) cp={x:P.x, y:P.y};
   if(P.y > H+200){
     sfx.fall(); fallsThisShift++; rowCount = 0; rowKm = 0; damage(.5); hurt(2.5);
-    P.x=Math.max(30,Math.min(WORLD_W-30,cp.x)); P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0;
+    P.x=Math.max(30,Math.min(WORLD_W-30,cp.x)); P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0; spawnK=0;
     const lost = Math.min(earningsPLN, FALL_PENALTY_PLN); earningsPLN = Math.max(0, +(earningsPLN-FALL_PENALTY_PLN).toFixed(2));
-    if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} zł`, t:1.4, c:'#ff6b6b'});
+    if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} ${CUR}`, t:1.4, c:'#ff6b6b'});
   }
   const sr = Math.abs(P.vx)/MAX_SPD; if((soundTick = (soundTick+1)%8) === 0) updateScooterSound(sr, P.onGround); P.animT += dt*(1+sr*1.6);
   exhaustTimer -= dt;
-  if(exhaustTimer<=0 && P.onGround && !vehicle().range){ exhaustTimer = dir!==0 ? 0.1 : 0.35; spawnParticle(P.x-45*P.facing, P.y-14, 'rgba(90,90,95,0.45)', 30, true); }
+  if(exhaustTimer<=0 && P.onGround && !vehicle().range){ exhaustTimer = dir!==0 ? 0.1 : 0.35; if(!vehicle().horse) spawnParticle(P.x-45*P.facing, P.y-14, 'rgba(90,90,95,0.45)', 30, true); else if(Math.abs(P.vx)>120) spawnParticle(P.x-34*P.facing, P.y-3, 'rgba(201,177,138,.7)', 50); }
   if(hasEnemy()){ updateEnemy(dt); if(!running) return; }      // соперник мог только что закончить смену
   updateOrders(dt); if(!running) return;
   updateParticles(dt); if(soundTick===0) updateHUD();
@@ -2776,7 +2928,7 @@ function updateOrders(dt){
       if(live()){ online.take(s); continue; }
       const tg = pickCustomerForShop(s.x); if(!tg) continue;
       const o = s.pending.shift(); totalPendingCount--; o.target=tg; o.takenAt=shiftT; orders.push(o); if(orders.length>1) track('pair',1);
-      recalcTargetedCustomers(); recalcCustomerOrdersMap(); orderTimer=orderGap(); sfx.pickup();
+      recalcTargetedCustomers(); recalcCustomerOrdersMap(); orderTimer=orderGap(); sfx.pickup(); fly(s.x, GROUND_Y-46, toBag);
       popups.push({x:s.x, y:GROUND_Y-145, txt:`${pickTx().order} (${orders.length}/${courier().capacity})`, t:1.3, c:'#FFC107'});
     }
   }
@@ -2792,9 +2944,10 @@ function updateOrders(dt){
       for(const m of ['deliver','m_'+curMap,'g_'+currentMode.id.split('_')[0],'r_'+id.r,'v_'+id.v]) track(m,1);
       track('row',++rowCount);
       if(rainActive) track('rain',1); if(shiftT-o.takenAt<12) track('fast',1); if(GROUND_Y-tg.y>50) track('high',1);
-      popups.push({x:tg.x, y:tg.y-145, txt:`+${pay.toFixed(2)} zł`, t:1.6, c:'#7CFC90'});
-      if(tip>=.01) popups.push({x:tg.x, y:tg.y-168, txt:`⚡ ${giftTx().tip} ${tip.toFixed(2)} zł`, t:1.6, c:'#ffd54f'});
-      orders.splice(i,1); recalcTargetedCustomers(); recalcCustomerOrdersMap(); sfx.deliver();
+      popups.push({x:tg.x, y:tg.y-145, txt:`+${pay.toFixed(2)} ${CUR}`, t:1.6, c:'#7CFC90'});
+      if(tip>=.01) popups.push({x:tg.x, y:tg.y-168, txt:`⚡ ${giftTx().tip} ${tip.toFixed(2)} ${CUR}`, t:1.6, c:'#ffd54f'});
+      orders.splice(i,1); recalcTargetedCustomers(); recalcCustomerOrdersMap(); sfx.deliver(); fly(...toBag(), () => [tg.x, tg.y-44]);
+      for(let n=0;n<9;n++) spawnParticle(tg.x, tg.y-60, n%3 ? '#7CFC90' : '#ffd54f', 190);
       if(live()){ online.delivered(delivered); if(delivered>=currentMode.goalDeliveries) return; continue; }
       if(currentMode.goalDeliveries && delivered>=currentMode.goalDeliveries){ delivered=currentMode.goalDeliveries; finishShift(); return; }
     }
@@ -2810,6 +2963,64 @@ function updateParticles(dt){
   for(let i=popups.length-1;i>=0;i--){ const t=popups[i]; t.t-=dt; if(!t.still) t.y-=40*dt; if(t.t<=0) popups.splice(i,1); }
 }
 
+/* ---------- Плавность на улице ----------
+   Рисование идёт к новому значению понемногу, сама игра (скорость, столкновения, онлайн) об этом не знает */
+let drawDt = 0, spawnK = 1, flies = [];                    // drawDt = секунд с прошлого кадра, на паузе 0
+const eases = {}, poses = new Map(), arrows = new Map();
+function ease(kind, key, to, speed=10, from=0){
+  const m = eases[kind] ||= new Map(); let v = m.get(key) ?? from;
+  v += (to-v)*(1-Math.exp(-speed*drawDt)); if(Math.abs(to-v)<.005) v = to;
+  m.set(key, v); return v;
+}
+function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; poses.clear(); arrows.clear(); for(const k in eases) eases[k].clear(); }
+// Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
+function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
+// Поза сменяется наплывом: новая проявляется поверх старой, потом старая уходит
+function drawPose(who, sheet, i, r, v){
+  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k];
+  const one = n => drawCharacter(sheet, n%4*256, Math.floor(n/4)*256, 256, 256, 104/216, [128+(RIDE_DX[r][k][POSES.indexOf(n)] || 0),252,head[n*2],head[n*2+1]], HAT_W[r]);
+  let p = poses.get(who); if(!p) poses.set(who, p = { i, was:i, k:1 });
+  if(p.i!==i){ const run = n => v==='beer' && (n>11 || n>1 && n<8); p.k = run(i) && run(p.i) ? 1 : 0; p.was = p.i; p.i = i; }      // ноги коня меняются без наплыва
+  p.k = Math.min(1, p.k+drawDt/.11); if(p.k===1){ one(i); return; }
+  const a = ctx.globalAlpha; ctx.globalAlpha = a*Math.min(1, 2-2*p.k); one(p.was); ctx.globalAlpha = a*Math.min(1, 2*p.k); one(i); ctx.globalAlpha = a;
+}
+// Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
+function zone(k, x, y, w, h, rgb, a){
+  if(!k) return; const d = (1-k)*14; if(k<1) ctx.globalAlpha = k;
+  ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(x+d, y+d, w-2*d, h-2*d); ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 3; ctx.strokeRect(x+d, y+d, w-2*d, h-2*d); ctx.globalAlpha = 1;
+}
+// Стрелки вокруг курьера: arrow() заказывает стрелку на этот кадр, drawArrows() плавно ведёт её на место, проявляет и гасит
+function arrow(key, dx, y, col, dist=72){
+  const dir = Math.sign(dx) || 1; let a = arrows.get(key); if(a?.on) return false;
+  if(!a) arrows.set(key, a = { s:dir, y, k:0 }); a.dir = dir; a.to = y; a.col = col; a.dist = dist; return a.on = true;
+}
+function drawArrows(){
+  const f = 1-Math.exp(-15*drawDt);
+  for(const [key,a] of arrows){
+    a.k = Math.max(0, Math.min(1, a.k+(a.on ? 1 : -1)*drawDt/.18)); a.s += (a.dir-a.s)*f; a.y += (a.to-a.y)*f;
+    if(!a.on && !a.k){ arrows.delete(key); continue; } a.on = false;
+    const x = P.x+a.s*a.dist, y = P.y+a.y; ctx.globalAlpha = a.k; ctx.fillStyle = a.col; ctx.beginPath(); ctx.moveTo(x+a.s*14,y); ctx.lineTo(x-a.s*6,y-9); ctx.lineTo(x-a.s*6,y+9); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+// Пакет с заказом перелетает из ресторана в сумку и из сумки к клиенту. to() = где конец пути сейчас
+function fly(x, y, to){ flies.push({ x, y, to, t:0 }); }
+const toBag = () => [P.x, P.y-131];
+function drawFlies(){
+  for(let i=flies.length-1;i>=0;i--){
+    const f = flies[i]; f.t += drawDt/.38; if(f.t>=1){ flies.splice(i,1); continue; }
+    const [x1,y1] = f.to(), k = f.t*f.t*(3-2*f.t), x = f.x+(x1-f.x)*k, y = f.y+(y1-f.y)*k-Math.sin(Math.PI*k)*34;
+    ctx.strokeStyle = '#6b4a00'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y-9, 5, Math.PI, 0); ctx.stroke();
+    rr(x-9, y-9, 18, 18, 4); ctx.fillStyle = '#ffc629'; ctx.fill(); ctx.stroke();
+  }
+}
+function drawBoost(){                                      // полосы ветра за курьером на ускорении
+  const k = ease('boost', P, P.boostT>0 ? 1 : 0, 9); if(!k) return; const dir = Math.sign(P.vx) || P.facing;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  for(let i=0;i<3;i++){ const q = (P.animT*1.7+i*.37)%1, x = P.x-dir*(42+q*38), y = P.y-22-i*28; ctx.globalAlpha = k*.28*Math.sin(Math.PI*q); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-dir*(16+i%2*8),y); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+}
+
 /* ---------- Фишки городов ---------- */
 let windK = 0, windDir = 1, windOn = false, windAt = 6, flocks = [], gnomesLeft = [], hotT = 0, rollAt = [], butts = 0, boltT = 0, boltAt = 0, boltX = 0;
 const springAt = x => (T.springs||[]).some(s => Math.abs(x-s)<55);
@@ -2818,7 +3029,7 @@ function updateFeatures(dt, onStreet){
   if(T.wind){                                            // порыв за порывом, в воздухе сносит сильнее
     if(shiftT>=windAt){ windOn = !windOn; windAt += (windOn ? 4+rnd()*2 : 6+rnd()*6); if(windOn) windDir = rnd()<.5 ? -1 : 1; }
     windK += ((windOn ? 1 : 0)-windK)*Math.min(1, dt*2);
-    if(!P.onGround) P.vx += windDir*windK*240*dt; else if(Math.abs(P.vx)>20) P.vx += windDir*windK*110*dt;
+    if(hardy()); else if(!P.onGround) P.vx += windDir*windK*240*dt; else if(Math.abs(P.vx)>20) P.vx += windDir*windK*110*dt;
   }
   if(T.belts && onStreet) for(const [x,w,v] of T.belts) if(P.x>x && P.x<x+w) P.x += v*dt;
   if(T.pigeons) T.pigeons.forEach(([x],i) => {             // стая взлетает перед колёсами; въехал на скорости по земле: притормозил, перепрыгнул: едешь дальше
@@ -2838,7 +3049,7 @@ function updateFeatures(dt, onStreet){
   if(T.gnomes){
     for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) continue;
       gnomesLeft = gnomesLeft.filter(k => k!==i); earningsPLN = +(earningsPLN+2).toFixed(2); [880,1175].forEach((f,k) => setTimeout(() => tone(f,.1,'triangle',.12), k*70));
-      popups.push({ x, y:P.y-130, txt:'+2.00 zł', t:1.4, c:'#ffd54f' }); break; }
+      popups.push({ x, y:P.y-130, txt:'+2.00 '+CUR, t:1.4, c:'#ffd54f' }); break; }
     if(!gnomesLeft.length) gnomesLeft = T.gnomes.map((_,i) => i).filter(i => Math.abs(T.gnomes[i][0]-P.x)>900);       // собраны все: появляются новые, но не под колёсами
   }
 }
@@ -2914,9 +3125,9 @@ function drawFeatures(tm){
       ctx.save(); ctx.translate(bx,by); if(flip) ctx.scale(-1,1); stamp('pigeon'+wing, 0, wing ? 14 : 0, 70, 70, g => { if(wing) g.translate(0,-14); g.scale(1.25,1.25); g.lineWidth = 1.8; pigeon(g, wing); }); ctx.restore();
     }
   });
-  (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; ctx.fillStyle = 'rgba(255,205,110,.35)'; ctx.beginPath(); ctx.arc(x,y-dy-30,28,0,7); ctx.fill();
+  (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowR', x, y-dy, 60, 60, g => { g.fillStyle = 'rgba(255,205,110,.35)'; g.beginPath(); g.arc(0,-30,28,0,7); g.fill(); });
     stamp('roll', x, y-dy-12-b, 48, 36, croissant); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(const k of [-7,7]){ const q = Math.sin(tm*4+k)*3; ctx.moveTo(x+k,y-dy-46); ctx.quadraticCurveTo(x+k+q,y-dy-53,x+k,y-dy-60); } ctx.stroke(); });
-  for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; ctx.fillStyle = 'rgba(255,220,110,.28)'; ctx.beginPath(); ctx.arc(x,y-dy-26,30,0,7); ctx.fill(); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
+  for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
 }
 // Трамвай, гондола и ящик вместо обычной подвижной платформы
 function drawMover(s, tm){
@@ -2945,13 +3156,14 @@ function drawWeather(tm){
     if(!fogTile){ fogTile = document.createElement('canvas'); fogTile.width = 640; fogTile.height = 160; const g = fogTile.getContext('2d');
       for(let i=0;i<46;i++){ const x = (i*197)%640, y = 40+(i*53)%90, r = 40+(i*31)%46; for(const o of [-640,0,640]){ const q = g.createRadialGradient(x+o,y,4,x+o,y,r); q.addColorStop(0,'rgba(240,232,215,.34)'); q.addColorStop(1,'rgba(240,232,215,0)'); g.fillStyle = q; g.fillRect(x+o-r,y-r,2*r,2*r); } } }
     ctx.globalAlpha = .5+.4*Math.sin(shiftT*.16-1);
-    for(const [v,y,h,p] of [[14,GROUND_Y-290,300,.5],[-22,GROUND_Y-150,240,.9]]){ const w = 1100; let x = -(((camX*p-tm*v)%w)+w)%w; for(;x<W;x+=w) ctx.drawImage(fogTile,x,y,w,h); }
+    for(const [v,y,h,p] of [[14,GROUND_Y-290,300,.5],[-22,GROUND_Y-150,240,.9]].slice(lite ? 1 : 0)){ const w = 1100; let x = -(((camX*p-tm*v)%w)+w)%w; for(;x<W;x+=w) ctx.drawImage(fogTile,x,y,w,h); }
     ctx.globalAlpha = 1;
   }
-  const n = T.leaves ? 34 : T.wind ? 30 : 0; if(!n) return;
+  const n = T.leaves ? (lite ? 20 : 34) : T.wind ? (lite ? 18 : 30) : 0; if(!n) return;
   while(airBits.length<n) airBits.push({ x:Math.random(), y:Math.random(), v:.5+Math.random(), p:Math.random()*6.28 });
   if(T.leaves) for(let i=0;i<n;i++){ const b = airBits[i], y = ((b.y+tm*.05*b.v)%1)*(H-60), x = (((b.x*W+tm*26*b.v+Math.sin(tm*1.6+b.p)*26-camX*.6)%(W+40))+W+40)%(W+40)-20;
-    ctx.fillStyle = ['#d9782c','#f0ae42','#b5482c'][i%3]; ctx.beginPath(); ctx.ellipse(x,y,6,2.2+Math.abs(Math.sin(tm*2+b.p))*2,tm*1.2+b.p,0,7); ctx.fill(); }
+    ctx.save(); ctx.translate(x,y); ctx.rotate(tm*1.2+b.p); ctx.scale(1,.55+Math.abs(Math.sin(tm*2+b.p))*.5);
+    stamp('leaf'+i%3, 0, 6, 16, 12, g => { g.translate(0,-6); g.fillStyle = ['#d9782c','#f0ae42','#b5482c'][i%3]; g.beginPath(); g.ellipse(0,0,6,4,0,0,7); g.fill(); }); ctx.restore(); }
   else if(windK>.05){ ctx.strokeStyle = `rgba(255,255,255,${.55*windK})`; ctx.lineWidth = 2; ctx.beginPath();
     for(let i=0;i<n;i++){ const b = airBits[i], x = (((b.x*W+windDir*shiftT*620*b.v)%(W+160))+W+160)%(W+160)-80, y = b.y*(H-90)+Math.sin(tm*2+b.p)*5, l = 34+b.v*30; ctx.moveTo(x,y); ctx.quadraticCurveTo(x+windDir*l*.5,y-5,x+windDir*l,y); } ctx.stroke(); }
 }
@@ -3032,11 +3244,11 @@ const LANDMARKS = {
 };
 let lastDraw = 0;
 function render(){
+  const tm = performance.now()/1000, fdt = Math.min(.1, tm-(lastDraw||tm)); lastDraw = tm; drawDt = paused ? 0 : fdt;
   drawSky(); drawSanta();
-  const tm = performance.now()/1000, fdt = Math.min(.1, tm-(lastDraw||tm)); lastDraw = tm;
   drawLayer(layerFar,0.15); drawLayer(layerNear,0.4); drawBackWeather(tm, paused ? 0 : fdt);
   ctx.save(); ctx.translate(-camX, 0);
-  drawWorld(); drawParticles(); if(live()) online.draw(); drawRider(); drawEnemy(); drawMarks(); if(live()) online.marks(); drawPopups(); drawIndicator();
+  drawWorld(); drawParticles(); if(live()) online.draw(); drawRider(); drawEnemy(); drawMarks(); if(live()) online.marks(); drawFlies(); drawPopups(); drawIndicator();
   ctx.restore(); drawWeather(tm); drawRain(); drawSnow();
 }
 let snowFlakes=[], snowK=0, snowTarget=0, snowNextAt=0, snowEndAt=0, snowLast=0;
@@ -3051,7 +3263,7 @@ function drawSnow(){
   else if(snowTarget===0 && now>=snowNextAt){ snowTarget=1; snowEndAt=now+12+Math.random()*10; }
   else if(snowTarget===1 && now>=snowEndAt){ snowTarget=0; snowNextAt=now+30+Math.random()*40; }
   snowK += (snowTarget-snowK)*Math.min(1,dt*0.6);
-  const n=T.snow==='light' ? (T.snowy ? 130 : 70) : Math.round(110+snowK*300), wind=18+snowK*140, fall=45+snowK*150;
+  const n=T.snow==='light' ? (T.snowy ? 130 : 70) : Math.round(110+snowK*(lite ? 120 : 300)), wind=18+snowK*140, fall=45+snowK*150;
   ctx.save();
   if(snowK>0.02){ ctx.fillStyle=`rgba(225,236,248,${.2*snowK})`; ctx.fillRect(0,0,W,H); }
   ctx.fillStyle='#fff';
@@ -3113,13 +3325,13 @@ function paintSky(){
 function drawSky(){
   const key = `${curMap}:${cvs.width}x${cvs.height}`, dark = T.rain ? rainEase() : 0;
   if(!skyGrad || key!==skyKey){ paintSky(); skyKey=key; }
-  ctx.drawImage(skyCache,0,0,W,H);
-  if(dark){ ctx.fillStyle = `rgba(15,25,45,${(.4*dark).toFixed(4)})`; ctx.fillRect(0,0,W,H); }      // темнеет каждый кадр понемногу, без ступенек
+  const low = lowEdge(), pw = cvs.width, ph = Math.round(low*cvs.height/H);
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(skyCache,0,0,pw,ph,0,0,pw,ph); ctx.restore();
+  if(dark){ ctx.fillStyle = `rgba(15,25,45,${(.4*dark).toFixed(4)})`; ctx.fillRect(0,0,W,low); }      // темнеет каждый кадр понемногу, без ступенек
   const tm=performance.now()/1000;
-  ctx.fillStyle=T.cloud;
   for(const [fx,y,r] of [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]]){
     const x=(((fx*W-camX*.05+tm*6)%(W+300))+W+300)%(W+300)-150;
-    ctx.beginPath(); ctx.arc(x,y,r*.5,0,7); ctx.arc(x+r*.5,y+4,r*.4,0,7); ctx.arc(x-r*.5,y+6,r*.35,0,7); ctx.fill();
+    stamp('cloud'+r, x, y+r*.55, r*2, r*1.1, g => { g.translate(0,-r*.55); g.fillStyle = T.cloud; g.beginPath(); g.arc(0,0,r*.5,0,7); g.arc(r*.5,4,r*.4,0,7); g.arc(-r*.5,6,r*.35,0,7); g.fill(); });
   }
 }
 let layerFar=null, layerNear=null, layersKey='';
@@ -3158,12 +3370,18 @@ function mkLayer(layer, baseY, haze, win, sc, land){
   return c;
 }
 function buildLayers(dpr){ layersKey=`${curMap}:${dpr}:${H}`; const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
+// Небо и дома ниже этой линии всё равно закроет дорога или вода, рисуем их только там, где видна яма
+function lowEdge(){
+  const px = cvs.height/H;                                 // ровно по пикселям, чтобы картинка копировалась без пересчёта
+  if(T.water) return Math.ceil((GROUND_Y+31)*px)/px;
+  return grounds.some(g => g.x<=camX && g.x+g.w>=camX+W) ? Math.ceil((GROUND_Y+1)*px)/px : H;
+}
 function drawLayer(cv,f){
   if(!cv) return;
-  const k=cv.width/2200, off=(camX*f)%2200;
+  const k=cv.width/2200, off=(camX*f)%2200, low=lowEdge(), kh=cv.height/(H-cv.top0);
   for(const start of [-off, 2200-off]){
     const x0=Math.max(0,start), x1=Math.min(W,start+2200);
-    if(x1>x0) ctx.drawImage(cv, (x0-start)*k, 0, (x1-x0)*k, cv.height, x0, cv.top0, x1-x0, H-cv.top0);
+    if(x1>x0) ctx.drawImage(cv, (x0-start)*k, 0, (x1-x0)*k, (low-cv.top0)*kh, x0, cv.top0, x1-x0, low-cv.top0);
   }
 }
 /* Предметы улицы рисуются один раз в маленькие картинки, в кадре они только копируются */
@@ -3312,9 +3530,8 @@ function drawWorld(){
       for(let k=0;k<3;k++){ ctx.fillStyle=k%2?INK:'#ffc629'; ctx.fillRect(d>0?e+3+k*8:e-11-k*8,GROUND_Y+1,8,12); }
     }
     if(wn){
-      ctx.fillStyle='#f6f9fc';
       const x0=Math.max(g.x,Math.floor((camX-60)/90)*90), x1=Math.min(g.x+g.w,camX+W+60);
-      for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; ctx.beginPath(); ctx.ellipse(x+k*6,GROUND_Y+1,26+k*3,7+k,0,Math.PI,0); ctx.fill(); }
+      for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; stamp('mound'+k, x+k*6, GROUND_Y+1, 80, 13, g => { g.fillStyle='#f6f9fc'; g.beginPath(); g.ellipse(0,0,26+k*3,7+k,0,Math.PI,0); g.fill(); }); }
     }
   }
   if(T.hall) drawHall();
@@ -3341,55 +3558,52 @@ function drawWorld(){
   }
   for(const p of pads){ ctx.fillStyle='#2b2f36'; ctx.fillRect(p.x,GROUND_Y-2,p.w,8); ctx.fillStyle='#ffd54f'; for(let x=p.x+8;x<p.x+p.w-14;x+=26){ ctx.beginPath(); ctx.moveTo(x,GROUND_Y-2); ctx.lineTo(x+12,GROUND_Y-2); ctx.lineTo(x+6,GROUND_Y-12); ctx.fill(); } }
   shopsRT.forEach((s,i)=>{
+    const open=ease('shop',s,s.pending.length && orders.length<courier().capacity ? 1 : 0), tag=ease('tag',s,s.pending.length ? 1 : 0); if(s.pending.length) s.shown=s.pending.length;
     if(s.x<camX-120 || s.x>camX+W+120) return;
     const x=s.x, y=GROUND_Y;
-    if(s.pending.length && orders.length<courier().capacity){      // есть заказ и место для него: рамка как у клиента, но жёлтая
-      ctx.fillStyle=`rgba(255,193,7,${(.35+.25*Math.sin(tm*5))*.6})`; ctx.fillRect(x-92,y-168,184,170);
-      ctx.strokeStyle='#FFC107'; ctx.lineWidth=3; ctx.strokeRect(x-92,y-168,184,170);
-    }
+    zone(open,x-92,y-168,184,170,'255,193,7',(.35+.25*Math.sin(tm*5))*.6);      // есть заказ и место для него: рамка как у клиента, но жёлтая
     stamp('shop', x, y, 190, 190, g => paintShop(g, wn));
-    if(s.pending.length){
-      const by=y-176+Math.sin(tm*3+i)*3;
+    if(tag){
+      const by=y-176+Math.sin(tm*3+i)*3+(1-tag)*12; ctx.globalAlpha=tag;
       ctx.fillStyle='rgba(20,22,30,.78)'; ctx.fillRect(x-30,by-16,60,22);
-      ctx.fillStyle='#FFC107'; ctx.textAlign='center'; ctx.font='bold 14px Arial'; ctx.fillText(`🍔 x${s.pending.length}`,x,by);
+      ctx.fillStyle='#FFC107'; ctx.textAlign='center'; ctx.font='bold 14px Arial'; ctx.fillText(`🍔 x${s.shown}`,x,by); ctx.globalAlpha=1;
     }
   });
   customers.forEach((c,i)=>{
+    const on=ease('home',c,customerOrdersMap.get(c)?.length ? 1 : 0), foe=ease('foe',c,enemy.active && enemy.carried.some(o=>o.target===c) ? 1 : 0);
     if(c.x<camX-120 || c.x>camX+W+120) return;
-    const on=(customerOrdersMap.get(c)||[]).length, x=c.x, y=c.y, col=(T.cust||CUST_COLORS)[i%6];
+    const x=c.x, y=c.y, col=(T.cust||CUST_COLORS)[i%6];
     if(on){
       const a=.35+.25*Math.sin(tm*5);
       const back=orders.some(o => o.target===c && o.miss);
-      ctx.fillStyle=back ? `rgba(255,176,46,${a*.6})` : `rgba(124,252,144,${a*.6})`; ctx.fillRect(x-58,y-122,116,124);
-      ctx.strokeStyle=back?'#ffb02e':'#7CFC90'; ctx.lineWidth=3; ctx.strokeRect(x-58,y-122,116,124);
+      zone(on,x-58,y-122,116,124,back ? '255,176,46' : '124,252,144',a*.6);
     }
-    if(enemy.active && enemy.carried.some(o=>o.target===c)){
-      const a=.5+.5*Math.sin(tm*5+1);
-      ctx.fillStyle=`rgba(255,77,77,${.12+a*.12})`; ctx.fillRect(x-62,y-126,124,130);
-      ctx.strokeStyle='#ff4d4d'; ctx.lineWidth=3; ctx.strokeRect(x-62,y-126,124,130);
-      const ry=y-(on?166:140)+Math.sin(tm*6+1)*4; ctx.fillStyle='#ff4d4d'; ctx.beginPath(); ctx.moveTo(x,ry+12); ctx.lineTo(x-10,ry-4); ctx.lineTo(x+10,ry-4); ctx.fill();
+    if(foe){
+      const a=.5+.5*Math.sin(tm*5+1); zone(foe,x-62,y-126,124,130,'255,77,77',.12+a*.12);
+      const ry=y-140-26*on+Math.sin(tm*6+1)*4; ctx.globalAlpha=foe; ctx.fillStyle='#ff4d4d'; ctx.beginPath(); ctx.moveTo(x,ry+12); ctx.lineTo(x-10,ry-4); ctx.lineTo(x+10,ry-4); ctx.fill(); ctx.globalAlpha=1;
     }
     stamp('house'+i%6, x, y, 120, 140, g => paintHouse(g, col, wn));
     if(curMap==='xmas'){ garland(ctx,x-46,x,y-84,y-112); garland(ctx,x,x+46,y-112,y-84); garland(ctx,x-40,x+40,y-54); }
-    if(on){ const by=y-140+Math.sin(tm*6)*4; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); }
+    if(on){ const by=y-140+Math.sin(tm*6)*4-(1-on)*16; ctx.globalAlpha=on; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); ctx.globalAlpha=1; }
   });
 }
 function drawParticles(){ for(const p of particles){ ctx.globalAlpha=Math.max(0,p.life/p.maxLife); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); } ctx.globalAlpha=1; }
-function drawPopups(){ ctx.textAlign='center'; ctx.font='bold 17px Arial'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineJoin='round'; for(const p of popups){ ctx.globalAlpha=Math.min(1,p.t); ctx.strokeText(p.txt,p.x,p.y); ctx.fillStyle=p.c; ctx.fillText(p.txt,p.x,p.y); } ctx.globalAlpha=1; }
+function drawPopups(){ ctx.textAlign='center'; ctx.font='bold 17px Arial'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineJoin='round'; for(const p of popups){ p.t0??=p.t; const age=p.t0-p.t, y=p.y+16*(1-Math.min(1,age/.25))**3; ctx.globalAlpha=Math.max(0,Math.min(1,p.t/.6,.15+age/.12)); ctx.strokeText(p.txt,p.x,y); ctx.fillStyle=p.c; ctx.fillText(p.txt,p.x,y); } ctx.globalAlpha=1; }
 // Первое появление надписи, листа соперника или дождя стоит дорого, поэтому всё один раз рисуется под шторкой
 function warmUp(){
   const own = popups, tx = pickTx();
-  popups = [`${tx.order} (0/5)`, `⚡ ${giftTx().tip} +-0123456789.,/() zł`, tx.missTake, tx.missGive, '🍔 x1x2'].flatMap((txt, i) => [0,.25,.5,.75].map(q => ({ txt, x:W/2+q, y:60+i*30, t:2, c:'#fff' })));
+  popups = [`${tx.order} (0/5)`, `⚡ ${giftTx().tip} +-0123456789.,/() ${CUR}`, tx.missTake, tx.missGive, '🍔 x1x2'].flatMap((txt, i) => [0,.25,.5,.75].map(q => ({ txt, x:W/2+q, y:60+i*30, t:2, c:'#fff' })));
   drawPopups(); popups = own;
   unpacked(rideSheet()); if(hasEnemy()) unpacked(isBiker() ? bikerSheet : rawEnemySprite);
   if(T.rain) paintRain();
   for(const type of ['square','triangle','sawtooth','sine']) tone(440, .02, type, .0002);      // неслышно: первый звук каждого вида браузер готовит дольше остальных
   if(saveData.settings.sound && AC){ initScooterSound(); const g = AC.createGain(), src = AC.createBufferSource(); g.gain.value = 0; src.buffer = AC.createBuffer(1, 1, AC.sampleRate); src.connect(g).connect(AC.destination); src.start(); }
 }
+const BULBS = document.createElement('canvas'); { BULBS.width = 128; BULBS.height = 32; const g = BULBS.getContext('2d'); ['#ff4d4d','#ffd54f','#4dd0ff','#7CFC90'].forEach((c,i) => { g.fillStyle = c; g.beginPath(); g.arc(i*32+16,16,12,0,7); g.fill(); }); }   // лампочки гирлянд
 function garland(g,x1,x2,y1,y2=y1){
-  const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/14)), tick=Math.floor(performance.now()/450), col=['#ff4d4d','#ffd54f','#4dd0ff','#7CFC90'];
+  const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/14)), tick=Math.floor(performance.now()/450);
   g.strokeStyle='#1f4d2b'; g.lineWidth=2; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
-  for(let i=0;i<=n;i++){ g.fillStyle=col[(i+tick)%4]; g.beginPath(); g.arc(x1+(x2-x1)*i/n, y1+(y2-y1)*i/n+4, 3, 0, 7); g.fill(); }
+  for(let i=0;i<=n;i++)g.drawImage(BULBS, (i+tick)%4*32, 0, 32, 32, x1+(x2-x1)*i/n-4, y1+(y2-y1)*i/n, 8, 8);
 }
 // Hat sized to the head: (x,y) is the middle of the brim, w its width; the tip hangs behind
 function santaHat(x,y,w){
@@ -3440,18 +3654,29 @@ function drawSanta(){
   santaHat(-4,-22,16);
   ctx.restore();
 }
+// Шаг и галоп: кадр зависит от пройденного пути, поэтому копыта не скользят. Стоит: 0 и 1, шаг: 12–15, галоп: 2–7
+let gait = 0, hoofAt = -1;
+function horsePose(){
+  const spd = Math.abs(P.vx); if(spd<15){ hoofAt = -1; return Math.floor(P.animT/1.4)%3===2 ? 1 : 0; }
+  gait += spd*drawDt; const run = spd>150, i = run ? 2+Math.floor(gait/27)%6 : 12+Math.floor(gait/20)%4;
+  if(i!==hoofAt){ hoofAt = i; if(running && !paused && P.onGround && (run ? i===3 || i===4 || i===7 : i%2===0)) sfx.hoof(run ? 1 : .6); }
+  return i;
+}
 let pose = 0, poseNow = 0;                               // poseNow = кадр листа, его видит соперник в онлайне
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
-  ctx.save(); ctx.translate(P.x,P.y); ctx.scale(P.facing,1);
+  drawBoost(); spawnK = Math.min(1, spawnK+drawDt/.45);
+  ctx.save(); ctx.translate(P.x,P.y); ctx.scale(turn(P, P.facing, ride().v),1); ctx.globalAlpha = spawnK;
   const sheet = rideSheet();
   if(sheet.complete && sheet.naturalWidth){
     // На каждую скорость одна поза, а не мелькание кадров: стоит 0, едет 2, пригнулся 4. Границы с запасом, чтобы поза не прыгала туда-сюда
     const spd = Math.abs(P.vx); pose = spd<15 ? 0 : pose===4 ? (spd<180 ? 2 : 4) : spd>230 ? 4 : 2;
-    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : pose; poseNow = i;
-    const { r, v } = ride(), k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], dx = RIDE_DX[r][k][POSES.indexOf(i)] || 0;
-    if(P.onGround) ctx.scale(1, 1+.006*Math.sin(P.animT*9));          // лёгкая плавная тряска на подвеске, колёса на месте
-    drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128+dx,252,head[i*2],head[i*2+1]], HAT_W[r]);
+    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : vehicle().horse ? horsePose() : pose; poseNow = i;
+    const { r, v } = ride(), press = P.onGround && P.landT>0 ? Math.sin(Math.PI*P.landT/.24)*.05 : 0;
+    const tilt = ease('tilt', P, P.onGround ? 0 : Math.max(-1, Math.min(1, P.vy/700))*.1, 11);      // в прыжке нос вверх, в падении вниз
+    if(tilt){ ctx.translate(0,-28); ctx.rotate(tilt); ctx.translate(0,28); }
+    if(P.onGround) ctx.scale(1+press*.6, 1-press+.006*Math.sin(P.animT*9));          // приземлился: рессоры сжались и выпрямились; в пути лёгкая тряска, колёса на месте
+    drawPose('me', sheet, i, r, v);
   }
   ctx.restore();
 }
@@ -3468,9 +3693,14 @@ function drawEnemy(){
   ctx.restore();
 }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function drawSlots(cx, y, n, col, max=CAPACITY){
+function drawSlots(cx, y, n, col, max=CAPACITY, who=col){
   const w=14, g=4, x0=cx-(max*w+(max-1)*g)/2;
-  for(let i=0;i<max;i++){ rr(x0+i*(w+g), y, w, w, 4); ctx.fillStyle = i<n ? col : 'rgba(38,46,62,.85)'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.stroke(); }
+  for(let i=0;i<max;i++){
+    const x = x0+i*(w+g), v = ease('slot', who+i, i<n ? 1 : 0, 11), h = w/2*Math.min(1.25, v+.45*Math.sin(Math.PI*v));      // заказ «впрыгивает» в ячейку
+    if(v<1){ rr(x, y, w, w, 4); ctx.fillStyle = 'rgba(38,46,62,.85)'; ctx.fill(); }
+    if(v){ rr(x+w/2-h, y+w/2-h, 2*h, 2*h, 4*h/7); ctx.fillStyle = col; ctx.fill(); }
+    rr(x, y, w, w, 4); ctx.lineWidth=1.5; ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.stroke();
+  }
 }
 function drawStar(x,y,r){
   ctx.beginPath();
@@ -3488,30 +3718,30 @@ function drawMarks(){
   if(enemy.stunT>0) for(let k=0;k<3;k++){ const a=enemy.animT*5+k*2.094; drawStar(enemy.x+Math.cos(a)*24, enemy.y-118+Math.sin(a)*7, 6); }
 }
 function drawIndicator(){
-  const objs = [];
-  orders.forEach(o => { if(o.target && Math.abs(o.target.x-P.x)>=150) objs.push({x:o.target.x, c:'#7CFC90'}); });
-  if(orders.length<courier().capacity) shopsRT.forEach(s => { if(s.pending.length) objs.push({x:s.x, c:'#FFC107'}); });
-  objs.forEach((o,i) => {
-    const dir = Math.sign(o.x-P.x)||1, ax = P.x+dir*72, ay = P.y-115-i*22;
-    ctx.fillStyle=o.c; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
-  });
-  if(enemy.active && Math.abs(enemy.x-P.x)>=200){
-    const dir = Math.sign(enemy.x-P.x), ax = P.x+dir*200, ay = P.y-115;
-    ctx.fillStyle='#ff4d4d'; ctx.beginPath(); ctx.moveTo(ax+dir*14,ay); ctx.lineTo(ax-dir*6,ay-9); ctx.lineTo(ax-dir*6,ay+9); ctx.fill();
-  }
+  let n = 0;
+  for(const o of orders) if(o.target && Math.abs(o.target.x-P.x)>=150 && arrow(o.target, o.target.x-P.x, -115-n*22, '#7CFC90')) n++;
+  if(orders.length<courier().capacity) for(const s of shopsRT) if(s.pending.length && arrow(s, s.x-P.x, -115-n*22, '#FFC107')) n++;
+  if(enemy.active && Math.abs(enemy.x-P.x)>=200) arrow(enemy, enemy.x-P.x, -115, '#ff4d4d', 200);
+  drawArrows();
 }
 
 /* ---------- [6] UI & Navigation ---------- */
 const hudCache = {};
+let hudPLN = 0, hudN = [0,0];
+const calm = matchMedia('(prefers-reduced-motion:reduce)');      // в телефоне включено «меньше движения»
+const move = (el, frames, ms, easing='cubic-bezier(.22,1,.36,1)') => { if(el && !calm.matches) el.animate?.(frames, { duration:ms, easing }); };
+const bump = (el, k=1.32) => move(el, [{ transform:'none' }, { transform:`scale(${k})`, offset:.35 }, { transform:'none' }], 340, 'ease-out');
 function setTxt(id, v){ if(hudCache[id] !== v){ hudCache[id] = v; document.getElementById(id).textContent = v; } }
 function setVital(id, icon, v){
   const html = v===null ? '' : `<i>${icon}</i>${Math.ceil(v)}%`; if(hudCache[id] !== html){ hudCache[id] = html; document.getElementById(id).innerHTML = html; }
   const low = v!==null && v<30; if(hudCache[id+'L'] !== low){ hudCache[id+'L'] = low; document.getElementById(id).classList.toggle('low', low); }
 }
 function updateHUD(){
-  setTxt('earnings', formatPLN(earningsPLN));
+  hudPLN = running && Math.abs(earningsPLN-hudPLN)>.1 ? hudPLN+(earningsPLN-hudPLN)*.35 : earningsPLN;      // сумма добегает, а не перескакивает
+  setTxt('earnings', formatPLN(hudPLN));
   const duel = live() ? online.score() : [delivered, rivalDelivered, currentMode.goalDeliveries];
   setTxt('delivered', live() ? `${duel[0]}/${duel[2]}` : currentMode.goalDeliveries ? `${delivered}/${currentMode.goalDeliveries}` : `${delivered}`);
+  if(duel[0]>hudN[0]) bump(gid('delivered')); if(duel[1]>hudN[1] && (currentMode.rival || live())) bump(gid('shiftTime')); hudN = [duel[0], duel[1]];
   const left = live() ? online.left() : currentMode.timeLimit ? currentMode.timeLimit-shiftT : null, hurry = left!==null && left<=10;
   const r = !!currentMode.rival || live();                 // в гонке важен счёт, время видно только в последние секунды
   setTxt('shiftTime', r && !hurry ? `${duel[1]}/${duel[2]}` : formatTime(left ?? shiftT));
@@ -3519,7 +3749,7 @@ function updateHUD(){
   if(hudCache.rv !== r){ hudCache.rv = r; document.getElementById('score').classList.toggle('versus', r); }
   document.getElementById('score').classList.toggle('bots', currentMode.id==='duo');
   const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = vehicle().range ? wearOf(id.v).e : null;
-  setVital('vCond','🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
+  setVital('vCond',vehicle().horse ? '🥕' : '🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
 }
 const gid = id => document.getElementById(id);
 const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','ranksScreen','challengesScreen','settingsScreen','readmeScreen','guideScreen','onlineScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
@@ -3530,32 +3760,36 @@ function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id
 // anim: fwd | back | iris (с заставки) | fade
 function showScreen(id, displayMode='flex', anim='fade'){
   if(id==='pauseScreen') renderPause();
+  if(id==='modeScreen') for(const b of gid('modeScreen').querySelectorAll('.mode-card')) b.classList.toggle('no-horse', horseOut(b.dataset.mode));
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
   ALL_SCREENS.forEach(s => { const e = gid(s); if(e!==el && e!==prev) hardHide(e); });
   hardHide(el);
   const isPick = e => !!e && e.classList.contains('pick-screen'), over = isPick(prev) && anim==='back', under = isPick(el) && anim==='fwd';
   if(prev){
     prev.classList.add('leaving', over ? 'out-over' : under ? 'out-under' : anim==='fwd'?'out-fwd' : anim==='back'?'out-back' : anim==='iris'?'out-iris' : 'out-fade');
-    scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 520 : over || under ? 300 : 200);
+    clearTimeout(scrTimers[prev.id]); scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 520 : over || under ? 300 : 220);
   }
   if(anim==='iris'){ [...el.children].forEach((c,i) => c.style.setProperty('--i', i)); el.classList.add('enter'); }
   else if(anim!=='fade') el.classList.add(over ? 'in-under' : 'in-'+anim);
   gid('menuBackdrop').classList.toggle('dim', id!=='startScreen' && id!=='splashScreen');
   el.style.display = displayMode; curScreen = id; updatePurse();
   requestAnimationFrame(() => el.classList.add('active'));
+  scrTimers[id] = setTimeout(() => el.classList.remove('in-fwd','in-back'), 1100);      // появление закончилось: обновление экрана его не повторит
 }
 function dismissScreen(id){
   const e = gid(id); e.classList.add('leaving','out-fade');
-  scrTimers[id] = setTimeout(() => hardHide(e), 200);
+  clearTimeout(scrTimers[id]); scrTimers[id] = setTimeout(() => hardHide(e), 200);
   if(curScreen===id) curScreen = null;
 }
-function goHome(anim){ clearRecord();
+// to: куда выйти. Пусто = главный экран, 'mode' = выбор режима, 'online' = меню «Онлайн»
+function goHome(anim, to){ clearRecord();
   if(typeof anim!=='string') anim = 'back';
   clearShiftTimers(); bookShift();
-  if(live()) online.leave();
-  running=false; paused=false; inGame=false; RS = null; document.body.classList.remove('in-game');
-  enemy.active=false; stopAllMp3(); muteScooterSound(); clearTouchButtons();
-  showScreen('startScreen','grid',anim); updateSaveUI();
+  if(live()) online.leave(to==='online');
+  running=false; paused=false; inGame=false; swap = null; RS = null; document.body.classList.remove('in-game');
+  enemy.active=false; stopAllMp3(); muteScooterSound(); clearTouchButtons(); updateSaveUI();
+  if(to==='online') online.open(anim); else if(to==='mode') showScreen('modeScreen','flex',anim); else showScreen('startScreen','grid',anim);
+  online.mark?.(); online.publish?.();
   musicAllowed = true; startMusic();
   setTimeout(nextGift, 700);
 }
@@ -3569,7 +3803,8 @@ function curtain(mid){
   const c = gid('curtain'); c.className = 'on cover';
   setTimeout(() => { mid(); c.className = 'on reveal'; setTimeout(() => { c.className = ''; busy = false; }, 760); }, 900);
 }
-function exitToHome(){ if(busy) return; curtain(() => goHome('fade')); }
+let fromOnline = false;                                   // смену начали из меню «Онлайн»: туда и вернёмся
+function exitShift(){ if(busy) return; curtain(() => goHome('fade', fromOnline ? 'online' : 'mode')); }
 
 // Кнопка и жест «Назад» в приложении: пауза в смене, в меню шаг назад, на главном экране приложение сворачивается
 window.onAndroidBack = () => {
@@ -3578,19 +3813,22 @@ window.onAndroidBack = () => {
   if(!gid('ask').hidden){ closeAsk(); return ''; }
   if(giftTake){ takeGift(); return ''; }
   if(!gid('exchange').hidden){ openExchange(false); return ''; }
-  if(curScreen==='endScreen'){ exitToHome(); return ''; }
+  if(curScreen==='endScreen'){ exitShift(); return ''; }
   if(curScreen==='startScreen') return 'exit';
   gid(curScreen)?.querySelector('[id$=BackBtn]')?.click(); return '';
 };
 document.getElementById('pauseBtn').onclick = () => { if(running) togglePause(); };
 document.getElementById('resumeBtn').onclick = togglePause;
-document.getElementById('pauseHomeBtn').onclick = exitToHome;
+document.getElementById('pauseHomeBtn').onclick = exitShift;
 document.getElementById('pauseEndShiftBtn').onclick = endShiftNow;
-document.getElementById('endHomeBtn').onclick = exitToHome;
+document.getElementById('endHomeBtn').onclick = exitShift;
 
 document.getElementById('startBtn').onclick = () => { if(!saveData.guided) return openGuide(true); if(online.home?.()) return online.open(); updateSaveUI(); showScreen('modeScreen','flex','fwd'); };
 document.getElementById('modeBackBtn').onclick = goHome;
-document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); });
+document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () => {
+  const go = () => { if(GAME_MODES[b.dataset.mode]) currentMode=GAME_MODES[b.dataset.mode]; startGameCountdown(true); }, tx = pickTx();
+  if(horseOut(b.dataset.mode)) ask(fill(tx.horseAsk, { x:VEHICLES[saveData.settings.vehicle].name, v:VEHICLES[spare()].name }), tx.go, go); else go();
+});
 
 document.getElementById('openProfileBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','fwd'); };
 document.getElementById('profileBackBtn').onclick = goHome;
@@ -3599,19 +3837,27 @@ document.getElementById('playerNameInput').oninput = e => { saveData.profile.nam
 const PICK_TX = {
   ru:{min:'мин',chargeNow:'Зарядить',order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поесть',energy:'запас сил',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
     garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
-    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Самый быстрый, с цепкими тормозами. Разгоняется не сразу',kor4:'Электровелосипед с резким разгоном. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
+    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Самый быстрый, с цепкими тормозами. Разгоняется не сразу',kor4:'Электровелосипед с быстрым разворотом: почти не теряет времени, когда едет обратно. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
+    needs:'нужен {x}',feed:'🥕 Покормить',go:'Поехать',horseAsk:'{x} ездит только в свободной езде. Поехать на {v}?',beer:'Конь Alex: только для свободной езды. Резво стартует и высоко прыгает',
+    alex:'Вездеход: +30% к оплате, погода не снижает скорость, силы уходят вдвое медленнее',
     dan:'Щедрые чаевые: +5% к оплате',witt:'Крепыш: +10% к оплате, толчки соперника вдвое слабее',evg:'Душа компании: +15% к оплате, клиенты ждут на 50% дольше',x:'Форсаж: +25% к оплате, буст на 60% дольше'},
   uk:{min:'хв',chargeNow:'Зарядити',order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поїсти',energy:'запас сил',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
     garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
-    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Найшвидший, із чіпкими гальмами. Розганяється не одразу',kor4:'Електровелосипед із різким розгоном. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
+    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Найшвидший, із чіпкими гальмами. Розганяється не одразу',kor4:'Електровелосипед із швидким розворотом: майже не втрачає часу, коли їде назад. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
+    needs:'потрібен {x}',feed:'🥕 Погодувати',go:'Поїхати',horseAsk:'{x} їздить лише у вільній їзді. Поїхати на {v}?',beer:'Кінь Alex: лише для вільної їзди. Жваво стартує і високо стрибає',
+    alex:'Всюдихід: +30% до оплати, погода не знижує швидкість, сили витрачаються вдвічі повільніше',
     dan:'Щедрі чайові: +5% до оплати',witt:'Міцний: +10% до оплати, поштовхи суперника вдвічі слабші',evg:'Душа компанії: +15% до оплати, клієнти чекають на 50% довше',x:'Форсаж: +25% до оплати, буст на 60% довший'},
   pl:{min:'min',chargeNow:'Naładuj',order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n}?',fix:'🔧 Naprawa',eat:'🍔 Zjedz',energy:'zapas sił',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
     garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
-    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Najszybszy, z mocnymi hamulcami. Rozpędza się nie od razu',kor4:'Rower elektryczny z mocnym zrywem. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
+    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Najszybszy, z mocnymi hamulcami. Rozpędza się nie od razu',kor4:'Rower elektryczny z szybkim nawrotem: prawie nie traci czasu, gdy zawraca. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
+    needs:'wymaga: {x}',feed:'🥕 Nakarm',go:'Jedź',horseAsk:'{x} jeździ tylko w swobodnej jeździe. Pojechać na {v}?',beer:'Koń Alexa: tylko do swobodnej jazdy. Żwawo rusza i wysoko skacze',
+    alex:'Na każdą pogodę: +30% do wypłaty, pogoda nie zmniejsza prędkości, siły ubywają dwa razy wolniej',
     dan:'Hojne napiwki: +5% do wypłaty',witt:'Twardziel: +10% do wypłaty, pchnięcia rywala o połowę słabsze',evg:'Urok osobisty: +15% do wypłaty, klienci czekają 50% dłużej',x:'Dopalacz: +25% do wypłaty, boost trwa 60% dłużej'},
   en:{min:'min',chargeNow:'Charge',order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n}?',fix:'🔧 Repair',eat:'🍔 Eat',energy:'energy left',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
     garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
-    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'The fastest, with strong brakes. Takes a while to pick up speed',kor4:'E-bike with sharp acceleration. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
+    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'The fastest, with strong brakes. Takes a while to pick up speed',kor4:'E-bike with a quick turnaround: loses almost no time when heading back. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
+    needs:'needs {x}',feed:'🥕 Feed',go:'Ride',horseAsk:'{x} only goes out in Free Roam. Ride {v} instead?',beer:'Alex’s horse: Free Roam only. Quick off the mark and jumps high',
+    alex:'All-weather: +30% pay, weather never slows him down, tires half as fast',
     dan:'Big tips: +5% pay',witt:'Tough: +10% pay, rival pushes are half as strong',evg:'Charmer: +15% pay, customers wait 50% longer',x:'Afterburner: +25% pay, boost lasts 60% longer'}
 };
 const pickTx = () => PICK_TX[saveData.settings.lang] || PICK_TX.en;
@@ -3626,14 +3872,28 @@ function thumbStyle(o){
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
 }
 function drawStage(k, stage, o){
+  const was = stage.dataset.art; if(was===o.file) return; stage.dataset.art = o.file;      // тот же товар: картинка стоит, как стояла
+  const all = Object.values(PICKS[k].list).map(x => x.file), dir = all.indexOf(o.file)<all.indexOf(was) ? -1 : 1, box = document.createElement('div'), old = stage.lastElementChild;
+  box.className = 'stand'; box.style.setProperty('--dir', dir);
   if(k==='garage'){
-    const [x,y] = o.lamp;
-    stage.innerHTML = artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+    const [x,y] = o.lamp || [];
+    box.innerHTML = o.horse ? artBox(o) : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
   } else {
-    stage.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
+    box.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
+  if(!was || !old){ stage.replaceChildren(box); return; }
+  box.classList.add('come'); old.className = 'stand gone'; old.style.setProperty('--dir', dir); stage.replaceChildren(old, box); setTimeout(() => old.remove(), 240);
+  for(const n of stage.nextElementSibling.querySelectorAll('.spec-name,.spec-note')) move(n, [{ opacity:0, transform:`translateX(${dir*10}px)` }, { opacity:1, transform:'none' }], 260);
 }
-function setLevel(b, v){ b.style.width = v+'%'; b.classList.toggle('ok', v>=FIT); b.classList.toggle('low', v<30); b.classList.toggle('mid', v>=30 && v<FIT); }
+// Конь бьёт копытом, когда его выбирают. Удары в кадрах 34% и 74%, см. @keyframes stomp
+let stomps = [];
+function hoofBeat(){
+  const art = gid('garageScreen').querySelector('.stand:last-child .art'); if(!art || calm.matches) return;
+  stomps.forEach(clearTimeout); art.classList.remove('stomp'); void art.offsetWidth; art.classList.add('stomp');
+  stomps = [.34,.74].map(k => setTimeout(() => { if(curScreen==='garageScreen'){ sfx.hoof(1.4); vibrate(30,.5); } }, 200+1700*k));
+}
+function setLevel(b, v){ setBar(b, v); b.classList.toggle('ok', v>=FIT); b.classList.toggle('low', v<30); b.classList.toggle('mid', v>=30 && v<FIT); }
+const setBar = (b, v) => { b.style.transform = `scaleX(${v/100})`; };      // сдвигом, а не шириной: страница не пересчитывается
 function fixCost(k){
   const { r, v } = ride();
   const c = k==='courier' ? (100-healthOf(r))*FOOD_PRICE : (100-wearOf(v).c)*vehicle().fix;
@@ -3675,8 +3935,8 @@ function buy(k, id){
   const cost = costOf(o);
   if(owns(id) || !unlocked(o) || cost.have<cost.n) return;
   ask(fill(pickTx().askBuy, { x:o.name, n:cost.txt }), pickTx().buy, () => {
-    saveData.settings[key] = id; looking = null; pay(id);
-    renderPick(k); updatePurse(true);
+    choose(key, id); looking = null; pay(id);
+    renderPick(k); updatePurse(true); bump(gid(k+'Screen').querySelector('.stage-box'), 1.07);
   });
 }
 function statsWith(key, id){                            // характеристики товара, даже если он ещё не куплен
@@ -3698,11 +3958,11 @@ function renderPick(k){
   if(!row.children.length) for(const n in list){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
     b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title">${list[n].short || list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
-    if(costOf(list[n]).n) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
-    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; saveData.settings[key] = n; persistSave(); } else looking = n; vibrate(20,.3); renderPick(k); };
+    if(costOf(list[n]).n || list[n].with) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
+    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); renderPick(k); if(list[n].horse) hoofBeat(); };
     row.appendChild(b);
   }
-  [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
+  [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
     b.classList.toggle('locked', !owns(b.dataset.id)); b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); if(k==='courier'){ const e = energyOf(b.dataset.id), hp = b.querySelector('.hp b'); setLevel(hp, e || healthOf(b.dataset.id)); hp.classList.toggle('energy', e>0); } });
   el.querySelector('.spec-name').innerHTML = o.name + (o.lvl ? ` <small>${tx.lvl} ${o.lvl}</small>` : '');
   const note = el.querySelector('.spec-note');
@@ -3710,14 +3970,14 @@ function renderPick(k){
   else note.textContent = tx[id];
   if(!locked) rideSheet();   // подгрузить лист езды заранее
   const S = statsWith(key, id), v = k==='garage' ? o : vehicle(), charge = v.range ? chargeOf(id) : null, hp = k==='courier' ? healthOf(id) : 0;
-  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.25*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.3*100], [tx.bars[4], .8/v.jump*100]];
+  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[o.horse ? tx.hp : tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.25*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.3*100], [tx.bars[4], .8/v.jump*100]];
   const bars = el.querySelector('.spec-bars');
   if(!bars.children.length) bars.innerHTML = rows.map(r => r.length>1 ? '<div class="bar"><span></span><i><b></b></i></div>' : '<div class="bar slots"><span></span><i>'+'<b></b>'.repeat(5)+'</i></div>').join('');
   rows.forEach(([label, val, level], i) => {
     const r = bars.children[i]; r.firstChild.textContent = label;
     if(val===undefined){ r.querySelectorAll('b').forEach((b,n) => b.classList.toggle('on', n<v.cap)); return; }
     r.style.display = val===null ? 'none' : '';
-    const b = r.querySelector('b'); level ? setLevel(b, val||0) : b.style.width = Math.min(100, val)+'%';
+    const b = r.querySelector('b'); level ? setLevel(b, val||0) : setBar(b, Math.min(100, val));
   });
   const ex = el.querySelector('.spec-extra'); ex.textContent = k==='courier' && S.miss>=.01 ? tx.tired(Math.round(S.miss*100)) : ''; ex.classList.toggle('warn', k==='courier');
   if(k==='garage') renderCharge();
@@ -3725,6 +3985,7 @@ function renderPick(k){
   // одна кнопка: «Купить», а после покупки «Ремонт» / «Поесть»
   const btn = gid(k+'FixBtn'); btn.classList.toggle('buy', locked); btn.classList.remove('off','monstr','hold');
   if(locked){
+    if(o.with){ btn.firstChild.textContent = '🔒 '+o.name; btn.lastChild.textContent = fill(tx.needs, { x:RIDERS[o.with].name }); btn.disabled = true; return; }
     const cost = costOf(o), short = cost.have<cost.n;
     if(!unlocked(o)){ btn.firstChild.textContent = '🔒 '+rankLabel(o.rank); btn.lastChild.textContent = cost.txt; btn.disabled = true; return; }
     btn.firstChild.textContent = '🔓 '+tx.buy; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`;
@@ -3738,8 +3999,8 @@ function renderPick(k){
     setOff(short || e>0); return;
   }
   const cost = fixCost(k), need = cost>=.01;
-  btn.firstChild.textContent = k==='garage' ? tx.fix : tx.eat;
-  btn.lastChild.textContent = !need ? (k==='garage' ? tx.fixed : tx.fed) : saveData.wallet>=.01 && saveData.wallet<cost ? `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}` : formatPLN(cost);
+  btn.firstChild.textContent = o.horse ? tx.feed : k==='garage' ? tx.fix : tx.eat;
+  btn.lastChild.textContent = !need ? (k==='garage' && !o.horse ? tx.fixed : tx.fed) : saveData.wallet>=.01 && saveData.wallet<cost ? `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}` : formatPLN(cost);
   setOff(!need || saveData.wallet<.01);
 }
 // «Об игре»: каждая версия на своей плитке
@@ -3756,13 +4017,53 @@ const PROFILE_TX = {
   pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy'],
   en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles']
 };
+/* Аватар в профиле. profile.avatar: нет = выбранный сейчас курьер, 'r_dan' = портрет, 'e3' = рисунок, 'own' = своё фото (лежит отдельно от сохранения) */
+const AVATAR_KEY = 'globo_rush_avatar', AVATAR_SIZE = 384;
+const AVATAR_BG = ['#ffcf4a,#e07b12','#6fd3ff,#2466c9','#8be08a,#1f8a5b','#ff9a8a,#c0304f','#c9a4ff,#5a3cc0','#9fb0c8,#3a465c'];
+const AVATAR_EMOJI = ['😎','🦊','🐱','🐼','🤖','👑'];
+const AVATAR_TX = {
+  ru:{ title:'Аватар', own:'Своё фото', now:'Мой курьер', bad:'Это фото не открылось. Попробуй другое.' }, uk:{ title:'Аватар', own:'Своє фото', now:'Мій кур’єр', bad:'Це фото не відкрилося. Спробуй інше.' },
+  pl:{ title:'Awatar', own:'Własne zdjęcie', now:'Mój kurier', bad:'Nie udało się otworzyć zdjęcia. Wybierz inne.' }, en:{ title:'Avatar', own:'My photo', now:'My courier', bad:'This photo could not be opened. Try another one.' }
+};
+const avatarTx = () => AVATAR_TX[saveData.settings.lang] || AVATAR_TX.en;
+function ownPhoto(){ try { const p = localStorage.getItem(AVATAR_KEY); return p?.startsWith('data:image/') ? p : ''; } catch(e){ return ''; } }
+function avatarOf(id){                                    // готовая разметка; пустая строка = показать курьера в полный рост
+  if(id==='own'){ const p = ownPhoto(); return p && `<i class="av" style="background-image:url(${p})"></i>`; }
+  const key = String(id || ''), n = +key.slice(1), r = key.startsWith('r_') && RIDERS[key.slice(2)];
+  if(r) return `<i class="av" style="background-image:linear-gradient(160deg,${AVATAR_BG[Object.keys(RIDERS).indexOf(key.slice(2))]})"><b style="${thumbStyle(r)}"></b></i>`;
+  return key[0]==='e' && AVATAR_EMOJI[n] ? `<i class="av" style="background-image:linear-gradient(160deg,${AVATAR_BG[n]})">${AVATAR_EMOJI[n]}</i>` : '';
+}
+function setAvatar(id){ saveData.profile.avatar = id; persistSave(); renderProfile(); }
+function pickAvatar(){
+  const tx = avatarTx(), now = saveData.profile.avatar || '', ids = ['', ...Object.keys(RIDERS).map(k => 'r_'+k), ...AVATAR_EMOJI.map((_, i) => 'e'+i)];
+  const known = ids.includes(now) || now==='own';
+  openAsk(tx.title, [[`📷 ${tx.own}`, () => gid('avatarFile').click(), now==='own'], ...ids.map(id => [id ? '' : tx.now, () => setAvatar(id), id===now || !id && !known])], 'avatars');
+  [...gid('askBtns').children].slice(2).forEach((b, i) => { b.innerHTML = avatarOf(ids[i+1]); b.setAttribute('aria-label', ids[i+1].startsWith('r_') ? RIDERS[ids[i+1].slice(2)].name : AVATAR_EMOJI[i-Object.keys(RIDERS).length]); });
+}
+gid('avatarBtn').onclick = pickAvatar;
+gid('avatarFile').onchange = e => {                       // фото обрезается до квадрата и остаётся только на этом телефоне
+  const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  const img = new Image(), url = URL.createObjectURL(file), fail = () => { URL.revokeObjectURL(url); openAsk(avatarTx().bad, [['OK', null, true]]); };
+  img.onerror = fail;
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'), side = Math.min(img.naturalWidth, img.naturalHeight), g = c.getContext('2d'); c.width = c.height = AVATAR_SIZE;
+      g.fillStyle = '#2a2226'; g.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE); g.imageSmoothingQuality = 'high';
+      g.drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      localStorage.setItem(AVATAR_KEY, c.toDataURL('image/jpeg', .85)); URL.revokeObjectURL(url); setAvatar('own');
+    } catch(err){ fail(); }
+  };
+  img.src = url;
+};
 function renderProfile(){
-  const zl = v => v<100 ? formatPLN(v) : Math.floor(v)+' zł';                  // длинная сумма с копейками не влезает в плитку
+  const zl = v => v<100 ? formatPLN(v) : Math.floor(v)+' '+CUR;                  // длинная сумма с копейками не влезает в плитку
   const s = saveData.stats, tx = PROFILE_TX[saveData.settings.lang] || PROFILE_TX.en;
   const vals = [['💰',zl(s.totalEarned)], ['📦',s.totalDelivered], ['⏱️',s.bestClassicTime!==null ? formatTime(s.bestClassicTime) : '—'], ['⚡',s.bestRushEarned>0 ? zl(s.bestRushEarned) : '—'],
     ['🛵',s.freeDelivered], ['✨',s.cleanShifts || 0], ['🏆',s.compWins || 0], ['🏁',s.shifts || 0]];
   gid('statTiles').innerHTML = vals.map(([icon, v], i) => `<div class="tile"><b><i>${icon}</i>${v}</b><span>${tx[i]}</span></div>`).join('');
-  gid('profileScreen').querySelector('.pass-art').style.backgroundImage = `url(${rider().file}.webp)`;
+  const own = avatarOf(saveData.profile.avatar), art = gid('profileScreen').querySelector('.pass-art');
+  art.hidden = !!own; art.style.backgroundImage = `url(${rider().file}.webp)`;
+  gid('passPic').innerHTML = own; gid('avatarBtn').setAttribute('aria-label', avatarTx().title);
   const rb = gid('rankBtn'); rb.firstChild.textContent = `🎖️ ${rankLabel(rankNow())} · ${rankTx().names[12-rankNow()]} ›`; rb.querySelector('b').style.width = rankPart()+'%';
   gid('ownedRow').innerHTML = ['courier','garage'].map((k, i) => {
     const { list, key } = PICKS[k], ids = Object.keys(list);
@@ -3793,7 +4094,7 @@ gid('chargeBtn').onclick = chargeNow;
 gid('rankBtn').onclick = () => { renderRanks(); showScreen('ranksScreen','flex','fwd'); const box = gid('rankGrid'), el = box.querySelector('.now'); box.scrollTop = el.offsetTop-4; };
 gid('ranksBackBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','back'); };
 gid('ownedRow').onclick = e => { const b = e.target.closest('button'); if(b) openPick(b.dataset.open); };
-function openPick(k){ looking = null; monstr = false; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
+function openPick(k){ looking = null; monstr = false; delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
@@ -3834,8 +4135,9 @@ document.getElementById('settingsBackBtn').onclick = goHome;
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
   if(e.key==='Escape'){ closeAsk(); return; }
+  if(e.key==='Enter' && e.target.matches('input')){ e.preventDefault(); gid('askBtns').querySelector('.primary').click(); return; }
   if(e.key!=='Tab') return;                               // выбор не уходит на кнопки под окном
-  const all = [...gid('askBtns').children], i = all.indexOf(document.activeElement);
+  const all = [...gid('ask').querySelectorAll('input,button')], i = all.indexOf(document.activeElement);
   e.preventDefault(); all[(i+(e.shiftKey ? -1 : 1)+all.length)%all.length].focus();
 };
 gid('langBox').onclick = () => openAsk(`🌐 ${t('language')}`, SUPPORTED_LANGS.map(k => [LANG_NAMES[k], () => { saveData.settings.lang = k; persistSave(); applyTranslations(); }, k===saveData.settings.lang]), true);
@@ -3844,11 +4146,41 @@ document.getElementById('toggleMusicBtn').onclick = () => { saveData.settings.mu
 document.getElementById('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
 document.getElementById('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
 gid('toggleControlBtn').onclick = gid('guideCtlBtn').onclick = () => { saveData.settings.control = sliderOn() ? 'buttons' : 'slider'; clearTouchButtons(); persistSave(); applyTranslations(); renderGuide(); };
-gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ guideStep++; renderGuide(); } else endGuide(); };
-gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
+gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ guideStep++; renderGuide(); guideSlide(1); } else endGuide(); };
+gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); guideSlide(-1); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
-document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); applyTranslations(); };
+document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; gfx.cap=false; saveGfx(); persistSave(); applyTranslations(); };
+/* Меню разработчика: «Об игре», нажатие на версию. Репозиторий открытый: пароль защищает от случайных нажатий, а не от того, кто читает код */
+const DEV_PIN = '1601', DEV_MAX = 9999999;
+let devOpen = false;
+const DEV_TX = { ru:['Меню разработчика','Пароль','Открыть','Сохранить'], uk:['Меню розробника','Пароль','Відкрити','Зберегти'], pl:['Menu dewelopera','Hasło','Otwórz','Zapisz'], en:['Developer menu','Password','Open','Save'] };
+const devTx = () => DEV_TX[saveData.settings.lang] || DEV_TX.en;
+function askFields(fields){                               // поля ввода в окне: [подпись, значение, тип]
+  gid('askForm').replaceChildren(...fields.map(([label, value, type]) => {
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.type = type || 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.maxLength = 10; i.value = value; l.append(label, i); return l;
+  }));
+  const all = [...gid('askForm').querySelectorAll('input')]; all[0].focus({ preventScroll:true }); return all;
+}
+function openDev(wrong){
+  const [title, pass, open, save] = devTx(); let f;
+  if(!devOpen){
+    openAsk('🔒 '+title, [[askTx().no], [open, () => { devOpen = f[0].value.trim()===DEV_PIN; openDev(!devOpen); }, true]]);
+    f = askFields([[pass, '', 'password']]);
+    gid('askForm').classList.toggle('nope', wrong===true); if(wrong===true) vibrate(40,.4);
+    return;
+  }
+  openAsk('🔓 '+title, [[askTx().no], [save, () => {
+    const [zl, gems] = f.map(i => parseFloat(i.value.replace(',','.')));
+    if(zl>=0) saveData.wallet = Math.min(DEV_MAX, Math.round(zl*100)/100);
+    if(gems>=0) saveData.gems = Math.min(DEV_MAX, Math.floor(gems));
+    persistSave(); updatePurse(true);
+  }, true]]);
+  gid('askForm').classList.remove('nope');
+  f = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]]); f[0].inputMode = 'decimal';
+}
+gid('buildVersionBtn').onclick = () => openDev();
 document.getElementById('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 document.getElementById('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
 document.getElementById('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };
@@ -3859,6 +4191,7 @@ function clearShiftTimers(){
 }
 function startGameCountdown(fromMenu){
   if(busy) return;
+  if(fromMenu===true) fromOnline = curScreen==='onlineScreen';
   musicAllowed = false;                       // menu music must never play during a shift
   fromMenu===true ? fadeOutMenuMusic(900) : stopMusic();
   initAudio(); tryImmersiveFullscreen();
@@ -3938,8 +4271,8 @@ const splashTick = setInterval(() => {
   }
 }, 80);
 
-let last = performance.now(), acc = 0, lastRender = 0, slowF = 0;
-let pace = 1/60, paceWas = 0, scaleWas = 1, scaleLock = false;      // средний кадр сейчас и до последнего снижения чёткости
+let last = performance.now(), acc = 0, lastRender = 0, slowT = 0, quick = 0, is120 = false;
+let pace = 1/60, paceWas = 0, scaleWas = renderScale, scaleLock = false;      // средний кадр сейчас и до последнего снижения чёткости
 let before = null;
 const snapshot = () => { before = [P.x, P.y, camX, enemy.x, enemy.y, mover.x]; };
 function renderSmooth(a){
@@ -3955,29 +4288,37 @@ function countFps(tnow, drawn){
   if(box.hidden === on){ box.hidden = !on; fpsFrames = 0; fpsSince = tnow; }
   if(!on) return;
   if(drawn) fpsFrames++;
-  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS`; fpsFrames = 0; fpsSince = tnow; }
+  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS${renderScale<1 ? ` · ${Math.round(renderScale*100)}%` : ''}`; fpsFrames = 0; fpsSince = tnow; }
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; });
 function frame(tnow){
   if(inGame) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
   pollGamepad();
-  const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow;      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
+  const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow; if(inGame && !is120){ quick += ((ft<.0095)-quick)*.02; is120 = quick>.35; }      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
   if(running && !paused){
     acc += ft; let steps = 0;
     while(acc >= STEP && running && steps < (fair ? 64 : 8)){ snapshot(); update(STEP); acc -= STEP; steps++; }
     if(acc >= STEP) acc = 0;
-    // adaptive quality: if the device keeps missing frames, lower the render resolution a little.
-    // If that did not make frames faster (a phone capped at 30 fps to save power), bring the sharp picture back
-    pace += (Math.min(ft, .1)-pace)*.02; if(pace < .018) scaleLock = false;
-    if(ft > 0.0205) slowF++; else if(slowF > 0) slowF--;
-    if(slowF > 90 && !scaleLock){
-      slowF = 0;
-      if(paceWas && pace > paceWas*.93){ renderScale = scaleWas; paceWas = 0; scaleLock = true; fitCanvas(); }
-      else if(renderScale > 0.6){ paceWas = pace; scaleWas = renderScale; renderScale = Math.max(0.6, renderScale*0.85); fitCanvas(); }
+    // Если телефон не успевает: сначала 60 кадров вместо 120, потом меньше чёткость.
+    // Если и на самой низкой кадры не ускорились (телефон держит 30 кадров ради батареи), чёткость возвращается
+    pace += (Math.min(ft, .1)-pace)*.02; playT += ft; if(pace < .0175){ scaleLock = false; paceWas = 0; }
+    const late = pace > .0185, hot = is120 && saveData.settings.highHz && !gfx.cap && pace > .0115;
+    slowT = late || hot ? slowT+ft : Math.max(0, slowT-ft);
+    if(slowT > 1.5){
+      slowT = 0;
+      if(hot){ gfx.cap = true; saveGfx(); }
+      else if(!scaleLock){
+        if(renderScale > .6){                              // вниз до ровных кадров: один шаг бывает не виден, потому что экран ждёт целый кадр
+          if(!paceWas){ paceWas = pace; scaleWas = renderScale; }
+          renderScale = tried || Math.max(.6, renderScale*(pace > .026 ? .7 : .8)); if(tried){ gfx.top = tried; tried = 0; }      // проба выше не удалась, возвращаемся
+          lite = renderScale<.9; dropped = true; gfx.good = 0; fitCanvas();
+        } else if(paceWas && pace > paceWas*.93){ renderScale = scaleWas; paceWas = 0; scaleLock = true; fitCanvas(); }
+        gfx.s = renderScale; saveGfx();
+      }
     }
   }
   else muteScooterSound();
-  const fps = paused ? 15 : (saveData.settings.highHz ? 120 : 60);
+  const fps = paused ? 15 : (saveData.settings.highHz && !gfx.cap ? 120 : 60);
   const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= 1000/fps - 1;
   if(drawn){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
   countFps(tnow, drawn);
