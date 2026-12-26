@@ -61,7 +61,6 @@ const splashTick = setInterval(() => {
   }
   const pct = Math.min(100, Math.round(spent/SPLASH_MS*100));
   gid('loaderBar').style.transform = `scaleX(${pct/100})`;
-  gid('splashText').textContent = `${t('loading')} ${pct}%`;
   if(pct >= 100){
     clearInterval(splashTick);
     goHome('iris');
