@@ -845,12 +845,7 @@
   /* Дыхание: ноги стоят, а корпус от пояса плавно приподнимается. Половины сходятся на поясе, поэтому шва нет */
   .hero .art{left:50%;margin-left:calc(var(--h)/-2);width:var(--h)}
   .hero{--h:min(calc(100dvh - var(--row) - 14px),76vh);position:absolute;inset:0}
-  /* Смена товара: новый въезжает, старый уходит в ту же сторону */
-  .stand{position:absolute;inset:0} .stand.come{animation:showIn .34s cubic-bezier(.22,1,.36,1) backwards} .stand.gone{animation:showOut .2s ease-in forwards}
-  @keyframes showIn{from{opacity:0;transform:translate3d(calc(var(--dir)*46px),0,0)}}
-  @keyframes showOut{to{opacity:0;transform:translate3d(calc(var(--dir)*-46px),0,0)}}
-  .pick-screen.in-fwd .stage-box{--from:-40px;animation:sideIn .45s cubic-bezier(.22,1,.36,1) backwards} .pick-screen.in-fwd .spec{--from:40px;animation:sideIn .45s cubic-bezier(.22,1,.36,1) backwards}
-  .pick-screen.in-fwd .pick-row{animation:cardIn .45s cubic-bezier(.22,1,.36,1) .06s backwards}
+  .stand{position:absolute;inset:0}
   .hero .legs{clip-path:inset(54% 0 0 0)}
   .hero .body{clip-path:inset(0 0 45% 0);transform-origin:50% 55%;will-change:transform;animation:breathe 4.4s ease-in-out infinite}
   @keyframes breathe{0%,100%{transform:none}42%,52%{transform:scale(1.004,1.013)}}
@@ -964,17 +959,19 @@
   .bar b.energy,.hp b.energy,#courierScreen .bar:nth-child(2) b{background:#9be83c}
   .menu-bg>.fix-btn.buy:not(:disabled){background:linear-gradient(135deg,#a9ecff,#3fb4e6);border-color:#c9f3ff;color:#08202c}
   #vitals span.low{color:#ff8a80}
-  .menu-bg>.pick-row{position:absolute;left:0;right:0;bottom:var(--foot);z-index:2;display:flex;gap:7px;justify-content:center;align-items:flex-end;pointer-events:none}
-  .pick-row .mode-card{pointer-events:auto;flex:none;width:78px;height:76px;min-height:0;gap:2px;padding:4px 3px 5px;border-radius:13px;
+  /* Лента карточек: стоит между «Назад» и кнопкой справа (границы ставит fitRow), лишние карточки пролистываются пальцем */
+  .menu-bg>.pick-row{--fl:0px;--fr:0px;position:absolute;left:0;right:0;bottom:calc(var(--foot) - 7px);z-index:2;display:flex;gap:7px;align-items:flex-end;padding:9px 6px 7px;
+    overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+  .pick-row::-webkit-scrollbar{display:none}
+  .pick-row.more-l{--fl:30px} .pick-row.more-r{--fr:30px}      /* край тает: там есть ещё карточки */
+  .pick-row .mode-card:first-child{margin-left:auto} .pick-row .mode-card:last-child{margin-right:auto}
+  .pick-row .mode-card{flex:none;width:78px;height:76px;min-height:0;gap:2px;padding:4px 3px 5px;border-radius:13px;
     background:radial-gradient(circle at 50% 42%,rgba(190,208,232,.62),rgba(80,98,128,.4) 55%,transparent 85%),rgba(24,31,44,.9)}
   .pick-row .mode-card:hover,.pick-row .mode-card:active{transform:none}
   .pick-row .mode-title{font-size:11px;white-space:nowrap}
-  #garageScreen .pick-row{gap:clamp(4px,.8vw,7px)}
-  #garageScreen .mode-card{width:clamp(36px,calc((100vw - 268px)/8 - clamp(4px,.8vw,7px)),78px)}      /* восемь карточек не задевают «Назад» и кнопку справа */
-  #garageScreen :is(.mode-title,.price){font-size:clamp(8.5px,1.32vw,11px)}
   #garageScreen .thumb{max-width:100%}
-  .pick-row .selected{animation:pickPop .3s ease-out;border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
-  @keyframes pickPop{40%{transform:scale(1.07)}}
+  .pick-row .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
   .thumb{display:block;width:48px;height:48px;background-repeat:no-repeat}
   #garageScreen .thumb{width:62px;height:auto;aspect-ratio:62/46;background-size:400% auto;background-position:0 100%}
   /* Заголовок стоит по центру над блоком с информацией: половина (сцена + отступ) и сдвиг самого блока */
@@ -987,9 +984,8 @@
   @media (orientation:portrait){
     .screen.menu-bg{padding-top:60px}
     .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
-    .menu-bg>.pick-row{bottom:calc(var(--foot) + 64px);gap:5px}
+    .menu-bg>.pick-row{bottom:calc(var(--foot) + 57px);gap:5px}
     .pick-row .mode-card{width:clamp(58px,17vw,78px)}
-    #garageScreen .mode-card{width:calc((100vw - 24px)/8 - 5px);max-width:78px}
     .pick-row .mode-title{font-size:10px}
     .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
     .stage-box{height:min(46vh,110vw)}
@@ -1289,37 +1285,26 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.6.20261226';
+const BUILD_VERSION = 'v2.27.9.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
+## Изменения v2.27.9
+- Вроцлав и Гданьск: ускоритель больше не срабатывает с платформы над ним и не уносит в овраг.
+- Познань, Варшава, Гданьск и Вроцлав: ускорители у самого края оврага отодвинуты, теперь всегда хватает времени прыгнуть.
+
+## Изменения v2.27.8
+- На экранах 90 Гц при настройке «60 Гц» картинка идёт плавно: раньше выходило около 45 кадров, теперь до 90. На экранах 144 Гц при настройке «120 Гц» кадров тоже больше.
+
+## Изменения v2.27.7
+- Гараж и курьеры: карточки больше не заходят под кнопки «Назад» и «Ремонт». Если все не помещаются, их можно пролистать пальцем.
+- Транспорт и курьеры в меню меняются сразу, без анимации. У Samic новая ровная подножка.
+
 ## Изменения v2.27.6
 - Меню разработчика: ползунки сложности и денег, разрешение от 0,5 до 2, выбор погоды и ранга, «Открыть всё», «Новый день», копирование настроек и возврат к значениям по умолчанию. На онлайн-гонку ползунки и погода не влияют.
 - Онлайн: под «Сейчас в онлайне» три чёрточки показывают связь с сервером. Три зелёные: хорошо, две жёлтые: средне, одна красная: плохо.
-
-## Изменения v2.27.5
-- Курьер, конь и соперники больше не двоятся в прыжке, при приземлении и на старте. Beer в верхней точке прыжка не проседает.
-- Новый рисунок коня Beer: гнедой, с тёмной гривой, седлом и сумкой, крупнее прежнего. В гараже у него снова видны уши.
-- ZX-R: новый рисунок в гараже, на боку надпись ZX-R, в езде она тоже есть.
-- Новый скутер Rocket 125: улучшенный ZX-R, самый быстрый и с мощным разгоном. 35000 ${CUR}, с ранга 5.
-- Весь транспорт ровно стоит на земле обоими колёсами, в гараже и в езде, подножка ZX-R ровная, у Samic появилась центральная подножка, тени больше.
-
-## Изменения v2.27.4
-- Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
-- Новый курьер ALEX: 200 💎, с ранга 3. +30% к оплате, погода не мешает ему ехать, силы уходят вдвое медленнее. Вместе с ним бесплатно открывается конь Beer, на нём можно ездить в свободной езде.
-- Профиль: имя сверху, ранг снизу. Аватар можно выбрать или поставить своё фото, оно остаётся только на вашем телефоне.
-- Курьер плавно меняет позы, заказы перелетают в сумку и к клиенту, меню и окна сменяются плавно. Если держать телефон вертикально, анимация показывает, как его повернуть.
-- После смены игра возвращается к выбору режима или в меню «Онлайн».
-- Broiller 747: новый перк, быстрый плавный разворот. Разгон у него теперь слабее.
-- Кнопки управления выше, чтобы палец не задевал жесты Android. Валюта называется «золотые», знак żł.
-- Игра легче для слабых телефонов: чёткость сама подстраивается под видеокарту. Если телефон не тянет 120 кадров, игра держит ровные 60.
-
-## Изменения v2.27.3
-- Онлайн: если телефон подтормаживает, ваш курьер больше не отстаёт от остальных. Дождь начинается и кончается у всех одновременно.
-- Небо перед дождём и после него меняется плавно.
-- «2 на 2»: боты быстрее, на каждого показывает стрелка.
-- Кнопки управления, профиль и настройки ближе к краям экрана.`;
+`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1898,7 +1883,7 @@ const MAPS = {
           plats: PLAT_SPECS.map(q=>({...q})), mover: {...MOVER_SPEC}, customers: CUSTOMER_SPECS.map(q=>({...q})) },
   winter: {                                              // Познань: Старый рынок, Варта, Тумский остров
     grounds: [{x:-200,w:1300},{x:1270,w:1700},{x:3140,w:1150},{x:4480,w:900},{x:5530,w:950}],
-    pads: [{x:480,w:110},{x:4560,w:110},{x:5830,w:110}],
+    pads: [{x:480,w:110},{x:4690,w:110},{x:5830,w:110}],
     shops: [320,1480,3330,5670],
     plats: [{x:700,dy:112,w:170},{x:930,dy:198,w:150},{x:2140,dy:110,w:170},{x:2380,dy:198,w:160},{x:3560,dy:110,w:170},
             {x:3800,dy:200,w:170},{x:4850,dy:110,w:170},{x:5090,dy:200,w:160},{x:5990,dy:112,w:170}],
@@ -1970,7 +1955,7 @@ const MAP_TX = {
     zakopane:['Zakopane','Mountain snow','Jump off ramps to reach high roofs'], wroclaw:['Wroclaw','Golden autumn','Collect gnomes: +2 '+CUR+' each'], katowice:['Katowice','Thunderstorm','Conveyor belts carry you along or back'] }
 };
 Object.assign(MAPS, {
-  warszawa: { grounds:[{x:-200,w:1900},{x:1840,w:2000},{x:3980,w:1150},{x:5270,w:1300}], pads:[{x:460,w:110},{x:5400,w:110}], shops:[300,2050,4200,5900],
+  warszawa: { grounds:[{x:-200,w:1900},{x:1840,w:2000},{x:3980,w:1150},{x:5270,w:1300}], pads:[{x:460,w:110},{x:5490,w:110}], shops:[300,2050,4200,5900],
     plats:[{x:700,dy:110,w:170},{x:960,dy:196,w:160},{x:2480,dy:200,w:190},{x:3060,dy:200,w:190},{x:4480,dy:110,w:170},{x:4740,dy:198,w:180}],
     mover:{x:2750,baseX:2750,dy:92,w:240,range:520,speed:.5,dx:0,y:368},                  // трамвай
     customers:[{x:1040,dy:196},{x:1450,dy:0},{x:2575,dy:200},{x:3155,dy:200},{x:3660,dy:0},{x:4830,dy:198},{x:6220,dy:0}] },
@@ -1978,7 +1963,7 @@ Object.assign(MAPS, {
     plats:[{x:620,dy:110,w:170},{x:860,dy:196,w:160},{x:2230,dy:112,w:250},{x:2550,dy:200,w:170},{x:3740,dy:110,w:170},{x:3980,dy:198,w:170},{x:4230,dy:112,w:200},{x:5400,dy:110,w:180},{x:5650,dy:200,w:170}],
     mover:{x:3150,baseX:3150,dy:82,w:120,range:110,speed:.9,dx:0,y:378},
     customers:[{x:930,dy:196},{x:1160,dy:0},{x:2635,dy:200},{x:2950,dy:0},{x:4060,dy:198},{x:5730,dy:200},{x:6250,dy:0}] },
-  gdansk: { grounds:[{x:-200,w:1350},{x:1275,w:1250},{x:2650,w:1200},{x:3975,w:1150},{x:5250,w:1400}], pads:[{x:2700,w:110},{x:5750,w:110}], shops:[300,1500,3050,5480],
+  gdansk: { grounds:[{x:-200,w:1350},{x:1275,w:1250},{x:2650,w:1200},{x:3975,w:1150},{x:5250,w:1400}], pads:[{x:2860,w:110},{x:5750,w:110}], shops:[300,1500,3050,5480],
     plats:[{x:560,dy:110,w:170},{x:790,dy:194,w:170},{x:1750,dy:110,w:170},{x:1990,dy:196,w:170},{x:3300,dy:112,w:170},{x:3530,dy:198,w:170},{x:4300,dy:110,w:180},{x:4550,dy:198,w:170}],
     mover:{x:2530,baseX:2530,dy:82,w:120,range:110,speed:.9,dx:0,y:378},
     customers:[{x:870,dy:194},{x:2075,dy:196},{x:2380,dy:0},{x:3615,dy:198},{x:4635,dy:198},{x:4960,dy:0},{x:6200,dy:0}] },
@@ -1986,7 +1971,7 @@ Object.assign(MAPS, {
     plats:[{x:800,dy:250,w:190},{x:2300,dy:250,w:190},{x:2560,dy:130,w:160},{x:3440,dy:250,w:190},{x:4200,dy:110,w:170},{x:4430,dy:196,w:170},{x:5500,dy:250,w:190}],
     mover:{x:3060,baseX:3060,dy:82,w:120,range:120,speed:.8,dx:0,y:378},
     customers:[{x:895,dy:250},{x:1340,dy:0},{x:2395,dy:250},{x:2880,dy:0},{x:3535,dy:250},{x:4515,dy:196},{x:5595,dy:250},{x:6200,dy:0}] },
-  wroclaw: { grounds:[{x:-200,w:1250},{x:1180,w:900},{x:2215,w:1000},{x:3350,w:950},{x:4435,w:900},{x:5470,w:1100}], pads:[{x:2860,w:110},{x:4490,w:110}], shops:[280,1380,3520,5700],
+  wroclaw: { grounds:[{x:-200,w:1250},{x:1180,w:900},{x:2215,w:1000},{x:3350,w:950},{x:4435,w:900},{x:5470,w:1100}], pads:[{x:2860,w:110},{x:4650,w:110}], shops:[280,1380,3520,5700],
     plats:[{x:500,dy:110,w:170},{x:730,dy:196,w:160},{x:1640,dy:110,w:160},{x:1860,dy:196,w:160},{x:2440,dy:112,w:170},{x:2690,dy:200,w:170},{x:3780,dy:110,w:170},{x:4010,dy:198,w:160},{x:4700,dy:112,w:180},{x:4940,dy:198,w:170}],
     mover:{x:2090,baseX:2090,dy:82,w:120,range:90,speed:.9,dx:0,y:378},
     customers:[{x:830,dy:196},{x:1950,dy:196},{x:2800,dy:200},{x:3090,dy:0},{x:4110,dy:198},{x:5025,dy:198},{x:6220,dy:0}] },
@@ -2774,8 +2759,8 @@ function update(dt){
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
   if(onStreet && hotT<=0 && !hardy() && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
-  for(const pad of pads){
-    const ins = P.onGround && P.x>pad.x && P.x<pad.x+pad.w;
+  for(const pad of pads){                                  // только с дороги: с платформы над ускорителем он уносил прямо в овраг
+    const ins = onStreet && P.x>pad.x && P.x<pad.x+pad.w;
     if(ins && !pad.wasInside){ P.boostT=BOOST_TIME*courier().boost; P.vx=P.facing*maxSpd*BOOST_MULT; sfx.boost(); track('boost',1); }
     pad.wasInside = ins;
   }
@@ -3912,18 +3897,15 @@ function thumbStyle(o){
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
 }
 function drawStage(k, stage, o){
-  const was = stage.dataset.art; if(was===o.file) return; stage.dataset.art = o.file;      // тот же товар: картинка стоит, как стояла
-  const all = Object.values(PICKS[k].list).map(x => x.file), dir = all.indexOf(o.file)<all.indexOf(was) ? -1 : 1, box = document.createElement('div'), old = stage.lastElementChild;
-  box.className = 'stand'; box.style.setProperty('--dir', dir);
+  if(stage.dataset.art===o.file) return; stage.dataset.art = o.file;      // тот же товар: картинка стоит, как стояла
+  const box = document.createElement('div'); box.className = 'stand';
   if(k==='garage'){
     const [x,y] = o.lamp || [];
     box.innerHTML = o.horse ? artBox(o,'horse') : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
   } else {
     box.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
-  if(!was || !old){ stage.replaceChildren(box); return; }
-  box.classList.add('come'); old.className = 'stand gone'; old.style.setProperty('--dir', dir); stage.replaceChildren(old, box); setTimeout(() => old.remove(), 240);
-  for(const n of stage.nextElementSibling.querySelectorAll('.spec-name,.spec-note')) move(n, [{ opacity:0, transform:`translateX(${dir*10}px)` }, { opacity:1, transform:'none' }], 260);
+  stage.replaceChildren(box);      // смена сразу, без анимации: так просил Максим
 }
 // Конь бьёт копытом, когда его выбирают. Удары в кадрах 34% и 74%, см. @keyframes stomp
 let stomps = [];
@@ -3976,7 +3958,7 @@ function buy(k, id){
   if(owns(id) || !unlocked(o) || cost.have<cost.n) return;
   ask(fill(pickTx().askBuy, { x:o.name, n:cost.txt }), pickTx().buy, () => {
     choose(key, id); looking = null; pay(id);
-    renderPick(k); updatePurse(true); bump(gid(k+'Screen').querySelector('.stage-box'), 1.07);
+    renderPick(k); updatePurse(true);
   });
 }
 function statsWith(key, id){                            // характеристики товара, даже если он ещё не куплен
@@ -3991,7 +3973,32 @@ function drinkMonstr(){
   [392,587,784,1175].forEach((f,i) => setTimeout(() => tone(f,.14,'sawtooth',.07), i*70));
   renderPick('courier'); updatePurse(true);
 }
-function renderPick(k){
+// Лента карточек: место между кнопками снизу и выбранная карточка на виду. now = экран только открыли или повернули
+function fitRow(k, now){
+  const el = gid(k+'Screen'), row = el.querySelector('.pick-row'), back = gid(k+'BackBtn'), fix = gid(k+'FixBtn'); if(!el.clientWidth) return;
+  const side = innerWidth>innerHeight;                       // вертикально карточки стоят над кнопками
+  row.style.left = side ? back.offsetLeft+back.offsetWidth+4+'px' : ''; row.style.right = side ? el.clientWidth-fix.offsetLeft+4+'px' : '';
+  const b = row.querySelector('.selected');
+  if(b && now) row.scrollLeft = b.offsetLeft-(row.clientWidth-b.offsetWidth)/2;
+  else if(b && row.dataset.at!==b.dataset.id){               // нажали на карточку у края: лента сдвигается ровно настолько, чтобы её и соседа было видно
+    const l = b.offsetLeft-40, r = b.offsetLeft+b.offsetWidth+40-row.clientWidth;
+    if(row.scrollLeft>l) row.scrollLeft = l; else if(row.scrollLeft<r) row.scrollLeft = r;
+  }
+  if(b) row.dataset.at = b.dataset.id;
+  rowEdges(row);
+}
+function rowEdges(row){
+  const max = row.scrollWidth-row.clientWidth;
+  row.classList.toggle('more-l', max>2 && row.scrollLeft>4); row.classList.toggle('more-r', max>2 && row.scrollLeft<max-4);
+}
+for(const k in PICKS){
+  const row = gid(k+'Screen').querySelector('.pick-row'), watch = new ResizeObserver(() => fitRow(k, true));      // поворот экрана, вырез, другая ширина кнопок
+  watch.observe(gid(k+'Screen'));
+  row.addEventListener('scroll', () => rowEdges(row), { passive:true });
+  row.addEventListener('wheel', e => { if(!e.deltaX) row.scrollLeft += e.deltaY; }, { passive:true });
+}
+function renderPick(k){ fillPick(k); fitRow(k); }
+function fillPick(k){
   const tx = pickTx(), {list,key} = PICKS[k], id = looking || saveData.settings[key], locked = !owns(id);
   const el = gid(k+'Screen'), o = list[id], row = el.querySelector('.pick-row');
   gid(k+'Title').textContent = tx[k]; gid(k+'BackBtn').textContent = tx.back;
@@ -3999,7 +4006,7 @@ function renderPick(k){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
     b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title">${list[n].short || list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
     if(costOf(list[n]).n || list[n].with) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
-    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); renderPick(k); if(list[n].horse) hoofBeat(); };
+    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); delete row.dataset.at; renderPick(k); if(list[n].horse) hoofBeat(); };
     row.appendChild(b);
   }
   [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
@@ -4414,8 +4421,10 @@ function frame(tnow){
     }
   }
   else muteScooterSound();
-  const fps = paused ? 15 : (saveData.settings.highHz && !gfx.cap ? 120 : 60);
-  const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= 1000/fps - 1;
+  // Экран показывает кадр только в свой такт, поэтому берём ближайший такт к нужной частоте, а не следующий за ней:
+  // на 90 Гц при 60 рисуем каждый такт, иначе выходило бы 45
+  const gap = paused ? 66 : (saveData.settings.highHz && !gfx.cap ? 1000/120 : 1000/60)*.58;
+  const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= gap;
   if(drawn){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
   countFps(tnow, drawn);
 }
