@@ -1285,10 +1285,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.9.20261226';
+const BUILD_VERSION = 'v2.27.10.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.10
+- Меню разработчика во время смены не подтормаживает: улица под ним замирает, клавиатура сама не появляется.
 
 ## Изменения v2.27.9
 - Вроцлав и Гданьск: ускоритель больше не срабатывает с платформы над ним и не уносит в овраг.
@@ -1299,12 +1302,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.27.7
 - Гараж и курьеры: карточки больше не заходят под кнопки «Назад» и «Ремонт». Если все не помещаются, их можно пролистать пальцем.
-- Транспорт и курьеры в меню меняются сразу, без анимации. У Samic новая ровная подножка.
-
-## Изменения v2.27.6
-- Меню разработчика: ползунки сложности и денег, разрешение от 0,5 до 2, выбор погоды и ранга, «Открыть всё», «Новый день», копирование настроек и возврат к значениям по умолчанию. На онлайн-гонку ползунки и погода не влияют.
-- Онлайн: под «Сейчас в онлайне» три чёрточки показывают связь с сервером. Три зелёные: хорошо, две жёлтые: средне, одна красная: плохо.
-`;
+- Транспорт и курьеры в меню меняются сразу, без анимации. У Samic новая ровная подножка.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -2073,8 +2071,10 @@ function tuneGfx(){                                        // перед сме�
   playT = 0; dropped = false; slowT = 0; paceWas = 0; if(!scaleLock) pace = 1/60; lite = renderScale<.9;
   if(baseScale!==renderScale){ baseScale = renderScale; fitCanvas(); }
 }
-function applyRes(){ renderScale = baseScale = startScale(); lite = renderScale<.9; tried = 0; slowT = 0; paceWas = 0; scaleLock = false; fitCanvas(); }
+function applyRes(){ if(renderScale===startScale() && baseScale===renderScale) return; renderScale = baseScale = startScale(); lite = renderScale<.9; tried = 0; slowT = 0; paceWas = 0; scaleLock = false; fitCanvas(); }
+let redraw = false;                                       // холст очищен: нарисовать кадр, даже если улица под окном стоит
 function fitCanvas(){
+  redraw = true;
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
@@ -4216,12 +4216,12 @@ const DEV_ROWS = {
 };
 const devTx = () => DEV_TX[saveData.settings.lang] || DEV_TX.en, devRows = () => DEV_ROWS[saveData.settings.lang] || DEV_ROWS.en;
 const tunePct = k => Math.round(tune(k)*100)+'%';
-function askFields(fields){                               // поля ввода в окне: [подпись, значение, тип]
+function askFields(fields, focus=true){                               // поля ввода в окне: [подпись, значение, тип]
   gid('askForm').replaceChildren(...fields.map(([label, value, type]) => {
     const l = document.createElement('label'), i = document.createElement('input');
-    i.type = type || 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.maxLength = 10; i.value = value; l.append(label, i); return l;
+    i.type = type || 'text'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.maxLength = 10; i.value = value; i.onblur = () => setTimeout(refit, 600); l.append(label, i); return l;
   }));
-  const all = [...gid('askForm').querySelectorAll('input')]; all[0].focus({ preventScroll:true }); return all;
+  const all = [...gid('askForm').querySelectorAll('input')]; if(focus) all[0].focus({ preventScroll:true }); return all;
 }
 function openDev(wrong){
   const [title, pass, open, save] = devTx(); let f;
@@ -4233,9 +4233,9 @@ function openDev(wrong){
   }
   const tx = devTx(), rows = devRows(), dev = saveData.dev, form = gid('askForm'), box = document.querySelector('.ask-box'), changed = () => { persistSave(); vibrate(10,.15); };
   openAsk('🔓 '+title, [[tx[7]], [save, null, true]]);
-  gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0 }; applyRes(); unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
+  gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0 }; if(dev.t.res) applyRes(); unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
   box.classList.add('dev'); form.classList.remove('nope');
-  const money = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]]); money[0].inputMode = 'decimal'; money[0].blur();
+  const money = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]], false); money[0].inputMode = 'decimal';      // без фокуса: клавиатура не выскакивает
   money.forEach((i, n) => i.onchange = () => {
     const v = Math.min(DEV_MAX, parseFloat(i.value.replace(',','.')));
     if(v>=0) n ? saveData.gems = Math.floor(v) : saveData.wallet = Math.round(v*100)/100;
@@ -4346,6 +4346,7 @@ window.addEventListener('blur', () => {
 
 let lastSize = `${innerWidth}x${innerHeight}`;
 function refit(){                                          // Android fires resize without a real change, and a turn fires both events
+  if(document.activeElement?.matches('#askForm input:not([type=range])')) return;      // размер изменила клавиатура: холст не трогаем, проверим после ввода
   const size = `${innerWidth}x${innerHeight}`;
   if(size !== lastSize){ lastSize = size; fitCanvas(); }
 }
@@ -4424,8 +4425,8 @@ function frame(tnow){
   // Экран показывает кадр только в свой такт, поэтому берём ближайший такт к нужной частоте, а не следующий за ней:
   // на 90 Гц при 60 рисуем каждый такт, иначе выходило бы 45
   const gap = paused ? 66 : (saveData.settings.highHz && !gfx.cap ? 1000/120 : 1000/60)*.58;
-  const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= gap;
-  if(drawn){ renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
+  const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= gap && (redraw || !paused || gid('ask').hidden);      // на паузе под открытым окном улица стоит: телефон занят только окном
+  if(drawn){ redraw = false; renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
   countFps(tnow, drawn);
 }
 requestAnimationFrame(frame);
