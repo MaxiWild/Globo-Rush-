@@ -153,26 +153,21 @@
     position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:none;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);
   }
-  #introVideo.wide { height:100%; aspect-ratio:16/9; }
-  #introVideo.tall { height:170%; aspect-ratio:9/16; }
-  @media (orientation:portrait) {
-    #introVideo.wide { height:auto; width:230%; }
-    #introVideo.tall { width:100%; height:100%; aspect-ratio:auto; object-fit:cover; -webkit-mask-image:none; mask-image:none; }
-  }
-  #introStill { position:absolute; inset:0; margin:auto; height:min(78%, 105vw); display:none; }
+  #introVideo { height:100%; aspect-ratio:16/9; }
+  #introStill { position:absolute; inset:0; margin:auto; height:78%; display:none; }
   #intro.still #introStill { display:block; animation:rlsIn .7s cubic-bezier(.22,1,.36,1) backwards; }
   #intro.still #introVideo { display:none; }
   @keyframes rlsIn { from { opacity:0; transform:scale(.9); } }
   #splashScreen { display:flex; z-index:60; background:var(--rls-bg); gap:clamp(8px,4vh,30px); }
   #splashLogo { width:clamp(140px, min(34vw, 52vh), 260px); }
-  #loader { position:relative; width:clamp(84px,24vh,112px); aspect-ratio:1; display:grid; place-items:center; }
-  #loader::before { content:''; position:absolute; inset:-45%; background:radial-gradient(closest-side,rgba(255,110,20,.22),transparent); }
-  #loader svg { position:absolute; inset:0; transform:rotate(-90deg); }
-  #loader circle { fill:none; stroke-width:7; }
-  #loaderRing { stroke:url(#rlsGrad); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .12s linear; }
-  #splashText { position:relative; font-size:clamp(17px,5vh,22px); font-weight:800; font-variant-numeric:tabular-nums; }
+  .loader-wrap {
+    width:min(320px, 78vw); height:12px; background:rgba(255,255,255,.12);
+    border:1px solid var(--border); border-radius:99px; overflow:hidden;
+  }
+  #loaderBar { width:100%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transform:scaleX(0); transform-origin:0 50%; transition:transform .12s linear; }
+  #splashText { font-size:13px; letter-spacing:1.5px; opacity:.85; text-transform:uppercase; }
   body.intro #splashScreen > * { animation:none; opacity:0; }
-  #loader { animation:rlsIn .8s cubic-bezier(.22,1,.36,1) .5s backwards; }
+  .loader-wrap, #splashText { animation:rlsIn .8s cubic-bezier(.22,1,.36,1) .5s backwards; }
 
   /* ---------- Start Screen ---------- */
   #startScreen {
@@ -223,9 +218,9 @@
   #rotateWarning {
     position:fixed; inset:0; background:rgba(12,14,20,.98); color:#fff;
     display:none; flex-direction:column; align-items:center; justify-content:center;
-    gap:20px; z-index:100; padding:20px; text-align:center;
+    gap:20px; z-index:120; padding:20px; text-align:center;
   }
-  @media (orientation: portrait) and (max-width: 768px) { body:not(.intro) #rotateWarning { display:flex; } }
+  @media (orientation:portrait) and (max-width:768px), (orientation:portrait) and (pointer:coarse) { #rotateWarning { display:flex; } }
   kbd { background:#333; border:1px solid #555; border-radius:4px; padding:1px 6px; font-size:12px; }
 
   /* Переходы: только прозрачность и сдвиг, их видеокарта считает без перерисовки */
@@ -472,8 +467,7 @@
   #countdownScreen{background:rgba(8,10,16,.32)}
 /* Телефон держат вертикально: телефон собирается из полос, как логотип студии, и поворачивается. Двигаются только слои, без перерисовки */
   #rotateWarning{gap:clamp(28px,7vh,64px);background:var(--rls-bg)}
-  #rotateWarning>#rotateSkipBtn{font-size:14px;color:#ffb21a;background:rgba(255,122,20,.08);border-color:rgba(255,122,20,.55)}
-  .rot-box,#rotateSkipBtn{animation:rotShow .5s ease .35s backwards}
+  .rot-box{animation:rotShow .5s ease backwards}
   @keyframes rotShow{from{opacity:0}}
   .rot-box{position:relative;width:min(84vw,360px);aspect-ratio:1;display:grid;place-items:center}
   .rot-box svg,.rot-phone{position:absolute;inset:0;width:100%;height:100%}
@@ -591,6 +585,9 @@
   #challengesScreen .tile-grid{display:flex}
   #readmeBody{grid-template-columns:minmax(0,1fr);width:min(720px,94%)}
   #readmeBody{-webkit-text-size-adjust:100%;text-size-adjust:100%}      /* iPhone в горизонтальном положении сам увеличивает длинный текст */
+  #studio{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0 10px;font-size:15px;font-weight:800;letter-spacing:.4px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  #studio i{flex:none;width:54px;aspect-ratio:1/1.1;background:url('rls_logo.webp') 50% 0/132% auto no-repeat}
+  #studio sup{margin-left:2px;font-size:11px;line-height:0}
   #readmeBody b{font-size:13px}
   #readmeBody ul{margin:2px 0;padding-left:16px;font-size:11px;line-height:1.4}
   .tile-grid .setting-row{min-height:clamp(42px,11.8vh,62px);padding:2px 14px;justify-content:flex-start}
@@ -1018,19 +1015,14 @@
 </head>
 <body class="intro">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="rlsGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc21a"/><stop offset=".5" stop-color="#ff8a12"/><stop offset="1" stop-color="#ff3d14"/></linearGradient>
   <linearGradient id="rlsGradBox" gradientUnits="userSpaceOnUse" x1="150" y1="20" x2="50" y2="180"><stop stop-color="#ff4a12"/><stop offset=".45" stop-color="#ffb510"/><stop offset="1" stop-color="#f5331c"/></linearGradient>
 </defs></svg>
 
-<!-- ЗАСТАВКА СТУДИИ: ролик по положению телефона; если телефон не даёт его запустить, тот же логотип картинкой -->
+<!-- ЗАСТАВКА СТУДИИ: если телефон не даёт запустить ролик, тот же логотип картинкой -->
 <div id="intro" role="img" aria-label="RLS Games">
-  <video id="introVideo" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <video id="introVideo" src="rls_intro_landscape.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <img id="introStill" src="rls_logo.webp" alt="">
 </div>
-<script>
-  { const v = document.getElementById('introVideo'), tall = matchMedia('(orientation:portrait)').matches;
-    v.className = tall ? 'tall' : 'wide'; v.src = tall ? 'rls_intro_portrait.mp4' : 'rls_intro_landscape.mp4'; }
-</script>
 
 <div id="rotateWarning" role="img">
   <div class="rot-box">
@@ -1044,7 +1036,6 @@
     </div>
     <i class="rot-mark"></i>
   </div>
-  <button class="ghost" id="rotateSkipBtn">Play Anyway</button>
 </div>
 
 <div id="wrap"><div id="stage">
@@ -1080,10 +1071,8 @@
 <!-- ЭКРАН ЗАГРУЗКИ -->
 <div class="screen active" id="splashScreen">
   <img src="logo.png" alt="Globo Rush" id="splashLogo">
-  <div id="loader" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.1)"/><circle id="loaderRing" cx="50" cy="50" r="44" pathLength="100"/></svg>
-    <div id="splashText">0%</div>
-  </div>
+  <div class="loader-wrap"><div id="loaderBar"></div></div>
+  <div id="splashText">Loading... 0%</div>
 </div>
 
 <!-- START SCREEN -->
@@ -1329,10 +1318,17 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.13.20261226';
+const BUILD_VERSION = 'v2.27.14.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.14
+- Пока телефон стоит вертикально, виден только экран «поверните». Заставка и загрузка начинаются после поворота.
+- Если ролик заставки идёт без звука, сразу играет главная мелодия. В браузере она включается с первым касанием.
+- Вернулась полоса загрузки, она идёт 5 секунд.
+- Меню разработчика прокручивается и из паузы.
+- В «Об игре» появился знак студии.
 
 ## Изменения v2.27.13
 - При запуске показывается анимация логотипа студии RLS Games, она плавно переходит в экран загрузки. Касание её пропускает.
@@ -1343,18 +1339,14 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Rocket 125 стал крупнее: в гараже и в езде он того же размера, что MK.
 
 ## Изменения v2.27.11
-- Гараж: на экране видны ровно пять карточек, остальные пролистываются.
-
-## Изменения v2.27.10
-- Меню разработчика во время смены не подтормаживает: улица под ним замирает, клавиатура сама не появляется.
-- У Beer в гараже больше не белеет нос.`;
+- Гараж: на экране видны ровно пять карточек, остальные пролистываются.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
 
 const I18N = {
   uk: {
-    rotateMsg: 'Поверніть пристрій горизонтально', playAnyway: 'Грати все одно',
+    loading: 'Завантаження...', rotateMsg: 'Поверніть пристрій горизонтально',
     compTitle:'Змагання', compDesc:'Обжени суперника: 10 замовлень першим', rivalLabel:'Суперник', youWin:'Перемога!', youLose:'Поразка', drawRes:'Нічия', compWinsLbl:'Перемог:',
     startDelivery: 'Почати доставку', challenges: '🏅 Челенджі', profile: 'Профіль', riderName: 'Ім’я кур’єра',
     settings: 'Налаштування', selectMode: 'Оберіть режим', classic: 'Класика', classicDesc: '10 замовлень на швидкість',
@@ -1371,7 +1363,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> їзда &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> стрибок &nbsp; <kbd>R</kbd> рестарт &nbsp; <kbd>P</kbd> пауза'
   },
   en: {
-    rotateMsg: 'Please rotate your device to landscape mode to play', playAnyway: 'Play Anyway',
+    loading: 'Loading...', rotateMsg: 'Please rotate your device to landscape mode to play',
     compTitle:'Competition', compDesc:'Beat a rival courier to 10 orders', rivalLabel:'Rival', youWin:'You win!', youLose:'You lose', drawRes:'Draw', compWinsLbl:'Wins:',
     startDelivery: 'Start Delivery', challenges: '🏅 Challenges', profile: 'Profile', riderName: 'Rider Name',
     settings: 'Settings', selectMode: 'Select Mode', classic: 'Classic', classicDesc: 'Deliver 10 orders as fast as you can',
@@ -1388,7 +1380,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> ride &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> jump &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause'
   },
   pl: {
-    rotateMsg: 'Obróć urządzenie poziomo, aby zagrać', playAnyway: 'Graj mimo to',
+    loading: 'Ładowanie...', rotateMsg: 'Obróć urządzenie poziomo, aby zagrać',
     compTitle:'Zawody', compDesc:'Wyprzedź rywala: 10 zamówień jako pierwszy', rivalLabel:'Rywal', youWin:'Wygrana!', youLose:'Porażka', drawRes:'Remis', compWinsLbl:'Wygrane:',
     startDelivery: 'Rozpocznij dostawę', challenges: '🏅 Wyzwania', profile: 'Profil', riderName: 'Imię kuriera',
     settings: 'Ustawienia', selectMode: 'Wybierz tryb', classic: 'Klasyczny', classicDesc: '10 zamówień na czas',
@@ -1405,7 +1397,7 @@ const I18N = {
     hint: '<kbd>A</kbd>/<kbd>D</kbd> jazda &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> skok &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pauza'
   },
   ru: {
-    rotateMsg: 'Пожалуйста, поверните устройство горизонтально', playAnyway: 'Играть всё равно',
+    loading: 'Загрузка...', rotateMsg: 'Пожалуйста, поверните устройство горизонтально',
     compTitle:'Соревнование', compDesc:'Обгони соперника: 10 заказов первым', rivalLabel:'Соперник', youWin:'Победа!', youLose:'Поражение', drawRes:'Ничья', compWinsLbl:'Побед:',
     startDelivery: 'Начать доставку', challenges: '🏅 Челленджи', profile: 'Профиль', riderName: 'Имя курьера',
     settings: 'Настройки', selectMode: 'Выберите режим', classic: 'Классика', classicDesc: '10 заказов как можно быстрее',
@@ -1825,7 +1817,6 @@ function endGuide(){ saveData.guided = true; persistSave(); guideFirst ? showScr
 function applyTranslations(){
   document.documentElement.lang = saveData.settings.lang;
   gid('rotateWarning').setAttribute('aria-label', t('rotateMsg'));
-  document.getElementById('rotateSkipBtn').textContent = t('playAnyway');
   document.getElementById('startBtn').textContent = t('startDelivery');
   document.getElementById('openChallengesBtn').textContent = t('challenges');
   renderCouriers();
@@ -2454,7 +2445,7 @@ function pollGamepad(){
   const rd = !!gp.buttons[8]?.pressed; if(rd && !gpState.prevRestart && running) startGameCountdown(); gpState.prevRestart = rd;
 }
 
-addEventListener('pointerdown', initAudio, { passive:true });
+for(const type of ['pointerdown','pointerup','click']) addEventListener(type, initAudio, { passive:true });      // палец даёт право на звук, только когда его отпустили
 addEventListener('click', () => { if(!inGame) tryImmersiveFullscreen(); });          // во время смены нельзя: переход в полный экран отменяет касания под пальцами
 const KEY_BY_CODE = { KeyA:'a', KeyD:'d', KeyW:'w', KeyR:'r', KeyP:'p' };
 const keyName = e => KEY_BY_CODE[e.code] || (e.key||'').toLowerCase();
@@ -2571,11 +2562,11 @@ function reconcile(e){
 }
 // no scrolling or zooming under the thumbs, otherwise the browser cancels the pointer
 for(const type of ['touchstart','touchmove']) addEventListener(type, e => {
-  if(inGame && e.cancelable && !e.target.closest?.(type==='touchstart' ? 'button,select,input,.screen' : '.screen')) e.preventDefault();
+  if(inGame && e.cancelable && !e.target.closest?.(type==='touchstart' ? 'button,select,input,.screen,#ask' : '.screen,#ask')) e.preventDefault();
   reconcile(e);
 }, { passive:false });
 addEventListener('touchend', e => {
-  if(inGame && e.cancelable && !e.target.closest?.('button,select,input,.screen')) e.preventDefault();   // stops double-tap
+  if(inGame && e.cancelable && !e.target.closest?.('button,select,input,.screen,#ask')) e.preventDefault();   // stops double-tap
   reconcile(e);
 }, { passive:false });
 addEventListener('touchcancel', reconcile, { passive:true });
@@ -4102,7 +4093,7 @@ function renderReadme(){
   gid('readmeBody').innerHTML = README_TEXT.split('\n## ').slice(1).map(part => {
     const [head, ...lines] = part.split('\n').filter(Boolean);
     return `<div class="tile"><b>${head}</b><ul>${lines.map(l => `<li>${l.slice(2)}</li>`).join('')}</ul></div>`;
-  }).join('');
+  }).join('')+'<div id="studio"><i></i><span>RLS games studio 2027<sup>™</sup></span></div>';
 }
 // Профиль: пропуск курьера, показатели и купленное
 const PROFILE_TX = {
@@ -4363,13 +4354,12 @@ function runCountdown(){
     sec--;
     if(sec > 0){ tick(); return; }
     clearInterval(countdownInterval); countdownInterval = null;
-    const run = () => { startRun(); const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run'); };
+    const run = () => { startRun(); gatePause(); const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run'); };
     live() ? online.go(run) : run();
   }, 1000);
 }
 document.getElementById('restartBtn').onclick = startGameCountdown;
 document.getElementById('playAgainBtn').onclick = () => live() ? online.again() : startGameCountdown();
-document.getElementById('rotateSkipBtn').onclick = () => { document.getElementById('rotateWarning').style.display='none'; tryImmersiveFullscreen(); };
 
 function handleAppBackground(){
   stopMusic();
@@ -4404,43 +4394,62 @@ fitCanvas(); applyTranslations();
 gid('mapBtn').onclick = () => { renderMaps(); showScreen('mapScreen','flex','fwd'); gid('mapGrid').querySelector('.selected').scrollIntoView({ block:'nearest' }); };
 gid('mapBackBtn').onclick = () => showScreen('modeScreen','flex','back');
 
+// Телефон вертикально: виден только экран «поверните», игра под ним ждёт
+const gate = matchMedia('(orientation:portrait) and (max-width:768px), (orientation:portrait) and (pointer:coarse)');      // то же условие, что у #rotateWarning
+const gatePause = () => { if(gate.matches && running && !paused && !live()) togglePause(); };
+
 // Заставка студии, за ней экран загрузки. Касание пропускает заставку
-const INTRO_OUT = 3.3;                                     // с этой секунды ролик сам гаснет: экран загрузки проявляется в то же время
-const bootAt = performance.now();
-let loadAt = 0, loadMs = 0, stillAt = 0;
+const INTRO_OUT = 3.3, SPLASH_MS = 5000;                   // INTRO_OUT: с этой секунды ролик сам гаснет, экран загрузки проявляется в то же время
+let stage = '', spent = 0, silent = false;                 // stage: '' ждём поворота | video | still | load; spent: сколько он уже длится
 const intro = gid('intro'), introVideo = gid('introVideo');
-function introStill(){ if(!stillAt && !loadAt){ stillAt = performance.now(); introVideo.pause(); intro.classList.add('still'); } }
+const toStage = s => { stage = s; spent = 0; };
+// Ролик идёт без звука: вместо него сразу главная мелодия. Если браузер не пускает и её, она начнётся с первым касанием
+function introMusic(){ musicAllowed = true; startMusic(); silent = saveData.settings.music; }
+function introStill(){ if(stage==='video'){ toStage('still'); introVideo.pause(); intro.classList.add('still'); introMusic(); } }
+function startIntro(){
+  if(stage || gate.matches) return;
+  toStage('video');
+  if(calm.matches || introVideo.error) return introStill();
+  introVideo.muted = !saveData.settings.sound;
+  if(introVideo.muted) introMusic();
+  introVideo.play().catch(() => { if(stage!=='video' || gate.matches) return; introVideo.muted = true; introMusic(); return introVideo.play(); }).catch(() => { if(!gate.matches) introStill(); });
+}
 function endIntro(){
-  if(loadAt) return;
-  loadAt = performance.now(); loadMs = Math.max(2000, 5000-(loadAt-bootAt));      // картинкам игры нужно не меньше 5 секунд от запуска
+  if(stage!=='video' && stage!=='still') return;
+  toStage('load');
   document.body.classList.remove('intro'); intro.classList.add('out');
   setTimeout(() => { introVideo.pause(); introVideo.removeAttribute('src'); introVideo.load(); intro.remove(); }, 750);
   musicAllowed = true; if(!document.hidden) startMusic();
 }
-intro.onclick = () => { endIntro(); initAudio(); };
-document.addEventListener('visibilitychange', () => { if(document.hidden && !loadAt){ introVideo.pause(); endIntro(); } });
+intro.onclick = () => { if(silent) silent = false; else endIntro(); };      // без звука первое касание включает мелодию, второе пропускает
+gid('rotateWarning').onclick = () => { if(!stage) introVideo.load(); };      // касание до поворота даёт ролику право на звук
 introVideo.onerror = introStill;
-if(calm.matches) introStill();
-else {
-  // Со звуком ролик пускают не везде (iPhone требует касания), тогда он идёт без звука. Не пускают и так (режим экономии): картинка
-  introVideo.muted = !saveData.settings.sound;
-  introVideo.play().catch(() => { if(loadAt) return; introVideo.muted = true; return introVideo.play(); }).catch(introStill);
-}
+gate.addEventListener('change', () => {
+  gatePause();
+  if(stage==='video'){ if(gate.matches) introVideo.pause(); else introVideo.play().catch(introStill); }
+  startIntro();
+});
+document.addEventListener('visibilitychange', () => { if(document.hidden) endIntro(); });
+let tickAt = performance.now();
 const splashTick = setInterval(() => {
-  const now = performance.now();
-  if(!loadAt){
-    if(stillAt ? now-stillAt > 2000 : introVideo.currentTime >= INTRO_OUT || now-bootAt > 8000) endIntro();
-    else if(!stillAt && !introVideo.currentTime && now-bootAt > 2500) introStill();      // сеть медленная, ролик так и не пришёл
+  const now = performance.now(), dt = now-tickAt; tickAt = now;
+  if(!stage || gate.matches) return;
+  spent += dt;
+  if(stage==='still'){ if(spent > 2000) endIntro(); return; }
+  if(stage==='video'){
+    if(introVideo.currentTime >= INTRO_OUT || spent > 8000) endIntro();
+    else if(!introVideo.currentTime && spent > 2500) introStill();      // сеть медленная, ролик так и не пришёл
     return;
   }
-  const pct = Math.min(100, Math.round((now-loadAt)/loadMs*100));
-  gid('loaderRing').style.strokeDashoffset = 100-pct;
-  gid('splashText').textContent = `${pct}%`; gid('loader').setAttribute('aria-valuenow', pct);
+  const pct = Math.min(100, Math.round(spent/SPLASH_MS*100));
+  gid('loaderBar').style.transform = `scaleX(${pct/100})`;
+  gid('splashText').textContent = `${t('loading')} ${pct}%`;
   if(pct >= 100){
     clearInterval(splashTick);
     goHome('iris');
   }
 }, 80);
+startIntro();
 
 let last = performance.now(), acc = 0, lastRender = 0, slowT = 0, quick = 0, is120 = false;
 let pace = 1/60, paceWas = 0, scaleWas = renderScale, scaleLock = false;      // средний кадр сейчас и до последнего снижения чёткости
