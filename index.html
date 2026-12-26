@@ -848,11 +848,12 @@
   .hero .body{clip-path:inset(0 0 45% 0);transform-origin:50% 55%;will-change:transform;animation:breathe 4.4s ease-in-out infinite}
   @keyframes breathe{0%,100%{transform:none}42%,52%{transform:scale(1.004,1.013)}}
   #garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
-  /* Beer.webp: 4×2 кадра 480×624 (сверху запас, чтобы соседний ряд не попал в карточку), стоит в левом нижнем. По высоте 100% = нижний ряд, 30.2% = верхний */
+  /* Beer.webp: 4×2 кадра 480×624, стоит в левом нижнем. Конь выше остального транспорта, поэтому блок у него во весь кадр, иначе срезаются уши */
+  #garageScreen .art.horse{left:4%;width:92%;height:auto;aspect-ratio:480/624}
   #garageScreen .art.stomp{animation:stomp 1.7s step-end .2s}
   @keyframes stomp{
-    0%,100%{background-position:0 100%} 6%,46%{background-position:0 30.2%} 12%,52%{background-position:33.333% 30.2%} 19%,59%{background-position:66.667% 30.2%}
-    29%,69%{background-position:100% 30.2%} 34%,74%{background-position:33.333% 100%} 40%,80%{background-position:100% 100%} 88%{background-position:66.667% 100%}
+    0%,100%{background-position:0 100%} 6%,46%{background-position:0 0} 12%,52%{background-position:33.333% 0} 19%,59%{background-position:66.667% 0}
+    29%,69%{background-position:100% 0} 34%,74%{background-position:33.333% 100%} 40%,80%{background-position:100% 100%} 88%{background-position:66.667% 100%}
   }
   .lamp{position:absolute;width:0;height:0;opacity:0}
   .lamp::before,.lamp::after{content:'';position:absolute}
@@ -1270,6 +1271,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.27.5
 - Курьер, конь и соперники больше не двоятся в прыжке, при приземлении и на старте. Beer в верхней точке прыжка не проседает.
+- Конь Beer нарисован заново: реалистичнее, тёмной масти, с чёрной гривой и хвостом. В гараже у него снова видны уши.
 
 ## Изменения v2.27.4
 - Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
@@ -2163,7 +2165,7 @@ const HEADS = {
        zxr:[126,50,126,51,131,50,131,51,141,50,141,51,142,50,142,51,116,45,112,40,137,47,133,53],
        kor4:[126,37,128,37,127,37,128,39,131,39,144,40,150,41,149,40,120,37,121,27,141,40,142,39],
        samic:[125,37,122,37,127,37,131,37,133,39,145,41,149,39,152,39,120,37,121,21,141,39,143,39] },
-  alex:{ beer:[128,39,128,39,132,48,140,45,141,46,137,45,127,44,123,38,121,35,130,61,133,41,135,45,128,40,127,40,127,42,127,42] },
+  alex:{ beer:[127,40,127,40,132,49,139,46,141,46,137,44,127,46,123,39,121,37,130,41,133,43,135,46,127,40,128,39,127,42,128,43] },
   x:{ kissbi:[126,38,127,38,126,38,127,38,134,37,145,38,150,38,150,40,117,31,121,21,144,36,132,37],
        mk:[126,51,129,52,126,52,127,50,133,53,141,52,149,52,146,53,118,48,117,39,141,49,139,52],
        zxr:[126,51,126,52,131,51,131,52,141,52,141,53,142,52,142,53,114,46,99,40,137,48,133,54],
@@ -2975,8 +2977,8 @@ function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(c
 function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
 // Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
 function drawPose(sheet, i, r, v){
-  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], lift = v==='beer' && i===9 ? 23 : 0;      // верхняя точка прыжка коня нарисована в листе ниже соседних кадров
-  drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0),252+lift,head[i*2],head[i*2+1]], HAT_W[r]);
+  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k];
+  drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0),252,head[i*2],head[i*2+1]], HAT_W[r]);
 }
 // Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
 function zone(k, x, y, w, h, rgb, a){
@@ -3861,6 +3863,7 @@ const menuImgs = ['garage', 'garage2', ...Object.values(PICKS).flatMap(p => Obje
 const artBox = (o, cls='') => `<i class="art ${cls}" style="background-image:url(${o.file}.webp);background-position:0 100%"></i>`;
 function thumbStyle(o){
   const img = `background-image:url(${o.file}.webp)`;
+  if(o.horse) return `${img};background-size:max(360%,150px) auto;background-position:-1.9% 100%`;      // чуть мельче, чтобы уши вошли в карточку, но не настолько, чтобы сверху показался другой ряд
   if(!o.bust) return img;
   const [x,y] = o.bust, s = 140;                       // курьер на карточке виден только по грудь
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
@@ -3871,7 +3874,7 @@ function drawStage(k, stage, o){
   box.className = 'stand'; box.style.setProperty('--dir', dir);
   if(k==='garage'){
     const [x,y] = o.lamp || [];
-    box.innerHTML = o.horse ? artBox(o) : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+    box.innerHTML = o.horse ? artBox(o,'horse') : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
   } else {
     box.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
