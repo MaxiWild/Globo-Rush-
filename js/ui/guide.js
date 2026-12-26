@@ -47,7 +47,7 @@ let guideStep = 0, guideFirst = false;
 function renderGuide(){
   const tx = guideTx(), [icon, title, text] = tx.steps[guideStep], ctl = sliderOn() ? 1 : 0, btn = gid('guideCtlBtn');
   gid('guideIcon').textContent = icon; gid('guideTitle').textContent = title;
-  gid('guideText').textContent = Array.isArray(text) ? text[ctl] : text;
+  gid('guideText').replaceChildren(...(Array.isArray(text) ? text[ctl] : text).split('\n').map(line => { const s = document.createElement('span'); s.textContent = line; return s; }));
   btn.hidden = guideStep>0; btn.textContent = '⇄ '+tx.way+(CONTROL_TX[saveData.settings.lang] || CONTROL_TX.en)[1][ctl];
   gid('guideDots').innerHTML = tx.steps.map((_, i) => `<i${i===guideStep ? ' class="on"' : ''}></i>`).join('');
   gid('guideNextBtn').textContent = guideStep<tx.steps.length-1 ? tx.next : guideFirst ? tx.go : tx.done;
