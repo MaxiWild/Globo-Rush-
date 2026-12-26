@@ -12,10 +12,10 @@ function rankPart(){ const i = 12-rankShown(), a = RANK_XP[i], b = RANK_XP[i+1];
 function renderRanks(){
   const tx = rankTx(), now = rankShown(), next = RANK_XP[13-now];
   gid('ranksTitle').textContent = tx.title;
-  gid('rankInfo').innerHTML = `<div class="rank-main"><i class="medal m${tierOf(now)}">${now}</i><div><b>${tierName(now)}</b><div class="ch-bar"><div style="width:${rankPart()}%"></div></div><span>${next ? fill(tx.left, { r:now-1, n:next-xpShown() }) : tx.top}</span></div></div><span class="rank-how">${tx.how}</span>`;
+  gid('rankInfo').innerHTML = `<div class="rank-main"><i class="medal m${tierOf(now)}">${now}</i><div><b>${tx.names[12-now]}</b><div class="ch-bar"><div style="width:${rankPart()}%"></div></div><span>${next ? fill(tx.left, { r:now-1, n:next-xpShown() }) : tx.top}</span></div></div><span class="rank-how">${tx.how}</span>`;
   gid('rankGrid').innerHTML = RANK_XP.map((xp, i) => {
     const r = 12-i, items = r===12 ? [] : rankItems(r);
-    return `<div class="tile${r===now ? ' now' : r<now ? ' far' : ''}"><div class="rank-head"><i class="medal m${tierOf(r)}">${r}</i><div><b>${tierName(r)}</b><span>${r>=now ? '✅ ' : ''}${xp} ${tx.xp}</span></div></div>
+    return `<div class="tile${r===now ? ' now' : r<now ? ' far' : ''}"><div class="rank-head"><i class="medal m${tierOf(r)}">${r}</i><div><b>${tx.names[i]}</b><span>${r>=now ? '✅ ' : ''}${xp} ${tx.xp}</span></div></div>
       <div class="rank-items">${items.map(o => `<span>${o.pic}${o.name}</span>`).join('')}</div></div>`;
   }).join('');
 }
