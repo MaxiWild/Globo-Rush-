@@ -1263,10 +1263,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.4.20261226';
+const BUILD_VERSION = 'v2.27.5.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.5
+- Курьер, конь и соперники больше не двоятся в прыжке, при приземлении и на старте. Beer в верхней точке прыжка не проседает.
 
 ## Изменения v2.27.4
 - Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
@@ -1294,12 +1297,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Вопросы и выбор языка открываются в окнах в стиле меню. Стрелки управления теперь «<» и «>». Валюты нет в главном меню и настройках.
 - Меньше микрофризов, предметы не растут сквозь платформы. Вроцлав и Познань поменялись местами в списке карт.
 - Kor4 теперь называется Broiller 747, надпись Globo на сумках ровнее и тоньше.
-- Название игры больше и влетает при запуске, заставка идёт 5 секунд вместо 9.
-
-## Изменения v2.27.1
-- Онлайн: на карте ждёт только один заказ, и за него борются оба. Следующий появляется, когда этот забрали.
-- Карта не повторяется два раза подряд, если открыта хотя бы ещё одна.
-- В поиске соперника красивые карточки с курьерами. «Авто» теперь справа вверху и не бросается в глаза, заголовок выше.`;
+- Название игры больше и влетает при запуске, заставка идёт 5 секунд вместо 9.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -2966,23 +2964,19 @@ function updateParticles(dt){
 /* ---------- Плавность на улице ----------
    Рисование идёт к новому значению понемногу, сама игра (скорость, столкновения, онлайн) об этом не знает */
 let drawDt = 0, spawnK = 1, flies = [];                    // drawDt = секунд с прошлого кадра, на паузе 0
-const eases = {}, poses = new Map(), arrows = new Map();
+const eases = {}, arrows = new Map();
 function ease(kind, key, to, speed=10, from=0){
   const m = eases[kind] ||= new Map(); let v = m.get(key) ?? from;
   v += (to-v)*(1-Math.exp(-speed*drawDt)); if(Math.abs(to-v)<.005) v = to;
   m.set(key, v); return v;
 }
-function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; poses.clear(); arrows.clear(); for(const k in eases) eases[k].clear(); }
+function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(const k in eases) eases[k].clear(); }
 // Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
 function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
-// Поза сменяется наплывом: новая проявляется поверх старой, потом старая уходит
-function drawPose(who, sheet, i, r, v){
-  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k];
-  const one = n => drawCharacter(sheet, n%4*256, Math.floor(n/4)*256, 256, 256, 104/216, [128+(RIDE_DX[r][k][POSES.indexOf(n)] || 0),252,head[n*2],head[n*2+1]], HAT_W[r]);
-  let p = poses.get(who); if(!p) poses.set(who, p = { i, was:i, k:1 });
-  if(p.i!==i){ const run = n => v==='beer' && (n>11 || n>1 && n<8); p.k = run(i) && run(p.i) ? 1 : 0; p.was = p.i; p.i = i; }      // ноги коня меняются без наплыва
-  p.k = Math.min(1, p.k+drawDt/.11); if(p.k===1){ one(i); return; }
-  const a = ctx.globalAlpha; ctx.globalAlpha = a*Math.min(1, 2-2*p.k); one(p.was); ctx.globalAlpha = a*Math.min(1, 2*p.k); one(i); ctx.globalAlpha = a;
+// Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
+function drawPose(sheet, i, r, v){
+  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], lift = v==='beer' && i===9 ? 23 : 0;      // верхняя точка прыжка коня нарисована в листе ниже соседних кадров
+  drawCharacter(sheet, i%4*256, Math.floor(i/4)*256, 256, 256, 104/216, [128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0),252+lift,head[i*2],head[i*2+1]], HAT_W[r]);
 }
 // Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
 function zone(k, x, y, w, h, rgb, a){
@@ -3676,7 +3670,7 @@ function drawRider(){
     const tilt = ease('tilt', P, P.onGround ? 0 : Math.max(-1, Math.min(1, P.vy/700))*.1, 11);      // в прыжке нос вверх, в падении вниз
     if(tilt){ ctx.translate(0,-28); ctx.rotate(tilt); ctx.translate(0,28); }
     if(P.onGround) ctx.scale(1+press*.6, 1-press+.006*Math.sin(P.animT*9));          // приземлился: рессоры сжались и выпрямились; в пути лёгкая тряска, колёса на месте
-    drawPose('me', sheet, i, r, v);
+    drawPose(sheet, i, r, v);
   }
   ctx.restore();
 }
