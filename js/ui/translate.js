@@ -50,7 +50,7 @@ function applyTranslations(){
   gid('readmeTitle').textContent = about; gid('aboutBtn').setAttribute('aria-label', about);
   updatePurse();
 
-  gid('langName').textContent = LANG_NAMES[saveData.settings.lang];
+  gid('langBtn').textContent = LANG_NAMES[saveData.settings.lang];
   const setToggle = (id, on, txt) => {
     const b = gid(id);
     b.textContent = txt || (on ? t('on') : t('off'));
@@ -59,8 +59,6 @@ function applyTranslations(){
   setToggle('toggleSoundBtn', saveData.settings.sound);
   setToggle('toggleMusicBtn', saveData.settings.music);
   setToggle('toggleVibBtn', saveData.settings.vibration);
-  setToggle('toggleFpsBtn', saveData.settings.showFps);
-  gid('lblFps').textContent = {ru:'Показывать FPS в игре',uk:'Показувати FPS у грі',pl:'Pokazuj FPS w grze',en:'Show FPS in game'}[saveData.settings.lang] || 'Show FPS in game';
   const [ctlName, ctlKinds, ctlHints] = CONTROL_TX[sel] || CONTROL_TX.en, ctl = sliderOn() ? 1 : 0;
   gid('lblControl').textContent = ctlName; gid('controlHint').textContent = ctlHints[ctl]; gid('toggleControlBtn').textContent = ctlKinds[ctl];
   document.body.classList.toggle('ctl-slider', sliderOn()); applyPad();

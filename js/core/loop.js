@@ -14,7 +14,7 @@ function renderSmooth(a){
 }
 let fpsFrames = 0, fpsSince = 0;
 function countFps(tnow, drawn){
-  const box = gid('fpsBox'), on = !!saveData.settings.showFps && inGame;
+  const box = gid('fpsBox'), on = !!saveData.dev.fps && inGame;
   if(box.hidden === on){ box.hidden = !on; fpsFrames = 0; fpsSince = tnow; }
   if(!on) return;
   if(drawn) fpsFrames++;

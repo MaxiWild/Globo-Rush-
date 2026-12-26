@@ -5,7 +5,7 @@ const STORAGE_KEY = 'globo_rush_save_v2';
 
 const defaultSave = () => ({
   profile: { name: 'Courier' },
-  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, showFps: false, map: 'city', control: 'buttons' },
+  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, map: 'city', control: 'buttons' },
   stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, compWins: 0, shifts: 0 },
   wallet: 0,          // злотые на ремонт и еду
   gems: 0,            // алмазы: покупки и обновление челленджей
@@ -20,7 +20,7 @@ const defaultSave = () => ({
   login: { day:0, n:0 },   // бонус за вход: последний день и место в серии из 7
   guided: false,      // обучение уже показано
   dove: { day:0, n:0 },    // голубь в меню: день и сколько раз за него заплачено
-  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was
+  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was, pad = места кнопок, fps = показ FPS
 });
 
 let saveData = defaultSave();
