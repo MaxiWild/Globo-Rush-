@@ -71,7 +71,10 @@ input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius
 .on-pals.empty{justify-content:center} .on-pals p{margin:0;font-size:13px;font-weight:600;line-height:1.3;color:rgba(255,255,255,.8)}
 .on-rate,.on-info{max-width:620px;max-height:calc(100vh - 142px)} .on-info{max-height:calc(100vh - 124px)} .on-rate em,.on-info em{flex:none;width:34px;font-style:normal;font-size:22px;font-weight:900;text-align:center} .on-rate .st b{font-size:19px} .on-rate .st{align-items:center;gap:18px} .on-rate .st span{min-width:84px} .on-rate .st .kd{min-width:52px} .on-rate .st .kd b{font-size:15px;color:#fff} .on-rate .me{background:rgba(255,198,41,.16)} .on-friends.on-rate .nm i{color:rgba(255,255,255,.75)}
 .on-info p{margin:2px 0 0;font-size:13px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.85)} .on-info .on-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px} .on-info .on-key .on-dot:not(:first-child){margin-left:10px}
-#onlineScreen[data-part=found]{padding-bottom:8px} .on-friends .nm i.play{color:#ffd044} .on-friends .nm i.off{color:#ff8f85}
+#onlineScreen[data-part=found]{padding-bottom:8px}
+/* ожидание и найденный соперник: одна картинка на весь экран, она остаётся посередине */
+#onlineScreen:is([data-part=found],:has(.on-spin))>h1{margin-bottom:auto}
+ .on-friends .nm i.play{color:#ffd044} .on-friends .nm i.off{color:#ff8f85}
 @media (max-height:370px){ #onlineScreen .on-card .mode-icon{font-size:30px;line-height:1.1} .tile.on-card{padding:6px 10px;gap:3px} .on-card .on-row button{min-height:40px} .on-pals{min-height:60px} }
 .on-top{position:fixed;z-index:5;margin:0;right:var(--edge-r);top:var(--edge-t);min-height:42px;padding:4px 14px;font-size:13px;border-radius:13px}
 .on-chips{display:flex;justify-content:center;gap:10px} .on-chips span{padding:7px 14px;border-radius:999px;background:rgba(12,16,24,.8);border:1px solid rgba(255,255,255,.16);font-size:clamp(13px,1.9vw,16px);font-weight:800;white-space:nowrap}

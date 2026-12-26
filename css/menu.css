@@ -6,11 +6,12 @@
   padding-bottom:calc(var(--edge-b) + 58px);
 }
 .menu-bg>h1{flex-shrink:0}
-/* заголовок во всех меню на одной высоте и одного размера, содержимое посередине между ним и нижними кнопками */
+/* заголовок во всех меню на одной высоте и одного размера, содержимое начинается сразу под ним на одной линии. На планшете чуть ниже.
+   Отступ входит в высоту заголовка и сжимается первым, когда содержимому не хватает места */
 .screen.menu-bg:not(.pick-screen){justify-content:flex-start;padding-top:var(--edge-t)}
 .screen.pick-screen{padding-top:var(--edge-t)}
 .screen.menu-bg>h1{margin:0;font-size:clamp(22px,7.6vh,38px);line-height:44px}
-.screen.menu-bg:not(.pick-screen)>h1{margin-bottom:auto}
+.screen.menu-bg:not(.pick-screen)>h1{flex:0 1000 calc(44px + max(4px, 22vh - 82px))}
 .screen.menu-bg:not(.pick-screen)::after{content:'';margin-top:auto}
 .menu-bg>.settings-box{
   flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
