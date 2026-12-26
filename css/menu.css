@@ -31,17 +31,18 @@
 .screen.menu-bg{padding-bottom:calc(var(--edge-b) + 70px)}
 #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
 #resetSaveBtn,#modeScreen>#mapBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
-#guideScreen{gap:clamp(8px,2.4vh,18px)}
-#guideCard{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(14px,3vw,30px);width:min(700px,92%);min-height:clamp(118px,38vh,230px);padding:clamp(10px,3vh,24px) clamp(16px,3vw,32px)}
-#guideCard #guideIcon{flex:none;margin:0;font-size:clamp(46px,16vh,84px);line-height:1}
-#guideText{margin:0;font-size:clamp(14px,4.1vh,20px);line-height:1.4;font-weight:600;white-space:pre-line}
-#guideCard .toggle-btn{margin-top:clamp(6px,2vh,12px);min-height:44px;padding:4px 18px;font-size:14px}
+#guideScreen.screen{gap:clamp(6px,2.2vh,18px);padding-bottom:12px}
+/* Карточка обучения стоит между кнопками «Назад» и «Дальше», поэтому может занимать всю высоту. Высота одна на все шаги */
+#guideCard{flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,2vh,16px);width:min(460px,calc(100% - 2*max(var(--edge-l),var(--edge-r)) - 262px));height:min(74vh,400px);padding:clamp(8px,2.6vh,24px) clamp(12px,2.4vw,28px);text-align:center}
+#guideCard #guideIcon{flex:none;margin:0;font-size:clamp(40px,min(17vh,7.6vw),96px);line-height:1}
+#guideText{margin:0;font-size:clamp(12px,min(4.4vh,2.05vw),20px);line-height:1.38;font-weight:600;white-space:pre-line;text-wrap:pretty}
+#guideCard .toggle-btn{margin-top:clamp(6px,2.4vh,16px);min-height:44px;padding:4px 18px;font-size:14px}
 #guideCard [hidden]{display:none}
-#guideDots{display:flex;gap:8px}
-#guideDots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}
+#guideDots{display:flex;gap:7px}
+#guideDots i{width:24px;height:4px;border-radius:2px;background:rgba(255,255,255,.4);box-shadow:0 1px 3px rgba(0,0,0,.45)}
 #guideDots i.on{background:#ffd044}
 #guideScreen>#guideBackBtn{position:absolute;z-index:5;margin:0;left:var(--edge-l);bottom:var(--edge-b)}
-#guideScreen>#guideSkipBtn{position:absolute;z-index:5;margin:0;top:var(--edge-t);right:var(--edge-r);min-height:44px;padding:4px 16px;font-size:14px}
+#guideScreen>#guideSkipBtn{position:absolute;z-index:5;margin:0;top:var(--edge-t);right:var(--edge-r);min-height:44px;padding:4px 16px;font-size:14px;background:linear-gradient(135deg,#e5484d,#b9252c);border-color:#ff8a8a;color:#fff}
 #settingsScreen>#howBtn,#readmeScreen>#buildVersionBtn,#guideScreen>#guideNextBtn{
   position:absolute;z-index:5;margin:0;
   right:var(--edge-r);bottom:var(--edge-b);
