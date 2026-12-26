@@ -153,7 +153,8 @@
     position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:none;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);
   }
-  #introVideo { height:100%; aspect-ratio:16/9; }
+  #introVideo { height:100%; aspect-ratio:16/9; opacity:0; }
+  #introVideo.on { opacity:1; }      /* до первого кадра Android рисует на месте ролика свою серую заглушку */
   #introStill { position:absolute; inset:0; margin:auto; height:78%; display:none; }
   #intro.still #introStill { display:block; animation:rlsIn .7s cubic-bezier(.22,1,.36,1) backwards; }
   #intro.still #introVideo { display:none; }
@@ -1031,7 +1032,7 @@
 
 <!-- ЗАСТАВКА СТУДИИ: если телефон не даёт запустить ролик, тот же логотип картинкой -->
 <div id="intro" role="img" aria-label="RLS Games">
-  <video id="introVideo" src="rls_intro_landscape.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <video id="introVideo" src="rls_intro_landscape.mp4" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <img id="introStill" src="rls_logo.webp" alt="">
   <div id="introTap" role="button"><svg viewBox="0 0 100 112"><circle class="tap-glow" cx="50" cy="56" r="78"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path class="tap-play" d="M38 35 74 56 38 77Z"/></svg><b id="introTapText"></b></div>
 </div>
@@ -1330,10 +1331,13 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.14.20261226';
+const BUILD_VERSION = 'v2.27.15.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.15
+- Приложение для Android: перед заставкой больше не мелькает серая картинка.
 
 ## Изменения v2.27.14
 - Пока телефон стоит вертикально, виден только экран «поверните». Заставка и загрузка начинаются после поворота.
@@ -1349,10 +1353,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Просьба повернуть телефон нарисована в стиле логотипа студии.
 
 ## Изменения v2.27.12
-- Rocket 125 стал крупнее: в гараже и в езде он того же размера, что MK.
-
-## Изменения v2.27.11
-- Гараж: на экране видны ровно пять карточек, остальные пролистываются.`;
+- Rocket 125 стал крупнее: в гараже и в езде он того же размера, что MK.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -4446,6 +4447,7 @@ intro.onclick = () => { if(stage==='tap') tapIntro(); else if(silent) silent = f
 addEventListener('keydown', () => { if(stage==='tap') tapIntro(); });
 gid('rotateWarning').onclick = () => { if(!stage){ introVideo.load(); menuMusic.load(); } };      // iPhone даёт право на звук каждому плееру отдельно: load() в момент касания включает его и ролику, и мелодии
 introVideo.onerror = introStill;
+introVideo.addEventListener('playing', () => introVideo.classList.add('on'), { once:true });
 gate.addEventListener('change', () => {
   gatePause();
   if(stage==='video'){ if(gate.matches) introVideo.pause(); else introVideo.play().catch(introStill); }
