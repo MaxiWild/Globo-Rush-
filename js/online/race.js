@@ -24,16 +24,18 @@ function finish(res){
   const st = saveData.stats, win = res==='win', f = foe();
   if(isDuo()){
     room.bonus = win ? bonus(streak()) : 0; if(room.bonus) earningsPLN = +(earningsPLN*(1+room.bonus/100)).toFixed(2);
-    st.duoStreak = win ? streak()+1 : 0; if(win) st.duoWins = (st.duoWins||0)+1; st.duoBest = Math.max(st.duoBest||0, st.duoStreak);
+    if(res!=='draw') st.duoStreak = win ? streak()+1 : 0;      // ничья серию побед не обрывает
+    if(win) st.duoWins = (st.duoWins||0)+1; st.duoBest = Math.max(st.duoBest||0, st.duoStreak);
   }
   if(win && (isDuo() || delivered>=3)) st.onlineWins = (st.onlineWins||0)+1;
   if(f?.uid && res!=='draw') duel(win, delivered>=3);
   if(f?.uid && res!=='draw'){ const all = saveData.settings.vs ||= {}, v = all[f.uid] ||= { w:0, l:0, d:0 }; isDuo() ? v.d++ : win ? v.w++ : v.l++; }
+  if(win && f?.uid && delivered>=3) weekWin(room.id);
   dismissScreen('pauseScreen'); finishShift(); publish();
 }
 function claim(who){                                      // первым записал победу на сервер: он и победил
   const R = room; if(R.claimed) return; R.claimed = R.claiming = true;      // пока сервер не ответил, своя запись видна только нам
-  FB.set(at(`rooms/${R.id}/win`), who).then(() => { R.claiming = false; if(room===R) finish(who===mine() ? 'win' : 'lose'); }, () => { R.claiming = false; setTimeout(() => { R.claimed = false; }, 1000); });
+  FB.set(at(`rooms/${R.id}/win`), who).then(() => { R.claiming = false; if(room===R) finish(resOf(who)); }, () => { R.claiming = false; setTimeout(() => { R.claimed = false; }, 1000); });
 }
 // Взял заказ номер n: он в сумке
 function bagIt(n, x){
@@ -62,7 +64,8 @@ Object.assign(online, {
     });
   },
   sync(){ if(room?.data) syncOrders(); },
-  title: () => isDuo() ? [tx().m2, tx().to20] : [tx().m1, tx().to10],      // для шторки перед стартом
+  timed: () => timed(),
+  title: () => [isDuo() ? tx().m2 : tx().m1, goalText()],      // для шторки перед стартом
   go(start){                                              // оба стартуют в одну и ту же секунду
     const R = room; if(!R) return; const wait = R.start-srvNow();
     if(wait>20) setTimeout(() => { if(room===R && inGame) start(); }, Math.min(wait, 8000)); else start();
@@ -71,13 +74,15 @@ Object.assign(online, {
   tick(dt){                                               // true: гонка закончилась
     const R = room; if(!R) return true;
     const now = srvNow(), t = raceNow()/1000; if(Math.abs(t-shiftT)>.6) shiftT = t;      // после сворачивания погода и платформы снова идут вместе с соперником
-    if(R.data.win && !R.claiming){ finish(R.data.win===mine() ? 'win' : 'lose'); return true; }
+    if(R.data.win && !R.claiming){ finish(resOf(R.data.win)); return true; }
     const [a, b] = total();
-    if(now>R.start+raceMs()+800){ finish(a>b ? 'win' : a<b ? 'lose' : 'draw'); return true; }
+    const over = now-R.start-raceMs(), res = a>b ? 'win' : a<b ? 'lose' : 'draw';
+    if(timed() && over>1500 && over<6000){ if(linked && !R.claimed) claim(res==='draw' ? res : isDuo() ? (a>b ? 'team' : 'bots') : a>b ? R.side : foeSide()); return true; }      // итог по времени сверяет сервер, поэтому у обоих он один
+    if(over>(timed() ? 6000 : 800)){ finish(res); return true; }
     if(now>R.start+raceMs()) return true;                  // время вышло: ждём последние доставки соперника
     if(isDuo()){
       runBots(dt, now); stomp();
-      if(!R.claimed && linked && (a>=TEAM_GOAL || b>=TEAM_GOAL)) claim(a>=TEAM_GOAL ? 'team' : 'bots');
+      if(!timed() && !R.claimed && linked && (a>=TEAM_GOAL || b>=TEAM_GOAL)) claim(a>=TEAM_GOAL ? 'team' : 'bots');
       if(R.goneAt && now-R.goneAt>GONE_MS && linked && !R.data.ally && !R.askAlly){ R.askAlly = true; FB.set(at(`rooms/${R.id}/ally`), true).catch(()=>{ R.askAlly = false; }); }      // напарник не вернулся: за него бот
       if(P.onGround && Math.abs(P.y-GROUND_Y)<42) for(const f of fallen()) if(Math.abs(P.x-f.x)<46 && canTake() && !(R.picking ||= {})[f.n]){
         R.picking[f.n] = true; asking++;
@@ -85,7 +90,7 @@ Object.assign(online, {
       }
     } else {
       if(R.goneAt && now-R.goneAt>GONE_MS && linked) claim(R.side);
-      if(delivered>=GOAL && !R.claimed) claim(R.side);
+      if(!timed() && delivered>=GOAL && !R.claimed) claim(R.side);
     }
     if(now-sentAt>=SEND_MS && linked){
       const pos = [Math.round(P.x), Math.round(GROUND_Y-P.y), P.facing, poseNow, Math.min(2, orders.length), Math.round(P.vx+(P.standOn ? P.standOn.dx*120 : 0)), P.onGround ? 0 : Math.round(-P.vy)].join();
@@ -93,7 +98,7 @@ Object.assign(online, {
     }
     return false;
   },
-  delivered(n){ const R = room; if(R) FB.set(at(`rooms/${R.id}/n/${R.side}`), Math.min(goal(), n)).then(() => { if(n>=GOAL && room===R && !isDuo()) claim(R.side); }).catch(()=>{}); },
+  delivered(n){ const R = room; if(R) FB.set(at(`rooms/${R.id}/n/${R.side}`), Math.min(goal(), n)).then(() => { if(n>=GOAL && room===R && !isDuo() && !timed()) claim(R.side); }).catch(()=>{}); },
   draw(){
     if(!room) return;
     for(const f of fallen()) if(f.x>camX-60 && f.x<camX+W+60){                    // выпавший заказ на дороге
@@ -127,9 +132,9 @@ Object.assign(online, {
       }
     }
   },
-  score: () => [...total(), goal()],
+  score: () => [...total(), timed() ? null : goal()],
   result: () => room?.res || 'lose',
-  endLabel: () => isDuo() ? `${tx().team} : ${tx().bots}${room.res==='win' && streak() ? ` · 🔥 ${streak()}${room.bonus ? ` · +${room.bonus}%` : ''}` : ''}` : `${saveData.profile.name} : ${foeName()}`,
+  endLabel: () => (isDuo() ? `${tx().team} : ${tx().bots}${room.res==='win' && streak() ? ` · 🔥 ${streak()}${room.bonus ? ` · +${room.bonus}%` : ''}` : ''}` : `${saveData.profile.name} : ${foeName()}`)+(room.data.set ? ` · ${tx().series} ${series().join(' : ')}` : ''),
   ended(){ rematchChanged(); friendBtn(); },
   again(){
     const R = room; if(!R || foe() && R.data.gone?.[foeSide()]){ stopSearch(); online.open(); return; }
@@ -159,9 +164,9 @@ function rematchChanged(){
     return;
   }
   if(d[o] && d.gone?.[o]){ b.textContent = tx().title; b.disabled = false; return; }
-  b.textContent = R.asked ? tx().waitAgain : d.again?.[o] ? tx().wantsAgain : tx().again; b.disabled = !!R.asked;
+  const next = goesOn(); b.textContent = R.asked ? tx().waitAgain : d.again?.[o] ? (next ? tx().readyNext : tx().wantsAgain) : next ? tx().nextRace : tx().again; b.disabled = !!R.asked;
   if(R.side==='host' && d.again?.host && (d.again?.guest || !d.guest) && !R.making){
     R.making = true; const id = FB.push(at('rooms')).key;
-    FB.set(at('rooms/'+id), fresh(false, { mode:d.mode || 'race', ...(d.guest ? {} : { ally:true }) })).then(() => FB.set(at(`rooms/${R.id}/next`), id)).catch(()=>{ R.making = false; });
+    FB.set(at('rooms/'+id), fresh(false, { mode:d.mode || 'race', ...(timed() ? { time:true } : { time:null }), ...(d.set && { set:true, ...(goesOn() && { sa:series()[0], sb:series()[1] }) }), ...(d.guest ? {} : { ally:true }) })).then(() => FB.set(at(`rooms/${R.id}/next`), id)).catch(()=>{ R.making = false; });
   }
 }

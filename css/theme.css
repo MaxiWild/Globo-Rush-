@@ -89,12 +89,14 @@ button.ghost{background:rgba(24,28,38,.68);border-color:rgba(255,255,255,.22)}
   border:1px solid rgba(255,198,41,.55);background:rgba(12,16,24,.8);font-size:clamp(17px,5.4vh,24px);line-height:1.25;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 #score i{width:2px;height:1em;border-radius:1px;background:rgba(255,255,255,.35)}
 #delivered{color:#ffd044}
+#raceTime{display:flex;align-items:center;gap:14px;color:#fff;font-variant-numeric:tabular-nums} #raceTime[hidden]{display:none}
+#raceTime::after{content:'';width:2px;height:1em;border-radius:1px;background:rgba(255,255,255,.35)}
 #score.versus #shiftTime{color:#4dd0ff}
 #score.bots #shiftTime{color:#ff8a80}
 #score.hurry{border-color:#ff6b6b;animation:hurry 1s ease-in-out infinite}
 @keyframes hurry{50%{scale:1.05}}
 #delivered,#shiftTime{will-change:transform}      /* свой слой заранее: подпрыгивание цифр не даёт рывка */
-#score.hurry #shiftTime{color:#ff8a80}
+#score.hurry #raceTime,#score.hurry #raceTime[hidden]+#shiftTime{color:#ff8a80}
 #btns .icon-btn{width:46px;height:46px;border-radius:13px}
 .tbtn{background:rgba(13,18,27,.7);border-color:rgba(255,255,255,.25)}
 /* Второй режим управления: ползунок слева, прыжок по всей правой половине */

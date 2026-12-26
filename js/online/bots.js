@@ -70,7 +70,7 @@ function stepBot(b, dt){
   for(let i=b.carry.length-1;i>=0;i--){
     const c = customers[orderAt(b.carry[i]).to]; if(Math.abs(b.x-c.x)>=58 || Math.abs(b.y-c.y)>=48) continue;
     b.carry.splice(i,1); b.goal = null; b.think = 0; b.rest = pauseOf(); const k = b.id==='b2' ? 'ally' : 'bots'; room.lastDrop = { x:c.x, y:c.y };
-    room.botN ||= { bots:room.data.n?.bots||0, ally:room.data.n?.ally||0 }; if(room.botN[k]<TEAM_GOAL) FB.set(at(`rooms/${room.id}/n/${k}`), ++room.botN[k]).catch(()=>{});
+    room.botN ||= { bots:room.data.n?.bots||0, ally:room.data.n?.ally||0 }; if(room.botN[k]<goal()) FB.set(at(`rooms/${room.id}/n/${k}`), ++room.botN[k]).catch(()=>{});
   }
 }
 const pauseOf = () => Math.max(.12, .75-.08*(room.data.lvl||1))*(.7+Math.random()*.6);

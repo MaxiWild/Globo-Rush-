@@ -4,7 +4,10 @@
 const foeSide = () => room.side==='host' ? 'guest' : 'host';
 const foe = () => room?.data?.[foeSide()];
 const foeName = () => String(foe()?.name || (isDuo() ? botCard('b2').name : t('rivalLabel'))).slice(0,20);
-const goal = () => isDuo() ? TEAM_GOAL : GOAL, raceMs = () => isDuo() ? TEAM_MS : RACE_MS, mine = () => isDuo() ? 'team' : room.side;
+const goal = () => timed() ? TIMED_MAX : isDuo() ? TEAM_GOAL : GOAL, raceMs = () => timed() ? isDuo() ? TEAM_SHORT : RACE_SHORT : isDuo() ? TEAM_MS : RACE_MS, mine = () => isDuo() ? 'team' : room.side, resOf = win => win==='draw' ? 'draw' : win===mine() ? 'win' : 'lose';
+// Серия до двух побед: [мои победы, их победы] вместе с этой гонкой
+const series = () => { const { sa=0, sb=0 } = room.data, a = isDuo() || room.side==='host', won = room.over ? room.res : ''; return [(a ? sa : sb)+(won==='win'), (a ? sb : sa)+(won==='lose')]; };
+const goesOn = () => !!room.data.set && Math.max(...series())<SET_WINS;
 // Боты: b0 и b1 против нас, b2 заменяет напарника. Кто на чём едет, решает зерно комнаты
 const BOT_NAMES = [['Рома','Roma'], ['Женя','Zhenya'], ['Оля','Ola'], ['Юра','Yura'], ['Аня','Ania']];
 function botCard(id){
@@ -68,7 +71,7 @@ function roomChanged(d){
     rivalDelivered = total()[1];
   }
   if(d.gone?.[o]) R.goneAt ||= srvNow(); else R.goneAt = 0;
-  if(d.win && !R.claiming && !R.over && running) finish(d.win===mine() ? 'win' : 'lose');
+  if(d.win && !R.claiming && !R.over && running) finish(resOf(d.win));
   if(R.over) rematchChanged();
 }
 function setStart(){ const R = room; if(R.starting) return; R.starting = true; FB.set(at(`rooms/${R.id}/start`), Math.round(srvNow())+7000).catch(()=>{ R.starting = false; }); }

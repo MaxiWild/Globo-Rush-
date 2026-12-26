@@ -6,8 +6,11 @@ const after = (ms, fn) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const card = () => ({ uid, name:(saveData.profile.name || 'Courier').slice(0,20), rank:rankNow(), r:ride().r, v:horseOut('online') ? spare() : ride().v, maps:Object.keys(MAP_SHOP).filter(m => MAPS[m] && owns(m)).join() });
 const isDuo = () => room?.data?.mode==='duo', modeNow = () => saveData.settings.onlineMode==='duo' ? 'duo' : 'race';
+// Поля комнаты: time = гонка на время, set = серия до двух побед, sa и sb = счёт серии (хозяин или команда : гость или боты). Поля нет = обычная гонка
+const timed = () => !!room?.data?.time;
+const goalText = (duo=isDuo(), on=timed()) => on ? duo ? tx().min3 : tx().min2 : duo ? tx().to20 : tx().to10;
 const streak = () => saveData.stats.duoStreak || 0, bonus = n => Math.min(5, n)*10;      // серия побед 2 на 2: +10% к заработку за каждую, не больше 50%
-const fresh = (quick, more) => ({ host:card(), map:saveData.settings.onlineMap || '-', seed:Math.floor(Math.random()*2147483646), t:FB.serverTimestamp(), ver:ONLINE_VER, quick, mode:modeNow(), lvl:Math.min(10, 1+streak()), ...more });
+const fresh = (quick, more) => ({ host:card(), map:saveData.settings.onlineMap || '-', seed:Math.floor(Math.random()*2147483646), t:FB.serverTimestamp(), ver:ONLINE_VER, quick, mode:modeNow(), lvl:Math.min(10, 1+streak()), ...(saveData.settings.onlineTimed && { time:true }), ...more });
 function leaveRoom(){
   if(!room) return; const { id, side, off, data, over } = room; off?.(); room = null;
   const path = 'rooms/'+id; FB.onDisconnect(at(`${path}/gone/${side}`)).cancel();
@@ -46,7 +49,7 @@ function raceMap(){
 }
 const auto = () => saveData.settings.onlineAuto!==false;
 let queue = {}, taking = false, missed = null;            // очередь ищущих, идёт ли вызов, к кому не успели
-const queueCard = id => ({ room:id, t:FB.serverTimestamp(), ver:ONLINE_VER, name:card().name, rank:card().rank, auto:auto(), mode:modeNow() });
+const queueCard = id => ({ room:id, t:FB.serverTimestamp(), ver:ONLINE_VER, name:card().name, rank:card().rank, auto:auto(), mode:modeNow(), ...(saveData.settings.onlineTimed && { time:true }) });
 const quickRace = () => begin(async my => {
   const id = FB.push(at('rooms')).key;
   await FB.set(at('rooms/'+id), fresh(true)); if(my!==step) return FB.remove(at('rooms/'+id));
@@ -75,7 +78,7 @@ const rivals = () => Object.entries(queue).filter(([k,q]) => k!==uid && q.ver===
 // «Авто»: самый ранний ждёт, остальные приходят к тем, кто раньше. Кто снял галочку, выбирает сам, к нему автоматически не приходят
 function autoPick(){
   const me = queue[uid]; if(!me) return;
-  const first = rivals().find(([k,q]) => q.auto!==false && (q.t<me.t || (q.t===me.t && k<uid))); if(first) challenge(first[0]);
+  const wait = rivals().filter(([k,q]) => q.auto!==false && (q.t<me.t || (q.t===me.t && k<uid))), first = wait.find(([,q]) => !!q.time===!!me.time) || wait[0]; if(first) challenge(first[0]);      // сначала тот, кто выбрал такую же гонку, иначе гонка того, кто ждёт дольше
 }
 function setAuto(on){
   saveData.settings.onlineAuto = on; persistSave(); if(!room || room.data?.guest) return;
@@ -85,7 +88,7 @@ function setAuto(on){
 const openRoom = (friend, msg) => begin(async my => {
   for(let i=0;i<6;i++){
     const code = String(10000+Math.floor(Math.random()*90000));
-    try { await FB.set(at('rooms/'+code), fresh(false, { lobby:true, pick:'-' })); } catch(e){ if(i<5) continue; throw e; }       // код занят: берём другой
+    try { await FB.set(at('rooms/'+code), fresh(false, { lobby:true, pick:'-', ...(saveData.settings.onlineSet && { set:true }) })); } catch(e){ if(i<5) continue; throw e; }       // код занят: берём другой
     if(my!==step) return FB.remove(at('rooms/'+code));
     enter(code, 'host'); room.msg = msg || ''; if(friend) invite(friend, code); return;
   }

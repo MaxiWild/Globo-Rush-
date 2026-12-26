@@ -32,7 +32,9 @@ function showMenu(msg){
   const grid = el('div', 'on-grid three'); grid.append(
     box('⚡', X.fast, duo ? X.fast2 : X.fast1, btn(X.play, () => search(true), 'primary')), box('👥', X.pick, X.pickD, btn(X.list, () => search(false))), pals);
   const hereP = el('div', 'on-here'), hereT = el('span', '', hereText()), bars = el('div', 'on-ping'); hereT.id = 'onlineHere'; bars.id = 'onlinePing'; bars.append(el('i'), el('i'), el('i')); bars.dataset.n = pingLevel(); hereP.append(hereT, bars);
-  part('menu', X.title, seg('', duo ? 1 : 0, [X.m1, () => setMode('race')], [X.m2, () => setMode('duo')]), grid,
+  const setTime = on => { saveData.settings.onlineTimed = on; persistSave(); showMenu(); }, rules = el('div', 'on-rules');
+  rules.append(seg('', duo ? 1 : 0, [X.m1, () => setMode('race')], [X.m2, () => setMode('duo')]), seg('', saveData.settings.onlineTimed ? 1 : 0, [goalText(duo, false), () => setTime(false)], [goalText(duo, true), () => setTime(true)]));
+  part('menu', X.title, rules, grid,
     note(msg || (duo && streak() ? `🔥 ${X.streak}: ${streak()} · ${X.bonus} ${bonus(streak())}%` : '')), hereP, btn(X.enter, () => showEnter(), 'ghost on-right'));
   showPals();
 }
@@ -49,8 +51,19 @@ function showInfo(){
   }
   part('info', X.howTo, ul);
 }
-// Рейтинг: вы и друзья по средней оплате за заказ
+// Рейтинг: «Друзья» по средней оплате за заказ или «Все» по победам онлайн за неделю
+const rateSeg = () => { const X = tx(), go = all => () => { saveData.settings.rateAll = all; persistSave(); showRating(); if(all) loadWeek(); }; return seg('', saveData.settings.rateAll ? 1 : 0, [X.friends, go(false)], [X.all, go(true)]); };
+function showWeek(){
+  const X = tx(), ul = el('div', 'on-friends on-rate'), was = curPart==='rating' ? gid('onlineList')?.scrollTop : 0; ul.id = 'onlineList';
+  for(const c of week || []){
+    const me = c.uid===uid, li = el('div', 'tile'+(me ? ' me' : '')), nm = el('div', 'nm'), st = el('div', 'st'), s = el('span');
+    nm.append(el('b', '', String(c.name||'').slice(0,20)), el('i', '', `${X.rank} ${+c.rank||12}`)); s.append(el('b', '', +c.w||0), X.weekWins); st.append(s);
+    li.append(el('em', '', c.place ? ['🥇','🥈','🥉'][c.place-1] || String(c.place) : '—'), avatar(me ? { ...c, a:myAvatar(), me } : c, true), nm, st); ul.append(li);
+  }
+  part('rating', X.rating, rateSeg(), note(!week ? (weekBad ? X.noNet : X.connect) : week.length ? X.byWeek : X.weekNone), ul); ul.scrollTop = was || 0;
+}
 function showRating(){
+  if(saveData.settings.rateAll) return showWeek();
   const X = tx(), me = saveData.stats, ul = el('div', 'on-friends on-rate'), was = curPart==='rating' ? gid('onlineList')?.scrollTop : 0; ul.id = 'onlineList';
   const all = [{ ...card(), n:me.totalDelivered||0, avg:average(), wins:packKd(), a:myAvatar(), me:true }, ...friendList().map(f => ({ ...faces[f], f }))].map(c => ({ ...c, n:+c.n||0, avg:+c.n ? +c.avg||0 : -1 })).sort((a,b) => b.avg-a.avg || b.n-a.n);
   all.forEach((c, i) => {
@@ -58,7 +71,7 @@ function showRating(){
     nm.append(el('b', '', String(c.name||'...').slice(0,20)), el('i', '', `${X.rank} ${+c.rank||12} · 📦 ${c.n}`)); s.append(el('b', '', c.avg<0 ? '—' : formatPLN(c.avg)), c.avg<0 ? X.noOrders : X.avgF); const k = el('span', 'kd'); k.append(el('b', '', kdText(c.wins)), 'K/D'); st.append(k, s);
     li.append(el('em', '', c.avg<0 ? '—' : ['🥇','🥈','🥉'][i] || String(i+1)), av, nm, st); ul.append(li);
   });
-  part('rating', X.rating, note(all.length>1 ? X.byAvg : X.rateAlone), ul); ul.scrollTop = was || 0;
+  part('rating', X.rating, rateSeg(), note(all.length>1 ? X.byAvg : X.rateAlone), ul); ul.scrollTop = was || 0;
 }
 const spin = () => el('div', 'on-spin');
 const cancel = (...more) => { const f = row(...more.filter(Boolean), btn(tx().cancel, () => { stopSearch(); showMenu(); }, 'ghost on-cancel')); f.classList.add('on-foot'); return f; };
@@ -70,7 +83,7 @@ function playerCard(c, cls, ...more){
   if(!c){ pic.textContent = '?'; d.append(el('b', '', '...'), el('small', '', tx().rank+' ?')); return d; }
   const r = RIDERS[c.r] || RIDERS.dan, v = VEHICLES[c.v] || VEHICLES.kissbi;
   pic.style.backgroundImage = `url(${artFile(r)})`;
-  d.append(el('b', '', String(c.name || t('rivalLabel')).slice(0,20)), el('small', '', c.bot ? `${tx().power} ${c.lvl}` : `${tx().rank} ${+c.rank||12} · ${v.name}`), ...more); return d;
+  d.append(el('b', '', String(c.name || t('rivalLabel')).slice(0,20)), el('small', '', c.bot ? `${tx().power} ${c.lvl}` : `${tx().rank} ${+c.rank||12} · ${c.tag || v.name}`), ...more); return d;
 }
 function versus(a, b){ const vs = el('div', 'on-vs'); vs.append(...[a].flat(), el('em', '', 'VS'), ...[b].flat()); if(vs.childElementCount>3) vs.classList.add('four'); return vs; }
 // Пара или команда с ботами. Без напарника на его месте more или знак вопроса
@@ -87,7 +100,7 @@ function showSearch(msg){
   const duo = modeNow()==='duo', bot = duo ? btn(X.botM, takeAlly) : btn(X.bot, playBot), pair = () => room?.data ? team(playerCard(card(), 'me'), playerCard(null, 'foe wait')) : versus(playerCard(card(), 'me'), playerCard(null, 'foe wait'));
   if(auto()){ part('wait', duo ? X.searchM : X.search, box, pair(), alone && note(duo ? X.aloneM : X.alone), cancel(alone && bot)); return; }
   const found = rivals(), was = gid('onlineList')?.scrollLeft || 0, ul = el('div', 'on-list'); ul.id = 'onlineList';
-  for(const [k,q] of found) ul.append(playerCard(hostOf(q), 'foe', btn(X.play, () => challenge(k), 'primary')));
+  for(const [k,q] of found) ul.append(playerCard({ ...hostOf(q), tag:goalText(duo, !!q.time) }, 'foe', btn(X.play, () => challenge(k), 'primary')));
   part('wait', duo ? X.pickM : X.pickQ, box, found.length ? ul : pair(), note(msg || (found.length ? '' : X.empty)), cancel(!found.length && bot)); ul.scrollLeft = was;
 }
 // Напарник-бот вместо живого: из очереди выходим и сразу начинаем
@@ -104,11 +117,14 @@ function shareBtn(code){
 }
 function showLobby(){
   const R = room, d = R.data, X = tx(), host = R.side==='host', duo = isDuo(), all = ['-', ...roomMaps()], now = all.includes(d.pick) ? d.pick : '-', name = m => m==='-' ? `🎲 ${X.anyMap}` : `${THEMES[m].icon} ${mapTx(m)[0]}`;
-  const setMap = k => { FB.set(at(`rooms/${R.id}/pick`), all[(all.indexOf(now)+k+all.length)%all.length]).catch(()=>{}); };
+  const put = (key, v) => FB.set(at(`rooms/${R.id}/${key}`), v).catch(()=>{}), setMap = k => put('pick', all[(all.indexOf(now)+k+all.length)%all.length]);
+  const flip = (key, save) => on => () => { saveData.settings[save] = on; persistSave(); put(key, on); }, setTime = flip('time', 'onlineTimed'), setSet = flip('set', 'onlineSet');
+  const rules = el('div', 'on-rules'); if(host) rules.append(seg('', timed() ? 1 : 0, [goalText(duo, false), setTime(false)], [goalText(duo, true), setTime(true)]), seg('', d.set ? 1 : 0, [X.oneRace, setSet(false)], [X.toTwo, setSet(true)]));
+  else rules.append(note(`${goalText()} · ${d.set ? X.toTwo : X.oneRace}`));
   let mate; if(foe()) mate = playerCard(foe(), 'foe'); else { mate = el('div', 'on-player foe wait slot'); mate.append(el('small', '', X.roomQ), el('b', 'on-num', R.id), shareBtn(R.id)); }
   const map = el('div', 'on-map'); if(host) map.append(btn('‹', () => setMap(-1)), el('span', '', name(now)), btn('›', () => setMap(1))); else map.append(el('span', '', name(now)));
   const go = btn(X.start, () => { go.disabled = true; if(d.guest) setStart(); else takeAlly(); }, 'primary'); go.disabled = !d.guest && !duo;
-  part('lobby', duo ? X.duoT : X.raceT, team(playerCard(card(), 'me'), mate), map, note(R.msg || (host ? (duo ? X.to20 : X.to10) : `${X.hostStarts} ${foeName()}`)), host && foot(go));
+  part('lobby', duo ? X.duoT : X.raceT, team(playerCard(card(), 'me'), mate), map, rules, host ? R.msg && el('p', 'on-msg', R.msg) : note(R.msg || `${X.hostStarts} ${foeName()}`), host && foot(go));
 }
 function showEnter(msg, was=''){
   const i = el('input', 'on-code'); i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 6; i.autocomplete = 'off'; i.placeholder = '······'; i.value = was;
@@ -119,6 +135,6 @@ function showEnter(msg, was=''){
 function showFound(){
   toMenu();
   const X = tx(), m = raceMap(), duo = isDuo();
-  part('found', duo ? (foe() ? X.foundM : X.duoT) : X.found, team(playerCard(room.data[room.side], 'me'), playerCard(foe() || botCard('b2'), 'foe')), chips(`${THEMES[m].icon} ${mapTx(m)[0]}`, `📦 ${duo ? X.to20 : X.to10}`));
+  part('found', duo ? (foe() ? X.foundM : X.duoT) : X.found, team(playerCard(room.data[room.side], 'me'), playerCard(foe() || botCard('b2'), 'foe')), chips(`${THEMES[m].icon} ${mapTx(m)[0]}`, `${timed() ? '⏱️' : '📦'} ${goalText()}`, ...(room.data.set ? [`🏁 ${X.series} ${series().join(' : ')}`] : [])));
   if(curScreen!=='onlineScreen') showScreen('onlineScreen','flex','fade');
 }
