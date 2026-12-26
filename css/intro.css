@@ -28,7 +28,7 @@
 @keyframes tapGlow { 50% { opacity:.35; } }
 @keyframes rlsIn { from { opacity:0; transform:scale(.9); } }
 #splashScreen { display:flex; z-index:60; background:var(--rls-bg); }
-#splashLogo { --w:clamp(194px, min(70vw, 98vh), 563px); width:var(--w); margin:calc(var(--w)*-.2) 0 calc(var(--w)*-.24); }      /* у картинки большие прозрачные поля */
+#splashLogo { position:absolute; inset:0; margin:auto; width:clamp(150px, min(53vw, 74vh), 430px); }      /* буквы в картинке стоят ровно посередине */
 /* Полоса загрузки: по самому низу, во всю ширину экрана */
 .loader-wrap { position:absolute; left:0; right:0; bottom:0; height:6px; background:rgba(255,255,255,.12); overflow:hidden; }
 #loaderBar { width:100%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transform:scaleX(0); transform-origin:0 50%; transition:transform .12s linear; }
