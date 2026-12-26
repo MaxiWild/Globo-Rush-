@@ -1,0 +1,58 @@
+"use strict";
+// Шлем и сумка поверх листов курьера
+
+/* Сумки: gear/ride_<курьер>_<транспорт>_<сумка>.webp и hero_<курьер>_<сумка>.webp, прозрачные накладки того же размера, что лист. Готовы кадры 0, 2, 4, 11
+   (других drawPose не показывает) и все кадры Beer. Шлемы: gear.webp, клетка 256: ряд 0 в рост, ряд 1 в езде, ряд 2 значки сумок */
+const GEAR_CELL = 256, gearFiles = {};
+function gearFile(name){
+  return gearFiles[name] ||= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete gearFiles[name]; no(new Error(name)); }; i.src = IMG+name; });
+}
+const plain = (r, g) => !g.h && g.b===ownBag(r);            // курьер такой, каким нарисован
+// Где голова у курьера в рост: середина и макушка на кадре 640
+const HERO_HEAD = { dan:[351,31], witt:[355,32], evg:[362,32], x:[345,36], alex:[362,32] };
+// Шлем в клетке 256: оболочка начинается в точке [33,13], шириной 195
+function helmetOn(c, atlas, col, row, x, y, w){
+  const k = w/195; c.drawImage(atlas, col*GEAR_CELL, row*GEAR_CELL, GEAR_CELL, GEAR_CELL, x-(33+97.5)*k, y-13*k, GEAR_CELL*k, GEAR_CELL*k);
+}
+function newCanvas(w, h){ const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')]; }
+// Лист езды с экипировкой. Ведёт себя как Image: complete, naturalWidth, событие load. Если накладка не загрузилась, остаётся обычный лист
+function wearSheet(r, v, g){
+  const src = `${IMG}rides/ride_${r}_${v}.webp`, base = new Image();
+  if(plain(r, g)){ base.src = src; return base; }
+  const [cv, c] = newCanvas(1, 1); cv.complete = false; cv.naturalWidth = 0; cv.src = [r, v, g.h, g.b].join('_');
+  const art = { furia:'kissbi', rs:'rocket' }[v] || v;      // у этих пар седок один и тот же
+  const none = () => null, bag = g.b!==ownBag(r) && gearFile(`gear/ride_${r}_${art}_${GEAR[g.b].bag}.webp`).catch(none), atlas = g.h && gearFile('gear/gear.webp').catch(none);
+  base.onload = async () => {
+    const [b, a] = await Promise.all([bag, atlas]);
+    cv.width = base.naturalWidth; cv.height = base.naturalHeight; c.drawImage(base, 0, 0); if(b) c.drawImage(b, 0, 0);
+    if(a){
+      const at = HEADS[r][v==='furia' ? 'kissbi' : v], cell = v==='beer' ? 320 : 256, k = v==='beer' ? .82 : 1; cv.helmet = GEAR[g.h].tire ? 'cross' : 'sport';
+      for(let i=0;i<at.length/2;i++){
+        const x0 = i%4*cell, y0 = Math.floor(i/4)*cell, x = x0+at[i*2], y = y0+at[i*2+1];
+        c.save(); c.beginPath(); c.rect(x0, y0, cell, cell); c.clip();
+        c.clearRect(x-30*k, y-8*k, 38*k, 24*k); c.clearRect(x+6*k, y-8*k, 48, 42);      // свой шлем, волосы и козырёк не должны выглядывать
+        helmetOn(c, a, GEAR[g.h].col, 1, x+1.5*k, y-3*k, 55*k); c.restore();
+      }
+    }
+    cv.naturalWidth = cv.width; cv.complete = true; cv.dispatchEvent(new Event('load'));
+  };
+  base.src = src; return cv;
+}
+// Курьер в рост с экипировкой, холст 640
+async function wearHero(r, g){
+  const [cv, c] = newCanvas(640, 640), none = () => null;
+  const [base, b, a] = await Promise.all([gearFile(`couriers/${RIDERS[r].file}.webp`), g.b!==ownBag(r) && gearFile(`gear/hero_${r}_${GEAR[g.b].bag}.webp`).catch(none), g.h && gearFile('gear/gear.webp').catch(none)]);
+  c.drawImage(base, 0, 0, 640, 640, 0, 0, 640, 640); if(b) c.drawImage(b, 0, 0);
+  if(a){ const [x, y] = HERO_HEAD[r]; c.clearRect(x-70, y-14, 90, 54); c.clearRect(x-70, y-14, 26, 78); c.clearRect(x+14, y-14, 80, 76); helmetOn(c, a, GEAR[g.h].col, 0, x, y-4, 126); }
+  return cv;
+}
+// Та же картинка адресом для стилей, на месте первого кадра листа 2560×640
+const gearUrls = {};
+function gearArt(r, g){
+  const key = [r, g.h, g.b].join('_');
+  return gearUrls[key] ||= wearHero(r, g).then(h => new Promise((ok, no) => { const [cv, c] = newCanvas(2560, 640); c.drawImage(h, 0, 0); cv.toBlob(x => x ? ok(URL.createObjectURL(x)) : no(new Error(key))); })).catch(e => { delete gearUrls[key]; throw e; });
+}
+function dressPic(el, r, g){                                // сразу обычный рисунок, через миг в экипировке
+  el.style.backgroundImage = `url(${artFile(RIDERS[r])})`; if(plain(r, g)) return;
+  const key = el.dataset.gear = [r, g.h, g.b].join('_'); gearArt(r, g).then(u => { if(el.dataset.gear===key) el.style.backgroundImage = `url(${u})`; }).catch(()=>{});
+}

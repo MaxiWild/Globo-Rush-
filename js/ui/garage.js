@@ -40,11 +40,19 @@ function thumbStyle(o){
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
 }
 function drawStage(k, stage, o){
-  if(stage.dataset.art===o.file) return; stage.dataset.art = o.file;      // тот же товар: картинка стоит, как стояла
+  const r = k==='courier' && Object.keys(RIDERS).find(id => RIDERS[id]===o), g = r && wornNow(r), key = g ? [o.file, g.h, g.b].join('_') : o.file;
+  if(stage.dataset.art===key) return; stage.dataset.art = key;      // тот же товар: картинка стоит, как стояла
   const box = document.createElement('div'); box.className = 'stand';
   if(k==='garage'){
     const [x,y] = o.lamp || [];
     box.innerHTML = o.horse ? artBox(o,'horse') : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+  } else if(!plain(r, g)){                                  // шлем или сумка: рисунок собирается на холсте, прежний стоит, пока новый не готов
+    wearHero(r, g).then(cv => {
+      if(stage.dataset.art!==key) return;
+      const hero = document.createElement('div'), [two, c] = newCanvas(640, 640); hero.className = 'hero'; c.drawImage(cv, 0, 0); two.className = 'art legs'; cv.className = 'art body';
+      hero.append(two, cv); box.append(hero); stage.replaceChildren(box);
+    }).catch(()=>{});
+    return;
   } else {
     box.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
@@ -142,7 +150,7 @@ for(const k in PICKS){
   row.addEventListener('scroll', () => rowEdges(row), { passive:true });
   let wheelAt = 0; row.addEventListener('wheel', e => { if(e.deltaX || e.timeStamp-wheelAt<90) return; wheelAt = e.timeStamp; row.scrollLeft += Math.sign(e.deltaY)*(row.lastElementChild.offsetWidth+ROW_GAP); }, { passive:true });
 }
-function renderPick(k){ fillPick(k); fitRow(k); }
+function renderPick(k){ if(k==='courier') fillTabs(); k==='courier' && gearTab ? fillGear() : fillPick(k); fitRow(k); }
 function fillPick(k){
   const tx = pickTx(), {list,key} = PICKS[k], id = looking || saveData.settings[key], locked = !owns(id);
   const el = gid(k+'Screen'), o = list[id], row = el.querySelector('.pick-row');
@@ -196,7 +204,7 @@ function fillPick(k){
   setOff(!need || saveData.wallet<.01);
 }
 
-function openPick(k){ looking = null; monstr = false; delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
+function openPick(k){ looking = trying = null; monstr = false; if(k==='courier' && gearTab) openGearTab(''); delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
@@ -205,13 +213,13 @@ rideSheet();
 for(const k in PICKS){
   gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k);
   gid(k+'BackBtn').onclick = goHome;
-  gid(k+'FixBtn').onclick = () => looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
+  gid(k+'FixBtn').onclick = () => k==='courier' && gearTab ? buyGear() : looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
 }
 {
   const btn = gid('courierFixBtn'); let timer = 0, held = false;
   const stop = () => clearTimeout(timer);
   btn.addEventListener('pointerdown', () => {
-    held = false; stop(); if(looking) return;
+    held = false; stop(); if(looking || gearTab) return;
     timer = setTimeout(() => { held = true; monstr = !monstr; vibrate(40,.5); renderPick('courier'); }, 500);
   });
   ['pointerup','pointerleave','pointercancel'].forEach(n => btn.addEventListener(n, stop));

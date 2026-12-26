@@ -81,8 +81,8 @@ function playBot(){ stopSearch(); disconnect(); currentMode = GAME_MODES.competi
 function playerCard(c, cls, ...more){
   const d = el('div', 'on-player '+cls), pic = el('i', 'on-pic'); d.append(pic);
   if(!c){ pic.textContent = '?'; d.append(el('b', '', '...'), el('small', '', tx().rank+' ?')); return d; }
-  const r = RIDERS[c.r] || RIDERS.dan, v = VEHICLES[c.v] || VEHICLES.kissbi;
-  pic.style.backgroundImage = `url(${artFile(r)})`;
+  const r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] || VEHICLES.kissbi;
+  dressPic(pic, r, gearFrom(c, r));
   d.append(el('b', '', String(c.name || t('rivalLabel')).slice(0,20)), el('small', '', c.bot ? `${tx().power} ${c.lvl}` : `${tx().rank} ${+c.rank||12} · ${c.tag || v.name}`), ...more); return d;
 }
 function versus(a, b){ const vs = el('div', 'on-vs'); vs.append(...[a].flat(), el('em', '', 'VS'), ...[b].flat()); if(vs.childElementCount>3) vs.classList.add('four'); return vs; }

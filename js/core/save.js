@@ -14,6 +14,7 @@ const defaultSave = () => ({
   health: {},         // курьеры: здоровье %
   energy: {},         // курьеры: запас сил от Monstr %, тратится раньше здоровья
   owned: {},          // купленные курьеры и транспорт
+  gear: {},           // экипировка: курьер → { h: шлем, b: сумка }
   xp: 0,              // опыт: по нему считается ранг
   xpScale: 2,         // по каким порогам записан опыт
   rankSeen: 12,       // ранг, за который уже поздравили и наградили
@@ -37,7 +38,7 @@ function loadSave(){
     if(parsed.stats) saveData.stats = { ...saveData.stats, ...parsed.stats };
     saveData.wallet = parsed.wallet ?? saveData.stats.totalEarned;   // раньше деньги было не на что тратить: всё заработанное остаётся
     saveData.gems = parsed.gems || 0; saveData.daily = parsed.daily || null;
-    saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {};
+    saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {}; saveData.gear = parsed.gear || {};
     const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
     saveData.xp = parsed.xp ?? st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win;
     if(parsed.xpScale!==2) saveData.xp = rescaleXp(saveData.xp);

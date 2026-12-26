@@ -9,7 +9,7 @@ const wearOf = id => saveData.wear[id] ??= { c:100, e:100, t:0 };
 const healthOf = id => saveData.health[id] ??= 100;
 const chargeOf = id => { const w = wearOf(id); return inGame && id===ride().v ? w.e : clamp100(w.e + Math.max(0, Date.now()-w.t)/CHARGE_MS); };
 const MONSTR_PRICE = 3, energyOf = id => saveData.energy[id] || 0;                   // Monstr: здоровье 100% и ещё столько же сверху
-function hurt(v){ v *= shiftTune('wear'); if(!live()) v *= rider().tire || 1; const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
+function hurt(v){ v *= shiftTune('wear'); if(!live()) v *= (rider().tire || 1)*gearK(ride().r, 'tire'); const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
 function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear*shiftTune('wear')); }
 // Характеристики пары «курьер + транспорт» с учётом состояния. В смене пересчитываются 15 раз в секунду
 function rideStats(){
@@ -18,7 +18,7 @@ function rideStats(){
   return {
     capacity: v.cap, jump: v.jump,
     speed: v.speed*(.7+.3*k)*(flat ? .6 : 1), accel: v.accel*(.55+.45*k)*(flat ? .6 : 1), brake: v.brake*(.6+.4*k), turn: v.turn || 1,
-    push: v.push*(1+(r.push-1)*h), pay: 1+(r.pay-1)*h, patience: 1+(r.patience-1)*h, boost: 1+(r.boost-1)*h,
+    push: v.push*(1+(r.push-1)*h)*gearK(id.r,'push'), pay: 1+(r.pay-1)*h+gearPlus(id.r,'pay'), patience: (1+(r.patience-1)*h)*gearK(id.r,'patience'), boost: (1+(r.boost-1)*h)*gearK(id.r,'boost'),
     miss: (1-h)*.6                                       // шанс уставшего курьера не взять или не отдать заказ с первого раза
   };
 }

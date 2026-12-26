@@ -19,16 +19,17 @@ const VEHICLES = {
 const RIDERS = {
   dan: { name:'DAN',        file:'Dan', bust:[79,10],       pay:1.05, push:1,  patience:1,   boost:1 },
   witt:{ name:'WITT',       file:'Witt', bust:[79,10],      pay:1.1,  push:.5, patience:1,   boost:1, gems:30, rank:9 },
-  evg: { name:'EVG',        file:'Evg', bust:[117,10],       pay:1.15, push:1,  patience:1.5, boost:1, gems:80, rank:6 },
+  evg: { name:'EVG',        file:'Evg', bag:'walt', bust:[117,10],       pay:1.15, push:1,  patience:1.5, boost:1, gems:80, rank:6 },
   x:   { name:'VLADIMIR X', file:'VladimirX', bust:[78,12], pay:1.25, push:1,  patience:1,   boost:1.6, gems:160, rank:4 },
   alex:{ name:'ALEX',       file:'Alex', bust:[78,12],      pay:1.3,  push:1,  patience:1,   boost:1, hardy:true, tire:.5, gems:200, rank:2 }      // hardy = погода не мешает ехать, tire = как быстро уходят силы
 };
+// bag = с какой сумкой курьер нарисован, без поля это Globo (сумки и шлемы: game/gear.js)
 // gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, растёт с уровнем
 const costOf = o => {
   const n = Math.round((o.zl || o.gems || 0)*tune('price'));
   return o.zl ? { n, txt:n+' '+CUR, have:Math.floor(saveData.wallet) } : { n, txt:n+' 💎', have:saveData.gems };
 };
-const itemOf = id => RIDERS[id] || VEHICLES[id] || MAP_SHOP[id];
+const itemOf = id => RIDERS[id] || VEHICLES[id] || MAP_SHOP[id] || GEAR[id];
 const bought = id => itemOf(id).with ? bought(itemOf(id).with) : !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
 const owns = id => !!saveData.dev.all || bought(id);           // «Открыть всё» покупок не записывает
 function dropLocked(){                                   // выбранным может быть только своё

@@ -40,9 +40,9 @@ const HAT_W = { dan:24.4, witt:23.8, evg:19.9, x:19.8, alex:19.9 };
 const rideImgs = {};
 function rideSheet(){
   const { r, v } = ride();
-  const key = r+'_'+v;
+  const g = gearOf(r), key = [r, v, g.h, g.b].join('_');
   if(!rideImgs[key]){ for(const k in rideImgs) delete rideImgs[k];      // в памяти только выбранная пара
-    rideImgs[key] = new Image(); rideImgs[key].src = `${IMG}rides/ride_${key}.webp`; }
+    rideImgs[key] = wearSheet(r, v, g); }
   return rideImgs[key];
 }
 const SPRITE_FRAMES = {

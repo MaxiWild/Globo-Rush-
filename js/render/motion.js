@@ -14,11 +14,12 @@ function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(c
 // Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
 function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
 // Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
+const HELMET_HAT = { sport:[25,0,-6], cross:[23,-4,-11] };      // новогодняя шапка на шлеме из экипировки: ширина и сдвиг. На кроссовом она выше, чтобы был виден козырёк
 const RIDE_K = { rs:1.055 };                             // на листе Kissbi RS курьер и колёса мельче, чем у Kissbi: выравнивается здесь
 function drawPose(sheet, i, r, v){
   if(i>7 && i<11 && v!=='beer') i = 2;
-  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], big = v==='beer', c = big ? 320 : 256;      // конь крупнее скутеров, кадр у него 320
-  drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216*(RIDE_K[v] || 1), [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2],head[i*2+1]], HAT_W[r]);
+  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], big = v==='beer', c = big ? 320 : 256, hk = big ? .82 : 1, on = HELMET_HAT[sheet.helmet];      // конь крупнее скутеров, кадр у него 320
+  drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216*(RIDE_K[v] || 1), [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2]+(on ? on[1]*hk : 0),head[i*2+1]+(on ? on[2]*hk : 0)], on ? on[0]*hk : HAT_W[r]);
 }
 // Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
 function zone(k, x, y, w, h, rgb, a){

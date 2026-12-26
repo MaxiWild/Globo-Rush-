@@ -34,7 +34,7 @@ function renderProfile(){
   gid('statTiles').innerHTML = vals.map(([icon, name, v], i) => `<div class="tile${i<3 ? ' big' : ''}" style="--n:${i}"><svg viewBox="0 0 48 48" aria-hidden="true">${STAT_ICON[icon]}</svg><div><span>${name}</span><b>${v}</b></div></div>`).join('');
   gid('profileTitle').textContent = tx[11];
   const own = avatarOf(saveData.profile.avatar), art = gid('profileScreen').querySelector('.pass-art');
-  art.hidden = !!own; art.style.backgroundImage = `url(${artFile(rider())})`;
+  art.hidden = !!own; dressPic(art, ride().r, gearOf(ride().r));
   gid('passPic').innerHTML = own; gid('avatarBtn').setAttribute('aria-label', avatarTx().title);
   const rank = rankShown(), xp = Math.floor(xpShown()), next = RANK_XP[13-rank], tier = tierOf(rank);
   gid('profileScreen').querySelector('.pass').className = 'pass tier'+tier; gid('rankTier').textContent = tierName(rank); gid('rankText').textContent = rankLabel(rank);
