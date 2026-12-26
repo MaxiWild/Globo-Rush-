@@ -248,9 +248,7 @@
   .in-card .rank-plate{animation:popIn .36s cubic-bezier(.34,1.5,.64,1) .36s backwards}
   .out-card :is(.profile-side,#resetSaveBtn,#profileBackBtn){animation:sideOut .16s ease-in forwards}
   .in-card>h1{animation:popIn .36s cubic-bezier(.34,1.5,.64,1) .1s backwards}
-  .menu-bg.out-card:not(.pick-screen)>:not(.settings-box):not(.profile){animation:fadeAway .14s ease-in forwards}
-  .pick-screen.in-card>*{animation:none}
-  .pick-screen.leaving.out-card{z-index:21}
+  .menu-bg.out-card>:not(.settings-box):not(.profile){animation:fadeAway .14s ease-in forwards}
   @keyframes fadeAway{to{opacity:0}}
   @keyframes cardSide{from{opacity:0;transform:translate3d(44px,0,0)}}
   @keyframes sideOut{to{opacity:0;transform:translate3d(44px,0,0)}}
@@ -294,15 +292,15 @@
   #menuBackdrop::after{content:'';position:absolute;inset:0;background:rgba(8,11,17,.5);opacity:0;transition:opacity .3s ease}
   #menuBackdrop.dim::after{opacity:1}
   body.in-game #menuBackdrop{display:none}
-  /* Голубь над главным меню: кнопка летит по прямой, внутри качается, крылья = 4 кадра полосой */
-  #dove{position:absolute;z-index:4;left:0;top:calc(var(--safe-top) + 2px);width:104px;height:80px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;touch-action:manipulation;animation:doveFly 8s linear both}
+  /* Голубь над любым меню, кроме профиля. Касания ловит документ, поэтому кнопкам под ним голубь не мешает. Сам он летит по прямой, внутри качается, крылья = 4 кадра полосой */
+  #dove{position:fixed;z-index:26;left:0;top:calc(var(--safe-top) + 2px);width:104px;height:80px;pointer-events:none;animation:doveFly 8s linear both}
   #dove[hidden]{display:none}
   #dove.rev{animation-name:doveBack}
   #dove i{position:absolute;left:18px;top:8px;width:68px;height:51px;animation:doveBob 1.5s ease-in-out infinite alternate}
   #dove s{display:block;width:68px;height:51px;overflow:hidden}
   #dove b{display:block;width:272px;height:51px;background:url('pigeon.webp') 0 0 / 100% 100% no-repeat;animation:doveFlap .44s steps(4) infinite}
   #dove.rev s{transform:scaleX(-1)}
-  #dove.hit{animation:none;pointer-events:none}
+  #dove.hit{animation:none}
   #dove.hit i{animation:doveDrop .7s cubic-bezier(.4,0,.8,.5) forwards}
   #dove.hit b{animation-play-state:paused}
   #dove em{position:absolute;left:50%;top:44%;width:13px;height:6px;border-radius:90% 20%;background:#b9bcc9;border:1px solid #3a3644;opacity:0;animation:doveFeather .8s ease-out both}
@@ -595,6 +593,12 @@
     padding-bottom:calc(var(--edge-b) + 58px);
   }
   .menu-bg>h1{flex-shrink:0}
+  /* заголовок во всех меню на одной высоте и одного размера, содержимое посередине между ним и нижними кнопками */
+  .screen.menu-bg:not(.pick-screen){justify-content:flex-start;padding-top:var(--edge-t)}
+  .screen.pick-screen{padding-top:var(--edge-t)}
+  .screen.menu-bg>h1{margin:0;font-size:clamp(22px,7.6vh,38px);line-height:44px}
+  .screen.menu-bg:not(.pick-screen)>h1{margin-bottom:auto}
+  .screen.menu-bg:not(.pick-screen)::after{content:'';margin-top:auto}
   .menu-bg>.settings-box{
     flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
   }
@@ -660,8 +664,8 @@
   @keyframes rainFall{to{transform:translate3d(-64px,400px,0)}}
   body:not(.in-game) #rainLayer{display:none!important}
 
-  #recordStamp{position:absolute;top:clamp(6px,2.4vh,18px);right:clamp(-14px,1vw,14px);z-index:6;padding:8px 14px;border:4px double #ff3b3b;border-radius:10px;
-    color:#ff3b3b;background:rgba(30,8,10,.82);font:900 clamp(14px,2.4vw,21px)/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;white-space:nowrap;
+  #recordStamp{position:absolute;top:clamp(6px,2.4vh,18px);right:clamp(-14px,1vw,14px);z-index:6;padding:6px 11px;border:4px double #ff3b3b;border-radius:10px;
+    color:#ff3b3b;background:rgba(30,8,10,.82);font:900 clamp(12px,1.9vw,18px)/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;white-space:nowrap;
     transform:rotate(14deg);opacity:0;pointer-events:none}
   #recordStamp.show{opacity:1;animation:stampIn .45s cubic-bezier(.2,.9,.3,1.3) both, stampPulse 1.4s ease-in-out .6s infinite}
   @keyframes stampIn{from{opacity:0;transform:rotate(-12deg) scale(3.2)}60%{opacity:1}to{opacity:1;transform:rotate(14deg) scale(1)}}
@@ -740,8 +744,6 @@
   .on-foot button{pointer-events:auto;min-width:170px;min-height:54px;font-size:15px}
   .on-auto{position:fixed;z-index:5;right:var(--edge-r);top:var(--edge-t);display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);cursor:pointer}
   .on-auto input{width:17px;height:17px;margin:0;accent-color:#8d97a8;opacity:.75}
-  #onlineScreen:is([data-part=wait],[data-part=found]){justify-content:flex-start;padding-top:max(12px, var(--safe-top))}
-  #onlineScreen:is([data-part=wait],[data-part=found]) h1{margin:0 0 clamp(6px,2vh,14px)}
   .on-vs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,26px)}
   .on-vs em{font-style:normal;font-size:clamp(24px,5vw,38px);font-weight:900}
   .on-player{--c:#ffc629;--g:rgba(255,198,41,.5);--h:clamp(92px,33vh,168px);position:relative;display:flex;flex-direction:column;align-items:center;width:clamp(138px,21vw,184px);overflow:hidden;border-radius:18px;border:2px solid var(--c);text-align:center;
@@ -763,8 +765,8 @@
   #onlineScreen[data-part=menu] #onlineBody{width:min(780px,96%)}
   #onlineScreen:is([data-part=wait],[data-part=found]) #onlineBody:has(.four){width:min(800px,98%)}
   #onlineScreen[data-part=friends] #onlineBody,#onlineScreen[data-part=lobby] #onlineBody{width:min(780px,96%)}
-  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]){justify-content:flex-start;padding-top:max(8px, var(--safe-top));gap:8px}
-  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]) h1{margin:0;font-size:clamp(22px,7.6vh,34px)}
+  #onlineScreen:is([data-part=menu],[data-part=friends],[data-part=lobby],[data-part=rating],[data-part=info]){gap:6px}
+  #onlineScreen{padding-bottom:calc(var(--edge-b) + 60px)!important}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:0;gap:clamp(6px,2.2vh,12px)}
   .on-right{position:fixed;z-index:5;margin:0;right:var(--edge-r);bottom:var(--edge-b);min-height:54px;padding:6px 24px;font-size:15px}
   .on-mine{color:#fff} .on-mine b{margin-left:8px;color:#ffd044;letter-spacing:.08em}
@@ -774,18 +776,18 @@
   .on-friends{display:flex;flex-direction:column;gap:8px;width:100%;max-height:calc(100vh - 134px);overflow-y:auto;touch-action:pan-y}
   .on-friends .tile{flex:none;flex-direction:row;align-items:center;gap:12px;padding:6px 10px}
   .on-friends button{margin:0;min-width:104px;min-height:44px;padding:4px 12px;font-size:14px} .on-friends button.mini{min-width:44px;padding:4px 8px}
-  .on-av{flex:none;width:50px;height:50px;border-radius:50%;border:2px solid #4dd0ff;background:#21405a no-repeat -42px 0/536px auto} .on-av.off{border-color:#5a6372;filter:grayscale(.8)}
+  .on-av{flex:none;width:50px;height:50px;border-radius:50%;border:3px solid var(--rk,#c98a55);background:#21405a} .on-av.off .av{filter:grayscale(.85);opacity:.6}
   .on-friends .nm{flex:1;min-width:0;text-align:left} .nm b{font-size:16px} .on-friends .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .on-friends .nm i{font-style:normal;font-size:12px;font-weight:700;color:var(--ok)} .on-friends .off .nm i{color:rgba(255,255,255,.55)}
   .on-friends .st{display:flex;gap:14px;text-align:center} .on-friends .st span{font-size:11px;font-weight:600;color:rgba(255,255,255,.7)} .on-friends .st b{display:block;font-size:16px;color:#ffd044}
   #onlineScreen>.menu-corner-btn{display:none}
   #onlineScreen[data-part=menu]>.menu-corner-btn{display:flex} #onRateBtn{left:var(--edge-l)} #onInfoBtn{right:var(--edge-r)}
   .on-dot{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;background:#7b8494} .on-dot.on{background:#3ddc84} .on-dot.play{background:#ffc629} .on-dot.off{background:#ff5a4d}
-  .on-av{position:relative} #onlineScreen .on-av .av,#onCall .av{border-radius:50%;margin:0;font-size:28px;font-style:normal} .on-av:has(.av){background-image:none!important} .on-av .on-dot{position:absolute;right:-2px;bottom:-1px;width:15px;height:15px;border:2px solid #161b26}
+  .on-av{position:relative} #onlineScreen .on-av .av,#onCall .av{border-radius:50%;margin:0;font-size:28px;font-style:normal} .on-av .av b{display:block;width:100%;height:100%;aspect-ratio:auto} .on-av .on-dot{position:absolute;right:-4px;bottom:-3px;width:15px;height:15px;border:2px solid #161b26}
   .tile.on-palbox{gap:clamp(4px,1.4vh,8px)} .on-pals{flex:1 1 0;min-height:66px;width:100%;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:4px;cursor:pointer}
   .on-pals div{flex:none;display:flex;align-items:center;gap:7px;min-height:30px;padding:0 9px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13px;font-weight:800} .on-pals b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left} .on-pals span{flex:none;color:#ffd044}
   .on-pals.empty{justify-content:center} .on-pals p{margin:0;font-size:13px;font-weight:600;line-height:1.3;color:rgba(255,255,255,.8)}
-  .on-rate,.on-info{max-width:620px;max-height:calc(100vh - 142px)} .on-info{max-height:calc(100vh - 124px)} .on-rate em,.on-info em{flex:none;width:34px;font-style:normal;font-size:22px;font-weight:900;text-align:center} .on-rate .st b{font-size:19px} .on-rate .st{min-width:96px;justify-content:center} .on-rate .me{background:rgba(255,198,41,.16)} .on-friends.on-rate .nm i{color:rgba(255,255,255,.75)}
+  .on-rate,.on-info{max-width:620px;max-height:calc(100vh - 142px)} .on-info{max-height:calc(100vh - 124px)} .on-rate em,.on-info em{flex:none;width:34px;font-style:normal;font-size:22px;font-weight:900;text-align:center} .on-rate .st b{font-size:19px} .on-rate .st{align-items:center;gap:18px} .on-rate .st span{min-width:84px} .on-rate .st .kd{min-width:52px} .on-rate .st .kd b{font-size:15px;color:#fff} .on-rate .me{background:rgba(255,198,41,.16)} .on-friends.on-rate .nm i{color:rgba(255,255,255,.75)}
   .on-info p{margin:2px 0 0;font-size:13px;font-weight:600;line-height:1.35;color:rgba(255,255,255,.85)} .on-info .on-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px} .on-info .on-key .on-dot:not(:first-child){margin-left:10px}
   #onlineScreen[data-part=found]{padding-bottom:8px} .on-friends .nm i.play{color:#ffd044} .on-friends .nm i.off{color:#ff8f85}
   @media (max-height:350px){ #onlineScreen .on-card .mode-icon{font-size:30px;line-height:1.1} .tile.on-card{padding:6px 10px;gap:3px} .on-card .on-row button{min-height:40px} .on-pals{min-height:60px} }
@@ -812,20 +814,22 @@
   /* Итоги смены: главный результат и плитки */
   #endScreen{background:#0b0e15}
   #endBlur{position:absolute;inset:0;width:100%;height:100%;background:none;pointer-events:none}
-  #endScreen>:not(#endBlur){position:relative}
-  #endScreen .tile{background:rgba(12,16,24,.46);border-color:rgba(255,255,255,.26);box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-  #endScreen .tile span{opacity:1}
-  #endHomeBtn{background:rgba(12,16,24,.5)}
-  .result{width:min(760px,92%);display:flex;flex-direction:column;gap:clamp(6px,2vh,12px)}
-  .result .tile{align-items:center;text-align:center}
-  .result-main{position:relative;padding:clamp(8px,2.6vh,20px) 16px}
-  .result .result-main span{font-size:clamp(12px,1.7vw,16px);letter-spacing:.04em}
-  .result .result-main b{font-size:clamp(32px,11vh,60px);line-height:1.05}
-  #endTiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,2vh,12px)}
-  #endTiles .tile{padding:clamp(7px,2.4vh,16px) 6px}
-  #endTiles .tile b{font-size:clamp(13px,1.9vw,18px)}
-  #endScreen .btn-row{margin-top:clamp(2px,1vh,8px)}
-  #endScreen .btn-row button{min-width:170px;min-height:50px;font-size:16px;border-radius:15px}
+  .end-box{position:relative;width:min(720px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;gap:clamp(7px,2.2vh,14px);padding:clamp(10px,3.4vh,22px) clamp(12px,2.4vw,24px);
+    border:1px solid rgba(255,255,255,.2);border-radius:22px;background:linear-gradient(180deg,rgba(38,43,56,.95),rgba(20,24,33,.97));box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  #endTitle{margin:0;font-size:clamp(19px,min(3.4vw,8vh),32px);line-height:1.15;font-weight:900;white-space:nowrap}
+  .result{width:100%;display:flex;flex-direction:column;gap:clamp(6px,2vh,12px)}
+  .result .tile{align-items:center;text-align:center;min-width:0}
+  .result-main{position:relative;padding:clamp(5px,1.7vh,14px) 16px}
+  .result .result-main span{font-size:clamp(11px,1.6vw,15px);letter-spacing:.04em;opacity:1}
+  .result .result-main b{font-size:clamp(30px,10.5vh,56px);line-height:1.05}
+  /* плитки одной ширины и высоты: значок, число, подпись. Длинное число уменьшает fitTiles */
+  #endTiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(5px,1.6vh,10px)}
+  #endTiles .tile{justify-content:flex-start;gap:clamp(1px,.7vh,4px);padding:clamp(5px,1.8vh,12px) 4px}
+  #endTiles .tile i{margin:0;font-size:clamp(17px,5.4vh,26px);line-height:1.15}
+  #endTiles .tile b{font-size:clamp(13px,1.9vw,18px);line-height:1.2}
+  #endTiles .tile span{font-size:clamp(10px,1.35vw,13px);line-height:1.2;opacity:.92}
+  .end-box .btn-row{margin:0;flex-wrap:nowrap}
+  .end-box .btn-row button{min-width:min(170px,28vw);min-height:clamp(42px,12.5vh,50px);padding:6px 14px;font-size:clamp(13px,1.9vw,16px);border-radius:15px}
   @media (orientation:portrait){
     .menu-bg>.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .mode-grid .mode-card{min-height:200px}
@@ -833,14 +837,17 @@
     #endTiles{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 
-  #profileScreen{padding-top:max(8px, var(--safe-top));padding-bottom:calc(var(--edge-b) + 60px);gap:clamp(2px,1vh,14px)}
-  #profileTitle{margin:0;line-height:1.15;font-size:clamp(20px,7.2vh,38px)}
+  #profileScreen{padding-bottom:calc(var(--edge-b) + 60px)!important;gap:clamp(2px,1vh,14px)}
   .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(900px,94%);display:flex;gap:clamp(5px,1.5vh,12px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
   @media (max-height:350px){#profileTitle{display:none}}
+  @media (min-height:351px) and (max-height:400px) and (orientation:landscape){
+    #profileScreen{gap:2px;padding-bottom:calc(var(--edge-b) + 56px)} #profileScreen>.profile{padding:2px 4px}
+    #profileScreen :is(.profile,.profile-side,.owned-row,.tile-grid){row-gap:3px} #profileTitle{margin-bottom:-3px!important} #profileScreen .owned{padding-block:2px}
+  }
   /* Цвет значка ранга: 12–10 бронза, 9–7 серебро, 6–4 золото, 3–1 алмаз. --c1 светлый, --c2 тёмный край, --ci надпись */
-  .tier4{--c1:#f0b98a;--c2:#9a5a2c;--ci:#2b1407} .tier3{--c1:#f4f7fb;--c2:#8b98a9;--ci:#1b2230} .tier2{--c1:#ffe27a;--c2:#e39311;--ci:#2b1d02} .tier1{--c1:#d6f6ff;--c2:#36a9e0;--ci:#06283a}
+  .tier4{--rk:#c98a55;--c1:#f0b98a;--c2:#9a5a2c;--ci:#2b1407} .tier3{--rk:#cfd7e2;--c1:#f4f7fb;--c2:#8b98a9;--ci:#1b2230} .tier2{--rk:#ffc629;--c1:#ffe27a;--c2:#e39311;--ci:#2b1d02} .tier1{--rk:#5cc8f2;--c1:#d6f6ff;--c2:#36a9e0;--ci:#06283a}
   /* карточка курьера такая же плитка, как остальные, и одной с ними высоты; цвет ранга только у значка и полосы опыта */
-  .pass{--strip:clamp(32px,9vh,44px);position:relative;flex:none;width:clamp(138px,21vw,210px);min-height:clamp(150px,50vh,330px);border-radius:14px;overflow:hidden;overflow:clip;border:1px solid rgba(255,255,255,.18);background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .pass{--strip:clamp(32px,9vh,44px);position:relative;flex:none;width:clamp(138px,21vw,210px);min-height:clamp(150px,50vh,330px);border-radius:14px;overflow:hidden;overflow:clip;border:2px solid var(--rk);background:linear-gradient(145deg,rgba(38,44,57,.92),rgba(15,19,28,.94));box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .pass-in{position:absolute;inset:0;overflow:hidden;overflow:clip}      /* clip: ввод имени не прокручивает карточку вбок */
   .pass-art{position:absolute;left:50%;top:calc(var(--strip) - 3%);height:calc((100% - var(--strip))*1.5);aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
   .pass-art[hidden]{display:none}
@@ -900,7 +907,7 @@
   /* Карточки, итоги смены и пауза появляются друг за другом */
   @keyframes cardIn{from{opacity:0;transform:translate3d(0,22px,0)}}
   @keyframes popIn{from{opacity:0;transform:scale(.8)}}
-  #modeScreen .mode-card,#endScreen>:not(#endBlur,.result),.result-main,#endTiles .tile,#giftBody>*,.gift-days .tile{animation:cardIn .42s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--n,0)*45ms)}
+  #modeScreen .mode-card,.end-box,.end-box>:not(.result),.result-main,#endTiles .tile,#giftBody>*,.gift-days .tile{animation:cardIn .42s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--n,0)*45ms)}
   .pause-icon-btn{animation:popIn .3s cubic-bezier(.34,1.4,.64,1) backwards;animation-delay:calc(var(--n,0)*45ms)}
   :is(.mode-grid,#endTiles,.pause-actions,#giftBody,.gift-days)>:nth-child(2){--n:1}
   :is(.mode-grid,#endTiles,.pause-actions,#giftBody,.gift-days)>:nth-child(3){--n:2}
@@ -924,7 +931,6 @@
   .gift-days .got{opacity:.55}
   .gift-days .now{border-color:#ffd044;background:rgba(96,70,8,.85);box-shadow:0 0 0 2px rgba(255,198,41,.35)}
   @media (orientation:portrait){.gift-days{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  #endTiles .rank-up b{white-space:normal;font-size:clamp(12px,1.7vw,16px);line-height:1.15}
   #endTiles .rank-up{border-color:#ffd044;background:rgba(96,70,8,.72)}
   @media (orientation:portrait){#rankGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#rankInfo{flex-direction:column;align-items:stretch;gap:8px}}
   .profile-side{flex:1;min-width:0;min-height:max-content;display:flex;flex-direction:column;gap:clamp(5px,1.5vh,12px)}
@@ -1194,7 +1200,6 @@
 <div class="screen" id="startScreen">
   <button class="menu-corner-btn" id="openProfileBtn" title="Profile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.200-8-5.2Z"/></svg></button>
   <button class="menu-corner-btn" id="openSettingsBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
-  <button id="dove" hidden tabindex="-1" aria-hidden="true"><i><s><b></b></s></i></button>
   <div id="startTopHalf">
     <div id="startLogo"><img src="logo.png" alt="Globo Rush"></div>
   </div>
@@ -1405,6 +1410,7 @@
 
 <div class="screen" id="endScreen">
   <canvas id="endBlur" width="320" height="160" aria-hidden="true"></canvas>
+<div class="end-box">
   <h1 id="endTitle">🏁 SHIFT COMPLETE</h1>
   <div class="result">
     <div class="tile result-main"><span id="endTimeLabel"></span><b id="completionTime">00:00</b><div id="recordStamp" aria-live="polite">NEW RECORD</div></div>
@@ -1416,9 +1422,11 @@
     <button class="primary" id="playAgainBtn">Play Again</button>
   </div>
 </div>
+</div>
 
 <div id="menuBackdrop"></div>
 <div id="purse" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="exchange"><span></span><span></span></div>
+<div id="dove" hidden aria-hidden="true"><i><s><b></b></s></i></div>
 <div id="exchange" role="dialog" aria-labelledby="exTitle" hidden>
   <div class="ex-title" id="exTitle"></div>
   <div class="ex-row" data-way="buy"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
@@ -1440,10 +1448,18 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.20.20261226';
+const BUILD_VERSION = 'v2.27.21.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.21
+- Итоги смены открываются в окне, подписи короче, флаги с двух сторон.
+- Прыжок плавнее: скутер не дёргается, нос мягко поднимается и опускается.
+- Голубь летает во всех разделах меню, кроме профиля.
+- Рейтинг друзей показывает K/D: победы и поражения онлайн против живых игроков.
+- Обводка аватара в цвет ранга, портреты курьеров у друзей ровные.
+- Заголовки всех меню на одной высоте, Kissbi RS одного размера с Kissbi.
 
 ## Изменения v2.27.20
 - Проверен весь код и файлы игры: убраны неиспользуемые переменные и стили, повтор иконки и лишняя вторая публикация сайта.
@@ -1461,9 +1477,6 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Карточка вылетает из значка профиля в меню и улетает обратно. Настройки открываются так же, из шестерёнки.
 - Фон главного меню меняется по дате: с 1 декабря зимний, с 20 декабря по 10 января праздничный, с 1 марта обычный.
 - Над главным меню иногда пролетает голубь. Тап по нему даёт 5 żł, до 10 раз в день.
-
-## Изменения v2.27.17
-- Новый старт смены: ваш курьер выезжает на своём транспорте на фоне выбранного города, потом камера отъезжает, а вместо цифр отсчёт ведёт светофор. На зелёный едем.
 `;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
@@ -1483,7 +1496,7 @@ const I18N = {
     delivered: 'Доставлено:', jump: 'СТРИБОК',
     getReady: 'ПРИГОТУЙТЕСЬ!', resume: 'Продовжити', finishShift: 'Завершити зміну', home: 'У меню',
     shiftComplete: '🏁 ЗМІНУ ЗАВЕРШЕНО', timeToComplete: 'ЧАС 10 ЗАМОВЛЕНЬ', rushResultLabel: 'ЗАРОБІТОК ЗА 120 СЕК',
-    freeResultLabel: 'ЧАС ВІЛЬНОЇ ЇЗДИ', totalEarnedEnd: 'Всього зароблено:', avgEarnedEnd: 'Середнє за замовлення:',
+    freeResultLabel: 'ЧАС ВІЛЬНОЇ ЇЗДИ', totalEarnedEnd: 'Зароблено', avgEarnedEnd: 'За замовлення',
     playAgain: 'Грати знову', bestPrefix: 'Рекорд:', done: 'Виконано',
     hint: '<kbd>A</kbd>/<kbd>D</kbd> їзда &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> стрибок &nbsp; <kbd>R</kbd> рестарт &nbsp; <kbd>P</kbd> пауза'
   },
@@ -1500,7 +1513,7 @@ const I18N = {
     delivered: 'Delivered:', jump: 'JUMP',
     getReady: 'GET READY!', resume: 'Resume', finishShift: 'Finish Shift', home: 'Menu',
     shiftComplete: '🏁 SHIFT COMPLETE', timeToComplete: 'TIME TO COMPLETE 10 ORDERS', rushResultLabel: 'EARNED IN 120 SECONDS',
-    freeResultLabel: 'FREE ROAM TIME', totalEarnedEnd: 'Total earned:', avgEarnedEnd: 'Average per order:',
+    freeResultLabel: 'FREE ROAM TIME', totalEarnedEnd: 'Earned', avgEarnedEnd: 'Per order',
     playAgain: 'Play Again', bestPrefix: 'Best:', done: 'Done',
     hint: '<kbd>A</kbd>/<kbd>D</kbd> ride &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> jump &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause'
   },
@@ -1517,7 +1530,7 @@ const I18N = {
     delivered: 'Dostarczono:', jump: 'SKOK',
     getReady: 'GOTOWY!', resume: 'Wznów', finishShift: 'Zakończ zmianę', home: 'Do menu',
     shiftComplete: '🏁 ZMIANA ZAKOŃCZONA', timeToComplete: 'CZAS 10 ZAMÓWIEŃ', rushResultLabel: 'ZAROBEK W 120 SEKUND',
-    freeResultLabel: 'CZAS SWOBODNEJ JAZDY', totalEarnedEnd: 'Łącznie zarobiono:', avgEarnedEnd: 'Średnia za zamówienie:',
+    freeResultLabel: 'CZAS SWOBODNEJ JAZDY', totalEarnedEnd: 'Zarobiono', avgEarnedEnd: 'Za zamówienie',
     playAgain: 'Zagraj ponownie', bestPrefix: 'Rekord:', done: 'Gotowe',
     hint: '<kbd>A</kbd>/<kbd>D</kbd> jazda &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> skok &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pauza'
   },
@@ -1534,7 +1547,7 @@ const I18N = {
     delivered: 'Доставлено:', jump: 'ПРЫЖОК',
     getReady: 'ПРИГОТОВЬТЕСЬ!', resume: 'Продолжить', finishShift: 'Завершить смену', home: 'В меню',
     shiftComplete: '🏁 СМЕНА ЗАВЕРШЕНА', timeToComplete: 'ВРЕМЯ ВЫПОЛНЕНИЯ 10 ЗАКАЗОВ', rushResultLabel: 'ЗАРАБОТАНО ЗА 120 СЕКУНД',
-    freeResultLabel: 'ВРЕМЯ В СВОБОДНОЙ ЕЗДЕ', totalEarnedEnd: 'Всего заработано:', avgEarnedEnd: 'Среднее за заказ:',
+    freeResultLabel: 'ВРЕМЯ В СВОБОДНОЙ ЕЗДЕ', totalEarnedEnd: 'Заработано', avgEarnedEnd: 'За заказ',
     playAgain: 'Играть снова', bestPrefix: 'Рекорд:', done: 'Выполнено',
     hint: '<kbd>A</kbd>/<kbd>D</kbd> езда &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> прыжок &nbsp; <kbd>R</kbd> рестарт &nbsp; <kbd>P</kbd> пауза'
   }
@@ -1619,7 +1632,7 @@ const RANK_TX = {
   uk:{ title:'Ранги', rank:'Ранг', xp:'досвіду', left:'До рангу {r} залишилося {n} досвіду', top:'Найвищий ранг. Ти король вулиць!', up:'Новий ранг {r}!', open:'Відкрито', got:'Досвід', short:'Не вистачає',
     how:'Замовлення +10, у вільній їзді +5. Зміна від 5 замовлень +20, без падінь ще +20. Перемога над суперником +40. Челенджі від +15 до +60.',
     names:['Новачок','Стажер','Кур’єр','Знавець вулиць','Гонщик','Профі','Майстер','Експерт','Ас','Чемпіон','Легенда','Король вулиць'] },
-  pl:{ title:'Rangi', rank:'Ranga', xp:'dośw.', left:'Do rangi {r} brakuje {n} dośw.', top:'Najwyższa ranga. Jesteś królem ulic!', up:'Nowa ranga {r}!', open:'Odblokowano', got:'Doświadczenie', short:'Brakuje',
+  pl:{ title:'Rangi', rank:'Ranga', xp:'dośw.', left:'Do rangi {r} brakuje {n} dośw.', top:'Najwyższa ranga. Jesteś królem ulic!', up:'Nowa ranga {r}!', open:'Odblokowano', got:'Dośw.', short:'Brakuje',
     how:'Zamówienie +10, w swobodnej jeździe +5. Zmiana od 5 zamówień +20, bez upadku jeszcze +20. Wygrana z rywalem +40. Wyzwania od +15 do +60.',
     names:['Nowicjusz','Stażysta','Kurier','Znawca ulic','Rajdowiec','Zawodowiec','Mistrz fachu','Ekspert','As','Czempion','Legenda','Król ulic'] },
   en:{ title:'Ranks', rank:'Rank', xp:'XP', left:'{n} XP left to rank {r}', top:'Top rank. You are the king of the streets!', up:'New rank {r}!', open:'Unlocked', got:'XP', short:'Missing',
@@ -2260,7 +2273,7 @@ function fitCanvas(){
 const VEHICLES = {
   kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[245,203], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:6 },
   furia: { name:'Furia',  file:'Furia',  lamp:[254,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:14, zl:6000, rank:10 },
-  rs:    { name:'Kissbi RS', file:'KissbiRS', lamp:[256,189], cap:3, speed:1.12, accel:1.1, brake:1.1, jump:1,   push:1, wear:.8, lvl:3, fix:17, zl:9000, rank:9 },
+  rs:    { name:'Kissbi RS', file:'KissbiRS', lamp:[247,203], cap:3, speed:1.12, accel:1.1, brake:1.1, jump:1,   push:1, wear:.8, lvl:3, fix:17, zl:9000, rank:9 },
   mk:    { name:'MK',     file:'MK',     lamp:[256,193], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:4, foe:3, fix:20, zl:12000, rank:8 },
   zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,203], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:5, foe:4, fix:24, zl:25000, rank:6 },
   rocket:{ name:'Rocket 125', short:'Rocket',       file:'Rocket', lamp:[255,190], cap:4, speed:1.3, accel:1.7, brake:1.35, jump:1,   push:1.05, wear:.9, lvl:6, foe:5, fix:30, zl:35000, rank:5 },
@@ -2792,17 +2805,22 @@ function finishShift(early=false, fine=0){
   gid('endTimeLabel').textContent = compRes ? live() ? online.endLabel() : `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : early ? earlyTx().label : t('timeToComplete');
   gid('completionTime').textContent = compRes ? live() ? online.score().slice(0,2).join(' : ') : `${delivered} : ${rivalDelivered}` : currentMode.id==='rush' ? formatPLN(earningsPLN) : formatTime(shiftT);
   document.getElementById('endTitle').textContent = compRes ? (compRes==='win'?'🏆 ':compRes==='draw'?'🤝 ':'😞 ') + t(compRes==='win'?'youWin':compRes==='draw'?'drawRes':'youLose') : t('shiftComplete');
+  { const h = gid('endTitle'), [flag] = h.textContent.split(' '); h.textContent += ' '+flag; }      // такой же значок и после текста
   const won = [shiftBonus && `+${shiftBonus} ${CUR}`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
-    fine ? ['', `−${fine} ${CUR}`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], ['👛', formatPLN(saveData.wallet), pickTx().wallet], won && ['', won, dailyTx().gems],
+    fine ? ['💸', `−${fine} ${CUR}`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], won && ['🏅', won, t('challenges').replace('🏅 ','')],
     up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
-    .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><b>${icon && `<i>${icon}</i>`}${v}</b><span>${label.replace(':','')}</span></div>`).join('');
+    .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><i>${icon}</i><b>${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
-  blurGame(); showScreen('endScreen'); if(live()) online.ended(); online.mark?.(); online.publish?.();
+  blurGame(); showScreen('endScreen'); fitTiles(); if(live()) online.ended(); online.mark?.(); online.publish?.();
   sfx.finish(); updateHUD();
   if(newRecord) celebrate(true); else clearRecord();
   if(up) setTimeout(nextGift, newRecord ? 2200 : 900);
+}
+// Число, которое не помещается в плитку, уменьшается до её ширины
+function fitTiles(){
+  for(const b of document.querySelectorAll('#endTiles b')){ b.style.fontSize = ''; const w = b.parentElement.clientWidth-10; if(b.scrollWidth>w || b.offsetWidth>w) b.style.fontSize = Math.max(9, parseFloat(getComputedStyle(b).fontSize)*w/Math.max(b.scrollWidth, b.offsetWidth))+'px'; }
 }
 // Последний кадр смены, размытый один раз: дальше это обычная картинка, она не нагружает телефон
 function blurGame(){
@@ -3162,9 +3180,11 @@ function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(c
 // Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
 function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
 // Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
+const RIDE_K = { rs:1.055 };                             // на листе Kissbi RS курьер и колёса мельче, чем у Kissbi: выравнивается здесь
 function drawPose(sheet, i, r, v){
+  if((i===8 || i===9) && v!=='beer') i = 10;
   const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], big = v==='beer', c = big ? 320 : 256;      // конь крупнее скутеров, кадр у него 320
-  drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216, [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2],head[i*2+1]], HAT_W[r]);
+  drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216*(RIDE_K[v] || 1), [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2],head[i*2+1]], HAT_W[r]);
 }
 // Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
 function zone(k, x, y, w, h, rgb, a){
@@ -3850,6 +3870,13 @@ function horsePose(){
   return i;
 }
 let pose = 0, poseNow = 0;                               // poseNow = кадр листа, его видит соперник в онлайне
+// В воздухе скутер всегда на одном ровном кадре (10), нос плавно поднимает и опускает только поворот. На кадрах 8 и 9 колёса уже наклонены, их смена давала рывок.
+// У коня кадры прыжка разные: там двигаются ноги. Номер по скорости уходит и сопернику в онлайне
+const airPose = vy => vy<-180 ? 8 : vy<180 ? 9 : 10;
+function airTilt(who, horse, ground, vy){
+  const v = Math.max(-1, Math.min(1, vy/650)), a = ease('tilt', who, ground ? 0 : horse ? v*.08 : v<0 ? v*.15 : v*.09, ground ? 15 : 6.5);
+  if(a){ ctx.translate(0,-28); ctx.rotate(a); ctx.translate(0,28); }
+}
 function drawRider(){
   if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
   drawBoost(); spawnK = Math.min(1, spawnK+drawDt/.45);
@@ -3858,10 +3885,9 @@ function drawRider(){
   if(sheet.complete && sheet.naturalWidth){
     // На каждую скорость одна поза, а не мелькание кадров: стоит 0, едет 2, пригнулся 4. Границы с запасом, чтобы поза не прыгала туда-сюда
     const spd = Math.abs(P.vx); pose = spd<15 ? 0 : pose===4 ? (spd<180 ? 2 : 4) : spd>230 ? 4 : 2;
-    const i = !P.onGround ? 8+(P.vy<-180?0:(P.vy<180?1:2)) : P.landT>0 ? 11 : vehicle().horse ? horsePose() : pose; poseNow = i;
+    const i = !P.onGround ? airPose(P.vy) : P.landT>0 ? 11 : vehicle().horse ? horsePose() : pose; poseNow = i;
     const { r, v } = ride(), press = P.onGround && P.landT>0 ? Math.sin(Math.PI*P.landT/.24)*.05 : 0;
-    const tilt = ease('tilt', P, P.onGround ? 0 : Math.max(-1, Math.min(1, P.vy/700))*.1, P.onGround ? 24 : 11);      // в прыжке нос вверх, в падении вниз
-    if(tilt){ ctx.translate(0,-28); ctx.rotate(tilt); ctx.translate(0,28); }
+    airTilt(P, vehicle().horse, P.onGround, P.vy);
     if(P.onGround) ctx.scale(1+press*.6, 1-press+.006*Math.sin(P.animT*9));          // приземлился: рессоры сжались и выпрямились; в пути лёгкая тряска, колёса на месте
     drawPose(sheet, i, r, v);
   }
@@ -3943,13 +3969,13 @@ const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','prof
 const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','in-card','out-card','out-fade','out-iris','out-over','out-under','in-under'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
-function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
+function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); doveCheck(); }
 // anim: fwd | back | iris (с заставки) | fade
 // Карточка курьера вылетает из значка профиля на главном экране и возвращается в него
 const CARD_OF = { profileScreen:['.pass','openProfileBtn'], settingsScreen:['.settings-box','openSettingsBtn'],
-  challengesScreen:['.settings-box','openChallengesBtn'], garageScreen:['','openGarageBtn'], courierScreen:['','openCourierBtn'] };      // экран: что вылетает (пусто = весь экран) и из какой кнопки
+  challengesScreen:['.settings-box','openChallengesBtn'] };      // экран: что вылетает и из какой кнопки. Гараж и курьер открываются по-старому, без вылета (просил Максим)
 function flyCard(id, from, back){
-  const card = CARD_OF[id][0] ? gid(id).querySelector(CARD_OF[id][0]) : gid(id), btn = gid(CARD_OF[id][1]), b = from || btn.getBoundingClientRect(), c = card.getBoundingClientRect();
+  const card = gid(id).querySelector(CARD_OF[id][0]), btn = gid(CARD_OF[id][1]), b = from || btn.getBoundingClientRect(), c = card.getBoundingClientRect();
   card.getAnimations?.().forEach(a => a.cancel()); if(calm.matches || !card.animate || !c.width || !b.width) return;
   const k = Math.min(b.width/c.width, b.height/c.height), small = `translate3d(${b.left+(b.width-c.width*k)/2-c.left}px,${b.top+(b.height-c.height*k)/2-c.top}px,0) scale(${k})`;
   card.style.transformOrigin = '0 0';
@@ -3975,7 +4001,7 @@ function showScreen(id, displayMode='flex', anim='fade'){
   gid('menuBackdrop').classList.toggle('dim', id!=='startScreen' && id!=='splashScreen');
   el.style.display = displayMode; curScreen = id; updatePurse();
   if(anim==='card'){ const back = id==='startScreen', c = back ? prev?.id : id; if(CARD_OF[c]) flyCard(c, cardFrom, back); }
-  if(id==='startScreen'){ menuArt(); doveSoon(); } else clearTimeout(doveTimer);
+  if(id==='startScreen') menuArt(); doveCheck();
   requestAnimationFrame(() => el.classList.add('active'));
   scrTimers[id] = setTimeout(() => el.classList.remove('in-fwd','in-back','in-card'), 1100);      // появление закончилось: обновление экрана его не повторит
 }
@@ -3984,13 +4010,17 @@ function menuArt(now = new Date()){
   const d = (now.getMonth()+1)*100 + now.getDate(), f = d>=1220 || d<=110 ? 'background_holiday.webp' : d>=1201 || d<301 ? 'background_winter.webp' : 'background.jpeg', css = `url('${f}')`, st = gid('menuBackdrop').style;
   if(st.getPropertyValue('--menu-art')!==css) st.setProperty('--menu-art', css);
 }
-/* Голубь пролетает над главным меню раз в DOVE_GAP, за тап платит от 2 до 5. Оплат за день не больше DOVE_MAX, потом до завтра не прилетает */
+/* Голубь пролетает над меню раз в DOVE_GAP, за тап платит от 2 до 5. Оплат за день не больше DOVE_MAX, потом до завтра не прилетает */
 const DOVE_MIN = 2, DOVE_TOP = 5, DOVE_MAX = 20, DOVE_GAP = 120e3, dove = gid('dove');
 let doveTimer = null, doveNext = Date.now()+20e3;
 const doveLeft = () => DOVE_MAX - (saveData.dove.day===today() ? saveData.dove.n : 0);
-function doveSoon(){ clearTimeout(doveTimer); dove.hidden = true; doveTimer = setTimeout(doveGo, Math.max(3e3+Math.random()*3e3, Math.min(DOVE_GAP, doveNext-Date.now()))); }
+// Где он летает: все разделы меню, кроме профиля, смены с её экранами и поиска соперника
+const doveOk = () => !!curScreen && !inGame && !['splashScreen','profileScreen','countdownScreen','pauseScreen','endScreen'].includes(curScreen) && !(curScreen==='onlineScreen' && ['wait','found'].includes(gid('onlineScreen').dataset.part));
+function doveStop(){ clearTimeout(doveTimer); doveTimer = null; dove.hidden = true; }
+function doveSoon(){ doveStop(); doveTimer = setTimeout(doveGo, Math.max(3e3+Math.random()*3e3, Math.min(DOVE_GAP, doveNext-Date.now()))); }
+function doveCheck(){ if(!doveOk()) doveStop(); else if(!doveTimer && dove.hidden) doveSoon(); }      // из раздела в раздел он летит дальше
 function doveGo(){
-  if(curScreen!=='startScreen' || doveLeft()<=0) return;
+  doveTimer = null; if(!doveOk() || doveLeft()<=0) return;
   if(document.hidden || busy || giftTake || !gid('ask').hidden || document.body.classList.contains('intro')) return doveSoon();
   doveNext = Date.now()+DOVE_GAP;
   dove.querySelectorAll('em,u').forEach(e => e.remove());
@@ -3998,16 +4028,19 @@ function doveGo(){
 }
 menuArt();
 dove.onanimationend = e => { if(e.target===dove) doveSoon(); };
-dove.onpointerdown = () => {
-  if(curScreen!=='startScreen' || dove.classList.contains('hit') || doveLeft()<=0) return;
-  const x = dove.getBoundingClientRect().left - gid('startScreen').getBoundingClientRect().left, pay = gain(DOVE_MIN+Math.floor(Math.random()*(DOVE_TOP-DOVE_MIN+1)));
+addEventListener('pointerdown', e => {
+  if(dove.hidden || dove.classList.contains('hit') || doveLeft()<=0 || !doveOk() || !gid('ask').hidden || !gid('gift').hidden) return;
+  const { left:x, top:y } = dove.getBoundingClientRect(), dx = e.clientX-x, dy = e.clientY-y; if(dx<0 || dy<0 || dx>104 || dy>80) return;
+  if(e.target.closest?.('.menu-corner-btn,#purse,#exchange,#onCall') || e.target.closest?.('button') && !(dx>14 && dx<90 && dy>4 && dy<63)) return;      // угловые кнопки важнее, остальные важнее его полей
+  const eat = c => { c.preventDefault(); c.stopPropagation(); }; addEventListener('click', eat, { capture:true, once:true }); setTimeout(() => removeEventListener('click', eat, true), 450);      // кнопка под голубем не нажмётся
+  const pay = gain(DOVE_MIN+Math.floor(Math.random()*(DOVE_TOP-DOVE_MIN+1)));
   dove.classList.add('hit'); dove.style.transform = `translate3d(${x}px,0,0)`;
   saveData.dove = { day:today(), n:DOVE_MAX-doveLeft()+1 }; addMoney(pay); persistSave(); updatePurse(true);
   if(!calm.matches) for(let i=0;i<7;i++){ const f = document.createElement('em'), a = i/7*6.28; f.style.cssText = `--x:${Math.cos(a)*(34+i*5)|0}px;--y:${Math.sin(a)*30+34|0}px;--r:${i*70-200}deg`; dove.append(f); }
   const u = document.createElement('u'); u.textContent = `+${pay} ${CUR}`; dove.append(u);
   tone(420,.14,'sine',.16,-160); [988,1319].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.12), 110+i*80)); vibrate(30,.4);
-  clearTimeout(doveTimer); doveTimer = setTimeout(() => doveSoon(), 1350);
-};
+  clearTimeout(doveTimer); doveTimer = setTimeout(doveSoon, 1350);
+}, true);
 function dismissScreen(id){
   const e = gid(id); e.classList.add('leaving','out-fade');
   clearTimeout(scrTimers[id]); scrTimers[id] = setTimeout(() => hardHide(e), 200);
@@ -4375,15 +4408,15 @@ gid('chargeBtn').onclick = chargeNow;
 gid('rankBtn').onclick = () => { renderRanks(); showScreen('ranksScreen','flex','fwd'); const box = gid('rankGrid'), el = box.querySelector('.now'); box.scrollTop = el.offsetTop-4; };
 gid('ranksBackBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','back'); };
 gid('ownedRow').onclick = e => { const b = e.target.closest('button'); if(b) openPick(b.dataset.open); };
-function openPick(k, anim = 'fwd'){ looking = null; monstr = false; delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex',anim); }
+function openPick(k){ looking = null; monstr = false; delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
 }
 rideSheet();
 for(const k in PICKS){
-  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k, 'card');
-  gid(k+'BackBtn').onclick = () => goHome('card');
+  gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k);
+  gid(k+'BackBtn').onclick = goHome;
   gid(k+'FixBtn').onclick = () => looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
 }
 {
@@ -4537,7 +4570,7 @@ function paintDash(){
   tw.width = Math.round(W+H*.6)/2; tw.height = Math.round(H*.35);
   tg.drawImage(layerFar, 0, (top-layerFar.top0)*kh, tw.width*2*k, H*.7*kh, 0, 0, tw.width, tw.height);
   tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(62,78,112,.82)'; tg.fillRect(0, 0, tw.width, tw.height);
-  const cv = gid('dashRider'), sheet = rideSheet(), c = vehicle().horse ? 320 : 256, foot = c===320 ? 312 : 252, vh = c===320 ? .235 : .27;
+  const cv = gid('dashRider'), sheet = rideSheet(), c = vehicle().horse ? 320 : 256, foot = c===320 ? 312 : 252, vh = c===320 ? .235 : .27*(RIDE_K[ride().v] || 1);
   const draw = () => cv.getContext('2d').drawImage(sheet, 2*c, 0, c, c, 0, 0, c, c);
   cv.width = cv.height = c; cv.style.height = `${c*vh}vh`; cv.style.top = `${91-foot*vh}vh`;      // колёса стоят на дороге
   cv.parentElement.style.setProperty('--w', `${c*vh*.97}vh`);

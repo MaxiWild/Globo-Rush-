@@ -113,7 +113,7 @@ function leaveRoom(){
   if(!room) return; const { id, side, off, data, over } = room; off?.(); room = null;
   const path = 'rooms/'+id; FB.onDisconnect(at(`${path}/gone/${side}`)).cancel();
   const other = side==='host' ? 'guest' : 'host';
-  if(data?.start && !over && !data.win){                            // вышел из гонки: победа соперника, а в команде конец своей серии
+  if(data?.start && !over && !data.win){ if(data[other] && !data.gone?.[other]) duel(false);                            // вышел из гонки: победа соперника, а в команде конец своей серии
     if(data.mode!=='duo') FB.set(at(path+'/win'), other).catch(()=>{}); else { saveData.stats.duoStreak = 0; persistSave(); }
   }
   if(!data?.[other] || data.gone?.[other]) FB.remove(at(path)).catch(()=>{}); else FB.set(at(`${path}/gone/${side}`), FB.serverTimestamp()).catch(()=>{});
@@ -306,6 +306,7 @@ function finish(res){
     st.duoStreak = win ? streak()+1 : 0; if(win) st.duoWins = (st.duoWins||0)+1; st.duoBest = Math.max(st.duoBest||0, st.duoStreak);
   }
   if(win && (isDuo() || delivered>=3)) st.onlineWins = (st.onlineWins||0)+1;
+  if(f?.uid && res!=='draw') duel(win, delivered>=3);
   if(f?.uid && res!=='draw'){ const all = saveData.settings.vs ||= {}, v = all[f.uid] ||= { w:0, l:0, d:0 }; isDuo() ? v.d++ : win ? v.w++ : v.l++; }
   dismissScreen('pauseScreen'); finishShift(); publish();
 }
@@ -525,6 +526,8 @@ Object.assign(online, {
       T.at = { x:g.x, y, bag:g.bag, stun:b ? b.stun>0 : T.stun }; if(away && room.data.ally){ T.at = null; continue; }
       if(g.x<camX-120 || g.x>camX+W+120) continue;
       ctx.save(); ctx.globalAlpha = away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(turn(id, g.face<0 ? -1 : 1, T.v), 1);
+      const up0 = T.up0 ?? g.up; T.up0 = g.up; if(drawDt) T.vyS = (T.vyS||0)+((up0-g.up)/drawDt-(T.vyS||0))*Math.min(1, drawDt*14);      // скорость по высоте: наклон в прыжке как у себя
+      airTilt(id, false, g.i<8 || g.i===11, T.vyS||0);
       if(T.img.complete && T.img.naturalWidth) drawPose(T.img, g.i, T.r, T.v);
       ctx.restore();
     }
@@ -635,10 +638,10 @@ function showInfo(){
 // Рейтинг: вы и друзья по средней оплате за заказ
 function showRating(){
   const X = tx(), me = saveData.stats, ul = el('div', 'on-friends on-rate'), was = curPart==='rating' ? gid('onlineList')?.scrollTop : 0; ul.id = 'onlineList';
-  const all = [{ ...card(), n:me.totalDelivered||0, avg:average(), a:myAvatar(), me:true }, ...friendList().map(f => ({ ...faces[f], f }))].map(c => ({ ...c, n:+c.n||0, avg:+c.n ? +c.avg||0 : -1 })).sort((a,b) => b.avg-a.avg || b.n-a.n);
+  const all = [{ ...card(), n:me.totalDelivered||0, avg:average(), wins:packKd(), a:myAvatar(), me:true }, ...friendList().map(f => ({ ...faces[f], f }))].map(c => ({ ...c, n:+c.n||0, avg:+c.n ? +c.avg||0 : -1 })).sort((a,b) => b.avg-a.avg || b.n-a.n);
   all.forEach((c, i) => {
     const li = el('div', 'tile'+(c.me ? ' me' : '')), nm = el('div', 'nm'), st = el('div', 'st'), s = el('span'), av = avatar(c, true); if(c.f) av.append(dot(c.f));
-    nm.append(el('b', '', String(c.name||'...').slice(0,20)), el('i', '', `${X.rank} ${+c.rank||12} · 📦 ${c.n}`)); s.append(el('b', '', c.avg<0 ? '—' : formatPLN(c.avg)), c.avg<0 ? X.noOrders : X.avgF); st.append(s);
+    nm.append(el('b', '', String(c.name||'...').slice(0,20)), el('i', '', `${X.rank} ${+c.rank||12} · 📦 ${c.n}`)); s.append(el('b', '', c.avg<0 ? '—' : formatPLN(c.avg)), c.avg<0 ? X.noOrders : X.avgF); const k = el('span', 'kd'); k.append(el('b', '', kdText(c.wins)), 'K/D'); st.append(k, s);
     li.append(el('em', '', c.avg<0 ? '—' : ['🥇','🥈','🥉'][i] || String(i+1)), av, nm, st); ul.append(li);
   });
   part('rating', X.rating, note(all.length>1 ? X.byAvg : X.rateAlone), ul); ul.scrollTop = was || 0;
@@ -713,10 +716,16 @@ let faces = saveData.settings.pals ||= {}, friends = Object.fromEntries(Object.k
 const friendList = () => Object.keys(friends), stay = () => !!(saveData.settings.onlineHome || saveData.settings.social);
 function publish(){
   if(!uid || !linked) return; const c = card(), s = saveData.stats;
-  const base = { name:c.name, rank:c.rank, r:c.r, v:c.v, wins:s.onlineWins||0, t:FB.serverTimestamp() };
+  const base = { name:c.name, rank:c.rank, r:c.r, v:c.v, wins:packKd(), t:FB.serverTimestamp() };
   FB.update(at('players/'+uid), { ...base, n:s.totalDelivered||0, avg:average(), a:myAvatar()==='own' ? '' : myAvatar() }).catch(() => FB.update(at('players/'+uid), base)).catch(()=>{});      // со старыми правилами сервера уходят только прежние поля
 }
 const myAvatar = () => String(saveData.profile.avatar || '').slice(0,12);                  // своё фото ('own') на сервер не уходит
+// K/D: победы и поражения онлайн против живых игроков (в 2 на 2 с живым напарником). До v2.27.21 поражения помнил только счёт по соперникам (vs), с него и начинаем
+const kd = () => { const s = saveData.stats; if(s.onL===undefined){ const v = Object.values(saveData.settings.vs || {}); s.onW = v.reduce((n,x) => n+(x.w||0), 0); s.onL = v.reduce((n,x) => n+(x.l||0), 0); } return s; };
+function duel(win, fair){ const s = kd(); if(!win) s.onL++; else if(fair) s.onW++; persistSave(); }
+// На сервер оба числа уходят одним полем wins: победы + (поражения+1)/100000. Так правила сервера менять не нужно. Целое число = старая версия, поражения неизвестны
+const packKd = () => { const s = kd(); return +(s.onW+Math.min(99998, s.onL+1)/1e5).toFixed(5); };
+function kdText(w){ const n = Math.round((+w||0)*1e5), l = n%1e5-1, k = Math.floor(n/1e5); return l<0 || !k && !l ? '—' : (k/Math.max(1, l)).toFixed(2); }
 const average = () => { const s = saveData.stats; return s.totalDelivered ? +(s.totalEarned/s.totalDelivered).toFixed(2) : 0; };
 // Кружок у друга: зелёный = в сети, жёлтый = в игре, красный = не в сети, серый = ещё не подключились
 const state = f => !hereOk ? '' : here[f]==='race' ? 'play' : here[f] ? 'on' : 'off', dot = f => el('i', 'on-dot '+state(f));
@@ -753,8 +762,9 @@ async function addFriend(code){
 }
 const answer = (f, yes) => FB.update(at('/'), yes ? { [`friends/${uid}/${f}`]:true, [`friends/${f}/${uid}`]:true, [`asks/${uid}/${f}`]:null } : { [`asks/${uid}/${f}`]:null });
 const unfriend = f => FB.update(at('/'), { [`friends/${uid}/${f}`]:null, [`friends/${f}/${uid}`]:null });
-const avatar = (c, on) => { const i = el('i', 'on-av'+(on ? '' : ' off')); i.style.backgroundImage = `url(${(RIDERS[c.r] || RIDERS.dan).file}.webp)`;
-  if(typeof avatarOf==='function' && typeof c.a==='string' && (c.me || c.a!=='own')) i.insertAdjacentHTML('beforeend', avatarOf(c.a)); return i; };
+// Кружок с аватаром, обводка в цвет ранга. Нет своего аватара: портрет курьера, на котором ездит игрок
+const avatar = (c, on) => { const i = el('i', `on-av tier${Math.ceil(Math.max(1, Math.min(12, +c.rank||12))/3)}${on ? '' : ' off'}`);
+  i.innerHTML = (typeof c.a==='string' && (c.me || c.a!=='own') && avatarOf(c.a)) || avatarOf('r_'+(RIDERS[c.r] ? c.r : 'dan')); return i; };
 function showFriends(msg){
   const X = tx(), was = gid('onlineList')?.scrollTop || 0, ul = el('div', 'on-friends'), stat = (n, text) => { const s = el('span'); s.append(el('b', '', n), text); return s; }; ul.id = 'onlineList';
   if(curPart!=='friends') for(const f of friendList()) face(f);
@@ -764,7 +774,7 @@ function showFriends(msg){
   }
   for(const f of palsSorted()){
     const c = faces[f] || { name:'...' }, on = here[f], av = avatar(c, on), v = saveData.settings.vs?.[f] || { w:0, l:0 }, li = el('div', 'tile'+(on ? '' : ' off')), nm = el('div', 'nm'), st = el('div', 'st');
-    nm.append(el('b', '', String(c.name||'').slice(0,20)), el('i', state(f), { play:X.busyF, on:X.on, off:X.off }[state(f)] || '...')); av.append(dot(f)); st.append(stat(+c.n||0, X.ordersF), stat(+c.rank||12, X.rank.toLowerCase()), stat(`${v.w} : ${v.l}`, X.between));
+    nm.append(el('b', '', String(c.name||'').slice(0,20)), el('i', state(f), { play:X.busyF, on:X.on, off:X.off }[state(f)] || '...')); av.append(dot(f)); st.append(stat(+c.n||0, X.ordersF), stat(+c.rank||12, X.rank.toLowerCase()), stat(kdText(c.wins), 'K/D'), stat(`${v.w} : ${v.l}`, X.between));
     const call = btn(X.call, () => openRoom(f), on===true ? 'primary' : ''), del = btn('✕', () => { if(del.dataset.sure) unfriend(f).catch(()=>{}); else { del.dataset.sure = 1; del.textContent = X.del; } }, 'mini'); call.disabled = on!==true;
     li.append(av, nm, st, call, del); ul.append(li);
   }
@@ -790,7 +800,7 @@ function showCall(){
   const X = tx(), txt = el('div', 'nm'), done = () => { box.hidden = true; delete calls[k]; FB.remove(at(`invites/${uid}/${k}`)).catch(()=>{}); };
   txt.append(el('b', '', `${String(c.name).slice(0,20)} ${X.invites}`), el('p', '', c.mode==='duo' ? X.duoT : X.raceT));
   if(box.dataset.room!==c.room || box.hidden){ box.dataset.room = c.room; vibrate(60,.5); [784,1047].forEach((f,i) => setTimeout(() => tone(f,.16,'triangle',.14), i*120)); }
-  box.replaceChildren(avatar(c, true), txt, btn(X.accept, () => {
+  box.replaceChildren(avatar({ ...faces[k], ...c }, true), txt, btn(X.accept, () => {
     done(); if(curScreen!=='onlineScreen'){ if(live()) online.leave(); toMenu(); showMenu(); showScreen('onlineScreen','flex','fwd'); connect().then(countOnline).catch(()=>{}); } joinCode(c.room);
   }, 'primary'), btn(X.later, done, 'ghost')); box.hidden = false; callT = setTimeout(showCall, 1000);
 }
