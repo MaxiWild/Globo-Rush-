@@ -90,7 +90,7 @@ function relink(){
   if(room){ FB.onDisconnect(at(`rooms/${room.id}/gone/${room.side}`)).set(FB.serverTimestamp()); FB.remove(at(`rooms/${room.id}/gone/${room.side}`)).catch(()=>{}); }
 }
 // Отметка для друзей: true = в сети, 'race' = в игре (гонка или обычная смена)
-function mark(){ if(uid && linked && wanted) FB.set(at('online/'+uid), room?.data?.start || inGame && curScreen!=='endScreen' ? 'race' : true).catch(()=>{}); }
+function mark(){ if(uid && linked && wanted) return FB.set(at('online/'+uid), room?.data?.start || inGame && curScreen!=='endScreen' ? 'race' : true).then(() => true, () => false); }
 function disconnect(){
   stopCount?.(); stopCount = null; if(stay()) return;            // есть друзья или включён «Онлайн»: остаёмся на связи, чтобы приходили приглашения
   sleep();
@@ -590,7 +590,19 @@ const chips = (...list) => { const d = el('div', 'on-chips'); d.append(...list.m
 const row = (...b) => { const r = el('div', 'on-row'); r.append(...b); return r; };
 let hereN = 0, here = {}, hereOk = false;
 const hereText = () => hereN>1 ? `${tx().here} ${hereN}` : '';
-function countOnline(){ stopCount?.(); stopCount = FB.onValue(at('online'), s => { hereN = s.size; here = s.val() || {}; hereOk = true; seen(); const e = gid('onlineHere'); if(e) e.textContent = hereText(); }, ()=>{}); }
+// Связь с сервером: сколько миллисекунд идёт ответ на свою же отметку «в сети». До 150 три чёрточки, до 350 две, дольше одна
+let pings = [], pingT = 0, pingBusy = 0;
+const pingLevel = () => { if(!linked || !pings.length) return 0; const m = [...pings].sort((a,b) => a-b)[pings.length>>1]; return m<=150 ? 3 : m<=350 ? 2 : 1; };
+const drawPing = () => { const e = gid('onlinePing'); if(e) e.dataset.n = pingLevel(); };
+async function ping(){
+  clearTimeout(pingT); if(curScreen!=='onlineScreen' || document.hidden){ pings = []; return; }
+  pingT = setTimeout(ping, 4000);
+  if(!linked){ pings = []; drawPing(); return; }
+  if(pingBusy){ if(performance.now()-pingBusy>3000){ pings = [9999]; drawPing(); } return; }      // ответа всё нет
+  const t = pingBusy = performance.now(), ok = await mark(); pingBusy = 0;
+  if(ok){ pings = [...pings.slice(-2), performance.now()-t]; drawPing(); }
+}
+function countOnline(){ ping(); stopCount?.(); stopCount = FB.onValue(at('online'), s => { hereN = s.size; here = s.val() || {}; hereOk = true; seen(); const e = gid('onlineHere'); if(e) e.textContent = hereText(); }, ()=>{}); }
 const backName = () => { gid('onlineBackBtn').textContent = curPart==='lobby' ? tx().out : tx().back; };
 const seg = (cls, on, ...list) => { const d = el('div', 'seg '+cls); for(const [text, fn] of list){ const b = btn(text, fn); b.classList.toggle('on', on===d.childElementCount); d.append(b); } return d; };
 const foot = (...n) => { const f = el('div', 'on-line'); f.append(...n.filter(Boolean)); return f; };
@@ -601,7 +613,7 @@ function showMenu(msg){
   pals.classList.add('on-palbox'); pals.firstChild.remove(); pals.querySelector('.mode-desc').replaceWith(list);
   const grid = el('div', 'on-grid three'); grid.append(
     box('⚡', X.fast, duo ? X.fast2 : X.fast1, btn(X.play, () => search(true), 'primary')), box('👥', X.pick, X.pickD, btn(X.list, () => search(false))), pals);
-  const hereP = el('p', 'on-here', hereText()); hereP.id = 'onlineHere';
+  const hereP = el('div', 'on-here'), hereT = el('span', '', hereText()), bars = el('div', 'on-ping'); hereT.id = 'onlineHere'; bars.id = 'onlinePing'; bars.append(el('i'), el('i'), el('i')); bars.dataset.n = pingLevel(); hereP.append(hereT, bars);
   part('menu', X.title, seg('', duo ? 1 : 0, [X.m1, () => setMode('race')], [X.m2, () => setMode('duo')]), grid,
     note(msg || (duo && streak() ? `🔥 ${X.streak}: ${streak()} · ${X.bonus} ${bonus(streak())}%` : '')), hereP, btn(X.enter, () => showEnter(), 'ghost on-right'));
   showPals();

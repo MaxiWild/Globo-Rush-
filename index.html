@@ -612,7 +612,11 @@
   .on-row button{margin:0;min-height:46px;padding:6px 16px;font-size:14px;font-weight:800;border-radius:13px}
   .on-card .on-row button{flex:1;padding:6px 8px}
   .on-note,.on-here{margin:0;max-width:520px;font-size:clamp(13px,1.9vw,16px);font-weight:700;line-height:1.35;text-align:center}
-  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-height:54px;display:flex;align-items:center;color:var(--ok)}
+  .on-ping{display:flex;gap:4px;margin-top:5px}
+  .on-ping i{width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+  .on-ping[data-n='3'] i{background:#4cd964} .on-ping[data-n='2'] i:nth-child(-n+2){background:#ffd044} .on-ping[data-n='1'] i:first-child{background:#ff5a5a}
+  .on-here{position:fixed;left:50%;translate:-50% 0;bottom:max(12px, var(--safe-bottom));min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--ok)}
+  .on-mine{flex-direction:row}
   #onlineScreen[data-part=menu] #onlineBody{margin-top:clamp(10px,5vh,26px)}
   .on-code{margin:0;font-size:clamp(38px,14vh,64px);line-height:1.1;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#ffd044;user-select:text;-webkit-user-select:text}
   input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius:16px;border:2px solid var(--accent);background:rgba(12,16,24,.92)}
@@ -1286,7 +1290,8 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
 
 ## Изменения v2.27.5
-- Меню разработчика: ползунки сложности и денег, выбор погоды и ранга, «Открыть всё», «Новый день», копирование настроек и возврат к значениям по умолчанию. На онлайн-гонку ползунки и погода не влияют.
+- Меню разработчика: ползунки сложности и денег, разрешение от 0,5 до 2, выбор погоды и ранга, «Открыть всё», «Новый день», копирование настроек и возврат к значениям по умолчанию. На онлайн-гонку ползунки и погода не влияют.
+- Онлайн: под «Сейчас в онлайне» три чёрточки показывают связь с сервером. Три зелёные: хорошо, две жёлтые: средне, одна красная: плохо.
 
 ## Изменения v2.27.4
 - Онлайн: в меню слева рейтинг друзей по средней оплате за заказ, справа «Как играть онлайн». Друзья всегда видны: заказы, ранг и кружок (зелёный «в сети», жёлтый «в игре», красный «не в сети»). Экран перед гонкой аккуратнее.
@@ -1480,7 +1485,7 @@ const rankTx = () => RANK_TX[saveData.settings.lang] || RANK_TX.en;
 const rankAt = xp => 13 - RANK_XP.filter(n => xp>=n).length;
 const rankNow = () => rankAt(saveData.xp);
 /* Настройки из меню разработчика. Середина ползунка = множитель ровно 1, край = число из TUNE. Гонка в онлайне всегда идёт без них */
-const TUNE = { rival:1.5, patience:.5, wear:2, gap:2, pay:2, gain:2, price:2, fix:2 };
+const TUNE = { rival:1.5, patience:.5, wear:2, gap:2, pay:2, gain:2, price:2, fix:2, res:2 };
 const tune = k => TUNE[k]**((saveData.dev.t[k] || 0)/10), shiftTune = k => live() ? 1 : tune(k);
 const gain = v => Math.max(1, Math.round(v*tune('gain')));                                // награды: вход, ранги, челленджи
 const devRain = () => live() ? 0 : saveData.dev.rain || 0;                                 // 1 = осадки, -1 = ясно, 0 = погода сама
@@ -2075,14 +2080,16 @@ const GFX_KEY = 'globo_rush_gfx';
 let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){}
 if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
 const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); }catch(e){} };
-let renderScale = gfx.s, baseScale = gfx.s, lite = gfx.s<.9;      // baseScale = чёткость домов и предметов, меняется только между сменами; lite = меньше снега, листьев и тумана
+const ownRes = () => !!saveData.dev.t.res, startScale = () => ownRes() ? tune('res') : gfx.s;      // разрешение из меню разработчика держится точно, в середине подбирается само
+let renderScale = startScale(), baseScale = renderScale, lite = renderScale<.9;      // baseScale = чёткость домов и предметов, меняется только между сменами; lite = меньше снега, листьев и тумана
 let tried = 0, dropped = false, playT = 0;
 function tuneGfx(){                                        // перед сменой, под шторкой
-  if(playT>40 && !dropped && gfx.s<gfx.top && ++gfx.good>=5){ tried = gfx.s; gfx.s = Math.min(gfx.top, gfx.s/.85); gfx.good = 0; renderScale = gfx.s; }
+  if(!ownRes() && playT>40 && !dropped && gfx.s<gfx.top && ++gfx.good>=5){ tried = gfx.s; gfx.s = Math.min(gfx.top, gfx.s/.85); gfx.good = 0; renderScale = gfx.s; }
   if(playT) saveGfx();
   playT = 0; dropped = false; slowT = 0; paceWas = 0; if(!scaleLock) pace = 1/60; lite = renderScale<.9;
   if(baseScale!==renderScale){ baseScale = renderScale; fitCanvas(); }
 }
+function applyRes(){ renderScale = baseScale = startScale(); lite = renderScale<.9; tried = 0; slowT = 0; paceWas = 0; scaleLock = false; fitCanvas(); }
 function fitCanvas(){
   const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
@@ -4187,18 +4194,18 @@ document.getElementById('toggleHzBtn').onclick = () => { saveData.settings.highH
 /* Меню разработчика: «Об игре», нажатие на версию. Репозиторий открытый: пароль защищает от случайных нажатий, а не от того, кто читает код */
 const DEV_PIN = '1601', DEV_MAX = 9999999;
 let devOpen = false;
-// заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия
+// заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия, разрешение само
 const DEV_TX = {
-  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано'],
-  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано'],
-  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano'],
-  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied']
+  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано','авто'],
+  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано','авто'],
+  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano','auto'],
+  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied','auto']
 };
 const DEV_ROWS = {
-  ru:{ rival:'Скорость соперника', patience:'Терпение клиентов', wear:'Усталость и износ', gap:'Пауза между заказами', pay:'Оплата за заказ', gain:'Награды', price:'Цены покупок', fix:'Ремонт и еда' },
-  uk:{ rival:'Швидкість суперника', patience:'Терпіння клієнтів', wear:'Втома і знос', gap:'Пауза між замовленнями', pay:'Оплата за замовлення', gain:'Нагороди', price:'Ціни покупок', fix:'Ремонт і їжа' },
-  pl:{ rival:'Prędkość rywala', patience:'Cierpliwość klientów', wear:'Zmęczenie i zużycie', gap:'Przerwa między zamówieniami', pay:'Zapłata za zamówienie', gain:'Nagrody', price:'Ceny zakupów', fix:'Naprawa i jedzenie' },
-  en:{ rival:'Rival speed', patience:'Customer patience', wear:'Fatigue and wear', gap:'Gap between orders', pay:'Pay per order', gain:'Rewards', price:'Shop prices', fix:'Repair and food' }
+  ru:{ rival:'Скорость соперника', patience:'Терпение клиентов', wear:'Усталость и износ', gap:'Пауза между заказами', pay:'Оплата за заказ', gain:'Награды', price:'Цены покупок', fix:'Ремонт и еда', res:'Разрешение' },
+  uk:{ rival:'Швидкість суперника', patience:'Терпіння клієнтів', wear:'Втома і знос', gap:'Пауза між замовленнями', pay:'Оплата за замовлення', gain:'Нагороди', price:'Ціни покупок', fix:'Ремонт і їжа', res:'Роздільність' },
+  pl:{ rival:'Prędkość rywala', patience:'Cierpliwość klientów', wear:'Zmęczenie i zużycie', gap:'Przerwa między zamówieniami', pay:'Zapłata za zamówienie', gain:'Nagrody', price:'Ceny zakupów', fix:'Naprawa i jedzenie', res:'Rozdzielczość' },
+  en:{ rival:'Rival speed', patience:'Customer patience', wear:'Fatigue and wear', gap:'Gap between orders', pay:'Pay per order', gain:'Rewards', price:'Shop prices', fix:'Repair and food', res:'Resolution' }
 };
 const devTx = () => DEV_TX[saveData.settings.lang] || DEV_TX.en, devRows = () => DEV_ROWS[saveData.settings.lang] || DEV_ROWS.en;
 const tunePct = k => Math.round(tune(k)*100)+'%';
@@ -4219,7 +4226,7 @@ function openDev(wrong){
   }
   const tx = devTx(), rows = devRows(), dev = saveData.dev, form = gid('askForm'), box = document.querySelector('.ask-box'), changed = () => { persistSave(); vibrate(10,.15); };
   openAsk('🔓 '+title, [[tx[7]], [save, null, true]]);
-  gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0 }; unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
+  gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0 }; applyRes(); unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
   box.classList.add('dev'); form.classList.remove('nope');
   const money = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]]); money[0].inputMode = 'decimal'; money[0].blur();
   money.forEach((i, n) => i.onchange = () => {
@@ -4227,11 +4234,11 @@ function openDev(wrong){
     if(v>=0) n ? saveData.gems = Math.floor(v) : saveData.wallet = Math.round(v*100)/100;
     i.value = n ? saveData.gems : saveData.wallet; persistSave(); updatePurse(true);
   });
-  const slider = (label, min, max, value, text, set) => {
+  const slider = (label, min, max, value, text, set, done=changed) => {
     const l = document.createElement('label'), name = document.createElement('span'), i = document.createElement('input'), out = document.createElement('b');
     l.className = 'dev-row'; name.textContent = label; i.type = 'range'; i.min = min; i.max = max; i.value = value; out.textContent = text();
-    i.oninput = () => { set(+i.value); out.textContent = text(); }; i.onchange = changed;
-    let was; i.onpointerdown = () => { was = i.value; }; i.onpointercancel = () => setTimeout(() => { i.value = was; i.oninput(); changed(); });      // палец прокручивал окно, а не двигал ползунок
+    i.oninput = () => { set(+i.value); out.textContent = text(); }; i.onchange = done;
+    let was; i.onpointerdown = () => { was = i.value; }; i.onpointercancel = () => setTimeout(() => { i.value = was; i.oninput(); done(); });      // палец прокручивал окно, а не двигал ползунок
     l.append(name, i, out); return l;
   };
   const head = text => { const h = document.createElement('h4'); h.textContent = text; return h; };
@@ -4240,7 +4247,8 @@ function openDev(wrong){
   const column = (title, keys) => group(head(title), ...keys.map(k => slider(rows[k], -10, 10, dev.t[k] || 0, () => tunePct(k), v => { dev.t[k] = v; })));
   const weather = group(...[0,-1,1].map((v, i) => button(tx[10][i], () => { dev.rain = v; if(v>0) paintRain(); mark(); changed(); })));
   const mark = () => [0,-1,1].forEach((v, i) => weather.children[i].setAttribute('aria-pressed', (dev.rain || 0)===v)); mark();
-  form.append(column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']), weather);
+  form.append(column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']),
+    slider('🖥️ '+rows.res, -10, 10, dev.t.res || 0, () => dev.t.res ? tune('res').toFixed(2)+'×' : tx[16], v => { dev.t.res = v; }, () => { applyRes(); changed(); }), weather);
   if(!inGame){                                            // посреди смены карту, курьера и задания не меняем
     const all = button('🔓 '+tx[11], () => { unlockAll(!dev.all); all.setAttribute('aria-pressed', !!dev.all); vibrate(30,.3); }); all.setAttribute('aria-pressed', !!dev.all);
     form.append(slider('🎖️ '+tx[8], 0, 12, dev.rank ? 13-dev.rank : 0, () => dev.rank || tx[9], v => { dev.rank = v && 13-v; updateSaveUI(); }), group(all, button('📅 '+tx[12], b => { newDay(); b.textContent = '✅ '+tx[14]; vibrate(30,.3); })));
@@ -4376,7 +4384,7 @@ function countFps(tnow, drawn){
   if(box.hidden === on){ box.hidden = !on; fpsFrames = 0; fpsSince = tnow; }
   if(!on) return;
   if(drawn) fpsFrames++;
-  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS${renderScale<1 ? ` · ${Math.round(renderScale*100)}%` : ''}`; fpsFrames = 0; fpsSince = tnow; }
+  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS${renderScale!==1 ? ` · ${Math.round(renderScale*100)}%` : ''}`; fpsFrames = 0; fpsSince = tnow; }
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; });
 function frame(tnow){
@@ -4395,7 +4403,7 @@ function frame(tnow){
     if(slowT > 1.5){
       slowT = 0;
       if(hot){ gfx.cap = true; saveGfx(); }
-      else if(!scaleLock){
+      else if(!scaleLock && !ownRes()){
         if(renderScale > .6){                              // вниз до ровных кадров: один шаг бывает не виден, потому что экран ждёт целый кадр
           if(!paceWas){ paceWas = pace; scaleWas = renderScale; }
           renderScale = tried || Math.max(.6, renderScale*(pace > .026 ? .7 : .8)); if(tried){ gfx.top = tried; tried = 0; }      // проба выше не удалась, возвращаемся
