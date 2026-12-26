@@ -38,7 +38,7 @@ setInterval(() => { if(curScreen==='challengesScreen') renderChallenges(); }, 20
 gid('chInfoBtn').onclick = () => { const b = gid('chInfo'); b.hidden = !b.hidden; };
 gid('chInfo').onclick = e => { e.currentTarget.hidden = true; };
 
-gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); };
+gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); probeScreen(2000); };
 gid('settingsBackBtn').onclick = () => goHome('card');
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
@@ -58,7 +58,7 @@ gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ 
 gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); guideSlide(-1); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
-gid('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; gfx.cap=false; saveGfx(); persistSave(); applyTranslations(); };
+gid('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
 
 gid('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 gid('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };

@@ -2,7 +2,7 @@
 // Чёткость под мощность телефона, размер холста
 
 /* Чёткость под телефон: слабая видеокарта начинает с меньшего разрешения, остальные снижают его сами, если не успевают.
-   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = не больше 60 кадров, top = выше не поднимать, good = ровных смен подряд */
+   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = версия игры, в которой 120 кадров оказались не по силам, тогда не больше 60, fast = экран умеет 120 Гц, top = выше не поднимать, good = ровных смен подряд */
 function weakGpu(){
   try{
     const g = document.createElement('canvas').getContext('webgl'), i = g.getExtension('WEBGL_debug_renderer_info'), name = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER));
@@ -17,7 +17,30 @@ function slowChip(name){                                   // Snapdragon 6xx и 
 const GFX_KEY = 'globo_rush_gfx';
 let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){}
 if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
+if(gfx.cap!==BUILD_VERSION) gfx.cap = false;                 // новая версия могла стать легче: пробуем 120 ещё раз
 const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); }catch(e){} };
+
+/* Частота экрана. Включить 120 можно, только если экран хоть раз показал такую частоту и телефон с ней справился.
+   Экран меряем при запуске и при входе в настройки: Android поднимает частоту не сразу, а iPhone снижает её ради батареи */
+let screenHz = 60, probing = false;
+const can120 = () => !!gfx.fast && !gfx.cap;
+function showHz(){
+  const b = gid('toggleHzBtn'), can = can120(), on = can && saveData.settings.highHz;
+  b.disabled = !can; b.classList.toggle('on', on); b.textContent = `${on ? 120 : can || gfx.cap ? 60 : screenHz} Hz`;
+}
+function foundFast(){ if(!gfx.fast){ gfx.fast = true; saveGfx(); } showHz(); }
+function probeScreen(ms){
+  if(probing || gfx.fast) return; probing = true;
+  const gaps = [], end = performance.now()+ms; let prev = 0, best = 99;
+  const tick = now => {
+    if(prev) gaps.push(now-prev); prev = now;
+    if(gaps.length===20){ best = Math.min(best, gaps.sort((a,b) => a-b)[10]); gaps.length = 0; }      // середина из 20 кадров: отдельные рывки не мешают
+    if(best>=9.5 && now<end) return requestAnimationFrame(tick);
+    probing = false;
+    if(best<9.5) foundFast(); else if(best<99){ screenHz = best<13 ? 90 : 60; showHz(); }
+  };
+  requestAnimationFrame(tick);
+}
 const ownRes = () => !!saveData.dev.t.res, startScale = () => ownRes() ? tune('res') : gfx.s;      // разрешение из меню разработчика держится точно, в середине подбирается само
 let renderScale = startScale(), baseScale = renderScale, lite = renderScale<.9;      // baseScale = чёткость домов и предметов, меняется только между сменами; lite = меньше снега, листьев и тумана
 let tried = 0, dropped = false, playT = 0;

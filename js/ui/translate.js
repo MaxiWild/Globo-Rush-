@@ -64,7 +64,7 @@ function applyTranslations(){
   const [ctlName, ctlKinds, ctlHints] = CONTROL_TX[sel] || CONTROL_TX.en, ctl = sliderOn() ? 1 : 0;
   gid('lblControl').textContent = ctlName; gid('controlHint').textContent = ctlHints[ctl]; gid('toggleControlBtn').textContent = ctlKinds[ctl];
   document.body.classList.toggle('ctl-slider', sliderOn()); applyPad();
-  setToggle('toggleHzBtn', saveData.settings.highHz, saveData.settings.highHz ? '120 Hz' : '60 Hz');
+  showHz();
   updateSaveUI();
   renderChallenges();
 }

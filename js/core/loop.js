@@ -24,7 +24,7 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 function frame(tnow){
   if(inGame) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
   pollGamepad();
-  const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow; if(inGame && !is120){ quick += ((ft<.0095)-quick)*.02; is120 = quick>.35; }      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
+  const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow; if(inGame && !is120){ quick += ((ft<.0095)-quick)*.02; is120 = quick>.35; if(is120) foundFast(); }      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
   if(running && !paused){
     acc += ft; let steps = 0;
     while(acc >= STEP && running && steps < (fair ? 64 : 8)){ snapshot(); update(STEP); acc -= STEP; steps++; }
@@ -36,7 +36,7 @@ function frame(tnow){
     slowT = late || hot ? slowT+ft : Math.max(0, slowT-ft);
     if(slowT > 1.5){
       slowT = 0;
-      if(hot){ gfx.cap = true; saveGfx(); }
+      if(hot){ gfx.cap = BUILD_VERSION; saveGfx(); showHz(); }
       else if(!scaleLock && !ownRes()){
         if(renderScale > .6){                              // вниз до ровных кадров: один шаг бывает не виден, потому что экран ждёт целый кадр
           if(!paceWas){ paceWas = pace; scaleWas = renderScale; }
@@ -56,3 +56,4 @@ function frame(tnow){
   countFps(tnow, drawn);
 }
 requestAnimationFrame(frame);
+probeScreen(6000);
