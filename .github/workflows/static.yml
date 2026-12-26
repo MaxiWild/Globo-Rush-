@@ -4,10 +4,6 @@ name: Deploy static content to Pages
 on:
   push:
     branches: ["main", "dev"]
-  # GitHub сам публикует main ещё раз, уже без /dev/, поэтому после него публикуем снова
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     # Одна публикация за раз, начатую не прерываем
@@ -63,6 +60,21 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # GitHub сам публикует main ещё раз, уже без /dev/. Ждём, пока он закончит, чтобы наша публикация была последней
+      - name: Wait for the built-in Pages build
+        timeout-minutes: 6
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git -C site rev-parse HEAD)
+          if [ "$GITHUB_EVENT_NAME" = push ]; then sleep 15; fi
+          while true; do
+            busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&event=dynamic&per_page=20" \
+              --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment" and .status != "completed")] | length')
+            if [ "$busy" = 0 ]; then break; fi
+            sleep 5
+          done
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
