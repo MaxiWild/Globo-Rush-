@@ -153,7 +153,8 @@
     position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:none;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);
   }
-  #introVideo { height:100%; aspect-ratio:16/9; }
+  #introVideo { height:100%; aspect-ratio:16/9; opacity:0; }
+  #introVideo.on { opacity:1; }      /* до первого кадра Android рисует на месте ролика свою серую заглушку */
   #introStill { position:absolute; inset:0; margin:auto; height:78%; display:none; }
   #intro.still #introStill { display:block; animation:rlsIn .7s cubic-bezier(.22,1,.36,1) backwards; }
   #intro.still #introVideo { display:none; }
@@ -637,9 +638,9 @@
   #challengesScreen .tile-grid{display:flex}
   #readmeBody{grid-template-columns:minmax(0,1fr);width:min(720px,94%)}
   #readmeBody{-webkit-text-size-adjust:100%;text-size-adjust:100%}      /* iPhone в горизонтальном положении сам увеличивает длинный текст */
-  #studio{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 0 10px;font-size:15px;font-weight:800;letter-spacing:.4px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
-  #studio i{flex:none;width:54px;aspect-ratio:1/1.1;background:url('rls_logo.webp') 50% 0/132% auto no-repeat}
-  #studio sup{margin-left:2px;font-size:11px;line-height:0}
+  /* Студия стоит внизу между «Назад» и версией, список версий прокручивается над ней */
+  #studio{position:absolute;z-index:5;left:0;right:0;bottom:max(12px, var(--safe-bottom));height:54px;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;font-size:clamp(12px,1.9vw,16px);font-weight:800;letter-spacing:.3px;white-space:nowrap;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+  #studio i{flex:none;height:54px;aspect-ratio:1/1.1;background:url('rls_logo.webp') 50% 0/132% auto no-repeat}
   #readmeBody b{font-size:13px}
   #readmeBody ul{margin:2px 0;padding-left:16px;font-size:11px;line-height:1.4}
   .tile-grid .setting-row{min-height:clamp(42px,11.8vh,62px);padding:2px 14px;justify-content:flex-start}
@@ -1074,7 +1075,7 @@
 
 <!-- ЗАСТАВКА СТУДИИ: если телефон не даёт запустить ролик, тот же логотип картинкой -->
 <div id="intro" role="img" aria-label="RLS Games">
-  <video id="introVideo" src="rls_intro_landscape.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <video id="introVideo" src="rls_intro_landscape.mp4" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <img id="introStill" src="rls_logo.webp" alt="">
   <div id="introTap" role="button"><svg viewBox="0 0 100 112"><circle class="tap-glow" cx="50" cy="56" r="78"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path class="tap-play" d="M38 35 74 56 38 77Z"/></svg><b id="introTapText"></b></div>
 </div>
@@ -1303,6 +1304,7 @@
 <div class="screen menu-bg" id="readmeScreen">
   <h1 id="readmeTitle">About</h1>
   <div class="settings-box tile-grid" id="readmeBody"></div>
+  <div id="studio"><i></i><span>RLS games studio © 2027</span></div>
   <button class="ghost" id="readmeBackBtn">← Back</button>
   <button class="ghost" id="buildVersionBtn"></button>
 </div>
@@ -1378,10 +1380,14 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.14.20261226';
+const BUILD_VERSION = 'v2.27.15.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.15
+- Приложение для Android: перед заставкой больше не мелькает серая картинка.
+- «Об игре»: логотип и название студии закреплены внизу экрана.
 
 ## Изменения v2.27.14
 - Пока телефон стоит вертикально, виден только экран «поверните». Заставка и загрузка начинаются после поворота.
@@ -1397,10 +1403,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 - Просьба повернуть телефон нарисована в стиле логотипа студии.
 
 ## Изменения v2.27.12
-- Rocket 125 стал крупнее: в гараже и в езде он того же размера, что MK.
-
-## Изменения v2.27.11
-- Гараж: на экране видны ровно пять карточек, остальные пролистываются.`;
+- Rocket 125 стал крупнее: в гараже и в езде он того же размера, что MK.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -4155,7 +4158,7 @@ function renderReadme(){
   gid('readmeBody').innerHTML = README_TEXT.split('\n## ').slice(1).map(part => {
     const [head, ...lines] = part.split('\n').filter(Boolean);
     return `<div class="tile"><b>${head}</b><ul>${lines.map(l => `<li>${l.slice(2)}</li>`).join('')}</ul></div>`;
-  }).join('')+'<div id="studio"><i></i><span>RLS games studio 2027<sup>™</sup></span></div>';
+  }).join('');
 }
 // Профиль: пропуск курьера, показатели и купленное
 const PROFILE_TX = {
@@ -4517,6 +4520,7 @@ intro.onclick = () => { if(stage==='tap') tapIntro(); else if(silent) silent = f
 addEventListener('keydown', () => { if(stage==='tap') tapIntro(); });
 gid('rotateWarning').onclick = () => { if(!stage){ introVideo.load(); menuMusic.load(); } };      // iPhone даёт право на звук каждому плееру отдельно: load() в момент касания включает его и ролику, и мелодии
 introVideo.onerror = introStill;
+introVideo.addEventListener('playing', () => introVideo.classList.add('on'), { once:true });
 gate.addEventListener('change', () => {
   gatePause();
   if(stage==='video'){ if(gate.matches) introVideo.pause(); else introVideo.play().catch(introStill); }
