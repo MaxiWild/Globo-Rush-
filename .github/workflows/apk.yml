@@ -14,6 +14,7 @@ on:
       - '**.jpeg'
       - '**.webp'
       - '**.mp3'
+      - '**.mp4'
       - '**.wav'
       - '**.ogg'
       - '.github/workflows/apk.yml'
@@ -52,7 +53,7 @@ jobs:
           rm -rf www
           mkdir -p www
           cp index.html www/
-          cp *.png *.jpeg *.webp *.mp3 *.js www/
+          cp *.png *.jpeg *.webp *.mp3 *.mp4 *.js www/
           # manifest and home-screen icons are only used by the website
           rm -f www/icon-512.png www/icon-192.png www/app_icon_512.png
           sed -i '/rel="manifest"/d;/rel="icon"/d;/rel="apple-touch-icon"/d' www/index.html
