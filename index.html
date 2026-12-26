@@ -217,7 +217,7 @@
   .ch-desc { font-size:12px; opacity:.82; }
   .ch-bar { height:7px; background:rgba(255,255,255,.14); border-radius:99px; overflow:hidden; }
   .ch-bar > div { height:100%; background:var(--accent); transform-origin:0 50%; }
-  .in-fwd .ch-bar > div, .in-fwd #rankBtn i b { animation:grow .7s cubic-bezier(.22,1,.36,1) .12s backwards; transform-origin:0 50%; }
+  .in-fwd .ch-bar > div, :is(.in-fwd,.in-card) .rank-xp i { animation:grow .7s cubic-bezier(.22,1,.36,1) .12s backwards; transform-origin:0 50%; }
   @keyframes grow { from { transform:scaleX(0); } }
   .ch-item.done .ch-bar > div { background:var(--ok); }
 
@@ -238,6 +238,18 @@
   .screen.leaving{opacity:1;pointer-events:none;z-index:19}
   .screen.in-fwd{animation:inR .32s cubic-bezier(.22,1,.36,1) backwards}
   .screen.in-back{animation:inL .32s cubic-bezier(.22,1,.36,1) backwards}
+  /* Главное меню и профиль: карточка вылетает из значка профиля и улетает обратно (flyCard), плитки входят по очереди */
+  .screen.in-card,.screen.out-card{animation:none}
+  .screen:is(.in-card,.out-card)>.profile{overflow:visible}
+  #startScreen.in-card{transition-delay:.13s}
+  .in-card>button{animation:tileIn .3s ease .16s backwards}
+  .in-card .profile-side{animation:sideIn .4s cubic-bezier(.22,1,.36,1) .1s backwards}
+  .in-card :is(.tiles .tile,.owned){animation:tileIn .38s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--n,0)*32ms + 170ms)}
+  .in-card .rank-plate{animation:popIn .36s cubic-bezier(.34,1.5,.64,1) .36s backwards}
+  .out-card :is(.profile-side,#resetSaveBtn,#profileBackBtn){animation:sideOut .16s ease-in forwards}
+  @keyframes sideIn{from{opacity:0;transform:translate3d(44px,0,0)}}
+  @keyframes sideOut{to{opacity:0;transform:translate3d(44px,0,0)}}
+  @keyframes tileIn{from{opacity:0;transform:translate3d(18px,10px,0) scale(.94)}}
   .screen.out-fade{animation:fadeOut .2s ease forwards}
   .screen.out-fwd{--to:-30px;animation:slideOut .2s ease-in forwards}
   .screen.out-back{--to:30px;animation:slideOut .2s ease-in forwards}
@@ -793,25 +805,34 @@
     #endTiles{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 
-  .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(940px,94%);display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
-  .pass{position:relative;flex:none;width:clamp(150px,25vw,250px);min-height:clamp(190px,56vh,340px);border-radius:18px;overflow:hidden;border:2px solid var(--accent);background:#2a2226 url('garage.webp') 50% 100%/auto 135% no-repeat}
-  .pass{--strip:clamp(38px,11vh,52px)}
-  .pass-art{position:absolute;left:50%;bottom:0;height:calc(100% - var(--strip) - 4px);aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
+  .menu-bg>.profile{flex:0 1 auto;min-height:0;width:min(1000px,96%);display:flex;gap:clamp(8px,1.4vw,16px);justify-content:center;overflow-y:auto;touch-action:pan-y;padding:4px}
+  #profileScreen{padding-top:max(10px, var(--safe-top))}
+  /* Цвет значка ранга: 12–10 бронза, 9–7 серебро, 6–4 золото, 3–1 алмаз. --c1 светлый, --c2 тёмный край, --ci надпись */
+  .tier4{--c1:#f0b98a;--c2:#9a5a2c;--ci:#2b1407} .tier3{--c1:#f4f7fb;--c2:#8b98a9;--ci:#1b2230} .tier2{--c1:#ffe27a;--c2:#e39311;--ci:#2b1d02} .tier1{--c1:#d6f6ff;--c2:#36a9e0;--ci:#06283a}
+  .pass{--strip:clamp(36px,10.5vh,52px);position:relative;flex:none;width:clamp(156px,27vw,280px);min-height:clamp(180px,60vh,400px);border-radius:18px;padding:3px;overflow:hidden;overflow:clip;background:linear-gradient(150deg,var(--c1),var(--c2) 45%,var(--c1) 75%,var(--c2));box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .pass-in{position:absolute;inset:3px;border-radius:15px;overflow:hidden;overflow:clip;      /* clip: ввод имени не прокручивает карточку вбок */
+    background:radial-gradient(circle at 50% 46%,#5d7076,#2b3644 62%,#1c2431)}
+  .pass-art{position:absolute;left:50%;top:calc(var(--strip) - 3%);height:calc((100% - var(--strip))*1.5);aspect-ratio:1;transform:translateX(-50%);background-size:400% auto;background-repeat:no-repeat}
   .pass-art[hidden]{display:none}
   .pass-pic{position:absolute;inset:var(--strip) 0 0}
   .pass-pic .av{font-size:clamp(64px,25vh,120px)}
   .av{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;font-style:normal;line-height:1;background-size:cover;background-position:50%}
   .av b{height:100%;aspect-ratio:1;background-repeat:no-repeat}
-  .pass-name{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;height:var(--strip);padding:0 12px;background:linear-gradient(135deg,#ffd54a,#ffad18);color:#211b0d}
-  .pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:inherit;font:900 clamp(15px,4.2vh,20px)/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
-  #avatarBtn{position:absolute;z-index:2;left:8px;top:calc(var(--strip) + 8px);width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(12,16,24,.35);box-shadow:none;color:#fff;opacity:.8}
+  .pass-name{position:absolute;left:0;right:0;top:0;display:flex;height:var(--strip);padding:0 42px;background:linear-gradient(#333e50,#232c3b);border-bottom:1px solid rgba(255,255,255,.14)}
+  .pass-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:#ffd666;text-align:center;text-overflow:ellipsis;text-shadow:0 2px 3px rgba(0,0,0,.55);font:900 clamp(15px,4.6vh,23px)/1 'Segoe UI',Arial,sans-serif;user-select:text;-webkit-user-select:text}
+  #avatarBtn{position:absolute;z-index:2;right:6px;top:calc((var(--strip) - 30px)/2);width:30px;height:30px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:9px;background:rgba(255,255,255,.12);box-shadow:none;color:#fff}
   #avatarBtn::before{content:'';position:absolute;inset:-7px}      /* пальцем легче попасть */
   #avatarBtn svg{width:16px;height:16px;fill:currentColor}
-  #rankBtn{position:absolute;left:0;right:0;top:var(--strip);bottom:0;margin:0;padding:0 8px 8px;border:0;border-radius:0;background:none;box-shadow:none;flex-direction:column;justify-content:flex-end;gap:0}
+  #rankBtn{position:absolute;left:0;right:0;top:var(--strip);bottom:0;margin:0;padding:0 clamp(8px,1.2vw,14px) clamp(8px,2.4vh,14px);border:0;border-radius:0;background:linear-gradient(transparent 62%,rgba(14,19,28,.88) 88%);box-shadow:none;flex-direction:column;justify-content:flex-end;gap:clamp(5px,1.6vh,9px)}
   #rankBtn:hover,#rankBtn:active{transform:none}
-  #rankBtn span{width:100%;padding:6px 6px 5px;border-radius:10px 10px 0 0;background:rgba(12,16,24,.86);color:#ffd044;font-size:clamp(10px,1.5vw,14px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #rankBtn i{width:100%;height:7px;border-radius:0 0 10px 10px;background:rgba(70,78,96,.95);overflow:hidden}
-  #rankBtn b{display:block;height:100%;background:#ffc629}
+  .rank-plate{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;padding:4px clamp(8px,1.3vw,16px) 5px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:linear-gradient(var(--c1),var(--c2));color:var(--ci);box-shadow:0 3px 8px rgba(0,0,0,.45);text-transform:uppercase;text-align:left;line-height:1.12}
+  .rank-plate svg{flex:none;width:clamp(18px,5.4vh,26px);fill:var(--ci);opacity:.85}
+  .rank-plate>span{min-width:0}
+  .rank-plate small{display:block;font-size:clamp(9px,2.3vh,11px);font-weight:800;letter-spacing:.14em;opacity:.8}
+  .rank-plate b{display:block;font-size:clamp(10px,1.45vw,15px);font-weight:900}
+  .rank-xp{position:relative;width:100%;height:clamp(15px,4.3vh,20px);border-radius:99px;border:1px solid rgba(255,255,255,.25);background:#1b2331;overflow:hidden}
+  .rank-xp i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(var(--c1),var(--c2))}
+  .rank-xp b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(10px,2.7vh,12px);font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;font-variant-numeric:tabular-nums}
   /* Ранги */
   #ranksScreen{gap:clamp(6px,1.8vh,12px)}
   #ranksScreen>#ranksBackBtn{position:absolute;z-index:5;margin:0;left:max(14px, var(--safe-left));bottom:max(12px, var(--safe-bottom));min-height:54px;padding:6px 24px;font-size:15px}
@@ -876,26 +897,34 @@
   #endTiles .rank-up b{white-space:normal;font-size:clamp(12px,1.7vw,16px);line-height:1.15}
   #endTiles .rank-up{border-color:#ffd044;background:rgba(96,70,8,.72)}
   @media (orientation:portrait){#rankGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#rankInfo{flex-direction:column;align-items:stretch;gap:8px}}
-  .profile-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(6px,1.8vh,12px)}
-  .tiles{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.8vh,12px)}
+  .profile-side{flex:1;min-width:0;min-height:max-content;display:flex;flex-direction:column;gap:clamp(5px,1.7vh,12px);padding:clamp(6px,1.9vh,14px);border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(28,34,46,.66)}
+  .tiles{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.25fr 1fr 1fr;gap:clamp(5px,1.7vh,12px)}
+  .tiles .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(6px,.9vw,11px);padding:clamp(3px,1.1vh,10px) clamp(6px,.9vw,12px)}
+  .tiles .tile>div{min-width:0}
+  .tiles .tile svg{flex:none;width:clamp(24px,7.6vh,40px);height:clamp(24px,7.6vh,40px)}
+  .tiles .tile span{display:block;font-size:clamp(9px,1.2vw,13px);font-weight:700;line-height:1.14;opacity:.92;overflow-wrap:anywhere}
+  .tiles .tile b{display:block;margin-top:1px;font-size:clamp(14px,1.9vw,20px);line-height:1.15}
+  .tiles .big{border:2px solid #e9b949;background:linear-gradient(145deg,rgba(58,60,62,.95),rgba(24,29,39,.96));box-shadow:0 0 12px rgba(255,200,70,.18)}
+  .tiles .big svg{width:clamp(28px,10vh,52px);height:clamp(28px,10vh,52px)}
+  @media (max-width:700px){.tiles .big svg{width:24px;height:24px}}
+  .tiles .big b{font-size:clamp(14px,2.350vw,28px)}
   .tile{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:clamp(5px,1.6vh,12px) 10px;text-align:left}
   .tile b{font-size:clamp(14px,2vw,21px);font-weight:900;color:#ffd044;white-space:nowrap;font-variant-numeric:tabular-nums}
   .tile i{font-style:normal;font-size:.85em;margin-right:5px}
   .tile span{font-size:clamp(10px,1.35vw,13px);font-weight:600;line-height:1.2;opacity:.85}
-  .owned-row{display:grid;grid-template-columns:2fr 3fr;gap:clamp(6px,1.8vh,12px)}
+  .owned-row{display:grid;grid-template-columns:var(--cols,2fr 3fr);gap:clamp(6px,1.8vh,12px)}
   .owned-row .owned{min-height:0;padding:clamp(5px,1.5vh,10px) 10px;gap:4px;align-items:stretch;border-radius:14px}
-  .owned-head{display:flex;justify-content:space-between;font-size:clamp(11px,1.5vw,14px)}
-  .owned-head b{color:#ffd044}
+  .owned-head{display:flex;align-items:center;justify-content:space-between;font-size:clamp(11px,1.5vw,14px);text-transform:uppercase}
+  .owned-head b{padding:1px 9px;border-radius:99px;background:rgba(8,12,19,.6);color:#ffd044}
   .owned-list{display:flex;justify-content:space-between;gap:4px}
-  .owned-list .thumb{flex:0 1 clamp(34px,11vh,46px);min-width:0;aspect-ratio:1;height:auto;align-self:center;border-radius:9px;border:1px solid transparent}
+  .owned-list .thumb{flex:0 1 clamp(34px,11vh,46px);min-width:0;aspect-ratio:1;height:auto;align-self:center;border-radius:9px;border:1px solid rgba(255,255,255,.2);background-color:rgba(176,196,222,.34)}
   .owned-list .no{opacity:.5;filter:grayscale(1)}
-  .owned-list .now{border-color:#ffd044;background-color:rgba(255,198,41,.14)}
+  .owned-list .now{border-color:#ffd044;box-shadow:0 0 7px rgba(255,200,70,.6);background-color:rgba(255,198,41,.14)}
   [data-open=garage] .thumb{background-size:400% auto;background-position:0 100%}
   @media (orientation:portrait){
     .menu-bg>.profile{flex-direction:column;align-items:center;justify-content:flex-start}
     .pass{width:min(250px,70%);min-height:220px;flex:0 0 220px}
     .profile-side{flex:none;width:100%}
-    .tiles,.owned-row{grid-template-columns:repeat(2,minmax(0,1fr))}
     .owned-row,.settings-box.tile-grid,.tile-grid .challenge-list{grid-template-columns:minmax(0,1fr)}
   }
 
@@ -955,6 +984,7 @@
   .spec-note.warn{color:#ffb39a}
   #purse{position:fixed;z-index:27;top:max(12px, var(--safe-top));left:max(14px, var(--safe-left));display:flex;align-items:center;gap:9px;height:34px;padding:0 12px;border-radius:999px;pointer-events:none;
     background:rgba(14,19,28,.84);border:1px solid rgba(255,255,255,.2);font-size:12px;font-weight:800;color:#ffd044;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .3s ease,translate .3s ease}
+  #purse[data-at=profileScreen]{top:auto;bottom:calc(max(12px, var(--safe-bottom)) + 10px);left:50%;translate:-50% 0}
   #purse.on{opacity:1;pointer-events:auto;cursor:pointer}
   #purse::after{content:'⇄';color:#fff;opacity:.7}
   #purse::before{content:'';position:absolute;inset:-12px -10px}            /* пальцем легче попасть */
@@ -1226,16 +1256,15 @@
 
 <!-- PROFILE SCREEN (Name + Full Stats) -->
 <div class="screen menu-bg" id="profileScreen">
-  <h1 id="profileTitle">Profile</h1>
   <div class="profile">
-    <div class="pass">
+    <div class="pass"><div class="pass-in">
       <i class="pass-art"></i>
       <div class="pass-pic" id="passPic"></div>
-      <button id="rankBtn"><span></span><i><b></b></i></button>
-      <label class="pass-name"><span aria-hidden="true">✏️</span><input type="text" id="playerNameInput" maxlength="20" placeholder="Courier"></label>
+      <button id="rankBtn"><span class="rank-plate"><svg viewBox="0 0 24 24"><path d="m12 1.8 3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5 1.3-7.2-5.2-5 7.1-.9Z"/></svg><span><small id="rankTier"></small><b id="rankText"></b></span></span><span class="rank-xp"><i></i><b></b></span></button>
+      <label class="pass-name"><input type="text" id="playerNameInput" maxlength="20" placeholder="Courier" autocomplete="off"></label>
       <button id="avatarBtn"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25ZM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg></button>
       <input type="file" id="avatarFile" accept="image/*" hidden>
-    </div>
+    </div></div>
     <div class="profile-side">
       <div class="tiles" id="statTiles"></div>
       <div class="owned-row" id="ownedRow"></div>
@@ -1380,10 +1409,15 @@
 "use strict";
 
 /* ---------- [0] Build Info, README, Localization, Save Data ---------- */
-const BUILD_VERSION = 'v2.27.17.20261226';
+const BUILD_VERSION = 'v2.27.18.20261226';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}
+
+## Изменения v2.27.18
+- Новый профиль: карточка курьера с именем, рангом и опытом, плитки со значками. Цвет ранга: Bronze (12–10), Silver (9–7), Gold (6–4), Diamond (3–1).
+- В профиле видна средняя оплата за заказ.
+- Карточка вылетает из значка профиля в меню и улетает обратно.
 
 ## Изменения v2.27.17
 - Новый старт смены: ваш курьер выезжает на своём транспорте на фоне выбранного города, потом камера отъезжает, а вместо цифр отсчёт ведёт светофор. На зелёный едем.
@@ -1393,15 +1427,7 @@ const README_TEXT = `# Globo Rush — Scooter Delivery
 
 ## Изменения v2.27.15
 - Приложение для Android: перед заставкой больше не мелькает серая картинка.
-- «Об игре»: логотип и название студии закреплены внизу экрана.
-
-## Изменения v2.27.14
-- Пока телефон стоит вертикально, виден только экран «поверните». Заставка и загрузка начинаются после поворота.
-- Заставка идёт со звуком. В браузере для этого сначала нужно коснуться экрана.
-- Эмблема студии в заставке держится на экране дольше.
-- Вернулась полоса загрузки, она идёт 5 секунд.
-- Меню разработчика прокручивается и из паузы.
-- В «Об игре» появился знак студии.`;
+- «Об игре»: логотип и название студии закреплены внизу экрана.`;
 
 const STORAGE_KEY = 'globo_rush_save_v2';
 const SUPPORTED_LANGS = ['uk', 'en', 'pl', 'ru'], LANG_NAMES = { uk:'Українська', en:'English', pl:'Polski', ru:'Русский' };
@@ -1775,7 +1801,7 @@ function exchange(way, n, sure){
   const pick = curScreen.replace('Screen',''); if(PICKS[pick]) renderPick(pick); else if(curScreen==='challengesScreen') renderChallenges(); else if(curScreen==='mapScreen') renderMaps();
 }
 function updatePurse(pop){
-  const el = gid('purse'); if(el.dataset.at!==curScreen) openExchange(false); el.classList.toggle('on', PURSE_ON.includes(curScreen)); if(curScreen) el.dataset.at = curScreen;
+  const el = gid('purse'); if(el.dataset.at!==curScreen) openExchange(false); el.classList.toggle('on', PURSE_ON.includes(curScreen)); if(PURSE_ON.includes(curScreen)) el.dataset.at = curScreen;
   el.firstChild.textContent = '💰 '+formatPLN(saveData.wallet); el.lastChild.textContent = '💎 '+saveData.gems;
   if(pop===true){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
@@ -1883,7 +1909,7 @@ function applyTranslations(){
   document.getElementById('startBtn').textContent = t('startDelivery');
   document.getElementById('openChallengesBtn').textContent = t('challenges');
   renderCouriers();
-  document.getElementById('profileTitle').textContent = t('profile');
+  gid('openProfileBtn').setAttribute('aria-label', t('profile'));
   document.getElementById('playerNameInput').setAttribute('aria-label', t('riderName'));
   document.getElementById('playerNameInput').value = saveData.profile.name || 'Courier';
   document.getElementById('challengesTitle').textContent = t('challenges').replace('🏅 ','');
@@ -3877,12 +3903,23 @@ function updateHUD(){
 }
 const gid = id => document.getElementById(id);
 const ALL_SCREENS = ['splashScreen','startScreen','modeScreen','mapScreen','profileScreen','ranksScreen','challengesScreen','settingsScreen','readmeScreen','guideScreen','onlineScreen','courierScreen','garageScreen','pauseScreen','endScreen','countdownScreen'];
-const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','out-fade','out-iris','out-over','out-under','in-under'];
+const SCR_CLASSES = ['active','leaving','enter','in-fwd','in-back','out-fwd','out-back','in-card','out-card','out-fade','out-iris','out-over','out-under','in-under'];
 let curScreen = 'splashScreen', scrTimers = {}, busy = false;
 function hardHide(el){ clearTimeout(scrTimers[el.id]); el.classList.remove(...SCR_CLASSES); el.style.display='none'; }
 function hideAllScreens(){ closeAsk(); ALL_SCREENS.forEach(id => hardHide(gid(id))); curScreen = null; updatePurse(); }
 // anim: fwd | back | iris (с заставки) | fade
+// Карточка курьера вылетает из значка профиля на главном экране и возвращается в него
+function flyCard(from, back){
+  const card = gid('profileScreen').querySelector('.pass'), btn = gid('openProfileBtn'), b = from || btn.getBoundingClientRect(), c = card.getBoundingClientRect();
+  card.getAnimations?.().forEach(a => a.cancel()); if(calm.matches || !card.animate || !c.width || !b.width) return;
+  const k = b.height/c.height, small = `translate3d(${b.left+(b.width-c.width*k)/2-c.left}px,${b.top-c.top}px,0) scale(${k})`;
+  card.style.transformOrigin = '0 0';
+  if(!back){ card.animate([{ opacity:0, transform:small }, { opacity:1, offset:.22 }, { transform:'none' }], { duration:460, easing:'cubic-bezier(.2,.9,.25,1)' }); return; }
+  const a = card.animate([{ transform:'none' }, { opacity:1, offset:.7 }, { opacity:0, transform:small }], { duration:330, easing:'cubic-bezier(.5,0,.6,1)', fill:'forwards' });
+  setTimeout(() => { a.cancel(); if(curScreen==='startScreen') bump(btn, 1.16); }, 345);
+}
 function showScreen(id, displayMode='flex', anim='fade'){
+  const cardFrom = anim==='card' && id==='profileScreen' ? gid('openProfileBtn').getBoundingClientRect() : null;
   if(id==='pauseScreen') renderPause();
   if(id==='modeScreen') for(const b of gid('modeScreen').querySelectorAll('.mode-card')) b.classList.toggle('no-horse', horseOut(b.dataset.mode));
   const el = gid(id), prev = (curScreen && curScreen!==id) ? gid(curScreen) : null;
@@ -3890,15 +3927,17 @@ function showScreen(id, displayMode='flex', anim='fade'){
   hardHide(el);
   const isPick = e => !!e && e.classList.contains('pick-screen'), over = isPick(prev) && anim==='back', under = isPick(el) && anim==='fwd';
   if(prev){
-    prev.classList.add('leaving', over ? 'out-over' : under ? 'out-under' : anim==='fwd'?'out-fwd' : anim==='back'?'out-back' : anim==='iris'?'out-iris' : 'out-fade');
-    clearTimeout(scrTimers[prev.id]); scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 520 : over || under ? 300 : 220);
+    prev.classList.add('leaving', over ? 'out-over' : under ? 'out-under' : anim==='fwd'?'out-fwd' : anim==='back'?'out-back' : anim==='iris'?'out-iris' : anim==='card' && id==='startScreen' ? 'out-card' : 'out-fade');
+    clearTimeout(scrTimers[prev.id]); scrTimers[prev.id] = setTimeout(() => hardHide(prev), anim==='iris' ? 520 : anim==='card' ? 340 : over || under ? 300 : 220);
   }
   if(anim==='iris'){ [...el.children].forEach((c,i) => c.style.setProperty('--i', i)); el.classList.add('enter'); }
+  else if(anim==='card'){ el.classList.add('in-card'); }
   else if(anim!=='fade') el.classList.add(over ? 'in-under' : 'in-'+anim);
   gid('menuBackdrop').classList.toggle('dim', id!=='startScreen' && id!=='splashScreen');
   el.style.display = displayMode; curScreen = id; updatePurse();
+  if(anim==='card') flyCard(cardFrom, id==='startScreen');
   requestAnimationFrame(() => el.classList.add('active'));
-  scrTimers[id] = setTimeout(() => el.classList.remove('in-fwd','in-back'), 1100);      // появление закончилось: обновление экрана его не повторит
+  scrTimers[id] = setTimeout(() => el.classList.remove('in-fwd','in-back','in-card'), 1100);      // появление закончилось: обновление экрана его не повторит
 }
 function dismissScreen(id){
   const e = gid(id); e.classList.add('leaving','out-fade');
@@ -3954,9 +3993,9 @@ document.querySelectorAll('.mode-card[data-mode]').forEach(b => b.onclick = () =
   if(horseOut(b.dataset.mode)) ask(fill(tx.horseAsk, { x:VEHICLES[saveData.settings.vehicle].name, v:VEHICLES[spare()].name }), tx.go, go); else go();
 });
 
-document.getElementById('openProfileBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','fwd'); };
-document.getElementById('profileBackBtn').onclick = goHome;
-document.getElementById('playerNameInput').oninput = e => { saveData.profile.name = e.target.value.trim() || 'Courier'; persistSave(); };
+document.getElementById('openProfileBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','card'); };
+document.getElementById('profileBackBtn').onclick = () => goHome('card');
+document.getElementById('playerNameInput').oninput = () => { saveData.profile.name = gid('playerNameInput').value.trim() || 'Courier'; persistSave(); };
 
 const PICK_TX = {
   ru:{min:'мин',chargeNow:'Зарядить',order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поесть',energy:'запас сил',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
@@ -4161,18 +4200,35 @@ function renderReadme(){
 }
 // Профиль: пропуск курьера, показатели и купленное
 const PROFILE_TX = {
-  ru:['Заработано всего','Доставлено заказов','Классика: лучшее время','Час пик: рекорд','Заказов в свободной езде','Смен без падений','Побед над соперником','Закончено смен','Курьеры','Транспорт'],
-  uk:['Зароблено всього','Доставлено замовлень','Класика: найкращий час','Година пік: рекорд','Замовлень у вільній їзді','Змін без падінь','Перемог над суперником','Завершено змін','Кур’єри','Транспорт'],
-  pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy'],
-  en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles']
+  ru:['Заработано всего','Доставлено заказов','Классика: лучшее время','Час пик: рекорд','Заказов в свободной езде','Смен без падений','Побед над соперником','Закончено смен','Курьеры','Транспорт','Средняя за заказ'],
+  uk:['Зароблено всього','Доставлено замовлень','Класика: найкращий час','Година пік: рекорд','Замовлень у вільній їзді','Змін без падінь','Перемог над суперником','Завершено змін','Кур’єри','Транспорт','Середня за замовлення'],
+  pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy','Średnio za zamówienie'],
+  en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles','Average per order']
 };
+const RANK_TIER = ['Diamond','Gold','Silver','Bronze'];      // одинаково на всех языках
+// Значки показателей в профиле
+const STAT_ICON = (() => {
+  const box = '<path fill="#e0a868" d="M24 5 42 13v21L24 43 6 34V13Z"/><path fill="#c98d4e" d="M24 22v21L6 34V13Z"/><path fill="#a8703a" d="M24 22v21l18-9V13Z"/><path fill="#f4dcae" d="m14 9.4 18 8.3v7l-4 2v-7L10 11.2Z"/><path fill="none" stroke="#3d2614" stroke-width="2" stroke-linejoin="round" d="M24 5 42 13v21L24 43 6 34V13Zm0 17 18-9M24 22 6 13m18 9v21"/>';
+  const coin = (x,y) => `<ellipse cx="${x}" cy="${y+3}" rx="10" ry="4.5" fill="#c67c10"/><ellipse cx="${x}" cy="${y}" rx="10" ry="4.5" fill="#ffd044" stroke="#7a4a05" stroke-width="1.5"/><ellipse cx="${x}" cy="${y}" rx="5.5" ry="2.2" fill="#f0a81c"/>`;
+  const face = (x,y,q) => `<circle cx="${x}" cy="${y}" r="${q}" fill="#ffc62e" stroke="#7a4a05" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="${q*.68}" fill="none" stroke="#c67c10" stroke-width="1.5"/><path fill="#8a5206" d="m${x} ${y-q*.48} ${q*.15} ${q*.33} ${q*.36} ${q*.04}-${q*.27} ${q*.25} ${q*.07} ${q*.36}-${q*.31}-${q*.17}-${q*.31} ${q*.17} ${q*.07}-${q*.36}-${q*.27}-${q*.25} ${q*.36}-${q*.04}Z"/>`;
+  return {
+    coins:[39,33,27].map(y => coin(14,y)).join('')+[39,33,27,21,15].map(y => coin(29,y-1)).join('')+face(36,34,9.5),
+    box, avg:`<g transform="translate(-1 -3) scale(.84)">${box}</g>${face(34,33,12)}`,
+    map:'<path fill="#8fd18a" d="m4 14 13-5v30L4 44Z"/><path fill="#f3e3b4" d="m17 9 14 5v30l-14-5Z"/><path fill="#7cc3ea" d="m31 14 13-5v30l-13 5Z"/><path fill="none" stroke="#ffb52e" stroke-width="3" stroke-dasharray="4 3" d="M9 36c8-8 12 2 18-8"/><path fill="none" stroke="#24323f" stroke-width="2" stroke-linejoin="round" d="m4 14 13-5 14 5 13-5v30l-13 5-14-5-13 5Z"/><path fill="#ff5a4d" stroke="#6d1610" stroke-width="1.8" d="M33 3a9 9 0 0 1 9 9c0 6-9 15-9 15s-9-9-9-15a9 9 0 0 1 9-9Z"/><circle cx="33" cy="12" r="3.5" fill="#fff"/>',
+    shield:'<path fill="#dfe8f2" stroke="#26344a" stroke-width="2" stroke-linejoin="round" d="M24 3c6 4 12 5 18 5 0 17-4 29-18 37C10 37 6 25 6 8c6 0 12-1 18-5Z"/><path fill="#4d7fc4" d="M24 8c5 3 9 4 14 4-.5 13-4 22-14 28C14 34 10.5 25 10 12c5 0 9-1 14-4Z"/><path fill="#ffd044" d="m24 14 3 6.3 6.9.9-5 4.8 1.2 6.9L24 29.5l-6.1 3.4 1.2-6.9-5-4.8 6.9-.9Z"/>',
+    watch:'<path fill="#f0a81c" stroke="#3a2a10" stroke-width="1.8" d="M20 2h8v7h-8Z"/><path stroke="#d8dee7" stroke-width="5" stroke-linecap="round" d="m38 12 2-2"/><circle cx="24" cy="27" r="17" fill="#d8dee7" stroke="#2b3442" stroke-width="2"/><circle cx="24" cy="27" r="12.5" fill="#fff"/><path fill="#ffb52e" d="M24 27V14.5A12.5 12.5 0 0 1 36.5 27Z"/><path stroke="#2b3442" stroke-width="2.5" stroke-linecap="round" d="m24 27 6-7"/><circle cx="24" cy="27" r="2.5" fill="#e2463a"/>',
+    cup:'<path fill="none" stroke="#e09a14" stroke-width="4" d="M13 9H5c0 9 4 13 10 13M35 9h8c0 9-4 13-10 13"/><path fill="#ffc62e" stroke="#7a4a05" stroke-width="1.8" stroke-linejoin="round" d="M12 5h24c0 14-3 22-9 24v6h-6v-6c-6-2-9-10-9-24Z"/><path fill="#fff" opacity=".45" d="M16 8h4c0 8 1 13 3 17-5-2-7-8-7-17Z"/><path fill="#8a5a2c" stroke="#43280e" stroke-width="1.8" d="M14 35h20v8H14Z"/>',
+    bolt:'<path fill="#ffc62e" stroke="#7a4a05" stroke-width="2" stroke-linejoin="round" d="M29 3 9 27h12l-5 18 23-27H26Z"/><path fill="#fff" opacity=".5" d="M26 8 14 24h5Z"/>',
+    days:'<rect x="6" y="8" width="36" height="35" rx="5" fill="#f4f6fa" stroke="#2b3442" stroke-width="2"/><path fill="#e2463a" d="M7 13a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v6H7Z"/><path stroke="#2b3442" stroke-width="4" stroke-linecap="round" d="M16 5v7m16-7v7"/><path fill="none" stroke="#2fae58" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="m15 30 6.5 6.5L34 25"/>'
+  };
+})();
 /* Аватар в профиле. profile.avatar: нет = выбранный сейчас курьер, 'r_dan' = портрет, 'e3' = рисунок, 'own' = своё фото (лежит отдельно от сохранения) */
 const AVATAR_KEY = 'globo_rush_avatar', AVATAR_SIZE = 384;
 const AVATAR_BG = ['#ffcf4a,#e07b12','#6fd3ff,#2466c9','#8be08a,#1f8a5b','#ff9a8a,#c0304f','#c9a4ff,#5a3cc0','#9fb0c8,#3a465c'];
 const AVATAR_EMOJI = ['😎','🦊','🐱','🐼','🤖','👑'];
 const AVATAR_TX = {
-  ru:{ title:'Аватар', own:'Своё фото', now:'Мой курьер', bad:'Это фото не открылось. Попробуй другое.' }, uk:{ title:'Аватар', own:'Своє фото', now:'Мій кур’єр', bad:'Це фото не відкрилося. Спробуй інше.' },
-  pl:{ title:'Awatar', own:'Własne zdjęcie', now:'Mój kurier', bad:'Nie udało się otworzyć zdjęcia. Wybierz inne.' }, en:{ title:'Avatar', own:'My photo', now:'My courier', bad:'This photo could not be opened. Try another one.' }
+  ru:{ name:'Имя', title:'Аватар', own:'Своё фото', now:'Мой курьер', bad:'Это фото не открылось. Попробуй другое.' }, uk:{ name:'Ім’я', title:'Аватар', own:'Своє фото', now:'Мій кур’єр', bad:'Це фото не відкрилося. Спробуй інше.' },
+  pl:{ name:'Imię', title:'Awatar', own:'Własne zdjęcie', now:'Mój kurier', bad:'Nie udało się otworzyć zdjęcia. Wybierz inne.' }, en:{ name:'Name', title:'Avatar', own:'My photo', now:'My courier', bad:'This photo could not be opened. Try another one.' }
 };
 const avatarTx = () => AVATAR_TX[saveData.settings.lang] || AVATAR_TX.en;
 function ownPhoto(){ try { const p = localStorage.getItem(AVATAR_KEY); return p?.startsWith('data:image/') ? p : ''; } catch(e){ return ''; } }
@@ -4186,8 +4242,10 @@ function setAvatar(id){ saveData.profile.avatar = id; persistSave(); renderProfi
 function pickAvatar(){
   const tx = avatarTx(), now = saveData.profile.avatar || '', ids = ['', ...Object.keys(RIDERS).map(k => 'r_'+k), ...AVATAR_EMOJI.map((_, i) => 'e'+i)];
   const known = ids.includes(now) || now==='own';
-  openAsk(tx.title, [[`📷 ${tx.own}`, () => gid('avatarFile').click(), now==='own'], ...ids.map(id => [id ? '' : tx.now, () => setAvatar(id), id===now || !id && !known])], 'avatars');
+  openAsk(t('profile'), [[`📷 ${tx.own}`, () => gid('avatarFile').click(), now==='own'], ...ids.map(id => [id ? '' : tx.now, () => setAvatar(id), id===now || !id && !known])], 'avatars');
   [...gid('askBtns').children].slice(2).forEach((b, i) => { b.innerHTML = avatarOf(ids[i+1]); b.setAttribute('aria-label', ids[i+1].startsWith('r_') ? RIDERS[ids[i+1].slice(2)].name : AVATAR_EMOJI[i-Object.keys(RIDERS).length]); });
+  const [name] = askFields([[tx.name, saveData.profile.name || 'Courier']], false), save = () => { gid('playerNameInput').value = name.value; gid('playerNameInput').oninput(); };
+  name.inputMode = 'text'; name.maxLength = 20; name.oninput = save; name.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); name.blur(); } };
 }
 gid('avatarBtn').onclick = pickAvatar;
 gid('avatarFile').onchange = e => {                       // фото обрезается до квадрата и остаётся только на этом телефоне
@@ -4205,18 +4263,22 @@ gid('avatarFile').onchange = e => {                       // фото обрез
   img.src = url;
 };
 function renderProfile(){
-  const zl = v => v<100 ? formatPLN(v) : Math.floor(v)+' '+CUR;                  // длинная сумма с копейками не влезает в плитку
+  const num = v => String(Math.floor(v)).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), zl = v => v<100 ? formatPLN(v) : `${num(v)}\u00a0${CUR}`;      // длинная сумма с копейками не влезает в плитку
   const s = saveData.stats, tx = PROFILE_TX[saveData.settings.lang] || PROFILE_TX.en;
-  const vals = [['💰',zl(s.totalEarned)], ['📦',s.totalDelivered], ['⏱️',s.bestClassicTime!==null ? formatTime(s.bestClassicTime) : '—'], ['⚡',s.bestRushEarned>0 ? zl(s.bestRushEarned) : '—'],
-    ['🛵',s.freeDelivered], ['✨',s.cleanShifts || 0], ['🏆',s.compWins || 0], ['🏁',s.shifts || 0]];
-  gid('statTiles').innerHTML = vals.map(([icon, v], i) => `<div class="tile"><b><i>${icon}</i>${v}</b><span>${tx[i]}</span></div>`).join('');
+  const vals = [['coins',tx[0],zl(s.totalEarned)], ['box',tx[1],num(s.totalDelivered)], ['avg',tx[10],s.totalDelivered ? formatPLN(s.totalEarned/s.totalDelivered) : '—'],      // та же средняя, что в рейтинге друзей
+    ['map',tx[4],num(s.freeDelivered)], ['shield',tx[5],num(s.cleanShifts || 0)], ['watch',tx[2],s.bestClassicTime!==null ? formatTime(s.bestClassicTime) : '—'],
+    ['cup',tx[6],num(s.compWins || 0)], ['bolt',tx[3],s.bestRushEarned>0 ? zl(s.bestRushEarned) : '—'], ['days',tx[7],num(s.shifts || 0)]];
+  gid('statTiles').innerHTML = vals.map(([icon, name, v], i) => `<div class="tile${i<3 ? ' big' : ''}" style="--n:${i}"><svg viewBox="0 0 48 48" aria-hidden="true">${STAT_ICON[icon]}</svg><div><span>${name}</span><b>${v}</b></div></div>`).join('');
   const own = avatarOf(saveData.profile.avatar), art = gid('profileScreen').querySelector('.pass-art');
   art.hidden = !!own; art.style.backgroundImage = `url(${rider().file}.webp)`;
   gid('passPic').innerHTML = own; gid('avatarBtn').setAttribute('aria-label', avatarTx().title);
-  const rb = gid('rankBtn'); rb.firstChild.textContent = `🎖️ ${rankLabel(rankShown())} · ${rankTx().names[12-rankShown()]} ›`; rb.querySelector('b').style.width = rankPart()+'%';
+  const rank = rankShown(), xp = Math.floor(xpShown()), next = RANK_XP[13-rank], tier = Math.ceil(rank/3);
+  gid('profileScreen').querySelector('.pass').className = 'pass tier'+tier; gid('rankTier').textContent = RANK_TIER[tier-1]; gid('rankText').textContent = `${rankLabel(rank)} · ${rankTx().names[12-rank]}`;
+  const bar = gid('rankBtn').querySelector('.rank-xp'); bar.firstChild.style.width = (next ? xp/next*100 : 100)+'%'; bar.lastChild.textContent = next ? `${num(xp)} / ${num(next)} XP` : `${num(xp)} XP`;
+  gid('ownedRow').style.setProperty('--cols', `${Object.keys(RIDERS).length}fr ${Object.keys(VEHICLES).length}fr`);
   gid('ownedRow').innerHTML = ['courier','garage'].map((k, i) => {
     const { list, key } = PICKS[k], ids = Object.keys(list);
-    return `<button class="mode-card owned" data-open="${k}"><span class="owned-head">${tx[8+i]} <b>${ids.filter(owns).length}/${ids.length}</b></span><span class="owned-list">${
+    return `<button class="mode-card owned" data-open="${k}" style="--n:${9+i}"><span class="owned-head">${tx[8+i]} <b>${ids.filter(owns).length}/${ids.length}</b></span><span class="owned-list">${
       ids.map(id => `<i class="thumb${owns(id) ? '' : ' no'}${saveData.settings[key]===id ? ' now' : ''}" style="${thumbStyle(list[id])}"></i>`).join('')}</span></button>`;
   }).join('');
 }
