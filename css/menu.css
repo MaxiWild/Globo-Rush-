@@ -79,6 +79,7 @@
 #rainLayer{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #rainLayer i{position:absolute;top:-400px;left:0;width:calc(100% + 64px);height:calc(100% + 400px);background-size:64px 400px;will-change:transform;animation:rainFall .55s linear infinite}
 @keyframes rainFall{to{transform:translate3d(-64px,400px,0)}}
+@media (prefers-reduced-motion:reduce){#rainLayer i{animation-duration:.55s!important;animation-iteration-count:infinite!important}}
 body:not(.in-game) #rainLayer{display:none!important}
 
 #recordStamp{position:absolute;top:clamp(6px,2.4vh,18px);right:clamp(-14px,1vw,14px);z-index:6;padding:6px 11px;border:4px double #ff3b3b;border-radius:10px;
