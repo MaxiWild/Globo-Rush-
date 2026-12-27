@@ -112,7 +112,7 @@ function drawFeatures(tm){
 function drawMover(s, tm){
   if(T.tram){
     const h = GROUND_Y-s.y, m = MOVER_SPEC;
-    ctx.fillStyle = '#c9ccd6'; ctx.fillRect(Math.max(camX-20,m.baseX-m.range),GROUND_Y+3,Math.min(W+40,2*m.range+s.w),3);
+    ctx.fillStyle = '#c9ccd6'; const a = Math.max(camX-20, m.baseX-m.range), b = Math.min(camX+W+20, m.baseX+m.range+s.w); if(b>a) ctx.fillRect(a, GROUND_Y+3, b-a, 3);  // [tram-rail]
     stamp('tram', s.x+s.w/2, GROUND_Y, s.w+16, h+8, g => {
       const w = s.w, t = -h; box(g,-w/2,t,w,h-10,'#d8342c'); box(g,-w/2,t,w,10,'#f4ead0'); g.fillStyle = '#ffc629'; g.fillRect(-w/2+2,-36,w-4,10);
       for(let k=0;k<5;k++) pane(g,-w/2+12+k*45,t+18,34,26,true); g.fillStyle = '#fff6d0'; for(const x of [-w/2+5,w/2-11]) g.fillRect(x,-24,6,7);
