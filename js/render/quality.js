@@ -20,24 +20,27 @@ if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, t
 if(gfx.cap!==BUILD_VERSION) gfx.cap = false;                 // новая версия могла стать легче: пробуем 120 ещё раз
 const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); }catch(e){} };
 
-/* Частота экрана. Включить 120 можно, только если экран хоть раз показал такую частоту и телефон с ней справился.
-   Экран меряем при запуске и при входе в настройки: Android поднимает частоту не сразу, а iPhone снижает её ради батареи */
-let screenHz = 60, probing = false;
-const can120 = () => !!gfx.fast && !gfx.cap;
+/* Частота экрана. Включить 120 можно, только если экран сейчас даёт такую частоту и телефон держит в игре не меньше 100 кадров.
+   Экран меряем при запуске, при входе в настройки и при возврате в игру: Android поднимает частоту не сразу, а энергосбережение опускает её до 60.
+   screenSlow = экран умеет 120, но сейчас не даёт. powerSave ставит приложение для Android: там энергосбережение известно точно, браузер о нём не говорит */
+let screenHz = 60, probing = false, screenSlow = false;
+const can120 = () => !!gfx.fast && !gfx.cap && !screenSlow && !window.powerSave;
+const want120 = () => saveData.settings.highHz && !gfx.cap && !screenSlow && !window.powerSave;
+window.onPowerSave = () => showHz();
 function showHz(){
   const b = gid('toggleHzBtn'), can = can120(), on = can && saveData.settings.highHz;
-  b.disabled = !can; b.classList.toggle('on', on); b.textContent = `${on ? 120 : can || gfx.cap ? 60 : screenHz} Hz`;
+  b.disabled = !can; b.classList.toggle('on', on); b.textContent = `${on ? 120 : can || gfx.cap || window.powerSave ? 60 : screenHz} Hz`;
 }
-function foundFast(){ if(!gfx.fast){ gfx.fast = true; saveGfx(); } showHz(); }
+function foundFast(){ screenSlow = false; if(!gfx.fast){ gfx.fast = true; saveGfx(); } showHz(); }
 function probeScreen(ms){
-  if(probing || gfx.fast) return; probing = true;
+  if(probing || inGame) return; probing = true;
   const gaps = [], end = performance.now()+ms; let prev = 0, best = 99;
   const tick = now => {
     if(prev) gaps.push(now-prev); prev = now;
     if(gaps.length===20){ best = Math.min(best, gaps.sort((a,b) => a-b)[10]); gaps.length = 0; }      // середина из 20 кадров: отдельные рывки не мешают
     if(best>=9.5 && now<end) return requestAnimationFrame(tick);
-    probing = false;
-    if(best<9.5) foundFast(); else if(best<99){ screenHz = best<13 ? 90 : 60; showHz(); }
+    probing = false; if(inGame) return;                     // в смене за частотой следит frame()
+    if(best<9.5) foundFast(); else if(best<99){ screenHz = best<13 ? 90 : 60; screenSlow = !!gfx.fast; showHz(); }
   };
   requestAnimationFrame(tick);
 }
