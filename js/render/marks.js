@@ -36,6 +36,6 @@ function drawIndicator(){
     if(homes) arrow('home'+d, d, -115-ARROW_ROW*row++, '#7CFC90', 72, homes);
     if(food) arrow('shop'+d, d, -115-ARROW_ROW*row, '#FFC107', 72, food);
   }
-  if(enemy.active && Math.abs(enemy.x-P.x)>=200) arrow(enemy, enemy.x-P.x, -115, '#ff4d4d', 200);
+  if(enemy.active && Math.abs(enemy.x-P.x)>=200) arrow(enemy, enemy.x-P.x, edgeY(enemy.y), '#ff4d4d', 0, 1, true);
   drawArrows();
 }
