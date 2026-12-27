@@ -51,7 +51,7 @@ function finishShift(early=false, fine=0){
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries && !(live() && online.timed()) ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
     fine ? ['💸', `−${fine} ${CUR}`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], won && ['🏅', won, t('challenges').replace('🏅 ','')],
-    up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${twice ? rankTx().twice : rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
+    up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${twice ? rankTx().twice : rankTx().got}, ${rankLabel(rk).toLowerCase().replace(" ", "\u00a0")}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><i>${icon}</i><b>${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
   blurGame(); showScreen('endScreen'); fitTiles(); if(live()) online.ended(); online.mark?.(); online.publish?.();

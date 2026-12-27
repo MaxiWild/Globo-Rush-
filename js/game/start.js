@@ -24,6 +24,7 @@ function paintDash(){
 }
 function startGameCountdown(fromMenu){
   if(busy) return;
+  while(giftTake) takeGift();                 // онлайн стартует сам: незабранный подарок засчитывается, а не закрывает дорогу
   if(fromMenu===true) fromOnline = curScreen==='onlineScreen';
   musicAllowed = false;                       // menu music must never play during a shift
   fromMenu===true ? fadeOutMenuMusic(900) : stopMusic();
