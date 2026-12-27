@@ -2,8 +2,8 @@
 // Челленджи дня
 
 /* Челленджи дня: каждый день в 16:00 выпадают 15 новых. Лёгкие платят злотыми, остальные алмазами */
-const DAILY_HOUR = 16, DAILY_COUNT = 16, EASY_COUNT = 6, REROLL_PRICE = 30, EASY_PAY = 60;         // обновление стоит алмазы
-// задача: ступени [цель, сложность]: 1 = лёгкая, платит EASY_PAY злотых, 2 и 3 платят 1 и 5 алмазов. REROLL_PRICE не меньше, чем все алмазы одного списка (до 30), иначе обновлять было бы выгодно. По умолчанию прогресс копится; best = лучший результат за смену, time = уложиться в секунды
+const DAILY_HOUR = 16, DAILY_COUNT = 16, EASY_COUNT = 6, REROLL_PRICE = 20, EASY_PAY = 60;         // обновление стоит алмазы
+// задача: ступени [цель, сложность]: 1 = лёгкая, платит EASY_PAY злотых, 2 и 3 платят 1 и 3 алмаза. REROLL_PRICE не меньше, чем все алмазы одного списка (до 20), иначе обновлять было бы выгодно. По умолчанию прогресс копится; best = лучший результат за смену, time = уложиться в секунды
 const DAILY_POOL = {
   deliver:[[8,1],[20,2],[40,3]], earn:[[130,1],[310,2],[730,3]], shift:[[2,1],[4,2],[7,3]], clean:[[1,1],[3,2],[5,3]],
   km:[[15,1],[40,2],[90,3]], ekm:[[12,1],[30,2]], boost:[[4,1],[12,2]], jump:[[40,1],[120,2]], rain:[[2,1],[6,2]],
@@ -75,7 +75,7 @@ function ensureDaily(){
 }
 let shiftGems = 0, shiftBonus = 0;                       // награды за челленджи в этой смене
 const DAILY_ICON = { deliver:'📦', earn:'💰', shift:'🏁', clean:'✨', km:'🛣️', ekm:'🔋', boost:'🚀', jump:'🦘', rain:'🌧️', fast:'⏱️', high:'🏢', stun:'💫', pit:'🕳️', efree:'💵', win:'🏆', spend:'🔧', pair:'🎒', kmrow:'🛡️', rush:'⚡', row:'🔥', classic:'⏱️', g:'🎮', m:'🗺️', r:'🧢', v:'🛵' };
-const easy = c => c.g===1, gemsFor = c => gain(c.g===3 ? 5 : 1), easyPay = () => gain(EASY_PAY), prize = c => easy(c) ? `💰 ${easyPay()} ${CUR}` : `💎 ${gemsFor(c)}`;
+const easy = c => c.g===1, gemsFor = c => gain(c.g===3 ? 3 : 1), easyPay = () => gain(EASY_PAY), prize = c => easy(c) ? `💰 ${easyPay()} ${CUR}` : `💎 ${gemsFor(c)}`;
 function track(m, v){
   for(const c of saveData.daily?.list || []){
     if(c.m!==m || c.d) continue;

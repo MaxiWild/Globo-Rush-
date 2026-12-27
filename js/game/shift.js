@@ -20,17 +20,19 @@ function endShiftNow(){
 }
 function finishShift(early=false, fine=0){
   running=false; paused=false; enemy.active=false; clearTouchButtons(); muteScooterSound();
-  bookShift(true);
+  const twice = !freeRide() && delivered>0 && freshLeft()>0, k = twice ? 2 : 1;
+  if(twice) saveData.fresh = { day:today(), n:FRESH_SHIFTS-freshLeft()+1 };
+  bookShift(true, k);
   const st = saveData.stats, clean = fallsThisShift===0 && delivered>0;
   if(!early) st.shifts = (st.shifts||0) + 1;
   if(clean && !early) st.cleanShifts = (st.cleanShifts||0)+1;
-  if(delivered>=5 && !early){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(XP.shift+(clean ? XP.clean : 0)); }
+  if(delivered>=5 && !early){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(k*(XP.shift+(clean ? XP.clean : 0))); }
   if(currentMode.id==='rush' && !early) track('rush', earningsPLN);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries) track('classic', shiftT);
   let compRes = null;
   if(currentMode.rival || live()){
     compRes = live() ? online.result() : early ? 'lose' : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
-    if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(XP.win); }
+    if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(k*XP.win); }
   }
   const newRecord = (currentMode.id==='classic' && delivered>=currentMode.goalDeliveries && (saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime))
     || (currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned);
@@ -49,13 +51,13 @@ function finishShift(early=false, fine=0){
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
   gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries && !(live() && online.timed()) ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
     fine ? ['💸', `−${fine} ${CUR}`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], won && ['🏅', won, t('challenges').replace('🏅 ','')],
-    up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
+    up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${twice ? rankTx().twice : rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><i>${icon}</i><b>${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
   blurGame(); showScreen('endScreen'); fitTiles(); if(live()) online.ended(); online.mark?.(); online.publish?.();
   sfx.finish(); updateHUD();
   if(newRecord) celebrate(true); else clearRecord();
-  if(up) setTimeout(nextGift, newRecord ? 2200 : 900);
+  if(up || stepAt(saveData.xp)>saveData.stepSeen) setTimeout(nextGift, newRecord ? 2200 : 900);
 }
 // Число, которое не помещается в плитку, уменьшается до её ширины
 function fitTiles(){
@@ -143,8 +145,8 @@ function bank(){                                         // в статисти�
   if(sum>0){ track('earn', sum); if(freeRide()) track('efree', sum); }
 }
 const freeRide = () => currentMode.id==='free_roam';
-function bookShift(done){
+function bookShift(done, k=1){
   if(shiftBooked) return; shiftBooked = true;
-  if(done || freeRide()){ bank(); addXp(delivered*(freeRide() ? XP.free : XP.order)); }
+  if(done || freeRide()){ bank(); addXp(delivered*(freeRide() ? XP.free : k*XP.order)); }
   saveData.stats.totalDelivered += delivered; if(freeRide()) saveData.stats.freeDelivered += delivered; saveRide();
 }

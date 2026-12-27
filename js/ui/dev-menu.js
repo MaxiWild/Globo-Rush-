@@ -85,7 +85,7 @@ function unlockAll(on){
   updateMapBtn(); updateSaveUI(); persistSave();
 }
 function newDay(){                                       // новые челленджи сейчас, бонус за вход на главном экране
-  saveData.daily = null; ensureDaily(); saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = 0; renderChallenges(); persistSave();
+  saveData.daily = null; ensureDaily(); saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = saveData.fresh.day = 0; renderChallenges(); persistSave();
 }
 const devReport = () => { const rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`),
   ...Object.entries(saveData.dev.pad || {}).map(([m, p]) => `${devTx()[17]} (${m}): ${Object.entries(p).map(([id, v]) => `${id} ${v.join('/')}`).join(', ')}`)].join('\n'); };

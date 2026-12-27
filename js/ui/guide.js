@@ -15,7 +15,7 @@ const GUIDE_TX = {
     ['🔧','Гараж','Транспорт изнашивается. Ниже 70% он едет хуже, тогда нажми «Ремонт».\nBroiller 747 и Samic работают от батареи, она сама заряжается в гараже за 30 минут или сразу за 5 💎.'],
     ['❤️','Здоровье','Курьер устаёт, и заказ может не отдаться сразу. Накорми его кнопкой «Поесть».\nЕсли подержать эту кнопку, появится Monstr: 100% здоровья и ещё запас сил.'],
     ['💎','Челленджи','Каждый день в 16:00 приходят 16 заданий. За них дают золотые и алмазы на курьеров и электротранспорт.\nНажми на свой кошелёк, чтобы обменять валюту.'],
-    ['🎖️','Ранги','За заказы, смены и челленджи дают опыт. С каждым рангом открываются новые карты, курьеры и транспорт, потом их можно купить.\nНажми на курьера в профиле, чтобы увидеть все 12 рангов.'],
+    ['🎖️','Ранги','За заказы, смены и челленджи дают опыт. С каждым рангом открываются новые карты, курьеры и транспорт, потом их можно купить. Первые 5 смен за день дают двойной опыт.\nНажми на курьера в профиле, чтобы увидеть все 12 рангов.'],
     ['🌐','Онлайн','Смахни кнопку «Начать доставку» или нажми стрелку сбоку от неё: игра переключится на онлайн.\nТам есть гонка 1 на 1 и заезд 2 на 2 против ботов. Друга можно позвать к себе в команду.']] },
   uk:{ how:'Як грати', skip:'Пропустити', next:'Далі', go:'Поїхали!', done:'Зрозуміло', way:'Режим: ', steps:[
     ['🎮','Керування',['Ліворуч стрілки, праворуч стрибок.\nПерестрибуй ями й забирайся на платформи.','Ліворуч повзунок: що далі, то сильніший газ. Відпустиш, і скутер гальмує.\nСтрибок: натисни праворуч.']],
@@ -23,7 +23,7 @@ const GUIDE_TX = {
     ['🔧','Гараж','Транспорт зношується. Нижче 70% він їде гірше, тоді натисни «Ремонт».\nBroiller 747 і Samic працюють від батареї, вона сама заряджається в гаражі за 30 хвилин або одразу за 5 💎.'],
     ['❤️','Здоров’я','Кур’єр втомлюється, і замовлення може не віддатися одразу. Нагодуй його кнопкою «Поїсти».\nЯкщо потримати цю кнопку, з’явиться Monstr: 100% здоров’я і ще запас сил.'],
     ['💎','Челенджі','Щодня о 16:00 приходять 16 завдань. За них дають золоті й алмази на кур’єрів та електротранспорт.\nНатисни на свій гаманець, щоб обміняти валюту.'],
-    ['🎖️','Ранги','За замовлення, зміни й челенджі дають досвід. З кожним рангом відкриваються нові карти, кур’єри та транспорт, потім їх можна купити.\nНатисни на кур’єра в профілі, щоб побачити всі 12 рангів.'],
+    ['🎖️','Ранги','За замовлення, зміни й челенджі дають досвід. З кожним рангом відкриваються нові карти, кур’єри та транспорт, потім їх можна купити. Перші 5 змін за день дають подвійний досвід.\nНатисни на кур’єра в профілі, щоб побачити всі 12 рангів.'],
     ['🌐','Онлайн','Змахни кнопку «Почати доставку» або натисни стрілку збоку від неї: гра перемкнеться на онлайн.\nТам є перегони 1 на 1 і заїзд 2 на 2 проти ботів. Друга можна покликати до себе в команду.']] },
   pl:{ how:'Jak grać', skip:'Pomiń', next:'Dalej', go:'Jedziemy!', done:'Jasne', way:'Tryb: ', steps:[
     ['🎮','Sterowanie',['Strzałki po lewej, skok po prawej.\nPrzeskakuj dziury i wskakuj na platformy.','Suwak po lewej: im dalej, tym więcej gazu. Puść, a skuter hamuje.\nSkok: dotknij po prawej.']],
@@ -31,7 +31,7 @@ const GUIDE_TX = {
     ['🔧','Garaż','Pojazd się zużywa. Poniżej 70% jeździ gorzej, wtedy naciśnij „Naprawa”.\nBroiller 747 i Samic mają baterię: w garażu ładuje się sama w 30 minut albo od razu za 5 💎.'],
     ['❤️','Zdrowie','Kurier się męczy i może nie oddać zamówienia od razu. Nakarm go przyciskiem „Zjedz”.\nPrzytrzymaj ten przycisk, a pojawi się Monstr: 100% zdrowia i dodatkowy zapas sił.'],
     ['💎','Wyzwania','Codziennie o 16:00 pojawia się 16 zadań. Dają złote i diamenty na kurierów i pojazdy elektryczne.\nNaciśnij swój portfel, żeby wymienić walutę.'],
-    ['🎖️','Rangi','Za zamówienia, zmiany i wyzwania dostajesz doświadczenie. Każda ranga odblokowuje nowe mapy, kurierów i pojazdy, które potem można kupić.\nNaciśnij kuriera w profilu, żeby zobaczyć wszystkie 12 rang.'],
+    ['🎖️','Rangi','Za zamówienia, zmiany i wyzwania dostajesz doświadczenie. Każda ranga odblokowuje nowe mapy, kurierów i pojazdy, które potem można kupić. Pierwsze 5 zmian dnia daje podwójne doświadczenie.\nNaciśnij kuriera w profilu, żeby zobaczyć wszystkie 12 rang.'],
     ['🌐','Online','Przesuń przycisk „Rozpocznij dostawę” albo naciśnij strzałkę obok niego: gra przełączy się na online.\nJest tam wyścig 1 na 1 i jazda 2 na 2 z botami. Do drużyny możesz zaprosić znajomego.']] },
   en:{ how:'How to play', skip:'Skip', next:'Next', go:"Let's go!", done:'Got it', way:'Mode: ', steps:[
     ['🎮','Controls',['Arrows on the left, jump on the right.\nJump over gaps and climb the platforms.','Slider on the left: the further, the more throttle. Let go to brake.\nJump: tap on the right.']],
@@ -39,7 +39,7 @@ const GUIDE_TX = {
     ['🔧','Garage','Your ride wears out. Below 70% it gets worse, so press Repair.\nBroiller 747 and Samic run on a battery: it recharges in the garage in 30 minutes, or right away for 5 💎.'],
     ['❤️','Health','A tired courier may not hand over an order right away. Press Eat to feed them.\nHold that button and Monstr appears: 100% health plus extra energy.'],
     ['💎','Challenges','16 tasks arrive every day at 16:00. They pay gold and diamonds for couriers and electric rides.\nTap your wallet to exchange currency.'],
-    ['🎖️','Ranks','Orders, shifts and challenges give XP. Each rank unlocks new maps, couriers and rides, which you can then buy.\nTap the courier in your profile to see all 12 ranks.'],
+    ['🎖️','Ranks','Orders, shifts and challenges give XP. Each rank unlocks new maps, couriers and rides, which you can then buy. The first 5 shifts of the day give double XP.\nTap the courier in your profile to see all 12 ranks.'],
     ['🌐','Online','Swipe the “Start Delivery” button or tap an arrow next to it: the game switches to online.\nThere is a 1 vs 1 race and a 2 vs 2 run against bots. You can invite a friend to your team.']] }
 };
 const guideTx = () => GUIDE_TX[saveData.settings.lang] || GUIDE_TX.en;
