@@ -1,7 +1,7 @@
 "use strict";
 // Номер версии, знак валюты, список изменений для «Об игре» (только важные обновления)
 
-const BUILD_VERSION = 'v2.27.44.20261227';
+const BUILD_VERSION = 'v2.27.45.20261227';
 const CUR = 'żł';                                        // знак валюты: меняется только здесь
 const README_TEXT = `# Globo Rush — Scooter Delivery
 Сборка: ${BUILD_VERSION}

@@ -1,7 +1,7 @@
 /* Подарки, закрытие окон, появление карточек */
 
 /* Поздравление с рангом и бонус за вход */
-#gift{position:fixed;inset:0;z-index:39;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.6vh,18px);padding:12px;text-align:center;color:#fff;overflow-y:auto;touch-action:pan-y;
+#gift{position:fixed;inset:0;z-index:39;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,2.6vh,18px);padding:12px;text-align:center;color:#fff;overflow-y:auto;touch-action:pan-y;
   background:radial-gradient(circle at 50% 38%,rgba(255,190,40,.3),transparent 58%),rgba(8,10,16,.94);animation:giftIn .3s ease}
 #gift[hidden]{display:none}
 @keyframes giftIn{from{opacity:0}}
@@ -31,6 +31,10 @@
 .gift-prize{font-size:clamp(20px,6.4vh,32px);color:#8fe3ff}
 #giftBody .rank-cards{flex-wrap:wrap;justify-content:center;gap:8px}
 #giftBody .rank-cards span{width:92px;height:66px}
+/* Сразу несколько рангов: предметов много, всё мельче, чтобы кнопка осталась на экране */
+#giftBody .rank-cards:has(>:nth-child(7)){gap:6px}
+#giftBody .rank-cards:has(>:nth-child(7)) span{width:78px;height:54px}
+#giftBody:has(.rank-cards>:nth-child(7)) .medal.big{width:clamp(48px,14vh,90px);height:clamp(48px,14vh,90px);font-size:clamp(24px,7.4vh,48px)}
 #giftBtn{min-width:220px;min-height:52px;font-size:18px}
 .gift-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;width:min(760px,94vw);margin:6px 0}
 .gift-days .tile{align-items:center;text-align:center;padding:clamp(8px,3vh,16px) 4px}

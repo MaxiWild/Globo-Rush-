@@ -10,4 +10,4 @@ function rescaleXp(xp){
   return b ? Math.floor(RANK_XP[i] + (xp-a)/(b-a)*(RANK_XP[i+1]-RANK_XP[i])) : RANK_XP[i]+xp-a;
 }
 // order = заказ в законченной смене, free = в свободной езде, shift = смена от 5 заказов, clean = ещё и без падений, win = победа в соревновании, easy = лёгкий челлендж, gem = за каждую ступень сложности остальных
-const XP = { order:10, free:5, shift:20, clean:20, win:40, easy:15, gem:20 };
+const XP = { order:20, free:10, shift:40, clean:40, win:80, easy:30, gem:40 };
