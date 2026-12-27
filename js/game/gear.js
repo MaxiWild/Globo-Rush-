@@ -22,8 +22,10 @@ function gearOf(r){
   return { h:ok(g.h,'h') ? g.h : '', b:ok(g.b,'b') ? g.b : ownBag(r) };
 }
 function wear(r, id, kind){ saveData.gear[r] = { ...gearOf(r), [kind]:id }; RS = null; persistSave(); }
+// Купленный шлем только для скутеров: на Beer и электротранспорте курьер едет, как нарисован, и бонуса шлема нет
+const helmetFits = v => !VEHICLES[v].range && !VEHICLES[v].horse;
 // Бонус надетого, 0 = нет. Своя сумка бонуса не даёт: у EVG терпение клиентов уже в его числах
-const gearPlus = (r, k) => { const g = gearOf(r); return GEAR[g.h]?.[k] || (g.b!==ownBag(r) && GEAR[g.b][k]) || 0; };
+const gearPlus = (r, k) => { const g = gearOf(r); return (helmetFits(ride().v) && GEAR[g.h]?.[k]) || (g.b!==ownBag(r) && GEAR[g.b][k]) || 0; };
 const gearK = (r, k) => gearPlus(r, k) || 1;
 // Соперник в онлайне видит экипировку: она едет в поле maps карточки игрока, чтобы не менять правила сервера. Старые версии лишнее слово пропускают
 const gearTag = r => { const g = gearOf(r); return `gear:${g.h.slice(2)}:${g.b.slice(2)}`; };
