@@ -37,3 +37,15 @@
 .map-card.nope{animation:nope .35s ease}
 @keyframes nope{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (orientation:portrait){.map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* [map-scrollbar] */
+#mapGrid{box-sizing:border-box;overflow-x:hidden;padding-right:8px}
+@supports selector(::-webkit-scrollbar){
+  #mapGrid::-webkit-scrollbar{width:10px}
+  #mapGrid::-webkit-scrollbar-track{background:rgba(38,44,57,.55);border-radius:99px}
+  #mapGrid::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ffd044,#c99212);border:2px solid #171b25;border-radius:99px}
+  #mapGrid::-webkit-scrollbar-thumb:hover{background:#ffe08a}
+}
+@supports not selector(::-webkit-scrollbar){
+  #mapGrid{scrollbar-width:thin;scrollbar-color:#e0ac25 rgba(38,44,57,.55)}
+}
