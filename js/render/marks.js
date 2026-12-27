@@ -27,9 +27,15 @@ function drawMarks(){
   if(enemy.stunT>0) for(let k=0;k<3;k++){ const a=enemy.animT*5+k*2.094; drawStar(enemy.x+Math.cos(a)*24, enemy.y-118+Math.sin(a)*7, 6); }
 }
 function drawIndicator(){
-  let n = 0;
-  for(const o of orders) if(o.target && Math.abs(o.target.x-P.x)>=150 && arrow(o.target, o.target.x-P.x, -115-n*22, '#7CFC90')) n++;
-  if(orders.length<courier().capacity) for(const s of shopsRT) if(s.pending.length && arrow(s, s.x-P.x, -115-n*22, '#FFC107')) n++;
+  // Одинаковые цели с одной стороны: одна стрелка и рядом, сколько их. Соперники всегда по отдельности
+  const full = orders.length>=courier().capacity;
+  for(const d of [-1,1]){
+    let homes = 0, food = 0, row = 0;
+    for(let i=0;i<orders.length;i++){ const g = orders[i].target; if(g && (g.x-P.x)*d>=150 && orders.findIndex(o => o.target===g)===i) homes++; }
+    if(!full) for(const s of shopsRT) if(s.pending.length && (s.x>=P.x ? 1 : -1)===d) food++;
+    if(homes) arrow('home'+d, d, -115-ARROW_ROW*row++, '#7CFC90', 72, homes);
+    if(food) arrow('shop'+d, d, -115-ARROW_ROW*row, '#FFC107', 72, food);
+  }
   if(enemy.active && Math.abs(enemy.x-P.x)>=200) arrow(enemy, enemy.x-P.x, -115, '#ff4d4d', 200);
   drawArrows();
 }
