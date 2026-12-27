@@ -13,6 +13,7 @@
 .screen.menu-bg>h1{margin:0;font-size:clamp(22px,7.6vh,38px);line-height:44px}
 .screen.menu-bg:not(.pick-screen)>h1{flex:0 1000 calc(44px + max(4px, 22vh - 82px))}
 #settingsScreen.screen.menu-bg:not(.pick-screen)>h1{flex:none;margin-bottom:auto}      /* настройки посередине: так попросил Максим */
+#modeScreen.screen.menu-bg:not(.pick-screen)>h1{flex:none;margin-bottom:auto}      /* карточки режимов посередине между заголовком и кнопками, тоже по его просьбе */
 .screen.menu-bg:not(.pick-screen)::after{content:'';margin-top:auto}
 .menu-bg>.settings-box{
   flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
@@ -31,6 +32,7 @@
 #resetSaveBtn,#modeScreen>#mapBtn{right:var(--edge-r);left:auto}
 
 .screen.menu-bg{padding-bottom:calc(var(--edge-b) + 70px)}
+#modeScreen.screen.menu-bg{padding-bottom:calc(var(--edge-b) + 59px)}
 #modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
 #resetSaveBtn,#modeScreen>#mapBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
 #guideScreen.screen{gap:clamp(6px,2.2vh,18px);padding-bottom:12px}
