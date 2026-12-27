@@ -9,8 +9,9 @@ function gearFile(name){
 }
 const plain = (r, g) => !g.h && g.b===ownBag(r);            // курьер такой, каким нарисован
 const NECK = { dan:true, witt:true };                       // их собственный шлем снизу выглядывает: gear/neck_... красит его в тёмный подшлемник
+const LOW = { evg:2, x:4, alex:2 };                          // в езде шлем ниже макушки, чтобы закрыть подбородок
 // Где голова у курьера в рост: середина и макушка на кадре 640
-const HERO_HEAD = { dan:[351,31], witt:[355,32], evg:[362,32], x:[345,36], alex:[362,32] };
+const HERO_HEAD = { dan:[350,50], witt:[350,50], evg:[362,32], x:[347,46], alex:[362,32] };
 // Шлем в клетке 256: оболочка начинается в точке [30,12], шириной 180. Козырёк и антенна выходят за неё
 function helmetOn(c, atlas, col, row, x, y, w){
   const k = w/180; c.drawImage(atlas, col*GEAR_CELL, row*GEAR_CELL, GEAR_CELL, GEAR_CELL, x-(30+90)*k, y-12*k, GEAR_CELL*k, GEAR_CELL*k);
@@ -33,7 +34,7 @@ function wearSheet(r, v, g){
         const x0 = i%4*cell, y0 = Math.floor(i/4)*cell, x = x0+at[i*2], y = y0+at[i*2+1];
         c.save(); c.beginPath(); c.rect(x0, y0, cell, cell); c.clip();
         c.clearRect(x-30*k, y-8*k, 38*k, 24*k); c.clearRect(x+6*k, y-8*k, 48, 42);      // свой шлем, волосы и козырёк не должны выглядывать
-        helmetOn(c, a, GEAR[g.h].col, 1, x+k, y-3*k, 50*k); c.restore();
+        helmetOn(c, a, GEAR[g.h].col, 1, x+k, y+((LOW[r] || 0)-2)*k, 43*k); c.restore();
       }
     }
     cv.naturalWidth = cv.width; cv.complete = true; cv.dispatchEvent(new Event('load'));
@@ -45,7 +46,7 @@ async function wearHero(r, g){
   const [cv, c] = newCanvas(640, 640), none = () => null;
   const [base, b, a, n] = await Promise.all([gearFile(`couriers/${RIDERS[r].file}.webp`), g.b!==ownBag(r) && gearFile(`gear/hero_${r}_${GEAR[g.b].bag}.webp`).catch(none), g.h && gearFile('gear/gear.webp').catch(none), g.h && NECK[r] && gearFile(`gear/neck_${r}.webp`).catch(none)]);
   c.drawImage(base, 0, 0, 640, 640, 0, 0, 640, 640); if(b) c.drawImage(b, 0, 0);
-  if(a){ if(n) c.drawImage(n, 0, 0); const [x, y] = HERO_HEAD[r]; c.clearRect(x-70, y-14, 90, 54); c.clearRect(x-72, y-14, 22, 106); c.clearRect(x+14, y-14, 80, 76); helmetOn(c, a, GEAR[g.h].col, 0, x, y-5, 122); }
+  if(a){ if(n) c.drawImage(n, 0, 0); const [x, y] = HERO_HEAD[r]; c.clearRect(x-70, y-14, 90, 54); c.clearRect(x-72, y-14, 22, 106); c.clearRect(x+14, y-14, 80, 76); helmetOn(c, a, GEAR[g.h].col, 0, x, y-4, 101); }
   return cv;
 }
 // Та же картинка адресом для стилей, на месте первого кадра листа 2560×640
