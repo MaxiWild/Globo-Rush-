@@ -18,18 +18,15 @@
 #rankGrid .far .rank-head{opacity:.7}
 .rank-head{display:flex;align-items:center;gap:8px}
 #rankGrid .rank-head b{display:block;font-size:14px;white-space:normal;line-height:1.15}
-.rank-items{display:flex;flex-wrap:wrap;gap:4px 8px}
-.rank-items span{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;opacity:1}
-.rank-items .thumb{width:32px;height:32px;margin:0;border-radius:8px;background-color:rgba(190,208,232,.3);font-size:20px;line-height:32px;text-align:center}
-.rank-items .ride{width:42px;background-size:400% auto;background-position:0 100%}
 /* Карточки одной высоты: у города и курьера имя снизу, у остального только картинка посередине. Три карточки в ряд стоят теснее */
 .rank-cards{display:flex;gap:6px}
-#rankGrid .rank-cards span{flex:1 1 0;min-width:0;max-width:calc(50% - 3px);height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:linear-gradient(rgba(190,208,232,.34),rgba(190,208,232,.18));opacity:1;overflow:hidden}
+#rankGrid .rank-cards span{flex:1 1 0;min-width:0;max-width:calc(50% - 3px);opacity:1}
+.rank-cards span{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:linear-gradient(rgba(190,208,232,.34),rgba(190,208,232,.18));overflow:hidden}
 .rank-cards em{font-style:normal;font-size:min(11px,1.3vw);line-height:1.2;font-weight:800;color:#fff;white-space:nowrap}
 .rank-cards .thumb{flex:none;width:40px;height:40px;margin:0;border-radius:8px;background-color:transparent;font-size:30px;line-height:40px;text-align:center}
 .rank-cards .thumb:only-child{width:50px;height:50px}
 .rank-cards .ride:only-child{width:min(64px,100%);height:auto;aspect-ratio:5/4;background-size:400% auto;background-position:0 100%}
-.rank-cards:has(>:nth-child(3)){gap:4px;margin:0 -4px}
-.rank-cards:has(>:nth-child(3)) em{font-size:min(9.5px,1.15vw)}
-.rank-cards:has(>:nth-child(3)) .thumb:not(.ride):only-child{width:44px;height:44px}
-@media (orientation:portrait){.rank-cards em{font-size:11px} .rank-cards:has(>:nth-child(3)) em{font-size:9.5px}}
+#rankGrid .rank-cards:has(>:nth-child(3)){gap:4px;margin:0 -4px}
+#rankGrid .rank-cards:has(>:nth-child(3)) em{font-size:min(9.5px,1.15vw)}
+#rankGrid .rank-cards:has(>:nth-child(3)) .thumb:not(.ride):only-child{width:44px;height:44px}
+@media (orientation:portrait){.rank-cards em{font-size:11px} #rankGrid .rank-cards:has(>:nth-child(3)) em{font-size:9.5px}}

@@ -20,7 +20,7 @@ function nextGift(){
   if(r<was){
     let gems = 0; for(let i=r;i<was;i++) gems += gain(RANK_GEMS(i));
     html = `<i class="medal big m${tierOf(r)}">${r}</i><h1>${fill(rankTx().up, { r })}</h1><b class="gift-name">${rankTx().names[12-r]}</b>
-      <span>${tx.opened}</span><div class="rank-items">${rankItems(r, was-1).map(o => `<span>${o.pic}${o.name}</span>`).join('')}</div><b class="gift-prize">+${gems} 💎</b>`;
+      <span>${tx.opened}</span>${rankCards(rankItems(r, was-1))}<b class="gift-prize">+${gems} 💎</b>`;
     giftTake = () => { saveData.rankSeen = r; saveData.gems += gems; };
     celebrate(false);
   } else if(curScreen==='startScreen' && today()>day){

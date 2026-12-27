@@ -8,6 +8,8 @@ function rankItems(a, b=a){
   const thumb = cls => id => `<i class="thumb ${cls}" style="${thumbStyle(itemOf(id))}"></i>`;
   return [...pack(MAP_SHOP, id => mapTx(id)[0], id => `<i class="thumb">${THEMES[id].icon}</i>`), ...pack(RIDERS, id => RIDERS[id].name, thumb('')), ...pack(VEHICLES, id => VEHICLES[id].name, thumb('ride')), ...pack(GEAR, id => GEAR[id].name, id => `<i class="thumb" style="${gearThumb(GEAR[id])}"></i>`)];
 }
+// Карточки открытого: подписаны только города и курьеры
+const rankCards = items => `<div class="rank-cards">${items.map(o => o.named ? `<span>${o.pic}<em>${o.name}</em></span>` : `<span role="img" aria-label="${o.name}">${o.pic}</span>`).join('')}</div>`;
 // Доля пути от нынешнего ранга к следующему, %
 function rankPart(){ const i = 12-rankShown(), a = RANK_XP[i], b = RANK_XP[i+1]; return b ? (xpShown()-a)/(b-a)*100 : 100; }
 function renderRanks(){
@@ -17,6 +19,6 @@ function renderRanks(){
   gid('rankGrid').innerHTML = RANK_XP.map((xp, i) => {
     const r = 12-i, items = rankItems(r);
     return `<div class="tile${r===now ? ' now' : r<now ? ' far' : ''}"><div class="rank-head"><i class="medal m${tierOf(r)}">${r}</i><div><b>${tx.names[i]}</b><span>${r>=now ? '✅ ' : ''}${xp} ${tx.xp}</span></div></div>
-      <div class="rank-cards">${items.map(o => o.named ? `<span>${o.pic}<em>${o.name}</em></span>` : `<span role="img" aria-label="${o.name}">${o.pic}</span>`).join('')}</div></div>`;      // подписаны только города и курьеры
+      ${rankCards(items)}</div>`;
   }).join('');
 }

@@ -51,8 +51,8 @@ function updateOrders(dt){
     const o = orders[i], tg = o.target;
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
       if(fumbled(o, tg.x, tg.y, 'missGive')) continue;
-      // чаевые тают за половину терпения клиента: сразу 8 zł, через 45 секунд ничего
-      const k = currentMode.payoutMult*courier().pay*shiftTune('pay'), tip = +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
+      // чаевые дают не все, шанс TIP_CHANCE. Они тают за половину терпения клиента: сразу 8 zł, через 45 секунд ничего
+      const k = currentMode.payoutMult*courier().pay*shiftTune('pay'), tip = Math.random()>=TIP_CHANCE ? 0 : +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
       earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++; hurt(.2);
       const id = ride();
       for(const m of ['deliver','m_'+curMap,'g_'+currentMode.id.split('_')[0],'r_'+id.r,'v_'+id.v]) track(m,1);
