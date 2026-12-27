@@ -41,3 +41,8 @@ function stopMusic(){
   if(menuFadeTimer){ clearInterval(menuFadeTimer); menuFadeTimer = null; }
   try { menuMusic.pause(); menuMusic.volume = MENU_MUSIC_VOL; } catch(e){}
 }
+
+// [sound-gate] Any playback start, including one from OS media controls, obeys the settings
+menuMusic.addEventListener('play', () => {
+  if(!saveData.settings.sound || !saveData.settings.music || running || !musicAllowed) stopMusic();
+});
