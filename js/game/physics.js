@@ -1,6 +1,8 @@
 "use strict";
 // Шаг физики курьера
 
+// Flat pad target: the best normal top speed among all vehicles, in px/s
+const BOOST_SPEED = MAX_SPD*1.6*Math.max(...Object.values(VEHICLES).map(v => v.speed));
 function update(dt){
   if(live() && online.tick(dt)) return;
   shiftT += dt; wearTick(dt);
@@ -13,13 +15,13 @@ function update(dt){
   const maxSpd = MAX_SPD*courier().speed*(rainActive && !hardy() ? RAIN_SPEED_FACTOR : 1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
   if(dir !== 0 && !over){ P.facing = dir; P.vx += dir*pw*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(courier().turn || 1)*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
-  const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
+  const cap = P.boostT>0 ? Math.max(BOOST_SPEED, maxSpd*1.6) : maxSpd*1.6;
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
   if(onStreet && hotT<=0 && !hardy() && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){                                  // только с дороги: с платформы над ускорителем он уносил прямо в овраг
     const ins = onStreet && P.x>pad.x && P.x<pad.x+pad.w;
-    if(ins && !pad.wasInside){ P.boostT=BOOST_TIME*courier().boost; P.vx=P.facing*maxSpd*BOOST_MULT; sfx.boost(); track('boost',1); }
+    if(ins && !pad.wasInside){ P.boostT=BOOST_TIME*courier().boost; P.vx=P.facing*Math.max(P.vx*P.facing, BOOST_SPEED); sfx.boost(); track('boost',1); }
     pad.wasInside = ins;
   }
   if(P.jumpBuf>0 && (P.onGround || P.coyote>0)){          // one press, one jump

@@ -54,7 +54,7 @@ function drawWorld(){
   if(curMap==='xmas'){
     for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148); garland(ctx,s.x-70,s.x+70,GROUND_Y-80); }
   }
-  for(const p of pads){ ctx.fillStyle='#2b2f36'; ctx.fillRect(p.x,GROUND_Y-2,p.w,8); ctx.fillStyle='#ffd54f'; for(let x=p.x+8;x<p.x+p.w-14;x+=26){ ctx.beginPath(); ctx.moveTo(x,GROUND_Y-2); ctx.lineTo(x+12,GROUND_Y-2); ctx.lineTo(x+6,GROUND_Y-12); ctx.fill(); } }
+  for(const p of pads) drawSpeedPad(p, tm);
   shopsRT.forEach((s,i)=>{
     const open=ease('shop',s,s.pending.length && orders.length<courier().capacity ? 1 : 0), tag=ease('tag',s,s.pending.length ? 1 : 0); if(s.pending.length) s.shown=s.pending.length;
     if(s.x<camX-120 || s.x>camX+W+120) return;
@@ -84,4 +84,22 @@ function drawWorld(){
     if(curMap==='xmas'){ garland(ctx,x-46,x,y-84,y-112); garland(ctx,x,x+46,y-112,y-84); garland(ctx,x-40,x+40,y-54); }
     if(on){ const by=y-140+Math.sin(tm*6)*4-(1-on)*16; ctx.globalAlpha=on; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); ctx.globalAlpha=1; }
   });
+}
+// [speed-pad] Flat plate in the road with chevrons running the boost way
+function drawSpeedPad(p, tm){
+  if(p.x+p.w<camX-20 || p.x>camX+W+20) return;
+  const y = GROUND_Y-3, h = 16, step = 22, dir = P.facing<0 ? -1 : 1;
+  const flow = calm.matches ? 0 : (tm*55)%step;
+  ctx.save();
+  rr(p.x, y, p.w, h, 7); ctx.fillStyle = '#4a2811'; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = '#fff3a6'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for(let i=-1;i<=Math.ceil(p.w/step);i++){
+    const x = p.x + i*step + dir*flow + step/2;
+    ctx.moveTo(x-dir*4, y+3); ctx.lineTo(x+dir*4, y+h/2); ctx.lineTo(x-dir*4, y+h-3);
+  }
+  ctx.stroke(); ctx.restore();
+  rr(p.x, y, p.w, h, 7); ctx.strokeStyle = '#a8652c'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
 }
