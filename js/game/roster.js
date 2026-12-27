@@ -5,9 +5,9 @@
 const VEHICLES = {
   kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[245,203], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:6 },
   furia: { name:'Furia',  file:'Furia',  lamp:[254,209], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:10, zl:6000, rank:10 },
-  rs:    { name:'Kissbi RS', file:'KissbiRS', lamp:[247,203], cap:3, speed:1.12, accel:1.1, brake:1.1, jump:1,   push:1, wear:.8, lvl:3, fix:12, zl:7500, rank:8 },
+  rs:    { name:'Kissbi RS', file:'KissbiRS', lamp:[247,203], cap:3, speed:1.12, accel:1.1, brake:1.1, jump:1,   push:1, wear:.8, lvl:3, fix:8, zl:7500, rank:8 },
   mk:    { name:'MK',     file:'MK',     lamp:[256,193], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:4, foe:3, fix:14, zl:12000, rank:7 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,203], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:5, foe:4, fix:17, zl:25000, rank:5 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,203], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:5, foe:4, fix:12, zl:25000, rank:5 },
   rocket:{ name:'Rocket 125', short:'Rocket',       file:'Rocket', lamp:[255,190], cap:4, speed:1.3, accel:1.7, brake:1.35, jump:1,   push:1.05, wear:.9, lvl:6, foe:5, fix:20, zl:40000, rank:4 },
   kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,192], cap:4, speed:1.05,  accel:1.3, turn:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:7, foe:5, fix:22, range:45, gems:120, rank:3 },
   samic: { name:'Samic',  file:'Samic',  lamp:[267,216], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:8, foe:6, fix:25, range:60, gems:240, rank:1 },  // jump = множитель гравитации в полёте, turn = во сколько раз быстрее гасит скорость при развороте
@@ -24,7 +24,7 @@ const RIDERS = {
   alex:{ name:'ALEX',       file:'Alex', bust:[78,12],      pay:1.3,  push:1,  patience:1,   boost:1, hardy:true, tire:.5, gems:200, rank:2 }      // hardy = погода не мешает ехать, tire = как быстро уходят силы
 };
 // bag = с какой сумкой курьер нарисован, без поля это Globo (сумки и шлемы: game/gear.js)
-// gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, растёт с уровнем
+// gems = цена в алмазах, zl = в злотых, без цены доступен сразу. rank = с какого ранга продаётся. fix = цена ремонта за 1%, обычно растёт с уровнем, у RS и ZX-R ниже: иначе они не выгоднее соседей
 const costOf = o => {
   const n = Math.round((o.zl || o.gems || 0)*tune('price'));
   return o.zl ? { n, txt:n+' '+CUR, have:Math.floor(saveData.wallet) } : { n, txt:n+' 💎', have:saveData.gems };
