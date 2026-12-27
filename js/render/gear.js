@@ -9,10 +9,10 @@ function gearFile(name){
 }
 const plain = (r, g) => !g.h && g.b===ownBag(r);            // курьер такой, каким нарисован
 // Посадка шлема, как у своего шлема DAN: [сдвиг от макушки вбок, вниз, наклон вперёд]. Шея и лицо под ним закрыты тёмным подшлемником gear/neck_...
-const SEAT = { dan:[0,2,.2], witt:[0,1,.2], evg:[-1,3,.2], x:[0,4,.2], alex:[-1,3,.2] };
-const HERO_SEAT = { dan:[0,-2,.05], witt:[0,-2,.05], evg:[-5,12,.05], x:[-4,13,.05], alex:[-5,12,.05] };
+const SEAT = { dan:[0,2,.2], witt:[0,1,.2], evg:[-1,3,.2], x:[0,0,.2], alex:[-1,3,.2] };
+const HERO_SEAT = { dan:[0,-2,.05], witt:[0,-2,.05], evg:[-5,12,.05], x:[-5,4,.05], alex:[-5,12,.05] };
 // Где голова у курьера в рост: середина и макушка на кадре 640
-const HERO_HEAD = { dan:[350,50], witt:[350,50], evg:[362,32], x:[347,46], alex:[362,32] };
+const HERO_HEAD = { dan:[350,50], witt:[350,50], evg:[362,32], x:[348,55], alex:[362,32] };
 // Шлем в клетке 256: оболочка начинается в точке [30,12], шириной 180. Козырёк и антенна выходят за неё
 function helmetOn(c, atlas, col, row, x, y, w, turn){       // наклон вокруг середины оболочки
   const k = w/180; c.save(); c.translate(x, y+100*k); c.rotate(turn); c.drawImage(atlas, col*GEAR_CELL, row*GEAR_CELL, GEAR_CELL, GEAR_CELL, -(30+90)*k, -(12+100)*k, GEAR_CELL*k, GEAR_CELL*k); c.restore();
