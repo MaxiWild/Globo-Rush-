@@ -18,6 +18,10 @@ const GFX_KEY = 'globo_rush_gfx';
 let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){}
 if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
 if(gfx.cap!==BUILD_VERSION) gfx.cap = false;                 // новая версия могла стать легче: пробуем 120 ещё раз
+// Слабая видеокарта: меню с тем же видом, но с меньшим числом слоёв и теней (css/lite.css). Чёткость текста и кнопок сайт понизить не может, её задаёт браузер
+if(gfx.weak===undefined) gfx.weak = weakGpu();
+const weak = gfx.weak || gfx.s<.9;
+document.body.classList.toggle('lite', weak);
 const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); }catch(e){} };
 
 /* Частота экрана. Включить 120 можно, только если экран сейчас даёт такую частоту и телефон держит в игре не меньше 100 кадров.

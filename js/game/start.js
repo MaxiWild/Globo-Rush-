@@ -9,11 +9,13 @@ function clearShiftTimers(){
 }
 // Фон шторки: настоящая улица выбранной карты, два экрана в ширину. Место выбирается так, чтобы под курьером не было оврага, а рядом с надписью стоял ресторан
 const DASH_ZOOM = 1.2;                                  // во сколько раз улица на шторке крупнее, чем в игре
+let townKey = '';                                        // что уже нарисовано на #dashTown
 function paintTown(){
+  const key = `${curMap}:${cvs.width}x${cvs.height}`; if(key===townKey) return; townKey = key;
   const wide = Math.ceil(W+H*1.3), solid = (a, b) => grounds.some(g => g.x<=a && g.x+g.w>=b), left = H*.2;      // left = сколько улицы прячется за левым краем
   let x0 = 0, best = 9;
   for(const s of shops) for(let q=.5;q<.95;q+=.03){ const x = s.x-W*q; if(x>0 && x+wide<WORLD_W && solid(x+left, x+left+W*.36+H*.3) && Math.abs(q-.62)<best){ best = Math.abs(q-.62); x0 = x; } }
-  const own = [camX, shopsRT, drawDt], kx = cvs.width/W, was = document.createElement('canvas'), out = gid('dashTown'), g = out.getContext('2d'), k = Math.min(1, 900/cvs.height);
+  const own = [camX, shopsRT, drawDt], kx = cvs.width/W, was = document.createElement('canvas'), out = gid('dashTown'), g = out.getContext('2d'), k = Math.min(1, (weak ? 480 : 720)/cvs.height);      // улица едет, полная чёткость ей не нужна
   was.width = cvs.width; was.height = cvs.height; was.getContext('2d').drawImage(cvs, 0, 0);      // при перезапуске под шторкой ещё видна прошлая смена
   shopsRT = shops.map(s => ({ x:s.x, pending:[] })); drawDt = 0;
   out.width = Math.round(wide*kx*k); out.height = Math.round(cvs.height*k);
@@ -29,6 +31,9 @@ function paintTown(){
   // дорога улицы стоит там же, где колёса курьера
   out.style.height = `${100*DASH_ZOOM}vh`; out.style.width = `${100*DASH_ZOOM*wide/H}vh`; out.style.top = `${90-(GROUND_Y+32)/H*100*DASH_ZOOM}vh`;
 }
+// Рисуем улицу заранее, пока игрок выбирает режим: нажатие «играть» не ждёт рисования
+let townTimer = 0;
+function townSoon(){ clearTimeout(townTimer); townTimer = setTimeout(() => { if(curScreen==='modeScreen' && !busy && !inGame) paintTown(); }, 600); }
 // Шторка выезда: выбранный курьер на своём транспорте, режим и город
 function paintDash(){
   const id = currentMode.id, [name, goal] = live() ? online.title() : { classic:['classic','classicDesc'], rush:['rush','rushDesc'], free_roam:['freeRoam','freeRoamDesc'], competition:['compTitle','compDesc'] }[id].map(t);

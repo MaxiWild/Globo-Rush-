@@ -29,7 +29,7 @@ body:not(.in-game) #touchControls{opacity:0;transform:translateY(26px)}
 .dash-bg{overflow:hidden;background:linear-gradient(180deg,#0f1420,#232c40 74%,#2b303c 74%,#171a22);clip-path:polygon(28vh 0,100% 0,calc(100% - 28vh) 100%,0 100%)}
 .dash-bg i{position:absolute;left:0;height:3px;width:46vw;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.34));animation:dashWind .7s linear infinite;animation-delay:calc(var(--k)*-.19s);top:calc(12vh + var(--k)*14vh)}
 #dashTown{position:absolute;left:0;background:none;animation:dashTown 2.7s linear both}
-.dash-bg:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,24,.12) 38%,rgba(10,14,24,.78) 62%)}      /* под надписью темнее, чтобы она читалась */
+.dash-bg:after{content:'';position:absolute;inset:0 0 0 38%;background:linear-gradient(90deg,transparent,rgba(10,14,24,.78) 39%)}      /* под надписью темнее, чтобы она читалась */
 @keyframes dashTown{to{transform:translateX(-34vh)}}
 #dashRider{position:absolute;left:calc(3vw + var(--safe-left));width:auto;background:none}
 .dash-txt{position:absolute;left:max(47vw, calc(4vw + var(--safe-left) + var(--w)));right:calc(14px + var(--safe-right));top:38vh;transform:translateY(-50%);text-align:left}
