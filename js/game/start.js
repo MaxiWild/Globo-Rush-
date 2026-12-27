@@ -2,20 +2,39 @@
 // Старт смены: выезд и светофор
 
 let countdownInterval = null;
+const DASH_MS = 1900;                                     // сколько видна шторка выезда. В онлайне от неё зависит, за сколько до старта начинать: DASH_MS+3200 в room.js
 function clearShiftTimers(){
   if(countdownInterval){ clearInterval(countdownInterval); countdownInterval=null; }
   gid('light').className = ''; cvs.classList.remove('cam');
+}
+// Фон шторки: настоящая улица выбранной карты, два экрана в ширину. Место выбирается так, чтобы под курьером не было оврага, а рядом с надписью стоял ресторан
+const DASH_ZOOM = 1.2;                                  // во сколько раз улица на шторке крупнее, чем в игре
+function paintTown(){
+  const wide = Math.ceil(W+H*1.3), solid = (a, b) => grounds.some(g => g.x<=a && g.x+g.w>=b), left = H*.2;      // left = сколько улицы прячется за левым краем
+  let x0 = 0, best = 9;
+  for(const s of shops) for(let q=.5;q<.95;q+=.03){ const x = s.x-W*q; if(x>0 && x+wide<WORLD_W && solid(x+left, x+left+W*.36+H*.3) && Math.abs(q-.62)<best){ best = Math.abs(q-.62); x0 = x; } }
+  const own = [camX, shopsRT, drawDt], kx = cvs.width/W, was = document.createElement('canvas'), out = gid('dashTown'), g = out.getContext('2d'), k = Math.min(1, 900/cvs.height);
+  was.width = cvs.width; was.height = cvs.height; was.getContext('2d').drawImage(cvs, 0, 0);      // при перезапуске под шторкой ещё видна прошлая смена
+  shopsRT = shops.map(s => ({ x:s.x, pending:[] })); drawDt = 0;
+  out.width = Math.round(wide*kx*k); out.height = Math.round(cvs.height*k);
+  for(let i=0;i*W<wide;i++){
+    camX = x0; drawSky(); ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+    if(i) ctx.drawImage(skyCache, 2, 0, 2, cvs.height, 0, 0, cvs.width, cvs.height); else ctx.drawImage(skyCache, 0, 0);      // одно солнце, без облаков
+    ctx.restore();
+    for(const [layer, f] of [[layerFar,.15],[layerNear,.4]]){ camX = (x0*f+i*W)/f; drawLayer(layer, f); }
+    camX = x0+i*W; ctx.save(); ctx.translate(-camX, 0); drawWorld(); ctx.restore();
+    g.drawImage(cvs, Math.round(i*cvs.width*k), 0, Math.ceil(cvs.width*k), out.height);
+  }
+  [camX, shopsRT, drawDt] = own; ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(was, 0, 0); ctx.restore();
+  // дорога улицы стоит там же, где колёса курьера
+  out.style.height = `${100*DASH_ZOOM}vh`; out.style.width = `${100*DASH_ZOOM*wide/H}vh`; out.style.top = `${90-(GROUND_Y+32)/H*100*DASH_ZOOM}vh`;
 }
 // Шторка выезда: выбранный курьер на своём транспорте, режим и город
 function paintDash(){
   const id = currentMode.id, [name, goal] = live() ? online.title() : { classic:['classic','classicDesc'], rush:['rush','rushDesc'], free_roam:['freeRoam','freeRoamDesc'], competition:['compTitle','compDesc'] }[id].map(t);
   gid('dashMode').textContent = name; gid('dashCity').textContent = mapTx(curMap)[0]; gid('dashGoal').textContent = goal;
   swap = horseOut(id) ? spare() : null;                   // тот же транспорт, что будет в смене
-  // Силуэт города с его достопримечательностью: тот же дальний слой, что на улице
-  const tw = gid('dashTown'), tg = tw.getContext('2d'), k = layerFar.width/2200, kh = layerFar.height/(H-layerFar.top0), top = GROUND_Y-H*.7;
-  tw.width = Math.round(W+H*.6)/2; tw.height = Math.round(H*.35);
-  tg.drawImage(layerFar, 0, (top-layerFar.top0)*kh, tw.width*2*k, H*.7*kh, 0, 0, tw.width, tw.height);
-  tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(62,78,112,.82)'; tg.fillRect(0, 0, tw.width, tw.height);
+  paintTown();
   const cv = gid('dashRider'), sheet = rideSheet(), c = vehicle().horse ? 320 : 256, foot = c===320 ? 312 : 252, vh = c===320 ? .235 : .27*(RIDE_K[ride().v] || 1);
   const draw = () => cv.getContext('2d').drawImage(sheet, 2*c, 0, c, c, 0, 0, c, c);
   cv.width = cv.height = c; cv.style.height = `${c*vh}vh`; cv.style.top = `${91-foot*vh}vh`;      // колёса стоят на дороге
@@ -29,7 +48,7 @@ function startGameCountdown(fromMenu){
   musicAllowed = false;                       // menu music must never play during a shift
   fromMenu===true ? fadeOutMenuMusic(900) : stopMusic();
   initAudio(); tryImmersiveFullscreen();
-  paintDash(); curtain(beginShift, 'dash');
+  paintDash(); curtain(beginShift, 'dash', DASH_MS);
 }
 function beginShift(){
   clearShiftTimers();

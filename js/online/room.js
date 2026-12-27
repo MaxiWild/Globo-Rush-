@@ -50,7 +50,7 @@ function roomChanged(d){
   makeTracks();
   if(!was?.start){
     R.start = d.start; clearTimers(); if(d.lobby) showFound(); mark();
-    after(Math.max(0, d.start-srvNow()-4100), () => { if(room===R) launch(); });
+    after(Math.max(0, d.start-srvNow()-DASH_MS-3200), () => { if(room===R) launch(); });
   }
   const run = currentMode.live && inGame && !R.over;
   if(run){
@@ -74,7 +74,7 @@ function roomChanged(d){
   if(d.win && !R.claiming && !R.over && running) finish(resOf(d.win));
   if(R.over) rematchChanged();
 }
-function setStart(){ const R = room; if(R.starting) return; R.starting = true; FB.set(at(`rooms/${R.id}/start`), Math.round(srvNow())+7000).catch(()=>{ R.starting = false; }); }
+function setStart(){ const R = room; if(R.starting) return; R.starting = true; FB.set(at(`rooms/${R.id}/start`), Math.round(srvNow())+8000).catch(()=>{ R.starting = false; }); }
 function toMenu(){ if(inGame){ inGame = false; RS = null; document.body.classList.remove('in-game'); clearRecord(); mark(); } }
 function failed(msg){ const inRace = inGame; stopSearch(); if(!inRace) showMenu(msg); }
 function launch(){

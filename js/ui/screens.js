@@ -73,10 +73,10 @@ function togglePause(){
   paused=!paused; if(paused) showScreen('pauseScreen'); else dismissScreen('pauseScreen');
 }
 // Shutter curtain: covers the screen, runs mid() unseen, then lifts. На смену выезжаем с другой шторкой, #dash
-function curtain(mid, id = 'curtain'){
+function curtain(mid, id = 'curtain', ms = 900){
   if(busy) return; busy = true;
   const c = gid(id); c.className = 'on cover';
-  setTimeout(() => { mid(); c.className = 'on reveal'; setTimeout(() => { c.className = ''; busy = false; }, 760); }, 900);
+  setTimeout(() => { mid(); c.className = 'on reveal'; setTimeout(() => { c.className = ''; busy = false; }, 760); }, ms);
 }
 let fromOnline = false;                                   // смену начали из меню «Онлайн»: туда и вернёмся
 function exitShift(){ if(busy) return; curtain(() => goHome('fade', fromOnline ? 'online' : 'mode')); }
