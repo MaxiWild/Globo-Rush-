@@ -36,7 +36,7 @@ function airTilt(who, horse, ground, vy){
   if(a){ ctx.translate(0,-28); ctx.rotate(a); ctx.translate(0,28); }
 }
 function drawRider(){
-  if(grounds.some(g=>P.x>g.x&&P.x<g.x+g.w)){ const k=Math.max(.35,1-(GROUND_Y-P.y)/260); ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(P.x,GROUND_Y+5,40*k,6*k,0,0,7); ctx.fill(); }
+  drawGroundShadow();
   drawBoost(); spawnK = Math.min(1, spawnK+drawDt/.45);
   ctx.save(); ctx.translate(P.x,P.y); ctx.scale(turn(P, P.facing, ride().v),1); ctx.globalAlpha = spawnK;
   const sheet = rideSheet();
@@ -62,4 +62,13 @@ function drawEnemy(){
     drawCharacter(enemySheet, f.x, f.y, f.w, f.h, 112/146, f.m, 21);
   } else { ctx.fillStyle='#8d6e63'; ctx.fillRect(-26,-76,52,76); }
   ctx.restore();
+}
+// [ground-shadow] Hidden while the courier is above a platform; eased so it never pops
+function drawGroundShadow(){
+  const above = collisionSurfaces.some(s => !s.ground && P.x+20>=s.x && P.x-20<=s.x+s.w && P.y<=s.y+1);
+  const a = ease('shadow', P, above ? 0 : 1, 10, above ? 0 : 1);
+  if(!grounds.some(g => P.x>g.x && P.x<g.x+g.w)){ eases.shadow.set(P, 0); return; }
+  if(!a) return;
+  const k = Math.max(.35, 1-(GROUND_Y-P.y)/260);
+  ctx.fillStyle = `rgba(0,0,0,${.22*a})`; ctx.beginPath(); ctx.ellipse(P.x, GROUND_Y+5, 40*k, 6*k, 0, 0, 7); ctx.fill();
 }
