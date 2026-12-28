@@ -78,4 +78,5 @@ function applyMap(id){
   bldFar = genLayer(...T.far); bldNear = T.row ? genRow(T.near) : genLayer(...T.near);
   shopSprites.clear();
   skyGrad = null; rebuildLevelHeights(); if(curDpr) buildLayers(curDpr);
+  if(typeof resetFeatures==='function') resetFeatures();
 }

@@ -26,7 +26,7 @@ function updateFeatures(dt, onStreet){
   });
   if(T.hall){ const n = goatHits(); if(n>butts && Math.abs(P.x-T.hall)<520) tone(190,.07,'square',.05,-60); butts = n; }
   if(T.gnomes){
-    for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) continue;
+    for(const i of gnomesLeft){ const gn = T.gnomes?.[i]; if(!gn) continue; const [x,dy] = gn; if(Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) continue;
       gnomesLeft = gnomesLeft.filter(k => k!==i); earningsPLN = +(earningsPLN+2).toFixed(2); [880,1175].forEach((f,k) => setTimeout(() => tone(f,.1,'triangle',.12), k*70));
       popups.push({ x, y:P.y-130, txt:'+2.00 '+CUR, t:1.4, c:'#ffd54f' }); break; }
     if(!gnomesLeft.length) gnomesLeft = T.gnomes.map((_,i) => i).filter(i => Math.abs(T.gnomes[i][0]-P.x)>900);       // собраны все: появляются новые, но не под колёсами
@@ -106,7 +106,7 @@ function drawFeatures(tm){
   });
   (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowR', x, y-dy, 60, 60, g => { g.fillStyle = 'rgba(255,205,110,.35)'; g.beginPath(); g.arc(0,-30,28,0,7); g.fill(); });
     stamp('roll', x, y-dy-12-b, 48, 36, croissant); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(const k of [-7,7]){ const q = Math.sin(tm*4+k)*3; ctx.moveTo(x+k,y-dy-46); ctx.quadraticCurveTo(x+k+q,y-dy-53,x+k,y-dy-60); } ctx.stroke(); });
-  for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
+  for(const i of gnomesLeft){ const gn = T.gnomes?.[i]; if(!gn) continue; const [x,dy] = gn; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
 }
 // Трамвай, гондола и ящик вместо обычной подвижной платформы
 function drawMover(s, tm){
