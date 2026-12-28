@@ -126,12 +126,15 @@ function drinkMonstr(){
 }
 // Лента карточек: между кнопками снизу целиком видны ROW_CARDS карточек, остальные пролистываются. now = экран только открыли или повернули
 const ROW_CARDS = 5, ROW_GAP = 7, ROW_SIDE = 20;             // отступы те же, что у .pick-row в стилях
+const ARROW_ROOM = 32;                                  // [pick-arrows]
 function fitRow(k, now){
   const el = gid(k+'Screen'), row = el.querySelector('.pick-row'), back = gid(k+'BackBtn'), fix = gid(k+'FixBtn'); if(!el.clientWidth) return;
   const side = innerWidth>innerHeight;                       // вертикально карточки стоят над кнопками
-  const from = side ? back.offsetLeft+back.offsetWidth+4 : 0, to = side ? fix.offsetLeft-4 : el.clientWidth;
-  const extra = 2*ROW_SIDE+(ROW_CARDS-1)*ROW_GAP, card = Math.min(78, Math.floor((to-from-extra)/ROW_CARDS)), w = card*ROW_CARDS+extra;
-  row.style.setProperty('--cw', card+'px'); row.style.left = Math.round(from+(to-from-w)/2)+'px'; row.style.right = 'auto'; row.style.width = w+'px';
+  const from = (side ? back.offsetLeft+back.offsetWidth+4 : 0)+ARROW_ROOM, to = (side ? fix.offsetLeft-4 : el.clientWidth)-ARROW_ROOM;
+  const shown = Math.max(3, Math.min(ROW_CARDS, Math.floor((to-from-2*ROW_SIDE+ROW_GAP)/(48+ROW_GAP))));   // fewer cards on narrow screens
+  const extra = 2*ROW_SIDE+(shown-1)*ROW_GAP, card = Math.min(78, Math.floor((to-from-extra)/shown)), w = card*shown+extra;
+  row.style.setProperty('--cw', card+'px'); const strip = row.parentElement;                            // [pick-strip] the row and arrows move as one
+  strip.style.left = Math.round(from+(to-from-w)/2-30)+'px'; row.style.width = w+'px'; strip.classList.add('fitted');
   const b = row.querySelector('.selected');
   if(b && (now || row.dataset.at!==b.dataset.id)){           // при открытии видны первые пять; лента сдвигается, только если выбранная карточка дальше
     const l = b.offsetLeft-ROW_SIDE, r = b.offsetLeft+card+ROW_SIDE-w;

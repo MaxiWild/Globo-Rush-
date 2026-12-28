@@ -32,7 +32,7 @@
 .menu-bg>.fix-btn.buy:not(:disabled){background:linear-gradient(135deg,#a9ecff,#3fb4e6);border-color:#c9f3ff;color:#08202c}
 #vitals span.low{color:#ff8a80}
 /* Лента карточек: стоит между «Назад» и кнопкой справа (границы ставит fitRow), лишние карточки пролистываются пальцем */
-.menu-bg>.pick-row{--fl:0px;--fr:0px;position:absolute;left:0;right:0;bottom:calc(var(--foot) - 7px);z-index:2;display:flex;gap:7px;align-items:flex-end;padding:9px 20px 7px;scroll-snap-type:x mandatory;scroll-padding:0 20px;
+.menu-bg .pick-row{--fl:0px;--fr:0px;position:absolute;left:0;right:0;bottom:calc(var(--foot) - 7px);z-index:2;display:flex;gap:7px;align-items:flex-end;padding:9px 20px 7px;scroll-snap-type:x mandatory;scroll-padding:0 20px;
   overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
 .pick-row::-webkit-scrollbar{display:none}
@@ -56,7 +56,7 @@
 @media (orientation:portrait){
   .screen.menu-bg{padding-top:60px}
   .pick-screen{--row:calc(var(--foot) + 76px + 84px)}   /* карточки стоят над кнопкой «Назад» */
-  .menu-bg>.pick-row{bottom:calc(var(--foot) + 57px)}
+  .menu-bg .pick-row{bottom:calc(var(--foot) + 57px)}
   .menu-bg>.showroom,#courierScreen .showroom{flex-direction:column-reverse;gap:16px}
   .stage-box{height:min(46vh,110vw)}
   #garageScreen .stage-box{width:min(88vw,56vh)}
