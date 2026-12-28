@@ -11,7 +11,7 @@ function mapThumb(id){
   row(T.row ? genRow(T.near) : genLayer(...T.near),240,.45,60);
   if(T.hall){ g.save(); g.translate(w/2,243); g.scale(.6,.6); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 2.5; paintHall(g); g.restore(); }
   if(T.water && !T.hall){ g.fillStyle = T.water; g.fillRect(0,240,w,34); g.fillStyle = 'rgba(255,255,255,.5)'; for(let x=6;x<w;x+=46) g.fillRect(x,250+(x%3)*5,22,2.5); }
-  else { g.fillStyle = T.street.edge; g.fillRect(0,238,w,7); g.fillStyle = T.street.road; g.fillRect(0,245,w,30); g.fillStyle = T.street.dash; for(let x=10;x<w;x+=56) g.fillRect(x,257,28,4); }
+  else { g.fillStyle = T.street.edge; g.fillRect(0,238,w,7); g.fillStyle = T.street.road; g.fillRect(0,245,w,30); }
   if(T.snow){ g.fillStyle = '#fff'; for(let i=0;i<60;i++) g.fillRect((i*131)%w,(i*67)%230,3,3); }
   if(T.leaves){ g.fillStyle = '#d9782c'; for(let i=0;i<16;i++) g.fillRect((i*151)%w,(i*71)%220,7,4); }
   if(T.rain){ g.strokeStyle = 'rgba(210,232,255,.5)'; g.lineWidth = 1.6; g.beginPath(); for(let i=0;i<(T.storm ? 60 : 26);i++){ const x = (i*139)%w, y = (i*83)%220; g.moveTo(x,y); g.lineTo(x-4,y+16); } g.stroke(); }

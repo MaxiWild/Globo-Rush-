@@ -70,5 +70,5 @@ function drawGroundShadow(){
   if(!grounds.some(g => P.x>g.x && P.x<g.x+g.w)){ eases.shadow.set(P, 0); return; }
   if(!a) return;
   const k = Math.max(.35, 1-(GROUND_Y-P.y)/260);
-  ctx.fillStyle = `rgba(0,0,0,${.22*a})`; ctx.beginPath(); ctx.ellipse(P.x, GROUND_Y+5, 40*k, 6*k, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = `rgba(0,0,0,${.22*a})`; ctx.beginPath(); ctx.ellipse(P.x, GROUND_Y+1, 40*k, 6*k, 0, 0, 7); ctx.fill();
 }

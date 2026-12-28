@@ -92,8 +92,9 @@ function placeDecor(){
     else { const other = [...kinds.slice(i%kinds.length), ...kinds, 'bench'].find(k => fits(k, x)); if(other) decor.push({ x, kind:other }); }
   }
 }
+const NO_TREES = false;
 function drawDecor(){
   if(decorKey!==curMap){ placeDecor(); decorKey = curMap; }
-  for(const d of decor){ if(d.x<camX-90 || d.x>camX+W+90) continue; const [w,h,paint] = DECOR[d.kind]; stamp(d.kind, d.x, GROUND_Y, w, h, g => paint(g, T.snowy)); }
+  for(const d of decor){ if(NO_TREES && (d.kind==='tree' || d.kind==='pine')) continue; if(d.x<camX-90 || d.x>camX+W+90) continue; const [w,h,paint] = DECOR[d.kind]; stamp(d.kind, d.x, GROUND_Y, w, h, g => paint(g, T.snowy)); }
 }
 const CUST_COLORS=['#d9895b','#e3b857','#8f7fc7','#58a68f','#d6708a','#6aa0d6'];
