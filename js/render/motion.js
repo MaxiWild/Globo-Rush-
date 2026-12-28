@@ -20,6 +20,7 @@ function drawPose(sheet, i, r, v){
   if(i>7 && i<11 && v!=='beer') i = 2;
   const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], big = v==='beer', c = big ? 320 : 256, hk = big ? .82 : 1, on = HELMET_HAT[sheet.helmet];      // конь крупнее скутеров, кадр у него 320
   drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216*(RIDE_K[v] || 1), [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2]+(on ? on[1]*hk : 0),head[i*2+1]+(on ? on[2]*hk : 0)], on ? on[0]*hk : HAT_W[r]);
+  drawHeadlight(v);
 }
 // Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
 function zone(k, x, y, w, h, rgb, a){
@@ -62,4 +63,24 @@ function drawBoost(){                                      // полосы ве�
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
   for(let i=0;i<3;i++){ const q = (P.animT*1.7+i*.37)%1, x = P.x-dir*(42+q*38), y = P.y-22-i*28; ctx.globalAlpha = k*.28*Math.sin(Math.PI*q); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-dir*(16+i%2*8),y); ctx.stroke(); }
   ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+}
+// [night-headlight] steady lamp on night maps (starry or city-glow sky)
+const LAMP_SCALE = .8, LAMP_X = 0, LAMP_Y = 0;      // tune: garage art -> ride frame, offsets in game px (+x forward, +y down)
+let beamImg = null;
+function beamSprite(){
+  if(beamImg) return beamImg;
+  beamImg = document.createElement('canvas'); beamImg.width = 200; beamImg.height = 120;
+  const g = beamImg.getContext('2d'), beam = g.createRadialGradient(20,60,0, 20,60,180);
+  beam.addColorStop(0,'rgba(255,238,170,.7)'); beam.addColorStop(.55,'rgba(255,222,130,.25)'); beam.addColorStop(.97,'rgba(255,222,130,0)');
+  g.fillStyle = beam; g.beginPath(); g.moveTo(20,55); g.lineTo(200,0); g.lineTo(200,120); g.lineTo(20,65); g.fill();
+  const halo = g.createRadialGradient(20,60,0, 20,60,20);
+  halo.addColorStop(0,'#fff6cf'); halo.addColorStop(.28,'rgba(255,214,110,.75)'); halo.addColorStop(1,'rgba(255,214,110,0)');
+  g.fillStyle = halo; g.fillRect(0,40,40,40);
+  return beamImg;
+}
+function drawHeadlight(v){
+  const lamp = VEHICLES[v] && VEHICLES[v].lamp;
+  if(!(T.stars || T.glow) || !lamp) return;
+  const k = 104/216*(RIDE_K[v] || 1)*LAMP_SCALE;
+  ctx.drawImage(beamSprite(), (lamp[0]-160)*k+LAMP_X-10, 1+(lamp[1]-312)*k+LAMP_Y-30, 100, 60);
 }
