@@ -122,7 +122,7 @@ function drawMover(s, tm){
   if(!T.mover) return false;
   if(s.x+s.w<camX-20 || s.x>camX+W+20) return true;
   const c = s.x+s.w/2; ctx.strokeStyle = 'rgba(40,40,52,.8)'; ctx.lineWidth = 3; ctx.beginPath();
-  if(T.mover==='gondola'){ ctx.moveTo(c,s.y); ctx.lineTo(c,0); } else { ctx.moveTo(s.x+10,s.y); ctx.lineTo(c,s.y-90); ctx.lineTo(s.x+s.w-10,s.y); ctx.moveTo(c,s.y-90); ctx.lineTo(c,0); } ctx.stroke();
+  if(T.mover==='gondola'){ ctx.moveTo(c,s.y); ctx.lineTo(c,-camY); } else { ctx.moveTo(s.x+10,s.y); ctx.lineTo(c,s.y-90); ctx.lineTo(s.x+s.w-10,s.y); ctx.moveTo(c,s.y-90); ctx.lineTo(c,-camY); } ctx.stroke();
   stamp('mover'+T.mover, c, s.y+56, s.w+16, 64, g => { const w = s.w;
     if(T.mover==='gondola'){ shape(g,[[-w/2,-56],[w/2,-56],[w/2-10,-4],[-w/2+10,-4]],'#e0392f'); for(const x of [-42,-14,14]) pane(g,x,-46,26,22,true); box(g,-w/2-3,-58,w+6,7,'#f6f9fc'); }
     else { box(g,-w/2,-56,w,52,'#3f7fa8'); g.lineWidth = 2; for(let x=-w/2+12;x<w/2;x+=14){ g.beginPath(); g.moveTo(x,-52); g.lineTo(x,-8); g.stroke(); } g.fillStyle = '#ffc629'; g.fillRect(-w/2+1,-54,w-2,5); } });

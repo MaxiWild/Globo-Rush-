@@ -4,9 +4,11 @@
 let lastDraw = 0;
 function render(){
   const tm = performance.now()/1000, fdt = Math.min(.1, tm-(lastDraw||tm)); lastDraw = tm; drawDt = paused ? 0 : fdt;
+  const wantY = Math.max(0, H*.5-P.y);                     // follow the rider when high up
+  camY += (wantY-camY)*(1-Math.exp(-9*drawDt)); if(!wantY && camY<.5) camY = 0;
   drawSky(); drawSanta();
-  drawLayer(layerFar,0.15); drawLayer(layerNear,0.4); drawBackWeather(tm, paused ? 0 : fdt);
-  ctx.save(); ctx.translate(-camX, 0);
+  ctx.save(); ctx.translate(0,camY*.25); drawLayer(layerFar,0.15); ctx.translate(0,camY*.25); drawLayer(layerNear,0.4); ctx.restore(); drawBackWeather(tm, paused ? 0 : fdt);
+  ctx.save(); ctx.translate(-camX, camY);
   drawWorld(); drawParticles(); if(live()) online.draw(); drawRider(); drawEnemy(); drawMarks(); if(live()) online.marks(); drawFlies(); drawPopups(); drawIndicator();
   ctx.restore(); drawWeather(tm); drawRain(); drawSnow();
 }

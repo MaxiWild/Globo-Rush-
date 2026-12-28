@@ -54,7 +54,7 @@ function paintTenement(g,x,top,b,haze){
   for(let y=top+16,r=0;y<GROUND_Y-50;y+=34,r++) for(let i=0;i<n;i++){ const a = x+i*s+s/2; g.fillStyle = 'rgba(255,250,240,.85)'; g.fillRect(a-7,y-2,14,22); g.fillStyle = ((b.x|0)+i*5+r*3)%4<2 ? '#ffd98a' : '#7f9bb5'; g.fillRect(a-5,y,10,18); g.fillStyle = 'rgba(255,250,240,.85)'; g.fillRect(a-.8,y,1.6,18); }
 }
 function mkLayer(layer, baseY, haze, win, sc, land){
-  const c=document.createElement('canvas'), top0=Math.max(0, Math.floor(baseY-Math.max(land ? LAND_H : 0, ...layer.map(b=>b.h+(T.roof ? 46 : 0)))-32));   // no empty sky in the bitmap
+  const c=document.createElement('canvas'), top0=Math.min(H-1, Math.floor(baseY-Math.max(land ? LAND_H : 0, ...layer.map(b=>b.h+(T.roof ? 46 : 0)))-32));   // no empty sky in the bitmap
   c.width=Math.round(2200*sc); c.height=Math.round((H-top0)*sc); c.top0=top0;
   const g=c.getContext('2d'); g.scale(sc,sc); g.translate(0,-top0);
   if(land){ LANDMARKS[land](g, baseY); g.fillStyle = 'rgba(0,0,0,0)'; const q = g.createLinearGradient(0,baseY-150,0,baseY); q.addColorStop(0,'rgba(255,255,255,0)'); q.addColorStop(1,haze); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(0,baseY-150,2200,150); g.globalCompositeOperation = 'source-over'; }
@@ -76,9 +76,10 @@ function mkLayer(layer, baseY, haze, win, sc, land){
   }
   return c;
 }
-function buildLayers(dpr){ layersKey=`${curMap}:${dpr}:${H}`; const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
+function buildLayers(dpr){ layersKey=`${curMap}:${dpr}:${H}:${GROUND_Y}`; const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
 // Небо и дома ниже этой линии всё равно закроет дорога или вода, рисуем их только там, где видна яма
 function lowEdge(){
+  if(camY>.5) return H;                                    // camera moved: paint the whole background
   const px = cvs.height/H;                                 // ровно по пикселям, чтобы картинка копировалась без пересчёта
   if(T.water) return Math.ceil((GROUND_Y+31)*px)/px;
   return grounds.some(g => g.x<=camX && g.x+g.w>=camX+W) ? Math.ceil((GROUND_Y+1)*px)/px : H;

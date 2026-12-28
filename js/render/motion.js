@@ -3,6 +3,7 @@
 
 /* ---------- Плавность на улице ----------
    Рисование идёт к новому значению понемногу, сама игра (скорость, столкновения, онлайн) об этом не знает */
+let camY = 0;                                             // [follow-cam] world shift down, px
 let drawDt = 0, spawnK = 1, flies = [];                    // drawDt = секунд с прошлого кадра, на паузе 0
 const eases = {}, arrows = new Map();
 function ease(kind, key, to, speed=10, from=0){
@@ -10,7 +11,7 @@ function ease(kind, key, to, speed=10, from=0){
   v += (to-v)*(1-Math.exp(-speed*drawDt)); if(Math.abs(to-v)<.005) v = to;
   m.set(key, v); return v;
 }
-function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(const k in eases) eases[k].clear(); }
+function calmStreet(){ camY = 0; drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(const k in eases) eases[k].clear(); }
 // Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
 function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
 // Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
@@ -30,7 +31,7 @@ function zone(k, x, y, w, h, rgb, a){
 // Стрелки вокруг курьера: arrow() заказывает стрелку на этот кадр, drawArrows() плавно ведёт её на место, проявляет и гасит
 const ARROW_ROW = 25;                                    // шаг между стрелками друг над другом
 // Opponent arrow height: body centre, kept on screen; row stacks several opponents
-const edgeY = (y, row=0) => Math.max(16, Math.min(H-16-ARROW_ROW*row, y-60)) + ARROW_ROW*row;
+const edgeY = (y, row=0) => Math.max(16-camY, Math.min(H-16-camY-ARROW_ROW*row, y-60)) + ARROW_ROW*row;
 function arrow(key, dx, y, col, dist=72, n=1, edge=false){            // n>1: рядом подпись «2×»
   const dir = Math.sign(dx) || 1; let a = arrows.get(key); if(a?.on) return false;
   if(!a) arrows.set(key, a = { s:dir, y, k:0 }); a.dir = dir; a.to = y; a.col = col; a.dist = dist; a.n = n; a.edge = edge; return a.on = true;

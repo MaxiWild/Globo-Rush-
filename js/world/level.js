@@ -27,6 +27,11 @@ let curMap = 'city', curDpr = 0;
 
 function rebuildLevelHeights(){
   GROUND_Y = H - 80;
+  if(window.matchMedia?.('(pointer: coarse), (max-width: 820px)').matches){     // [raised-ground] sidewalk above the buttons
+    const vh = Math.max(240, innerHeight), btn = Math.min(72, Math.max(50, .17*vh)), el = document.querySelector('.touch-right');
+    const gap = (el && parseFloat(getComputedStyle(el).bottom)) || 8;
+    GROUND_Y = H - Math.round(Math.max(80, Math.min(H*.36, (gap+btn+6)*H/vh + 34)));
+  }
   plats = PLAT_SPECS.map(p => ({ x:p.x, y:GROUND_Y - p.dy, w:p.w }));
   mover.y = GROUND_Y - MOVER_SPEC.dy;
   collisionSurfaces = [...plats, mover, ...grounds.map(g => ({x:g.x, y:GROUND_Y, w:g.w, ground:true}))];

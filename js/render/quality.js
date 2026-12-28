@@ -65,7 +65,7 @@ function fitCanvas(){
   W = logicalW; H = logicalH;
   cvs.width = Math.round(W*k); cvs.height = Math.round(H*k);
   ctx.setTransform(k, 0, 0, k, 0, 0);
-  skyGrad = null; ctx.imageSmoothingQuality = 'low'; if(curDpr!==dpr) shopSprites.clear(); curDpr = dpr; rebuildLevelHeights(); if(layersKey!==`${curMap}:${dpr}:${H}`) buildLayers(dpr);
+  skyGrad = null; ctx.imageSmoothingQuality = 'low'; if(curDpr!==dpr) shopSprites.clear(); curDpr = dpr; rebuildLevelHeights(); if(layersKey!==`${curMap}:${dpr}:${H}:${GROUND_Y}`) buildLayers(dpr);
   if(typeof P !== 'undefined' && P.y !== undefined){
     P.y = P.onGround ? (P.standOn ? mover.y : (P.y === prevGround ? GROUND_Y : P.y + (GROUND_Y - prevGround))) : P.y + (GROUND_Y - prevGround);
     P.prevY = P.y; enemy.y += GROUND_Y - prevGround;
