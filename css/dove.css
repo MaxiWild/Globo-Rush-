@@ -21,8 +21,3 @@
 @keyframes doveFeather{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(var(--x),var(--y),0) rotate(var(--r))}}
 @keyframes dovePay{from{opacity:0;transform:translate3d(-50%,10px,0) scale(.6)}18%{opacity:1;transform:translate3d(-50%,0,0) scale(1.1)}70%{opacity:1}to{opacity:0;transform:translate3d(-50%,26px,0)}}
 @keyframes doveShow{0%,100%{opacity:0}8%,92%{opacity:1}}
-@media (prefers-reduced-motion:reduce){
-  #dove:not(.hit){animation:doveShow 8s linear both!important;transform:translate3d(var(--at),0,0)}
-  #dove:not(.hit) :is(i,b){animation:none!important}
-  #dove u{animation-duration:1.3s!important}
-}
