@@ -82,5 +82,7 @@ function drawHeadlight(v){
   const lamp = VEHICLES[v] && VEHICLES[v].lamp;
   if(!(T.stars || T.glow) || !lamp) return;
   const k = 104/216*(RIDE_K[v] || 1)*LAMP_SCALE;
-  ctx.drawImage(beamSprite(), (lamp[0]-160)*k+LAMP_X-10, 1+(lamp[1]-312)*k+LAMP_Y-30, 100, 60);
+  const LAMP_TILT = 17*Math.PI/180;                         // positive = down
+  ctx.save(); ctx.translate((lamp[0]-160)*k+LAMP_X, 1+(lamp[1]-312)*k+LAMP_Y); ctx.rotate(LAMP_TILT);
+  ctx.drawImage(beamSprite(), -10, -30, 100, 60); ctx.restore();
 }
