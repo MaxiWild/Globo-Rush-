@@ -1,6 +1,7 @@
 "use strict";
 // Дорога, платформы, рестораны и клиенты в кадре
 
+const CURB_LIFT = 14;                                 // houses stand on the far curb
 const platGrads = new Map();
 function platGrad(y){
   let g = platGrads.get(y);
@@ -21,19 +22,20 @@ function drawWorld(){
     const g=grounds[i];
     if(g.x+g.w<camX-260||g.x>camX+W+80) continue;
     const a=Math.max(g.x,camX-20), b=Math.min(g.x+g.w,camX+W+20), w=b-a; if(w<=0) continue;
-    ctx.fillStyle=st.road; ctx.fillRect(a,GROUND_Y,w,H-GROUND_Y);
-    // [ground-style] sidewalk, curb stones, gutter
-    // [ground-wide] riding line GROUND_Y is the middle of the sidewalk
-    const top=GROUND_Y-20, low=GROUND_Y+20;
-    ctx.fillStyle=wn ? st.walk : '#b9b8b6'; ctx.fillRect(a,top,w,40);
-    ctx.fillStyle=wn ? st.edge : '#d9d8d4'; ctx.fillRect(a,top,w,3);
-    ctx.fillStyle=wn ? st.curb : '#cfcdc8'; ctx.fillRect(a,low,w,9);
-    ctx.fillStyle='rgba(40,42,48,.28)'; ctx.fillRect(a,low-1,w,1.5); ctx.fillRect(a,low+6,w,3);
-    for(let x=Math.ceil(a/46)*46;x<b;x+=46) ctx.fillRect(x,low,1.5,9);
-    for(let x=Math.ceil(a/92)*92;x<b;x+=92) ctx.fillRect(x,top+3,1,36);
-    ctx.fillStyle='#2c2e35'; ctx.fillRect(a,low+9,w,4); ctx.fillStyle=INK; ctx.fillRect(a,top-1,w,1.5);
-    for(const x of [g.x, g.x+g.w-3]) if(x>camX-20 && x<camX+W+20) ctx.fillRect(x,top-1,3,21);
-    // [street-clean] no road markings
+    // [ground-style] far curb - road - near curb - dark ground; GROUND_Y is the riding line on the road
+    const top=GROUND_Y-18, rt=GROUND_Y-8, low=GROUND_Y+30;
+    ctx.fillStyle='#57515a'; ctx.fillRect(a,low+14,w,H-low-14);                      // темна земля під дорогою
+    ctx.fillStyle=wn ? st.road : '#62666c'; ctx.fillRect(a,rt,w,low-rt);             // асфальт
+    for(const [y,h] of [[top,10],[low,14]]){                                         // бордюри з плиток
+      ctx.fillStyle=wn ? st.walk : '#c3c2bd'; ctx.fillRect(a,y,w,h);
+      ctx.fillStyle=wn ? st.edge : '#e4e2dc'; ctx.fillRect(a,y,w,3);
+      ctx.fillStyle='#4a4b50'; ctx.fillRect(a,y+h-1.5,w,1.5);
+      for(let x=Math.ceil(a/78)*78;x<b;x+=78) ctx.fillRect(x,y,1.5,h);
+    }
+    ctx.fillStyle=wn ? st.dash : '#eeede8';                                          // переривчаста розмітка
+    for(let x=Math.floor(a/80)*80;x<b;x+=80){ const l=Math.max(a,x), r=Math.min(b,x+42); if(r>l) ctx.fillRect(l,GROUND_Y+10,r-l,4); }
+    ctx.fillStyle=INK; ctx.fillRect(a,top-1,w,1.5);
+    for(const x of [g.x, g.x+g.w-3]) if(x>camX-20 && x<camX+W+20) ctx.fillRect(x,top-1,3,low+23-top);
     for(let q=0;q<2;q++){ const e=q ? g.x+g.w : g.x, d=q ? -1 : 1; if(e<=camX-20 || e>=camX+W+20) continue;               // край ямы
       ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(d>0?e:e-12,GROUND_Y+20,12,H-GROUND_Y);
       ctx.fillStyle=INK; ctx.fillRect(d>0?e:e-3,GROUND_Y-1,3,H-GROUND_Y+1);
@@ -44,7 +46,7 @@ function drawWorld(){
       for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; stamp('mound'+k, x+k*6, GROUND_Y-14, 80, 13, g => { g.fillStyle='#f6f9fc'; g.beginPath(); g.ellipse(0,0,26+k*3,7+k,0,Math.PI,0); g.fill(); }); }
     }
   }
-  ctx.save(); ctx.translate(0,-18);                    // decor stands at the back of the sidewalk
+  ctx.save(); ctx.translate(0,-14);                    // decor stands at the back of the far curb
   if(T.hall) drawHall();
   drawDecor();
   ctx.restore();
@@ -66,13 +68,13 @@ function drawWorld(){
   if(T.drifts){ ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb4c8'; ctx.lineWidth=2; for(const x of T.drifts){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,30,17,0,Math.PI,0); ctx.fill(); ctx.stroke(); } }
   drawFeatures(tm);
   if(curMap==='xmas'){
-    for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148); garland(ctx,s.x-70,s.x+70,GROUND_Y-80); }
+    for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148-CURB_LIFT); garland(ctx,s.x-70,s.x+70,GROUND_Y-80-CURB_LIFT); }
   }
   for(const p of pads) drawSpeedPad(p, tm);
   shopsRT.forEach((s,i)=>{
     const open=ease('shop',s,s.pending.length && orders.length<courier().capacity ? 1 : 0), tag=ease('tag',s,s.pending.length ? 1 : 0); if(s.pending.length) s.shown=s.pending.length;
     if(s.x<camX-120 || s.x>camX+W+120) return;
-    const x=s.x, y=GROUND_Y;
+    const x=s.x, y=GROUND_Y-CURB_LIFT;
     zone(open,x-92,y-168,184,170,'255,193,7',(.35+.25*Math.sin(tm*5))*.6);      // есть заказ и место для него: рамка как у клиента, но жёлтая
     stamp('shop', x, y, 190, 190, g => paintShop(g, wn));
     if(tag){
@@ -84,7 +86,7 @@ function drawWorld(){
   customers.forEach((c,i)=>{
     const on=ease('home',c,customerOrdersMap.get(c)?.length ? 1 : 0), foe=ease('foe',c,enemy.active && enemy.carried.some(o=>o.target===c) ? 1 : 0);
     if(c.x<camX-120 || c.x>camX+W+120) return;
-    const x=c.x, y=c.y, col=(T.cust||CUST_COLORS)[i%6];
+    const x=c.x, y=c.y-CURB_LIFT, col=(T.cust||CUST_COLORS)[i%6];
     if(on){
       const a=.35+.25*Math.sin(tm*5);
       const back=orders.some(o => o.target===c && o.miss);

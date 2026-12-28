@@ -65,6 +65,17 @@ Object.assign(MAPS, {
     customers:[{x:985,dy:198},{x:1360,dy:0},{x:2590,dy:200},{x:3180,dy:0},{x:4475,dy:200},{x:4860,dy:0},{x:6115,dy:196}] }
 });
 
+function curbCustomers(M){
+  const used = M.shops.map(x => ({x, r:95}));
+  const free = x => x<6340 && M.grounds.some(g => x>g.x+70 && x<g.x+g.w-70) && used.every(u => Math.abs(u.x-x)>=u.r+60);
+  for(const c of [...M.customers].sort((a,b) => a.dy-b.dy)){
+    let x = c.x;
+    for(let d=10; !free(x) && d<1500; d+=10) x = free(c.x+d) ? c.x+d : free(c.x-d) ? c.x-d : c.x;
+    c.x = x; c.dy = 0; used.push({x, r:60});
+  }
+}
+new Set(Object.values(MAPS)).forEach(curbCustomers);
+
 function applyMap(id){
   if(!MAPS[id]) id = 'city';
   const M = MAPS[id]; curMap = id; T = THEMES[id];
