@@ -3,14 +3,16 @@
 
 let last = performance.now(), acc = 0, lastRender = 0, slowT = 0, quick = 0, is120 = false, test = 0, testFast = 0, skipped = false;
 let pace = 1/60, paceWas = 0, scaleWas = renderScale, scaleLock = false;      // средний кадр сейчас и до последнего снижения чёткости
-let before = null;
-const snapshot = () => { before = [P.x, P.y, camX, enemy.x, enemy.y, mover.x]; };
+const prevS = new Float64Array(6), curS = new Float64Array(6); let snapped = false;
+const readPos = o => { o[0]=P.x; o[1]=P.y; o[2]=camX; o[3]=enemy.x; o[4]=enemy.y; o[5]=mover.x; };
+const mix = (i, a) => Math.abs(curS[i]-prevS[i])>60 ? curS[i] : prevS[i]+(curS[i]-prevS[i])*a;   // no blending across respawns
+const snapshot = () => { readPos(prevS); snapped = true; };
 function renderSmooth(a){
-  if(!before || a>=1){ render(); return; }
-  const now = [P.x, P.y, camX, enemy.x, enemy.y, mover.x];
-  const set = v => { [P.x, P.y, camX, enemy.x, enemy.y, mover.x] = v; };
-  set(now.map((v,i) => Math.abs(v-before[i])>60 ? v : before[i]+(v-before[i])*a));   // no blending across respawns
-  render(); set(now);
+  if(!snapped || a>=1){ render(); return; }
+  readPos(curS);
+  P.x=mix(0,a); P.y=mix(1,a); camX=mix(2,a); enemy.x=mix(3,a); enemy.y=mix(4,a); mover.x=mix(5,a);
+  render();
+  P.x=curS[0]; P.y=curS[1]; camX=curS[2]; enemy.x=curS[3]; enemy.y=curS[4]; mover.x=curS[5];
 }
 let fpsFrames = 0, fpsSince = 0;
 function countFps(tnow, drawn){

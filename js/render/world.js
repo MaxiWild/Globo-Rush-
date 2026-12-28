@@ -1,6 +1,12 @@
 "use strict";
 // Дорога, платформы, рестораны и клиенты в кадре
 
+const platGrads = new Map();
+function platGrad(y){
+  let g = platGrads.get(y);
+  if(!g){ g = ctx.createLinearGradient(0,y,0,y+14); g.addColorStop(0,'#b99472'); g.addColorStop(1,'#7a5a40'); platGrads.set(y,g); }
+  return g;
+}
 function drawWorld(){
   const tm=performance.now()/1000, wn=T.snowy, st=T.street;
   if(T.water){
@@ -22,7 +28,7 @@ function drawWorld(){
     ctx.fillStyle=INK; ctx.fillRect(a,GROUND_Y+20,w,2.5); ctx.fillRect(a,GROUND_Y-1,w,2);
     ctx.fillStyle='rgba(34,26,34,.35)'; for(let x=Math.ceil(a/46)*46;x<b;x+=46) ctx.fillRect(x,GROUND_Y+4,1.5,16);
     ctx.fillStyle=st.dash; for(let x=g.x+20+Math.max(0,Math.floor((a-g.x-20)/70))*70;x<Math.min(b,g.x+g.w-30);x+=70) ctx.fillRect(x,GROUND_Y+42,36,6);
-    for(const [e,d] of [[g.x,1],[g.x+g.w,-1]]) if(e>camX-20 && e<camX+W+20){               // край ямы
+    for(let q=0;q<2;q++){ const e=q ? g.x+g.w : g.x, d=q ? -1 : 1; if(e<=camX-20 || e>=camX+W+20) continue;               // край ямы
       ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(d>0?e:e-12,GROUND_Y+20,12,H-GROUND_Y);
       ctx.fillStyle=INK; ctx.fillRect(d>0?e:e-3,GROUND_Y-1,3,H-GROUND_Y+1);
       for(let k=0;k<3;k++){ ctx.fillStyle=k%2?INK:'#ffc629'; ctx.fillRect(d>0?e+3+k*8:e-11-k*8,GROUND_Y+1,8,12); }
@@ -38,7 +44,7 @@ function drawWorld(){
     const s = pi<plats.length ? plats[pi] : mover;
     if(s===mover && drawMover(s, tm)) continue;
     if(s.x+s.w<camX-20 || s.x>camX+W+20) continue;
-    const pg=ctx.createLinearGradient(0,s.y,0,s.y+14); pg.addColorStop(0,'#b99472'); pg.addColorStop(1,'#7a5a40');
+    const pg=platGrad(s.y);
     ctx.fillStyle='rgba(0,0,0,.14)'; ctx.fillRect(s.x+6,s.y+14,s.w-12,6);
     ctx.fillStyle=pg; ctx.fillRect(s.x,s.y,s.w,14);
     ctx.strokeStyle='rgba(60,40,26,.55)'; ctx.lineWidth=1; ctx.beginPath();
@@ -63,8 +69,8 @@ function drawWorld(){
     stamp('shop', x, y, 190, 190, g => paintShop(g, wn));
     if(tag){
       const by=y-176+Math.sin(tm*3+i)*3+(1-tag)*12; ctx.globalAlpha=tag;
-      ctx.fillStyle='rgba(20,22,30,.78)'; ctx.fillRect(x-30,by-16,60,22);
-      ctx.fillStyle='#FFC107'; ctx.textAlign='center'; ctx.font='bold 14px Arial'; ctx.fillText(`🍔 x${s.shown}`,x,by); ctx.globalAlpha=1;
+      stamp('tag'+s.shown, x, by+6, 60, 22, g => { g.fillStyle='rgba(20,22,30,.78)'; g.fillRect(-30,-22,60,22); g.fillStyle='#FFC107'; g.textAlign='center'; g.font='bold 14px Arial'; g.fillText(`🍔 x${s.shown}`,0,-6); });
+      ctx.globalAlpha=1;
     }
   });
   customers.forEach((c,i)=>{

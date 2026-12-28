@@ -133,7 +133,7 @@ function wearTick(dt){
   hurt((rainActive && !hardy() ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
   if(++wearTicks%8===0){ RS = rideStats(); track('km',kmPart); if(v.range) track('ekm',kmPart); track('kmrow', rowKm += kmPart); kmPart = 0; }
-  if(wearTicks%600===0) saveRide();
+  if(wearTicks%600===0){ wearOf(ride().v).t = Date.now(); if(window.requestIdleCallback) requestIdleCallback(persistSave, { timeout:2000 }); else setTimeout(persistSave, 0); }
 }
 // Заряд в гараже растёт от времени последней записи
 function saveRide(){ wearOf(ride().v).t = Date.now(); persistSave(); }

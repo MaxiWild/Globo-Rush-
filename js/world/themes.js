@@ -42,4 +42,5 @@ const THEMES = {
 };
 let T = THEMES.city;
 
-const driftList = () => T.drifts || [];
+const NO_DRIFTS = Object.freeze([]);
+const driftList = () => T.drifts || NO_DRIFTS;

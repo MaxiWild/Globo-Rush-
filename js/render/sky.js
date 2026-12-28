@@ -28,6 +28,7 @@ function paintSky(){
   sg.addColorStop(0,`rgba(${halo},.9)`); sg.addColorStop(.35,`rgba(${ring},.4)`); sg.addColorStop(1,`rgba(${ring},0)`);
   g.fillStyle=sg; g.fillRect(sx-100,0,200,195); g.fillStyle=ball; g.beginPath(); g.arc(sx,84,34,0,7); g.fill();
 }
+const CLOUDS = [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]];
 function drawSky(){
   const key = `${curMap}:${cvs.width}x${cvs.height}`, dark = rainEase();
   if(!skyGrad || key!==skyKey){ paintSky(); skyKey=key; }
@@ -35,7 +36,7 @@ function drawSky(){
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(skyCache,0,0,pw,ph,0,0,pw,ph); ctx.restore();
   if(dark){ ctx.fillStyle = `rgba(15,25,45,${(.4*dark).toFixed(4)})`; ctx.fillRect(0,0,W,low); }      // темнеет каждый кадр понемногу, без ступенек
   const tm=performance.now()/1000;
-  for(const [fx,y,r] of [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]]){
+  for(const [fx,y,r] of CLOUDS){
     const x=(((fx*W-camX*.05+tm*6)%(W+300))+W+300)%(W+300)-150;
     stamp('cloud'+r, x, y+r*.55, r*2, r*1.1, g => { g.translate(0,-r*.55); g.fillStyle = T.cloud; g.beginPath(); g.arc(0,0,r*.5,0,7); g.arc(r*.5,4,r*.4,0,7); g.arc(-r*.5,6,r*.35,0,7); g.fill(); });
   }

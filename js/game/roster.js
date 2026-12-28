@@ -30,7 +30,7 @@ const costOf = o => {
   return o.zl ? { n, txt:n+' '+CUR, have:Math.floor(saveData.wallet) } : { n, txt:n+' 💎', have:saveData.gems };
 };
 const itemOf = id => RIDERS[id] || VEHICLES[id] || MAP_SHOP[id] || GEAR[id];
-const bought = id => itemOf(id).with ? bought(itemOf(id).with) : !costOf(itemOf(id)).n || !!saveData.owned[id];        // купленное остаётся, даже если ранг ниже
+const bought = id => itemOf(id).with ? bought(itemOf(id).with) : !!saveData.owned[id] || !costOf(itemOf(id)).n;        // купленное остаётся, даже если ранг ниже
 const owns = id => !!saveData.dev.all || bought(id);           // «Открыть всё» покупок не записывает
 function dropLocked(){                                   // выбранным может быть только своё
   const st = saveData.settings;
@@ -51,4 +51,9 @@ let swap = null;                                          // в этой сме�
 const horseOut = mode => { const o = VEHICLES[saveData.settings.vehicle]; return !!o?.only && o.only!==mode; };
 const rider = () => RIDERS[saveData.settings.courier] || RIDERS.dan;
 const vehicle = () => VEHICLES[swap || saveData.settings.vehicle] || VEHICLES.kissbi;
-const ride = () => ({ r: RIDERS[saveData.settings.courier] ? saveData.settings.courier : 'dan', v: swap || (VEHICLES[saveData.settings.vehicle] ? saveData.settings.vehicle : 'kissbi') });
+let rideMemo = { r:'', v:'' };                            // shared, read-only
+const ride = () => {
+  const st = saveData.settings, r = RIDERS[st.courier] ? st.courier : 'dan', v = swap || (VEHICLES[st.vehicle] ? st.vehicle : 'kissbi');
+  if(rideMemo.r!==r || rideMemo.v!==v) rideMemo = { r, v };
+  return rideMemo;
+};

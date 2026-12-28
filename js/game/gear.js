@@ -17,9 +17,13 @@ const GEAR = {
 const ownBag = r => 'g_'+(RIDERS[r].bag || 'globo');      // с этой сумкой курьер нарисован, она у него сразу
 const hasGear = (id, r) => !id || id===ownBag(r) || owns(id);
 // Что надето: { h, b }. Пустой h = курьер как нарисован, в своём шлеме, кепке или без них
+const gearMemo = {};                                      // shared, read-only
 function gearOf(r){
-  const g = saveData.gear[r] || {}, ok = (id, kind) => GEAR[id]?.kind===kind && hasGear(id, r);
-  return { h:ok(g.h,'h') ? g.h : '', b:ok(g.b,'b') ? g.b : ownBag(r) };
+  const g = saveData.gear[r];
+  const h = g && GEAR[g.h]?.kind==='h' && hasGear(g.h, r) ? g.h : '';
+  const b = g && GEAR[g.b]?.kind==='b' && hasGear(g.b, r) ? g.b : ownBag(r);
+  const m = gearMemo[r];
+  return m && m.h===h && m.b===b ? m : (gearMemo[r] = { h, b });
 }
 function wear(r, id, kind){ saveData.gear[r] = { ...gearOf(r), [kind]:id }; RS = null; persistSave(); }
 // Купленный шлем только для скутеров: на Beer и электротранспорте курьер едет, как нарисован, и бонуса шлема нет
