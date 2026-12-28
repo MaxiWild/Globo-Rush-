@@ -74,7 +74,7 @@ function curbCustomers(M){
     c.x = x; c.dy = 0; used.push({x, r:60});
   }
 }
-new Set(Object.values(MAPS)).forEach(curbCustomers);
+// new Set(Object.values(MAPS)).forEach(curbCustomers);
 
 function applyMap(id){
   if(!MAPS[id]) id = 'city';

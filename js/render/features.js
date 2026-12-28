@@ -82,6 +82,10 @@ function pigeon(g, wing){
   if(wing) shape(g,wing>0 ? [[-6,-13],[-14,-32],[-2,-30],[6,-14]] : [[-6,-11],[-15,4],[-3,3],[6,-10]],'#dfe6ee'); else shape(g,[[-13,-9],[-4,-16],[5,-13],[1,-7]],'#8f9bb0');
 }
 function gnome(g){ box(g,-9,-20,18,18,'#3f6fb0'); disc(g,0,-24,8,'#ffd9b8'); shape(g,[[-9,-22],[9,-22],[0,-6]],'#ffffff'); shape(g,[[-11,-28],[11,-28],[3,-52]],'#e0392f'); g.fillStyle = INK; g.fillRect(-9,-3,8,4); g.fillRect(1,-3,8,4); }
+// гноми малюються окремо, щоб бути перед будинками
+function drawGnomes(tm){
+  for(const i of gnomesLeft){ const gn = T.gnomes?.[i]; if(!gn) continue; const [x,dy] = gn; if(x<camX-40 || x>camX+W+40) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, GROUND_Y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, GROUND_Y-dy-b, 40, 60, gnome); }
+}
 function drawFeatures(tm){
   const y = GROUND_Y, seen = (x,r) => x>camX-r && x<camX+W+r;
   for(const [x,w,v] of T.belts||[]){
@@ -106,7 +110,6 @@ function drawFeatures(tm){
   });
   (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowR', x, y-dy, 60, 60, g => { g.fillStyle = 'rgba(255,205,110,.35)'; g.beginPath(); g.arc(0,-30,28,0,7); g.fill(); });
     stamp('roll', x, y-dy-12-b, 48, 36, croissant); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(const k of [-7,7]){ const q = Math.sin(tm*4+k)*3; ctx.moveTo(x+k,y-dy-46); ctx.quadraticCurveTo(x+k+q,y-dy-53,x+k,y-dy-60); } ctx.stroke(); });
-  for(const i of gnomesLeft){ const gn = T.gnomes?.[i]; if(!gn) continue; const [x,dy] = gn; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
 }
 // Трамвай, гондола и ящик вместо обычной подвижной платформы
 function drawMover(s, tm){

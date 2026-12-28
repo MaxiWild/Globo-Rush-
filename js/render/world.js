@@ -23,8 +23,8 @@ function drawWorld(){
     if(g.x+g.w<camX-260||g.x>camX+W+80) continue;
     const a=Math.max(g.x,camX-20), b=Math.min(g.x+g.w,camX+W+20), w=b-a; if(w<=0) continue;
     // [ground-style] far curb - road - near curb - dark ground; GROUND_Y is the riding line on the road
-    const top=GROUND_Y-18, rt=GROUND_Y-8, low=GROUND_Y+30;
-    ctx.fillStyle='#57515a'; ctx.fillRect(a,low+14,w,H-low-14);                      // темна земля під дорогою
+    const top=GROUND_Y-19, rt=GROUND_Y-9, low=GROUND_Y+12;
+    ctx.fillStyle=wn ? st.walk : '#9e9d99'; ctx.fillRect(a,low+14,w,H-low-14);                      // темна земля під дорогою
     ctx.fillStyle=wn ? st.road : '#62666c'; ctx.fillRect(a,rt,w,low-rt);             // асфальт
     for(const [y,h] of [[top,10],[low,14]]){                                         // бордюри з плиток
       ctx.fillStyle=wn ? st.walk : '#c3c2bd'; ctx.fillRect(a,y,w,h);
@@ -33,13 +33,13 @@ function drawWorld(){
       for(let x=Math.ceil(a/78)*78;x<b;x+=78) ctx.fillRect(x,y,1.5,h);
     }
     ctx.fillStyle=wn ? st.dash : '#eeede8';                                          // переривчаста розмітка
-    for(let x=Math.floor(a/80)*80;x<b;x+=80){ const l=Math.max(a,x), r=Math.min(b,x+42); if(r>l) ctx.fillRect(l,GROUND_Y+10,r-l,4); }
+    for(let x=Math.floor(a/80)*80;x<b;x+=80){ const l=Math.max(a,x), r=Math.min(b,x+42); if(r>l) ctx.fillRect(l,GROUND_Y,r-l,3); }
     ctx.fillStyle=INK; ctx.fillRect(a,top-1,w,1.5);
     for(const x of [g.x, g.x+g.w-3]) if(x>camX-20 && x<camX+W+20) ctx.fillRect(x,top-1,3,low+23-top);
     for(let q=0;q<2;q++){ const e=q ? g.x+g.w : g.x, d=q ? -1 : 1; if(e<=camX-20 || e>=camX+W+20) continue;               // край ямы
       ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(d>0?e:e-12,GROUND_Y+20,12,H-GROUND_Y);
       ctx.fillStyle=INK; ctx.fillRect(d>0?e:e-3,GROUND_Y-1,3,H-GROUND_Y+1);
-      for(let k=0;k<3;k++){ ctx.fillStyle=k%2?INK:'#ffc629'; ctx.fillRect(d>0?e+3+k*8:e-11-k*8,GROUND_Y+1,8,12); }
+      for(let k=0;k<5;k++){ ctx.fillStyle=k%2?INK:'#ffc629'; ctx.fillRect(d>0?e+3:e-19,GROUND_Y-8.5+k*4,16,4); }
     }
     if(wn){
       const x0=Math.max(g.x,Math.floor((camX-60)/90)*90), x1=Math.min(g.x+g.w,camX+W+60);
@@ -86,7 +86,7 @@ function drawWorld(){
   customers.forEach((c,i)=>{
     const on=ease('home',c,customerOrdersMap.get(c)?.length ? 1 : 0), foe=ease('foe',c,enemy.active && enemy.carried.some(o=>o.target===c) ? 1 : 0);
     if(c.x<camX-120 || c.x>camX+W+120) return;
-    const x=c.x, y=c.y-CURB_LIFT, col=(T.cust||CUST_COLORS)[i%6];
+    const x=c.x, y=c.dy ? c.y : c.y-CURB_LIFT, col=(T.cust||CUST_COLORS)[i%6];
     if(on){
       const a=.35+.25*Math.sin(tm*5);
       const back=orders.some(o => o.target===c && o.miss);
@@ -100,13 +100,15 @@ function drawWorld(){
     if(curMap==='xmas'){ garland(ctx,x-46,x,y-84,y-112); garland(ctx,x,x+46,y-112,y-84); garland(ctx,x-40,x+40,y-54); }
     if(on){ const by=y-140+Math.sin(tm*6)*4-(1-on)*16; ctx.globalAlpha=on; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); ctx.globalAlpha=1; }
   });
+  drawGnomes(tm);
 }
 // [speed-pad] flat boost markings on the sidewalk
 const PAD_STYLE = 1;
 function drawSpeedPad(p, tm){
   if(p.x+p.w<camX-20 || p.x>camX+W+20) return;
-  const y = GROUND_Y-8, h = 16, step = 24, dir = P.facing<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
+  const y = GROUND_Y-7, h = 17, step = 24, dir = P.facing<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
   ctx.save(); ctx.beginPath(); ctx.rect(p.x, y, p.w, h); ctx.clip();
+  ctx.fillStyle='rgba(242,194,48,.22)'; ctx.fillRect(p.x,y,p.w,h);                 // легкий фон
   if(PAD_STYLE===2){ ctx.fillStyle='rgba(60,225,240,.3)'; ctx.fillRect(p.x,y,p.w,h); }
   if(PAD_STYLE===3){ ctx.fillStyle='#34343a'; ctx.fillRect(p.x,y,p.w,h); }
   ctx.fillStyle = PAD_STYLE===2 ? '#d9fdff' : '#f2c230'; ctx.beginPath();
@@ -115,5 +117,5 @@ function drawSpeedPad(p, tm){
     ctx.moveTo(x-d,y); ctx.lineTo(x,y); ctx.lineTo(x+d,y+h/2); ctx.lineTo(x,y+h); ctx.lineTo(x-d,y+h); ctx.lineTo(x,y+h/2); ctx.closePath();
   }
   ctx.fill(); ctx.restore();
-  if(PAD_STYLE!==1){ ctx.strokeStyle = PAD_STYLE===2 ? 'rgba(90,235,250,.8)' : '#9a9ca3'; ctx.lineWidth=2; ctx.strokeRect(p.x,y,p.w,h); }
+  ctx.strokeStyle = '#f2c230'; ctx.lineWidth=1.5; ctx.strokeRect(p.x,y,p.w,h);
 }
