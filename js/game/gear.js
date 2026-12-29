@@ -11,7 +11,7 @@ const GEAR = {
   g_mech: { kind:'h', col:3, name:'Orbital',      short:'Orbital', tire:.9, gems:40, rank:1 },
   g_globo:{ kind:'b', col:0, bag:'globo', name:'Globo', short:'Globo' },
   g_balt: { kind:'b', col:1, bag:'balt',  name:'Balt',  short:'Balt', pay:.02, zl:800, rank:11 },
-  g_walt: { kind:'b', col:2, bag:'walt',  name:'Walt',  short:'Walt', patience:1.05, zl:3000, rank:6 },
+  g_walt: { kind:'b', col:2, bag:'walt',  name:'Walt',  short:'Walt', patience:1.05, zl:3000, rank:7 },
   g_sami: { kind:'b', col:3, bag:'sami',  name:'Sami',  short:'Sami', boost:1.1, gems:25, rank:5 }
 };
 const ownBag = r => 'g_'+(RIDERS[r].bag || 'globo');      // с этой сумкой курьер нарисован, она у него сразу

@@ -62,6 +62,7 @@ function drawEnemy(){
     const f = enemy.stunT>0 ? ENEMY_FRAMES.idle[0] : enemy.attackT>0 ? ENEMY_FRAMES.attack[Math.floor(enemy.animT*12)%3] : (!enemy.onGround ? ENEMY_FRAMES.jump[1] : ENEMY_FRAMES.move[Math.floor(enemy.animT*12)%4]);
     drawCharacter(enemySheet, f.x, f.y, f.w, f.h, 112/146, f.m, 21);
   } else { ctx.fillStyle='#8d6e63'; ctx.fillRect(-26,-76,52,76); }
+  drawRivalTail('enemy', enemy.x, enemy.onGround); drawRivalHeadlight();
   ctx.restore();
 }
 // [ground-shadow] Hidden while the courier is above a platform; eased so it never pops

@@ -103,3 +103,32 @@ function drawHeadlight(v){
   ctx.save(); ctx.translate((lamp[0]-160)*k+LAMP_X, 1+(lamp[1]-312)*k+LAMP_Y); ctx.rotate(LAMP_TILT);
   ctx.drawImage(beamSprite(), -10, -30, 100, 60); ctx.restore();
 }
+
+// [rival-lights] фара і стоп-сигнал суперників на нічних мапах
+const RIVAL_LAMP_X = 34, RIVAL_LAMP_Y = -43;                 // положення фари суперника гри (+x вперед, -y вгору)
+const rivalMoves = new Map();
+const nightMap = () => !!(T.stars || T.glow);
+function drawRivalHeadlight(){
+  if(!nightMap()) return;
+  ctx.save(); ctx.translate(RIVAL_LAMP_X, RIVAL_LAMP_Y); ctx.rotate(17*Math.PI/180);
+  ctx.drawImage(beamSprite(), -10, -30, 100, 60); ctx.restore();
+}
+function drawRivalTail(key, x, ground, v){
+  if(!nightMap() || VEHICLES[v]?.horse) return;
+  let m = rivalMoves.get(key);
+  if(!m || Math.abs(x-m.x)>120) rivalMoves.set(key, m = { x, spd:0, hold:0 });
+  if(drawDt>0){
+    const was = Math.abs(m.spd);
+    m.spd += ((x-m.x)/drawDt-m.spd)*Math.min(1, drawDt*12); m.x = x;
+    const braking = ground && Math.abs(m.spd)>15 && (was-Math.abs(m.spd))/drawDt>120;
+    m.hold = braking ? .2 : Math.max(0, m.hold-drawDt);
+  }
+  const s = RIDE_K[v] || 1, alpha = ctx.globalAlpha;
+  ctx.globalAlpha = alpha*ease('rtail', key, m.hold>0 ? 1 : .5, 10, .5);
+  stamp('tail', TAIL_X*s, TAIL_Y*s+18, 36, 36, g => {
+    const q = g.createRadialGradient(0,-18,0, 0,-18,18);
+    q.addColorStop(0,'#ffd0d0'); q.addColorStop(.2,'rgba(255,35,35,.95)'); q.addColorStop(.5,'rgba(255,20,20,.4)'); q.addColorStop(1,'rgba(255,20,20,0)');
+    g.fillStyle = q; g.fillRect(-18,-36,36,36);
+  });
+  ctx.globalAlpha = alpha;
+}
