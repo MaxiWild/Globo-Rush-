@@ -82,7 +82,7 @@ function lowEdge(){
   if(camY>.5) return H;                                    // camera moved: paint the whole background
   const px = cvs.height/H;                                 // ровно по пикселям, чтобы картинка копировалась без пересчёта
   if(T.water) return Math.ceil((GROUND_Y+31)*px)/px;
-  return grounds.some(g => g.x<=camX && g.x+g.w>=camX+W) ? Math.ceil((GROUND_Y+1)*px)/px : H;
+  return grounds.some(g => g.x<=camX && g.x+g.w>=camX+W) ? Math.ceil((GROUND_Y-18)*px)/px : H;
 }
 function drawLayer(cv,f){
   if(!cv) return;
