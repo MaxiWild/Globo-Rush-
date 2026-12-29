@@ -81,14 +81,18 @@ function beamSprite(){
 }
 // [tail-light] задній ліхтар: завжди 50%, під час гальмування плавно 100%
 const TAIL_X = -42, TAIL_Y = -34;                            // положення на скутері: x назад, y вгору
+function tailSpot(v){
+  const t = VEHICLES[v]?.tail, s = RIDE_K[v] || 1, k = 104/216*s;
+  return t ? [t[0]*k, 1+t[1]*k] : [TAIL_X*s, TAIL_Y*s];      // без v: суперник гри
+}
 function drawTailLight(v){
   if(vehicle().horse) return;
   const dir = (right()?1:0) - (left()?1:0);
   const braking = P.onGround && Math.abs(P.vx)>15 && dir!==Math.sign(P.vx);   // ще котиться, а газ відпущено або тиснуть назад
   const power = ease('tail', P, braking ? 1 : .5, 10, .5);
-  const s = RIDE_K[v] || 1, alpha = ctx.globalAlpha;
+  const [tx, ty] = tailSpot(v), alpha = ctx.globalAlpha;
   ctx.globalAlpha = alpha*power;
-  stamp('tail', TAIL_X*s, TAIL_Y*s+18, 36, 36, g => {
+  stamp('tail', tx, ty+18, 36, 36, g => {
     const q = g.createRadialGradient(0,-18,0, 0,-18,18);
     q.addColorStop(0,'#ffd0d0'); q.addColorStop(.2,'rgba(255,35,35,.95)'); q.addColorStop(.5,'rgba(255,20,20,.4)'); q.addColorStop(1,'rgba(255,20,20,0)');
     g.fillStyle = q; g.fillRect(-18,-36,36,36);
@@ -123,9 +127,9 @@ function drawRivalTail(key, x, ground, v){
     const braking = ground && Math.abs(m.spd)>15 && (was-Math.abs(m.spd))/drawDt>120;
     m.hold = braking ? .2 : Math.max(0, m.hold-drawDt);
   }
-  const s = RIDE_K[v] || 1, alpha = ctx.globalAlpha;
+  const [tx, ty] = tailSpot(v), alpha = ctx.globalAlpha;
   ctx.globalAlpha = alpha*ease('rtail', key, m.hold>0 ? 1 : .5, 10, .5);
-  stamp('tail', TAIL_X*s, TAIL_Y*s+18, 36, 36, g => {
+  stamp('tail', tx, ty+18, 36, 36, g => {
     const q = g.createRadialGradient(0,-18,0, 0,-18,18);
     q.addColorStop(0,'#ffd0d0'); q.addColorStop(.2,'rgba(255,35,35,.95)'); q.addColorStop(.5,'rgba(255,20,20,.4)'); q.addColorStop(1,'rgba(255,20,20,0)');
     g.fillStyle = q; g.fillRect(-18,-36,36,36);
