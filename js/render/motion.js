@@ -79,7 +79,7 @@ function beamSprite(){
   g.fillStyle = halo; g.fillRect(0,40,40,40);
   return beamImg;
 }
-// [tail-light] задній ліхтар: завжди 50%, під час гальмування плавно 100%
+// [tail-light] задній ліхтар: у всіх гравців: під час їзди 25%, під час гальмування плавно 75%
 const TAIL_X = -42, TAIL_Y = -34;                            // положення на скутері: x назад, y вгору
 function tailSpot(v){
   const t = VEHICLES[v]?.tail, s = RIDE_K[v] || 1, k = 104/216*s;
@@ -89,7 +89,7 @@ function drawTailLight(v){
   if(vehicle().horse) return;
   const dir = (right()?1:0) - (left()?1:0);
   const braking = P.onGround && Math.abs(P.vx)>15 && dir!==Math.sign(P.vx);   // ще котиться, а газ відпущено або тиснуть назад
-  const power = ease('tail', P, braking ? 1 : .5, 10, .5);
+  const power = ease('tail', P, braking ? .75 : .25, 10, .25);
   const [tx, ty] = tailSpot(v), alpha = ctx.globalAlpha;
   ctx.globalAlpha = alpha*power;
   stamp('tail', tx, ty+18, 36, 36, g => {
@@ -108,7 +108,7 @@ function drawHeadlight(v){
   ctx.drawImage(beamSprite(), -10, -30, 100, 60); ctx.restore();
 }
 
-// [rival-lights] фара і стоп-сигнал суперників на нічних мапах
+// [rival-lights] фара суперників на нічних мапах, стоп-сигнал на всіх мапах
 const RIVAL_LAMP_X = 34, RIVAL_LAMP_Y = -43;                 // положення фари суперника гри (+x вперед, -y вгору)
 const rivalMoves = new Map();
 const nightMap = () => !!(T.stars || T.glow);
@@ -118,7 +118,7 @@ function drawRivalHeadlight(){
   ctx.drawImage(beamSprite(), -10, -30, 100, 60); ctx.restore();
 }
 function drawRivalTail(key, x, ground, v){
-  if(!nightMap() || VEHICLES[v]?.horse) return;
+  if(VEHICLES[v]?.horse) return;
   let m = rivalMoves.get(key);
   if(!m || Math.abs(x-m.x)>120) rivalMoves.set(key, m = { x, spd:0, hold:0 });
   if(drawDt>0){
@@ -128,7 +128,7 @@ function drawRivalTail(key, x, ground, v){
     m.hold = braking ? .2 : Math.max(0, m.hold-drawDt);
   }
   const [tx, ty] = tailSpot(v), alpha = ctx.globalAlpha;
-  ctx.globalAlpha = alpha*ease('rtail', key, m.hold>0 ? 1 : .5, 10, .5);
+  ctx.globalAlpha = alpha*ease('rtail', key, m.hold>0 ? .75 : .25, 10, .25);
   stamp('tail', tx, ty+18, 36, 36, g => {
     const q = g.createRadialGradient(0,-18,0, 0,-18,18);
     q.addColorStop(0,'#ffd0d0'); q.addColorStop(.2,'rgba(255,35,35,.95)'); q.addColorStop(.5,'rgba(255,20,20,.4)'); q.addColorStop(1,'rgba(255,20,20,0)');
