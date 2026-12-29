@@ -79,6 +79,22 @@ function beamSprite(){
   g.fillStyle = halo; g.fillRect(0,40,40,40);
   return beamImg;
 }
+// [tail-light] задній ліхтар: завжди 50%, під час гальмування плавно 100%
+const TAIL_X = -42, TAIL_Y = -34;                            // положення на скутері: x назад, y вгору
+function drawTailLight(v){
+  if(vehicle().horse) return;
+  const dir = (right()?1:0) - (left()?1:0);
+  const braking = P.onGround && Math.abs(P.vx)>15 && dir!==Math.sign(P.vx);   // ще котиться, а газ відпущено або тиснуть назад
+  const power = ease('tail', P, braking ? 1 : .5, 10, .5);
+  const s = RIDE_K[v] || 1, alpha = ctx.globalAlpha;
+  ctx.globalAlpha = alpha*power;
+  stamp('tail', TAIL_X*s, TAIL_Y*s+18, 36, 36, g => {
+    const q = g.createRadialGradient(0,-18,0, 0,-18,18);
+    q.addColorStop(0,'#ffd0d0'); q.addColorStop(.2,'rgba(255,35,35,.95)'); q.addColorStop(.5,'rgba(255,20,20,.4)'); q.addColorStop(1,'rgba(255,20,20,0)');
+    g.fillStyle = q; g.fillRect(-18,-36,36,36);
+  });
+  ctx.globalAlpha = alpha;
+}
 function drawHeadlight(v){
   const lamp = VEHICLES[v] && VEHICLES[v].lamp;
   if(!(T.stars || T.glow) || !lamp) return;

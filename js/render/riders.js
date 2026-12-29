@@ -48,6 +48,7 @@ function drawRider(){
     airTilt(P, vehicle().horse, P.onGround, P.vy);
     if(P.onGround) ctx.scale(1+press*.6, 1-press+.006*Math.sin(P.animT*9));          // приземлился: рессоры сжались и выпрямились; в пути лёгкая тряска, колёса на месте
     drawPose(sheet, i, r, v);
+    drawTailLight(v);
   }
   ctx.restore();
 }
