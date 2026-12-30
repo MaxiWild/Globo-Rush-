@@ -111,7 +111,7 @@ Object.assign(online, {
       if(g.x<camX-120 || g.x>camX+W+120) continue;
       const face = turn(id, g.face<0 ? -1 : 1, T.v);
       if(VEHICLES[T.v]?.lamp) drawRoadLight(id, g.x, y, face, lampX(T.v), away ? .4 : 1);
-      ctx.save(); ctx.globalAlpha = away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(face, 1);
+      ctx.save(); ctx.globalAlpha = b?.blink>0 ? (.6+.4*Math.cos(b.blink*Math.PI*4)) : away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(face, 1);
       const up0 = T.up0 ?? g.up; T.up0 = g.up; if(drawDt) T.vyS = (T.vyS||0)+((up0-g.up)/drawDt-(T.vyS||0))*Math.min(1, drawDt*14);      // скорость по высоте: наклон в прыжке как у себя
       if(g.i===11 && T.wasI!==11) landPuff(g.x, y, 600); T.wasI = g.i;
       airTilt(id, false, g.i<8 || g.i===11, T.vyS||0);

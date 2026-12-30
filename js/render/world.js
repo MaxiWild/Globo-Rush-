@@ -106,7 +106,7 @@ function drawWorld(){
 const PAD_STYLE = 1;
 function drawSpeedPad(p, tm){
   if(p.x+p.w<camX-20 || p.x>camX+W+20) return;
-  const y = GROUND_Y-4.88, h = 12.75, step = 24, dir = P.facing<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
+  const y = GROUND_Y-4.88, h = 12.75, step = 24, dir = (Math.sign(P.vx) || P.facing)<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
   ctx.save(); ctx.beginPath(); ctx.rect(p.x, y, p.w, h); ctx.clip();
   ctx.fillStyle='rgba(242,194,48,.22)'; ctx.fillRect(p.x,y,p.w,h);                 // легкий фон
   if(PAD_STYLE===2){ ctx.fillStyle='rgba(60,225,240,.3)'; ctx.fillRect(p.x,y,p.w,h); }

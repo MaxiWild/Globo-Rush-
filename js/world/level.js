@@ -6,7 +6,7 @@ const BASE_H = 540;
 let W = 960, H = BASE_H, GROUND_Y = 460;
 const WORLD_W = 6400;
 const grounds = [{x:-200, w:1700}, {x:1650, w:1350}, {x:3150, w:1450}, {x:4750, w:1650}];
-const pads = [{x:1197.40, w:75.18, wasInside:false}, {x:4197.40, w:75.18, wasInside:false}];
+const pads = [{x:1188.00, w:93.98, wasInside:false}, {x:4188.00, w:93.98, wasInside:false}];
 const shops = [280, 1950, 3550, 5050].map(x => ({x, pending:[]}));
 const ORDER_COLORS = ['#e74c3c','#3498db','#9b59b6','#1abc9c','#e67e22','#f06292'];
 
