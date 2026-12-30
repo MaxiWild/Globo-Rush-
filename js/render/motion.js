@@ -32,16 +32,17 @@ function zone(k, x, y, w, h, rgb, a){
 const ARROW_ROW = 25;                                    // шаг между стрелками друг над другом
 // Opponent arrow height: body centre, kept on screen; row stacks several opponents
 const edgeY = (y, row=0) => Math.max(16-camY, Math.min(H-16-camY-ARROW_ROW*row, y-60)) + ARROW_ROW*row;
-function arrow(key, dx, y, col, dist=72, n=1, edge=false){            // n>1: рядом подпись «2×»
+function arrow(key, dx, y, col, dist=72, n=1, edge=false, dim=1){            // n>1: рядом подпись «2×»
   const dir = Math.sign(dx) || 1; let a = arrows.get(key); if(a?.on) return false;
-  if(!a) arrows.set(key, a = { s:dir, y, k:0 }); a.dir = dir; a.to = y; a.col = col; a.dist = dist; a.n = n; a.edge = edge; return a.on = true;
+  if(!a) arrows.set(key, a = { s:dir, y, k:0 }); a.dir = dir; a.to = y; a.col = col; a.dist = dist; a.n = n; a.edge = edge; a.dim = dim; return a.on = true;
 }
+const rivalDim = dx => 1 - .5*Math.max(0, Math.min(1, (Math.abs(dx)-400)/1200));
 function drawArrows(){
   const f = 1-Math.exp(-15*drawDt);
   for(const [key,a] of arrows){
-    a.k = Math.max(0, Math.min(1, a.k+(a.on ? 1 : -1)*drawDt/.18)); a.s += (a.dir-a.s)*f; a.y += (a.to-a.y)*f;
+    a.k = Math.max(0, Math.min(1, a.k+(a.on ? 1 : -1)*drawDt/.18)); a.s += (a.dir-a.s)*f; a.y += (a.to-a.y)*f; a.o = (a.o ?? a.dim) + (a.dim-(a.o ?? a.dim))*f;
     if(!a.on && !a.k){ arrows.delete(key); continue; } a.on = false;
-    if(a.edge) a.s = a.dir; const x = a.edge ? camX+W/2+a.s*(W/2-22) : P.x+a.s*a.dist, y = a.edge ? a.y : P.y+a.y; ctx.globalAlpha = a.k; ctx.fillStyle = a.col; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    if(a.edge) a.s = a.dir; const x = a.edge ? camX+W/2+a.s*(W/2-22) : P.x+a.s*a.dist, y = a.edge ? a.y : P.y+a.y; ctx.globalAlpha = a.k*a.o; ctx.fillStyle = a.col; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(x+a.s*14,y); ctx.lineTo(x-a.s*6,y-9); ctx.lineTo(x-a.s*6,y+9); ctx.closePath(); ctx.stroke(); ctx.fill();
     if(a.n>1){ ctx.font = '900 17px Arial'; ctx.textAlign = 'center'; const label = a.n+'×'; ctx.strokeText(label, x+a.s*33, y+6); ctx.fillText(label, x+a.s*33, y+6); }
   }
@@ -158,7 +159,7 @@ function drawTailLight(v){
 }
 function drawHeadlight(v){
   const lamp = VEHICLES[v] && VEHICLES[v].lamp;
-  if(!(T.stars || T.glow) || !lamp) return;
+  if(!nightMap() || !lamp) return;
   const k = 104/216*(RIDE_K[v] || 1)*LAMP_SCALE;
   drawBeam((lamp[0]-160)*k+LAMP_X, 1+(lamp[1]-312)*k+LAMP_Y);
 }
@@ -166,7 +167,7 @@ function drawHeadlight(v){
 // [rival-lights] фара суперників на нічних мапах, стоп-сигнал на всіх мапах
 const RIVAL_LAMP_X = 34, RIVAL_LAMP_Y = -43;                 // положення фари суперника гри (+x вперед, -y вгору)
 const rivalMoves = new Map();
-const nightMap = () => !!(T.stars || T.glow);
+const nightMap = () => !!(T.stars || T.glow || T.night);
 function drawRivalHeadlight(){
   if(!nightMap()) return;
   drawBeam(RIVAL_LAMP_X, RIVAL_LAMP_Y);

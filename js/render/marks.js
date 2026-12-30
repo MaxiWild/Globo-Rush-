@@ -29,13 +29,20 @@ function drawMarks(){
 function drawIndicator(){
   // Одинаковые цели с одной стороны: одна стрелка и рядом, сколько их. Соперники всегда по отдельности
   const full = orders.length>=courier().capacity;
+  // відстань до найближчого клієнта та ресторану з кожного боку
+  const near = d => ({
+    home: Math.min(...orders.map(o => o.target).filter(g => g && (g.x-P.x)*d>=150).map(g => Math.abs(g.x-P.x))),
+    shop: full ? Infinity : Math.min(...shopsRT.filter(s => s.pending.length && (s.x>=P.x ? 1 : -1)===d).map(s => Math.abs(s.x-P.x))),
+  });
+  const gap = { '-1':near(-1), '1':near(1) };
   for(const d of [-1,1]){
-    let homes = 0, food = 0, row = 0;
+    let homes = 0, food = 0;
     for(let i=0;i<orders.length;i++){ const g = orders[i].target; if(g && (g.x-P.x)*d>=150 && orders.findIndex(o => o.target===g)===i) homes++; }
     if(!full) for(const s of shopsRT) if(s.pending.length && (s.x>=P.x ? 1 : -1)===d) food++;
-    if(homes) arrow('home'+d, d, -115-ARROW_ROW*row++, '#7CFC90', 72, homes);
-    if(food) arrow('shop'+d, d, -115-ARROW_ROW*row, '#FFC107', 72, food);
+    // жовта завжди ближче до персонажа, зелена над нею; дальша з двох однакових напівпрозора
+    if(food) arrow('shop'+d, d, -115, '#FFC107', 72, food, false, gap[d].shop>gap[-d].shop ? .5 : 1);
+    if(homes) arrow('home'+d, d, -115-(food ? ARROW_ROW : 0), '#7CFC90', 72, homes, false, gap[d].home>gap[-d].home ? .5 : 1);
   }
-  if(enemy.active && Math.abs(enemy.x-P.x)>=200) arrow(enemy, enemy.x-P.x, edgeY(enemy.y), '#ff4d4d', 0, 1, true);
+  if(enemy.active && Math.abs(enemy.x-P.x)>=200) arrow(enemy, enemy.x-P.x, edgeY(enemy.y), '#ff4d4d', 0, 1, true, rivalDim(enemy.x-P.x));
   drawArrows();
 }

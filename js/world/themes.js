@@ -35,7 +35,7 @@ const THEMES = {
     far:[5772,15,60,130,['#c9a08a','#d1ad8f','#bb9180']], near:[1732,20,95,180,['#d98a5a','#e0b060','#7fa08a','#c9705a','#8f8fb5','#d9a27a']], haze:['#f0d7b4','#e6c9a4'], roof:'#a14a32', land:'wroclaw',
     wall:'#cf7a45', trim:'#8f3f2a', cust:['#e08a4a','#e6bd55','#6fa88f','#cf6a5a','#8a8ac4','#d9a070'], leaf:['#cf7a2c','#f0ae42'], decor:['tree','lamp','bench','tree','bush','lamp','tree','hydrant'],
     gnomes:[[450,0],[790,196],[1560,0],[1720,110],[2620,0],[2750,200],[3720,0],[4060,198],[4640,0],[5200,0],[5960,0]] },
-  katowice: { icon:'⚡', sky:[[0,'#3b3f52'],[.6,'#6f6a78'],[1,'#a8907f']], sun:['200,196,205','190,180,190','#cfc8cc'], cloud:'rgba(62,64,82,.75)', lit:true, rain:.25, storm:true,
+  katowice: { icon:'⚡', sky:[[0,'#3b3f52'],[.6,'#6f6a78'],[1,'#a8907f']], sun:['200,196,205','190,180,190','#cfc8cc'], cloud:'rgba(62,64,82,.75)', lit:true, rain:.25, storm:true, night:true,
     street:{ road:'#3c3a40', walk:'#7d7470', edge:'#a3978f', curb:'#564e4c', dash:'#e0a93f' },
     far:[1023,15,60,130,['#5f5866','#6a6270','#544e5c']], near:[2047,17,80,165,['#7a3f35','#8a4a3c','#693529','#5c4a4c']], haze:['#8f8084','#6d5f60'], land:'katowice',
     wall:'#8a3f33', trim:'#4a2a26', cust:['#a8574a','#c98a4a','#6a7f98','#8f6a5a','#5f8f86','#b56a4a'], decor:['lamp','cart','bin','lamp','barrel','cart','hydrant'], belts:[[700,400,190],[2300,400,-190],[4050,400,190]], mover:'crate' }

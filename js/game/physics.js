@@ -46,7 +46,13 @@ function update(dt){
   if(P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<0.5) cp={x:P.x, y:P.y};
   if(P.y > H+200){
     sfx.fall(); fallsThisShift++; rowCount = 0; rowKm = 0; damage(.5); hurt(2.5);
-    P.x=150; cp={x:150, y:GROUND_Y}; P.freezeT=2; P.facing=1; P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0; spawnK=0;
+    // край тієї самої ями з боку, звідки прийшов
+    const fromLeft = cp.x <= P.x;
+    const edge = fromLeft
+      ? grounds.filter(g => g.x+g.w <= P.x+20).sort((a,b) => (b.x+b.w)-(a.x+a.w))[0]
+      : grounds.filter(g => g.x >= P.x-20).sort((a,b) => a.x-b.x)[0];
+    const backX = !edge ? cp.x : fromLeft ? Math.max(edge.x+20, edge.x+edge.w-160) : Math.min(edge.x+edge.w-20, edge.x+160);
+    P.x=backX; cp={x:backX, y:GROUND_Y}; P.freezeT=2; P.facing=fromLeft ? 1 : -1; P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0; spawnK=0;
     const lost = Math.min(earningsPLN, FALL_PENALTY_PLN); earningsPLN = Math.max(0, +(earningsPLN-FALL_PENALTY_PLN).toFixed(2));
     if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} ${CUR}`, t:1.4, c:'#ff6b6b'});
   }
