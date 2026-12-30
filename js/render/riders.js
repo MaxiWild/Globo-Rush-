@@ -38,7 +38,9 @@ function airTilt(who, horse, ground, vy){
 function drawRider(){
   drawGroundShadow();
   drawBoost(); spawnK = Math.min(1, spawnK+drawDt/.45);
-  ctx.save(); ctx.translate(P.x,P.y); ctx.scale(turn(P, P.facing, ride().v),1); ctx.globalAlpha = spawnK;
+  const face = turn(P, P.facing, ride().v);
+  if(VEHICLES[ride().v]?.lamp) drawRoadLight(P, P.x, P.y, face, lampX(ride().v), spawnK);
+  ctx.save(); ctx.translate(P.x,P.y); ctx.scale(face,1); ctx.globalAlpha = spawnK;
   const sheet = rideSheet();
   if(sheet.complete && sheet.naturalWidth){
     // На каждую скорость одна поза, а не мелькание кадров: стоит 0, едет 2, пригнулся 4. Границы с запасом, чтобы поза не прыгала туда-сюда
@@ -53,7 +55,9 @@ function drawRider(){
   ctx.restore();
 }
 function drawEnemy(){
-  if(!enemy.active) return; ctx.save(); ctx.translate(enemy.x,enemy.y); ctx.scale(enemy.facing,1);
+  if(!enemy.active) return;
+  drawRoadLight('enemy', enemy.x, enemy.y, enemy.facing, RIVAL_LAMP_X);
+  ctx.save(); ctx.translate(enemy.x,enemy.y); ctx.scale(enemy.facing,1);
   if(isBiker() && bikerSheet.complete && bikerSheet.naturalWidth){
     const B=BIKER_FRAMES, W0=bikerSheet.width, H0=bikerSheet.height;
     const f = enemy.stunT>0 ? B.idle[0] : !enemy.onGround ? B.jump[1] : enemy.dashT>0 ? B.fast[Math.floor(enemy.animT*10)%4] : Math.abs(enemy.vx)>15 ? B.cruise[Math.floor(enemy.animT*7)%2] : B.idle[0];

@@ -67,18 +67,75 @@ function drawBoost(){                                      // полосы ве�
 }
 // [night-headlight] steady lamp on night maps (starry or city-glow sky)
 const LAMP_SCALE = .8, LAMP_X = 0, LAMP_Y = 0;      // tune: garage art -> ride frame, offsets in game px (+x forward, +y down)
-let beamImg = null;
+let beamImg = null, poolImg = null;
+// конус: фара в точці (10,10), дорога на висоті y=90
 function beamSprite(){
   if(beamImg) return beamImg;
-  beamImg = document.createElement('canvas'); beamImg.width = 200; beamImg.height = 120;
-  const g = beamImg.getContext('2d'), beam = g.createRadialGradient(20,60,0, 20,60,180);
-  beam.addColorStop(0,'rgba(255,238,170,.7)'); beam.addColorStop(.55,'rgba(255,222,130,.25)'); beam.addColorStop(.97,'rgba(255,222,130,0)');
-  g.fillStyle = beam; g.beginPath(); g.moveTo(20,55); g.lineTo(200,0); g.lineTo(200,120); g.lineTo(20,65); g.fill();
-  const halo = g.createRadialGradient(20,60,0, 20,60,20);
-  halo.addColorStop(0,'#fff6cf'); halo.addColorStop(.28,'rgba(255,214,110,.75)'); halo.addColorStop(1,'rgba(255,214,110,0)');
-  g.fillStyle = halo; g.fillRect(0,40,40,40);
+  beamImg = document.createElement('canvas'); beamImg.width = 200; beamImg.height = 130;
+  const g = beamImg.getContext('2d'), img = g.createImageData(200,130);
+  // кожен піксель рахується окремо: яскравість плавно спадає і до країв конуса, і з відстанню, тому рівних зрізів немає
+  for(let y=0;y<130;y++) for(let x=0;x<200;x++){
+    const dx = x-10, dy = y-20, r = Math.hypot(dx,dy), side = Math.abs(Math.atan2(dy,dx)*180/Math.PI-18)/18;   // вісь 13° вниз, півширина 18°
+    if(side>=1 || r>=188) continue;
+    const e = Math.min(1,(1-side)/.6), far = 1-r/188, i = (y*200+x)*4;
+    img.data.set([255,238,200, 150*e*e*(3-2*e)*Math.pow(far,1.4)], i);
+  }
+  g.putImageData(img,0,0);
+  const halo = g.createRadialGradient(10,20,0, 10,20,10);
+  halo.addColorStop(0,'#fffdf2'); halo.addColorStop(.35,'rgba(255,240,200,.8)'); halo.addColorStop(1,'rgba(255,230,170,0)');
+  g.fillStyle = halo; g.fillRect(0,10,20,20);
   return beamImg;
 }
+let tailPoolImg = null;
+// червона пляма від стоп-сигналу
+function tailPoolSprite(){
+  if(tailPoolImg) return tailPoolImg;
+  tailPoolImg = document.createElement('canvas'); tailPoolImg.width = 200; tailPoolImg.height = 200;
+  const g = tailPoolImg.getContext('2d'), q = g.createRadialGradient(100,100,0, 100,100,100);
+  q.addColorStop(0,'rgba(255,60,50,1)'); q.addColorStop(.4,'rgba(255,30,30,.7)'); q.addColorStop(.75,'rgba(255,20,20,.2)'); q.addColorStop(1,'rgba(255,20,20,0)');
+  g.fillStyle = q; g.fillRect(0,0,200,200);
+  return tailPoolImg;
+}
+// пляма світла на асфальті
+function poolSprite(){
+  if(poolImg) return poolImg;
+  poolImg = document.createElement('canvas'); poolImg.width = 200; poolImg.height = 200;
+  const g = poolImg.getContext('2d'), q = g.createRadialGradient(100,100,0, 100,100,100);
+  q.addColorStop(0,'rgba(255,249,230,.95)'); q.addColorStop(.3,'rgba(255,238,200,.7)'); q.addColorStop(.65,'rgba(255,226,170,.25)'); q.addColorStop(1,'rgba(255,220,160,0)');
+  g.fillStyle = q; g.fillRect(0,0,200,200);
+  return poolImg;
+}
+// промінь від фари (x,y) вниз до лінії коліс, у координатах транспорту
+const BEAM_UP = 7;                                            // на скільки пікселів підняти промінь
+function drawBeam(x, y){
+  y -= BEAM_UP;
+  const mode = ctx.globalCompositeOperation;
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(beamSprite(), x-10, y-20);
+  ctx.globalCompositeOperation = mode;
+}
+// відблиск тільки на дорозі: над платформою гасне, над ямою обрізається
+const POOL_AHEAD = 120, POOL_RX = 92, POOL_RY = 11;            // зсув уперед від фари та розмір плями
+function drawRoadLight(key, x, y, face, lampX, alpha=1){
+  if(!nightMap()) return;
+  const above = collisionSurfaces.some(s => !s.ground && x+20>=s.x && x-20<=s.x+s.w && y<=s.y+1);
+  const a = ease('road', key, above ? 0 : 1, 10, above ? 0 : 1)*alpha*Math.max(0, 1-(GROUND_Y-y)/60);
+  if(a<.01) return;
+  const cx = x+face*(lampX+POOL_AHEAD), rx = POOL_RX*(.35+.65*Math.abs(face));
+  ctx.save(); ctx.beginPath();
+  for(const g of grounds) ctx.rect(g.x, GROUND_Y-9, g.w, 21);       // тільки асфальт
+  ctx.clip(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = a;
+  ctx.drawImage(poolSprite(), cx-rx, GROUND_Y+1-POOL_RY, rx*2, POOL_RY*2);
+  // стоп-сигнал: під час їзди ледь видно, під час гальмування яскраво
+  const own = key===P, v = own ? ride().v : key==='enemy' ? undefined : room?.tracks[key]?.v;
+  const power = (own ? eases.tail?.get(P) : eases.rtail?.get(key)) ?? .25;
+  const tx = x+face*(tailSpot(v)[0]-22), trx = 48*(.35+.65*Math.abs(face));
+  ctx.globalAlpha = a*Math.min(1, power*1.25);
+  ctx.drawImage(tailPoolSprite(), tx-trx, GROUND_Y+1-9, trx*2, 18);
+  ctx.restore();
+}
+// де фара по горизонталі на кадрі їзди
+const lampX = v => (VEHICLES[v].lamp[0]-160)*104/216*(RIDE_K[v] || 1)*LAMP_SCALE+LAMP_X;
 // [tail-light] задній ліхтар: у всіх гравців: під час їзди 25%, під час гальмування плавно 75%
 const TAIL_X = -42, TAIL_Y = -34;                            // положення на скутері: x назад, y вгору
 function tailSpot(v){
@@ -103,9 +160,7 @@ function drawHeadlight(v){
   const lamp = VEHICLES[v] && VEHICLES[v].lamp;
   if(!(T.stars || T.glow) || !lamp) return;
   const k = 104/216*(RIDE_K[v] || 1)*LAMP_SCALE;
-  const LAMP_TILT = 17*Math.PI/180;                         // positive = down
-  ctx.save(); ctx.translate((lamp[0]-160)*k+LAMP_X, 1+(lamp[1]-312)*k+LAMP_Y); ctx.rotate(LAMP_TILT);
-  ctx.drawImage(beamSprite(), -10, -30, 100, 60); ctx.restore();
+  drawBeam((lamp[0]-160)*k+LAMP_X, 1+(lamp[1]-312)*k+LAMP_Y);
 }
 
 // [rival-lights] фара суперників на нічних мапах, стоп-сигнал на всіх мапах
@@ -114,8 +169,7 @@ const rivalMoves = new Map();
 const nightMap = () => !!(T.stars || T.glow);
 function drawRivalHeadlight(){
   if(!nightMap()) return;
-  ctx.save(); ctx.translate(RIVAL_LAMP_X, RIVAL_LAMP_Y); ctx.rotate(17*Math.PI/180);
-  ctx.drawImage(beamSprite(), -10, -30, 100, 60); ctx.restore();
+  drawBeam(RIVAL_LAMP_X, RIVAL_LAMP_Y);
 }
 function drawRivalTail(key, x, ground, v){
   if(VEHICLES[v]?.horse) return;
