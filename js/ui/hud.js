@@ -3,7 +3,7 @@
 
 const hudCache = {};
 let hudPLN = 0, hudN = [0,0];
-const calm = matchMedia('(prefers-reduced-motion:reduce)');      // в телефоне включено «меньше движения»
+const calm = { matches: false };      // в телефоне включено «меньше движения»
 const move = (el, frames, ms, easing='cubic-bezier(.22,1,.36,1)') => { if(el && !calm.matches) el.animate?.(frames, { duration:ms, easing }); };
 const bump = (el, k=1.32) => move(el, [{ transform:'none' }, { transform:`scale(${k})`, offset:.35 }, { transform:'none' }], 340, 'ease-out');
 function setTxt(id, v){ if(hudCache[id] !== v){ hudCache[id] = v; gid(id).textContent = v; } }

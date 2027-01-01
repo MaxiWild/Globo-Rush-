@@ -43,8 +43,8 @@ function paintHouse(g, col, wn){
   for(const x of [-31,-23,24,32]) disc(g,x,-5,6,wn ? '#eef4f8' : '#6fae4e');
 }
 const DECOR = {
-  lamp: [150,190,(g,wn) => {
-    if(lit()){ const l=g.createRadialGradient(20,-146,4,20,-146,54); l.addColorStop(0,'rgba(255,226,140,.75)'); l.addColorStop(1,'rgba(255,226,140,0)'); g.fillStyle=l; g.fillRect(-40,-190,114,110); }
+  lamp: [150,210,(g,wn) => {
+    if(lit()){ const l=g.createRadialGradient(20,-146,4,20,-146,54); l.addColorStop(0,'rgba(255,226,140,.75)'); l.addColorStop(1,'rgba(255,226,140,0)'); g.fillStyle=l; g.fillRect(-40,-202,116,112); }
     g.lineWidth=7; g.beginPath(); g.moveTo(-8,0); g.lineTo(-8,-140); g.quadraticCurveTo(-8,-158,12,-156); g.stroke(); g.strokeStyle='#5b6472'; g.lineWidth=3; g.stroke(); g.strokeStyle=INK; g.lineWidth=2.5;
     box(g,-13,-16,10,16,'#5b6472'); shape(g,[[8,-160],[32,-156],[34,-149],[6,-150]],'#5b6472'); box(g,11,-150,18,5,'#ffe9a8'); if(wn) snowCap(g,6,-159,28); }],
   tree: [110,150,(g,wn) => {
@@ -92,8 +92,9 @@ function placeDecor(){
     else { const other = [...kinds.slice(i%kinds.length), ...kinds, 'bench'].find(k => fits(k, x)); if(other) decor.push({ x, kind:other }); }
   }
 }
+const NO_TREES = false;
 function drawDecor(){
   if(decorKey!==curMap){ placeDecor(); decorKey = curMap; }
-  for(const d of decor){ if(d.x<camX-90 || d.x>camX+W+90) continue; const [w,h,paint] = DECOR[d.kind]; stamp(d.kind, d.x, GROUND_Y, w, h, g => paint(g, T.snowy)); }
+  for(const d of decor){ if(NO_TREES && (d.kind==='tree' || d.kind==='pine')) continue; if(d.x<camX-90 || d.x>camX+W+90) continue; const [w,h,paint] = DECOR[d.kind]; stamp(d.kind, d.x, GROUND_Y, w, h, g => paint(g, T.snowy)); }
 }
 const CUST_COLORS=['#d9895b','#e3b857','#8f7fc7','#58a68f','#d6708a','#6aa0d6'];

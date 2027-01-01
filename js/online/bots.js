@@ -56,7 +56,7 @@ function steer(b, dt){                                    // [куда, сила
 }
 function stepBot(b, dt){
   if(b.stun>0){ b.stun -= dt; if(b.stun<=0) b.imm = 1.5; } else b.imm = Math.max(0, b.imm-dt);
-  b.rest = Math.max(0, b.rest-dt); b.landT = Math.max(0, b.landT-dt);
+  b.rest = Math.max(0, b.rest-dt); b.blink = Math.max(0, (b.blink||0)-dt); b.landT = Math.max(0, b.landT-dt);
   const [dir, jump] = b.stun>0 || b.rest>0 ? [0,0] : steer(b, dt), cap = MAX_SPD*1.6*(b.id==='b2' ? .92 : Math.min(1, .82+.03*(room.data.lvl||1)));
   if(dir){ b.face = dir; b.vx += dir*(b.ground ? ACCEL : AIR_ACCEL)*dt; if(b.ground && Math.sign(b.vx)!==dir) b.vx += dir*BRAKE*dt; }
   else if(b.ground){ const f = FRICTION*(b.rest>0 || b.stun>0 ? 2 : 1)*dt; b.vx = Math.abs(b.vx)<=f ? 0 : b.vx-Math.sign(b.vx)*f; }
@@ -64,7 +64,7 @@ function stepBot(b, dt){
   const air = !b.ground; b.prevY = b.y; b.vy = Math.min(950, b.vy+GRAV*dt); b.x = Math.max(30, Math.min(WORLD_W-30, b.x+b.vx*dt)); b.y += b.vy*dt; b.ground = false;
   if(b.vy>=0) for(const s of collisionSurfaces) if(s!==mover && b.x+20>=s.x && b.x-20<=s.x+s.w && b.prevY<=s.y+6 && b.y>=s.y){ b.y = s.y; b.vy = 0; b.ground = true; if(air) b.landT = .24; break; }
   if(b.ground && b.y===GROUND_Y) b.cpX = b.x;
-  if(b.y>H+200){ b.x = solid(b.cpX); b.y = GROUND_Y; b.vx = b.vy = 0; b.ground = true; b.rest = 1; }
+  if(b.y>H+200){ b.x = solid({ b0:WORLD_W*.55, b1:WORLD_W*.75, b2:260 }[b.id]); b.cpX = b.x; b.goal = null; b.y = GROUND_Y; b.vx = b.vy = 0; b.ground = true; b.rest = 2; b.blink = 2; }
   if(b.stun>0 || !b.ground) return;
   if(b.carry.length<2 && !b.asking && b.rest<=0 && b.y===GROUND_Y) for(const s of shopsRT) if(s.pending.length && Math.abs(s.x-b.x)<58){ botTake(b, s.pending[0].n); break; }
   for(let i=b.carry.length-1;i>=0;i--){

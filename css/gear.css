@@ -12,3 +12,10 @@ canvas.art{background:none}
 @media (orientation:portrait){#gearTabs{top:calc(var(--edge-t) + 54px);bottom:auto}}
 #courierScreen .stage-box{translate:clamp(40px,9vw,56px) 0}      /* голова не прячется под кошелёк */
 .pick-row .gear-card.locked .thumb{filter:none;opacity:1}
+
+/* [small-buttons] */
+@media (pointer: coarse), (max-width: 820px) {
+  .touch-group, body.ctl-slider .touch-left { bottom:max(8px, calc(var(--safe-left) - 24px)); gap:14px; }
+  #touchControls .tbtn { --w:clamp(50px,17vh,72px); --h:var(--w); font-size:clamp(20px,6vh,27px); border-radius:16px; }
+  #touchControls .tbtn.jump-btn { --w:clamp(70px,23vh,96px); --h:clamp(50px,17vh,72px); font-size:clamp(11px,3.4vh,15px); }
+}

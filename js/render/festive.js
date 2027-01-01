@@ -8,11 +8,12 @@ function garland(g,x1,x2,y1,y2=y1){
   for(let i=0;i<=n;i++)g.drawImage(BULBS, (i+tick)%4*32, 0, 32, 32, x1+(x2-x1)*i/n-4, y1+(y2-y1)*i/n, 8, 8);
 }
 // Hat sized to the head: (x,y) is the middle of the brim, w its width; the tip hangs behind
+let hatGrad = null;
 function santaHat(x,y,w){
   ctx.save(); ctx.translate(x,y); ctx.rotate(-.1); ctx.scale(w/24,w/24);
   ctx.lineJoin='round'; ctx.strokeStyle='#2a1414'; ctx.lineWidth=1.6;
-  const g=ctx.createLinearGradient(0,-17,0,0); g.addColorStop(0,'#ef3b3b'); g.addColorStop(1,'#a81820');
-  ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(-11,0); ctx.bezierCurveTo(-10,-13,3,-20,10,-2);
+  if(!hatGrad){ hatGrad=ctx.createLinearGradient(0,-17,0,0); hatGrad.addColorStop(0,'#ef3b3b'); hatGrad.addColorStop(1,'#a81820'); }
+  ctx.fillStyle=hatGrad; ctx.beginPath(); ctx.moveTo(-11,0); ctx.bezierCurveTo(-10,-13,3,-20,10,-2);
   ctx.lineTo(-7,-2); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(1,-15); ctx.bezierCurveTo(-9,-19,-18,-13,-18,-3); ctx.bezierCurveTo(-13,-9,-9,-10,-6,-8); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-18,-2,4.2,0,7); ctx.fill(); ctx.stroke();

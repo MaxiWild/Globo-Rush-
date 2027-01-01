@@ -10,7 +10,8 @@ const healthOf = id => saveData.health[id] ??= 100;
 const chargeOf = id => { const w = wearOf(id); return inGame && id===ride().v ? w.e : clamp100(w.e + Math.max(0, Date.now()-w.t)/CHARGE_MS); };
 const MONSTR_PRICE = 3, energyOf = id => saveData.energy[id] || 0;                   // Monstr: здоровье 100% и ещё столько же сверху
 function hurt(v){ v *= shiftTune('wear'); if(!live()) v *= (rider().tire || 1)*gearK(ride().r, 'tire'); const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
-function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear*shiftTune('wear')); }
+const wearK = () => live() ? 1 : gearK(ride().r, 'wear');      // шлем Orbital бережёт скутер
+function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle().wear*wearK()*shiftTune('wear')); }
 // Характеристики пары «курьер + транспорт» с учётом состояния. В смене пересчитываются 15 раз в секунду
 function rideStats(){
   if(live()) return online.stats();

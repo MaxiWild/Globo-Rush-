@@ -104,7 +104,7 @@ function resetGame(preview){
   swap = horseOut(currentMode.id) ? spare() : null; gait = 0; hoofAt = -1;
   wearOf(ride().v).e = chargeOf(ride().v); RS = null; shiftBooked = false;
   rebuildLevelHeights(); clearTouchButtons();
-  Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
+  Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0, freezeT:0 });
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
   earningsPLN=0; delivered=0; rivalDelivered=0; banked=0; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
   for(const p of pads) p.wasInside=false;
@@ -128,12 +128,12 @@ function addMoney(v){ saveData.wallet = Math.max(0, +(saveData.wallet+v).toFixed
 let wearTicks = 0, kmPart = 0, rowCount = 0, rowKm = 0;           // row* = доставки и км без падений в этой смене
 function wearTick(dt){
   const v = vehicle(), id = ride(), w = wearOf(id.v), px = Math.abs(P.vx)*dt;
-  if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear);
+  if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear*wearK());
   if(v.range) w.e = clamp100(w.e - px/KM/v.range*100);
   hurt((rainActive && !hardy() ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
   if(++wearTicks%8===0){ RS = rideStats(); track('km',kmPart); if(v.range) track('ekm',kmPart); track('kmrow', rowKm += kmPart); kmPart = 0; }
-  if(wearTicks%600===0) saveRide();
+  if(wearTicks%600===0){ wearOf(ride().v).t = Date.now(); if(window.requestIdleCallback) requestIdleCallback(persistSave, { timeout:2000 }); else setTimeout(persistSave, 0); }
 }
 // Заряд в гараже растёт от времени последней записи
 function saveRide(){ wearOf(ride().v).t = Date.now(); persistSave(); }

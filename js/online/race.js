@@ -109,11 +109,13 @@ Object.assign(online, {
       const T = room.tracks[id], b = room.sim?.[id], g = b ? { x:b.x, up:GROUND_Y-b.y, face:b.face, i:botPose(b), bag:b.carry.length } : ghostNow(T), y = GROUND_Y-g.up, away = id===foeSide() && room.goneAt;
       T.at = { x:g.x, y, bag:g.bag, stun:b ? b.stun>0 : T.stun }; if(away && room.data.ally){ T.at = null; continue; }
       if(g.x<camX-120 || g.x>camX+W+120) continue;
-      ctx.save(); ctx.globalAlpha = away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(turn(id, g.face<0 ? -1 : 1, T.v), 1);
+      const face = turn(id, g.face<0 ? -1 : 1, T.v);
+      if(VEHICLES[T.v]?.lamp) drawRoadLight(id, g.x, y, face, lampX(T.v), away ? .4 : 1);
+      ctx.save(); ctx.globalAlpha = b?.blink>0 ? (.6+.4*Math.cos(b.blink*Math.PI*4)) : away ? .4 : 1; ctx.translate(g.x, y); ctx.scale(face, 1);
       const up0 = T.up0 ?? g.up; T.up0 = g.up; if(drawDt) T.vyS = (T.vyS||0)+((up0-g.up)/drawDt-(T.vyS||0))*Math.min(1, drawDt*14);      // скорость по высоте: наклон в прыжке как у себя
       if(g.i===11 && T.wasI!==11) landPuff(g.x, y, 600); T.wasI = g.i;
       airTilt(id, false, g.i<8 || g.i===11, T.vyS||0);
-      if(T.img.complete && T.img.naturalWidth) drawPose(T.img, g.i, T.r, T.v);
+      if(T.img.complete && T.img.naturalWidth) { drawPose(T.img, g.i, T.r, T.v); drawRivalTail(id, g.x, g.i<8 || g.i===11, T.v); }
       ctx.restore();
     }
   },
@@ -128,7 +130,7 @@ Object.assign(online, {
         if(g.stun) for(let k=0;k<3;k++){ const a = shiftT*5+k*2.094; drawStar(g.x+Math.cos(a)*24, g.y-112+Math.sin(a)*7, 6); }
       }
       if(Math.abs(g.x-P.x)>=FAR){                         // стрелка на каждого, в одну сторону они встают друг под другом
-        const dir = Math.sign(g.x-P.x); arrow(T, dir, -115+ARROW_ROW*far[dir]++, T.color, FAR);
+        const dir = Math.sign(g.x-P.x); arrow(T, dir, edgeY(g.y, far[dir]++), T.color, 0, 1, true, rivalDim(g.x-P.x));
       }
     }
   },

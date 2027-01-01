@@ -57,7 +57,7 @@ function applyTranslations(){
     b.classList.toggle('on', on);
   };
   setToggle('toggleSoundBtn', saveData.settings.sound);
-  setToggle('toggleMusicBtn', saveData.settings.music);
+  setToggle('toggleMusicBtn', saveData.settings.sound && saveData.settings.music); gid('toggleMusicBtn').disabled = !saveData.settings.sound;  // [sound-sync]
   setToggle('toggleVibBtn', saveData.settings.vibration);
   const [ctlName, ctlKinds, ctlHints] = CONTROL_TX[sel] || CONTROL_TX.en, ctl = sliderOn() ? 1 : 0;
   gid('lblControl').textContent = ctlName; gid('controlHint').textContent = ctlHints[ctl]; gid('toggleControlBtn').textContent = ctlKinds[ctl];

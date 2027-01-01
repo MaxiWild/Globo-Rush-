@@ -54,3 +54,4 @@
 .bar b.low{background:#ff5a4f}
 .bar span{white-space:nowrap}
 .spec-note.warn{color:#ffb39a}
+/* [courier-shadow] */ #courierScreen .stage-box::before{translate:5% -30%;opacity:0.75}
