@@ -7,11 +7,10 @@ function paintOn(c, mask, l){ gloveOn(c, mask, [TUNING.c.list[l.c], TUNING.r.lis
 // Неон под колёсами: в игре горит только ночью. В прыжке пятно сжимается, тускнеет, а края расплываются. Рисуется перед транспортом, в его координатах
 function drawNeon(key, n, v, ground){
   const col = TUNING.n.list[n]; if(!T.night || !col) return;
-  const air = ease('neon', key, ground ? 0 : 1, ground ? 12 : 7), k = (RIDE_K[v] || 1)*(1-.4*air), a = ctx.globalAlpha, mode = ctx.globalCompositeOperation;
-  const spot = (soft, w, h, stops) => stamp(`neon${n}${soft}`, 0, h/2, w, h, g => { g.translate(0,-h/2); g.scale(w/2, h/2); const q = g.createRadialGradient(0,0,0,0,0,1); for(const [p,o] of stops) q.addColorStop(p, col+Math.round(o*255).toString(16).padStart(2,'0')); g.fillStyle = q; g.fillRect(-1,-1,2,2); });
-  ctx.save(); ctx.translate(0,-4); ctx.scale(k, k*(1+.25*air)); ctx.globalCompositeOperation = 'lighter';
-  if(air<1){ ctx.globalAlpha = a*.5*(1-air); spot('', 90, 13, [[0,1],[.45,.75],[.8,.25],[1,0]]); }
-  if(air>0){ ctx.globalAlpha = a*.3*air; spot('s', 90, 22, [[0,1],[.25,.6],[.5,.26],[.75,.07],[1,0]]); }
+  const air = ease('neon', key, ground ? 0 : 1, ground ? 12 : 7), a = ctx.globalAlpha, mode = ctx.globalCompositeOperation, mid = (x, y) => x+(y-x)*air;
+  // на дороге широкий мягкий отсвет по линии колёс, выходит за них; в воздухе маленькое пятно под дном
+  ctx.save(); ctx.translate(0, mid(0,-4)); const k = RIDE_K[v] || 1; ctx.scale(k*mid(1.45,.6), k*mid(1,.75)); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a*mid(.5,.3);
+  stamp('neon'+n, 0, 11, 90, 22, g => { g.translate(0,-11); g.scale(45,11); const q = g.createRadialGradient(0,0,0,0,0,1); for(let i=0;i<=10;i++) q.addColorStop(i/10, col+Math.round(255*(.5+.5*Math.cos(Math.PI*i/10))**1.5).toString(16).padStart(2,'0')); g.fillStyle = q; g.fillRect(-1,-1,2,2); });
   ctx.restore(); ctx.globalAlpha = a; ctx.globalCompositeOperation = mode;
 }
 const tuneMask = (r, v) => gearFile(`tuning/ride_${r}_${v}.webp`);
