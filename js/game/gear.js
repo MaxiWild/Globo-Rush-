@@ -3,12 +3,12 @@
 
 // h = шлем, b = сумка. col = столбец в assets/images/gear/gear.webp, short = подпись на карточке.
 // Цены ниже, чем у транспорта: бонус маленький, и вещь не должна надолго откладывать покупку скутера. rank = с какого ранга продаётся
-// Бонусы намеренно маленькие: push = сила чужих толчков, tire = как быстро уходят силы, pay = прибавка к оплате, patience = терпение клиентов, boost = длина ускорения
+// Бонусы намеренно маленькие: push = сила чужих толчков, tire = как быстро уходят силы, luck = прибавка к шансу чаевых, wear = износ скутера, pay = прибавка к оплате, patience = терпение клиентов, boost = длина ускорения
 const GEAR = {
-  g_neon: { kind:'h', col:0, name:'Neon Arcade',  short:'Neon',    push:.9, zl:1200, rank:10 },
+  g_neon: { kind:'h', col:0, name:'Neon Arcade',  short:'Neon',    tire:.9, zl:1200, rank:10 },
   g_cyber:{ kind:'h', col:1, name:'Cyber Outlaw', short:'Cyber',   push:.9, gems:15, rank:8 },
-  g_scrap:{ kind:'h', col:2, name:'Scavenger',    short:'Scrap',   tire:.9, zl:2500, rank:7 },
-  g_mech: { kind:'h', col:3, name:'Orbital',      short:'Orbital', tire:.9, gems:40, rank:1 },
+  g_scrap:{ kind:'h', col:2, name:'Scavenger',    short:'Scrap',   tire:.9, luck:.05, zl:2500, rank:7 },
+  g_mech: { kind:'h', col:3, name:'Orbital',      short:'Orbital', push:.9, wear:.9, gems:40, rank:1 },
   g_globo:{ kind:'b', col:0, bag:'globo', name:'Globo', short:'Globo' },
   g_balt: { kind:'b', col:1, bag:'balt',  name:'Balt',  short:'Balt', pay:.02, zl:800, rank:11 },
   g_walt: { kind:'b', col:2, bag:'walt',  name:'Walt',  short:'Walt', patience:1.05, zl:3000, rank:7 },

@@ -128,7 +128,7 @@ function addMoney(v){ saveData.wallet = Math.max(0, +(saveData.wallet+v).toFixed
 let wearTicks = 0, kmPart = 0, rowCount = 0, rowKm = 0;           // row* = доставки и км без падений в этой смене
 function wearTick(dt){
   const v = vehicle(), id = ride(), w = wearOf(id.v), px = Math.abs(P.vx)*dt;
-  if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear);
+  if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear*wearK());
   if(v.range) w.e = clamp100(w.e - px/KM/v.range*100);
   hurt((rainActive && !hardy() ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
