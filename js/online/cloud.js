@@ -1,6 +1,10 @@
 "use strict";
 // Вход через Google: сохранение, друзья и рейтинг в аккаунте
 
+// В APK окно входа показывает сам Android (.github/android/GoogleLogin.java): страницу входа внутри приложения Google не открывает. client = веб-клиент Google из Firebase, не секрет
+const GOOGLE_CLIENT = '639957826931-0k94njk1an1m597g5oo5nnjhs69dgn24.apps.googleusercontent.com';
+const phoneLogin = (method, options = {}) => window.Capacitor.nativePromise('GoogleLogin', method, options);
+
 /* ---------- Сохранение в аккаунте Google ----------
    Вход добавляет Google к тому же игроку (uid), поэтому друзья, код и таблица недели остаются. Само сохранение лежит в saves/{uid}:
    d = сохранение строкой, r = номер записи, v = версия игры, ph = своё фото. Сервер принимает только следующий номер r, поэтому два телефона не затрут друг друга.
@@ -75,7 +79,7 @@ function chooseSave(c, s){
 function saveLater(){ if(cloud && !syncT) syncT = setTimeout(syncSave, 8000); }
 
 /* ---------- Вход и выход ---------- */
-function drawCloud(){ const b = gid('cloudBtn'), s = document.createElement('span'); b.hidden = !!window.Capacitor; s.textContent = cloud ? cloud.mail || 'Google' : cloudTx().btn; b.innerHTML = GOOGLE_G; b.append(s); }
+function drawCloud(){ const b = gid('cloudBtn'), s = document.createElement('span'); s.textContent = cloud ? cloud.mail || 'Google' : cloudTx().btn; b.innerHTML = GOOGLE_G; b.append(s); }
 function openCloud(){
   const X = cloudTx();
   if(cloud){
@@ -91,10 +95,10 @@ function openCloud(){
 async function signInCloud(auth){
   const X = cloudTx(), google = new FB.GoogleAuthProvider(), pals = friendList(), before = auth.currentUser?.uid; google.setCustomParameters({ prompt:'select_account' });
   try {
-    let user;
-    try { user = (await (auth.currentUser ? FB.linkWithPopup(auth.currentUser, google) : FB.signInWithPopup(auth, google))).user; }
+    let user; const token = window.Capacitor && FB.GoogleAuthProvider.credential((await phoneLogin('signIn', { client:GOOGLE_CLIENT })).idToken);
+    try { const me = auth.currentUser; user = (await (token ? me ? FB.linkWithCredential(me, token) : FB.signInWithCredential(auth, token) : me ? FB.linkWithPopup(me, google) : FB.signInWithPopup(auth, google))).user; }
     catch(e){                                              // этот Google уже привязан к другому игроку: переходим к нему
-      const known = e.code==='auth/credential-already-in-use' && FB.GoogleAuthProvider.credentialFromError(e); if(!known) throw e;
+      const known = e.code==='auth/credential-already-in-use' && (token || FB.GoogleAuthProvider.credentialFromError(e)); if(!known) throw e;
       if(uid && linked) await Promise.race([FB.remove(at('online/'+uid)).catch(()=>{}), new Promise(r => setTimeout(r, 1500))]);
       sleep(); user = (await FB.signInWithCredential(auth, known)).user;
     }
@@ -102,8 +106,8 @@ async function signInCloud(auth){
     if(moved && pals.length) await callPals(pals);
     await syncSave(); if(cloud?.t && gid('ask').hidden && !saveLocked) openCloud();
   } catch(e){
-    if(['auth/popup-closed-by-user','auth/cancelled-popup-request','auth/user-cancelled'].includes(e.code)) return;
-    openAsk({ 'auth/operation-not-allowed':X.off, 'auth/unauthorized-domain':X.off, 'auth/popup-blocked':X.popup }[e.code] || X.bad, [['OK', null, true]]);
+    if(['auth/popup-closed-by-user','auth/cancelled-popup-request','auth/user-cancelled','cancel'].includes(e.code)) return;
+    openAsk({ 'auth/operation-not-allowed':X.off, 'auth/unauthorized-domain':X.off, setup:X.off, 'auth/popup-blocked':X.popup }[e.code] || X.bad, [['OK', null, true]]);
   }
 }
 // Друзья прежнего игрока с этого телефона: новый игрок просит их дружить
@@ -113,7 +117,7 @@ async function callPals(pals){
 }
 async function signOutCloud(){
   await syncSave(); if(saveLocked || !gid('ask').hidden) return;      // сначала дозаписать. Появился вопрос о прогрессе: выход подождёт
-  try { const auth = await load(); if(uid && linked) await Promise.race([FB.remove(at('online/'+uid)).catch(()=>{}), new Promise(r => setTimeout(r, 1500))]); await FB.signOut(auth); } catch(e){ return; }
+  try { const auth = await load(); if(uid && linked) await Promise.race([FB.remove(at('online/'+uid)).catch(()=>{}), new Promise(r => setTimeout(r, 1500))]); await FB.signOut(auth); if(window.Capacitor) await phoneLogin('signOut').catch(()=>{}); } catch(e){ return; }
   cloud = null; keepCloud(); const s = saveData.settings; s.pals = {}; delete s.friendCode; s.social = false; persistSave(); restart();
 }
 onSave = saveLater; online.sync = syncSave;

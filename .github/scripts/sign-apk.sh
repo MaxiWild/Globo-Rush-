@@ -32,5 +32,6 @@ fi
 rm -f "$apk.idsig"
 
 code=$(openssl x509 -inform DER -in "$dir/cert.der" -noout -fingerprint -sha256 | sed 's/.*=//; s/://g' | cut -c1-8)
-echo "::notice::APK подписан постоянным ключом, код ключа $code"
+sha1=$(openssl x509 -inform DER -in "$dir/cert.der" -noout -fingerprint -sha1 | sed 's/.*=//')
+echo "::notice::APK подписан постоянным ключом, код ключа $code. SHA-1 для Firebase (вход через Google): $sha1"
 echo "✅ APK подписан **постоянным** ключом, код ключа \`$code\`." >> "$summary"
