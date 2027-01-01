@@ -34,12 +34,12 @@ function frame(tnow){
     if(acc >= STEP) acc = 0;
     // Если телефон не успевает: сначала 60 кадров вместо 120, потом меньше чёткость.
     // Перед этим проверка: 12 тактов рисуем через один. Пришёл такт раньше 9,5 мс, значит экран даёт 120, а не тянет телефон. Иначе частоту опустил сам экран (энергосбережение)
-    if(test){ if(skipped && ft<.0095) testFast++; if(!--test){ if(testFast>2){ gfx.cap = BUILD_VERSION; saveGfx(); } else { screenSlow = true; screenHz = 60; quick = 0; } showHz(); } }
+    if(test){ if(skipped && ft<.0095) testFast++; if(!--test){ if(testFast>2) tooHeavy(); else { screenSlow = true; screenHz = 60; quick = 0; } showHz(); } }
     // Если и на самой низкой кадры не ускорились (телефон держит 30 кадров ради батареи), чёткость возвращается
     pace += (Math.min(ft, .1)-pace)*.02; playT += ft; if(pace < .0175){ scaleLock = false; paceWas = 0; }
     const late = pace > .0185, hot = !!gfx.fast && want120() && pace > .01;      // меньше 100 кадров при выбранных 120
-    slowT = late || hot ? slowT+ft : Math.max(0, slowT-ft);
-    if(slowT > 1.5){
+    slowT = playT<2 ? 0 : late || hot ? slowT+ft : Math.max(0, slowT-ft);      // первые 2 секунды смены всё догружается, рывки там не в счёт
+    if(slowT > (late ? 1.5 : 4)){
       slowT = 0;
       if(hot){ if(!test){ test = 12; testFast = 0; } }
       else if(!scaleLock && !ownRes()){

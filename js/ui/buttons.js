@@ -57,7 +57,15 @@ gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ 
 gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); guideSlide(-1); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
-gid('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
+const HZ_TX = {                                            // почему 120 сейчас нельзя включить
+  ru:{ saver:'Включено энергосбережение, поэтому игра идёт в 60 Гц. Выключите его, и 120 Гц снова можно будет включить.', heavy:'Две смены подряд телефон не удержал 100 кадров в секунду, поэтому игра идёт в 60 Гц. Завтра она попробует 120 Гц снова.', screen:'Экран сейчас даёт {n} Гц. Если он умеет 120, включите высокую частоту в настройках телефона и выключите энергосбережение.' },
+  uk:{ saver:'Увімкнено енергозбереження, тому гра йде в 60 Гц. Вимкніть його, і 120 Гц знову можна буде ввімкнути.', heavy:'Дві зміни поспіль телефон не втримав 100 кадрів за секунду, тому гра йде в 60 Гц. Завтра вона спробує 120 Гц знову.', screen:'Екран зараз дає {n} Гц. Якщо він уміє 120, увімкніть високу частоту в налаштуваннях телефона й вимкніть енергозбереження.' },
+  pl:{ saver:'Oszczędzanie baterii jest włączone, więc gra działa w 60 Hz. Wyłącz je, a 120 Hz znów będzie można włączyć.', heavy:'Dwie zmiany z rzędu telefon nie utrzymał 100 klatek na sekundę, więc gra działa w 60 Hz. Jutro znów spróbuje 120 Hz.', screen:'Ekran daje teraz {n} Hz. Jeśli obsługuje 120, włącz wysoką częstotliwość w ustawieniach telefonu i wyłącz oszczędzanie baterii.' },
+  en:{ saver:'Battery saver is on, so the game runs at 60 Hz. Turn it off and 120 Hz can be switched on again.', heavy:'The phone could not hold 100 frames per second for two shifts in a row, so the game runs at 60 Hz. It will try 120 Hz again tomorrow.', screen:'The screen now gives {n} Hz. If it can do 120, turn on the high refresh rate in the phone settings and turn battery saver off.' }
+};
+gid('toggleHzBtn').onclick = () => {
+  if(!can120()){ openAsk((HZ_TX[saveData.settings.lang]||HZ_TX.en)[whyNot120()].replace('{n}', screenHz), [['OK', null, true]]); probeScreen(4000); return; }
+  saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
 
 gid('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 gid('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };

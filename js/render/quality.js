@@ -2,7 +2,7 @@
 // Чёткость под мощность телефона, размер холста
 
 /* Чёткость под телефон: слабая видеокарта начинает с меньшего разрешения, остальные снижают его сами, если не успевают.
-   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = версия игры, в которой 120 кадров оказались не по силам, тогда не больше 60, fast = экран умеет 120 Гц, top = выше не поднимать, good = ровных смен подряд */
+   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = версия игры и день, когда 120 кадров оказались не по силам две смены подряд, тогда не больше 60, miss = сколько таких смен подряд, fast = экран умеет 120 Гц, top = выше не поднимать, good = ровных смен подряд */
 function weakGpu(){
   try{
     const g = document.createElement('canvas').getContext('webgl'), i = g.getExtension('WEBGL_debug_renderer_info'), name = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER));
@@ -17,7 +17,8 @@ function slowChip(name){                                   // Snapdragon 6xx и 
 const GFX_KEY = 'globo_rush_gfx';
 let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){}
 if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
-if(gfx.cap!==BUILD_VERSION) gfx.cap = false;                 // новая версия могла стать легче: пробуем 120 ещё раз
+const CAP_NOW = `${BUILD_VERSION} ${new Date().toDateString()}`;
+if(gfx.cap!==CAP_NOW) gfx.cap = false;                      // новая версия могла стать легче, а телефон вчера мог быть горячим: пробуем 120 ещё раз
 // Слабая видеокарта: меню с тем же видом, но с меньшим числом слоёв и теней (css/lite.css). Чёткость текста и кнопок сайт понизить не может, её задаёт браузер
 if(gfx.weak===undefined) gfx.weak = weakGpu();
 const weak = gfx.weak || gfx.s<.9;
@@ -26,24 +27,29 @@ const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx));
 
 /* Частота экрана. Включить 120 можно, только если экран сейчас даёт такую частоту и телефон держит в игре не меньше 100 кадров.
    Экран меряем при запуске, при входе в настройки и при возврате в игру: Android поднимает частоту не сразу, а энергосбережение опускает её до 60.
-   screenSlow = экран умеет 120, но сейчас не даёт. powerSave ставит приложение для Android: там энергосбережение известно точно, браузер о нём не говорит */
-let screenHz = 60, probing = false, screenSlow = false;
+   screenSlow = экран умеет 120, но сейчас не даёт. rest60 = эта смена до конца идёт в 60. powerSave ставит приложение для Android: там энергосбережение известно точно, браузер о нём не говорит */
+let screenHz = 60, probing = false, screenSlow = false, rest60 = false;
 const can120 = () => !!gfx.fast && !gfx.cap && !screenSlow && !window.powerSave;
-const want120 = () => saveData.settings.highHz && !gfx.cap && !screenSlow && !window.powerSave;
+const want120 = () => saveData.settings.highHz && !gfx.cap && !rest60 && !screenSlow && !window.powerSave;
 window.onPowerSave = () => showHz();
 function showHz(){
   const b = gid('toggleHzBtn'), can = can120(), on = can && saveData.settings.highHz;
-  b.disabled = !can; b.classList.toggle('on', on); b.textContent = `${on ? 120 : can || gfx.cap || window.powerSave ? 60 : screenHz} Hz`;
+  b.setAttribute('aria-disabled', !can); b.classList.toggle('on', on); b.textContent = `${on ? 120 : can || gfx.cap || window.powerSave ? 60 : screenHz} Hz`;
 }
+function tooHeavy(){ rest60 = true; gfx.miss = (gfx.miss||0)+1; if(gfx.miss>1) gfx.cap = CAP_NOW; saveGfx(); }      // одна неудачная смена ещё не значит, что телефон не тянет
+const whyNot120 = () => window.powerSave ? 'saver' : gfx.cap ? 'heavy' : 'screen';
 function foundFast(){ screenSlow = false; if(!gfx.fast){ gfx.fast = true; saveGfx(); } showHz(); }
 function probeScreen(ms){
   if(probing || inGame) return; probing = true;
   const gaps = [], end = performance.now()+ms; let prev = 0, best = 99;
+  // пока на странице ничего не движется, телефон сам опускает частоту экрана, поэтому на время замера двигается невидимая точка
+  const dot = document.createElement('i'); dot.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;background:#000;opacity:.01;pointer-events:none';
+  document.body.append(dot); dot.animate?.([{ transform:'none' }, { transform:'translateX(40px)' }], { duration:500, iterations:Infinity, direction:'alternate' });
   const tick = now => {
     if(prev) gaps.push(now-prev); prev = now;
     if(gaps.length===20){ best = Math.min(best, gaps.sort((a,b) => a-b)[10]); gaps.length = 0; }      // середина из 20 кадров: отдельные рывки не мешают
     if(best>=9.5 && now<end) return requestAnimationFrame(tick);
-    probing = false; if(inGame) return;                     // в смене за частотой следит frame()
+    probing = false; dot.remove(); if(inGame) return;                     // в смене за частотой следит frame()
     if(best<9.5) foundFast(); else if(best<99){ screenHz = best<13 ? 90 : 60; screenSlow = !!gfx.fast; showHz(); }
   };
   requestAnimationFrame(tick);
@@ -53,7 +59,9 @@ let renderScale = startScale(), baseScale = renderScale, lite = renderScale<.9; 
 let tried = 0, dropped = false, playT = 0;
 function tuneGfx(){                                        // перед сменой, под шторкой
   if(!ownRes() && playT>40 && !dropped && gfx.s<gfx.top && ++gfx.good>=5){ tried = gfx.s; gfx.s = Math.min(gfx.top, gfx.s/.85); gfx.good = 0; renderScale = gfx.s; }
+  if(playT>20 && is120 && want120()) gfx.miss = 0;          // прошлая смена прошла в 120
   if(playT) saveGfx();
+  rest60 = false;
   playT = 0; dropped = false; slowT = 0; paceWas = 0; if(!scaleLock) pace = 1/60; lite = renderScale<.9;
   if(baseScale!==renderScale){ baseScale = renderScale; fitCanvas(); }
 }
