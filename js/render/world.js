@@ -123,16 +123,21 @@ function paintDrift(g){
   const q = g.createLinearGradient(0,-34,0,0); q.addColorStop(0,'#ffffff'); q.addColorStop(.5,'#f3f8fc'); q.addColorStop(1,'#c3d6e6'); g.fillStyle = q; g.fill(); g.strokeStyle = '#8fa6bb'; g.lineWidth = 1.8; g.stroke();
   g.strokeStyle = 'rgba(140,168,192,.55)'; g.lineWidth = 1.6; for(const [x,y,w] of [[-26,-12,15],[2,-20,18],[16,-9,14],[-8,-6,12]]){ g.beginPath(); g.moveTo(x-w/2,y+2); g.quadraticCurveTo(x,y-3,x+w/2,y+2); g.stroke(); }
 }
-// [speed-pad] Разметка ускорителя: краска на асфальте во всю ширину дороги. Рамки нет, стрелки сильно сплющены, ближняя половина толще дальней, поэтому они лежат, а не стоят
+// [speed-pad] Разметка ускорителя по примеру Максима: толстые стрелки шершавой краской лежат на асфальте во всю ширину дороги, ближний край чуть сдвинут влево
+function paintChevron(g, dir){                              // y = 0 на 12 точек ниже линии колёс, x = 0 посередине стрелки
+  const top = -20.5, mid = -11.3, low = -1.2, c = dir*14, sh = y => (mid-y)*.3, at = (x,y) => [c+dir*x+sh(y), y], path = () => { g.beginPath(); [at(0,mid), at(-16,low), at(-30,low), at(-15,mid), at(-28,top), at(-16.5,top)].forEach(([x,y],i) => i ? g.lineTo(x,y) : g.moveTo(x,y)); g.closePath(); };
+  g.save(); g.translate(0,1); path(); g.fillStyle = 'rgba(92,66,14,.6)'; g.fill(); g.restore();      // толщина краски
+  path(); g.fillStyle = '#efbd3a'; g.fill(); g.save(); path(); g.clip();
+  let n = 11; const rnd = () => (n = n*16807%2147483647)/2147483647;
+  for(let k=0;k<330;k++){ g.fillStyle = k%3 ? 'rgba(178,126,22,.5)' : 'rgba(255,232,150,.7)'; g.fillRect(-36+rnd()*72, -21+rnd()*21, .5+rnd()*.7, .5+rnd()*.5); }
+  g.restore();
+}
 function drawSpeedPad(p, tm){
   if(p.x+p.w<camX-40 || p.x>camX+W+40) return;
-  const top = GROUND_Y-8, mid = GROUND_Y-.5, low = GROUND_Y+10.5, step = 31, dir = (Math.sign(P.vx) || P.facing)<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
-  stamp('padBase', p.x+p.w/2, GROUND_Y+12, p.w+40, 21, g => { const w = p.w/2+20, q = g.createLinearGradient(-w,0,w,0); for(const [k,a] of [[0,0],[.2,.2],[.8,.2],[1,0]]) q.addColorStop(k,`rgba(242,194,48,${a})`); g.fillStyle = q; g.fillRect(-w,-21,2*w,21); });
-  ctx.fillStyle = T.night ? '#d9a928' : '#f2c230'; const a0 = ctx.globalAlpha;
-  for(let i=-1;i<=Math.ceil(p.w/step)+1;i++){
-    const c = i*step+flow, x = dir>0 ? p.x+c : p.x+p.w-c, a = Math.min(1, (c+8)/22, (p.w+8-c)/22); if(a<=0) continue;
-    ctx.globalAlpha = a0*a*.9; ctx.beginPath();                                    // хвосты далеко позади острия: так видно плоскую стрелку сбоку
-    ctx.moveTo(x+dir*13,mid); ctx.lineTo(x-dir*15,low); ctx.lineTo(x-dir*29,low); ctx.lineTo(x-dir*1,mid); ctx.lineTo(x-dir*20,top); ctx.lineTo(x-dir*9,top); ctx.closePath(); ctx.fill();
+  const step = 27, dir = (Math.sign(P.vx) || P.facing)<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step, a0 = ctx.globalAlpha;
+  for(let i=0;i<=Math.ceil(p.w/step);i++){
+    const c = i*step+flow, a = Math.min(1, c/16, (p.w-c)/16); if(a<=0) continue;
+    ctx.globalAlpha = a0*a*(T.night ? .85 : 1); stamp('chevron'+dir, dir>0 ? p.x+c : p.x+p.w-c, GROUND_Y+12, 76, 24, g => paintChevron(g, dir));
   }
   ctx.globalAlpha = a0;
 }
