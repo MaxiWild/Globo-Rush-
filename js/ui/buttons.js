@@ -2,7 +2,7 @@
 // Действия кнопок меню
 
 gid('pauseBtn').onclick = () => { if(running) togglePause(); };
-gid('resumeBtn').onclick = togglePause;
+gid('resumeBtn').onclick = () => { tryImmersiveFullscreen(); togglePause(); };      // сворачивание выводит из полного экрана, а без него Chrome на Android может держать 60 кадров
 gid('pauseHomeBtn').onclick = exitShift;
 gid('pauseEndShiftBtn').onclick = endShiftNow;
 gid('endHomeBtn').onclick = exitShift;

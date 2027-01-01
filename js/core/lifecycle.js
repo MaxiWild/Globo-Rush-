@@ -21,18 +21,6 @@ window.addEventListener('blur', () => {
   if(document.hidden) handleAppBackground();
 });
 
-// Chrome на Android: холст, который однажды спрятали, дальше может идти в 60 кадров вместо 120 (так было в v2.27.63, когда его прятали в меню).
-// Сворачивание тоже его прячет, поэтому после возврата холст новый. В APK и на других устройствах всё по-старому
-function freshCanvas(){
-  const el = cvs.cloneNode(false), g = el.getContext('2d', { alpha:false }); if(!g) return;
-  const old = cvs; old.replaceWith(el); cvs = el; ctx = g; old.width = old.height = 0;      // память старого холста освобождается сразу
-  fitCanvas();
-}
-let wasHidden = false;
-if(/Android/.test(navigator.userAgent) && !window.Capacitor) document.addEventListener('visibilitychange', () => {
-  if(document.hidden) wasHidden = true; else if(wasHidden){ wasHidden = false; freshCanvas(); }
-});
-
 let lastSize = `${innerWidth}x${innerHeight}`;
 function refit(){                                          // Android fires resize without a real change, and a turn fires both events
   if(document.activeElement?.matches('#askForm input:not([type=range])')) return;      // размер изменила клавиатура: холст не трогаем, проверим после ввода
