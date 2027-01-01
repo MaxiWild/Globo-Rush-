@@ -36,7 +36,7 @@ function fillTuneTabs(){
 const partName = (v, k) => k==='e' && VEHICLES[v].range ? tuneTx().motor : tuneTx().parts[k][0];
 function fillTune(){
   const tx = tuneTx(), v = saveData.settings.vehicle, parts = tuneTab==='p', el = gid('garageScreen'), row = el.querySelector('.pick-row'), kind = TUNING[tuneTab], n = TUNE_TABS.indexOf(tuneTab);
-  gid('garageTitle').textContent = tx.title; gid('garageBackBtn').textContent = pickTx().back; gid('chargeBtn').hidden = gid('rentBtn').hidden = true; el.querySelector('.fix-pair').classList.add('one');
+  gid('garageTitle').textContent = tx.title; gid('garageBackBtn').textContent = pickTx().back; gid('chargeBtn').hidden = gid('rentBtn').hidden = true;
   if(!row.children.length) for(const key of parts ? PARTS : ['', ...Object.keys(kind.list)]){
     const b = document.createElement('button'); b.className = 'mode-card gear-card'; b.dataset.id = key;
     if(parts) b.innerHTML = `<i class="thumb" style="${tunePic(key==='e' && VEHICLES[v].range ? 'm' : key)}"></i><div class="mode-title">${partName(v, key)}</div><div class="pips"><b></b><b></b><b></b></div>`;

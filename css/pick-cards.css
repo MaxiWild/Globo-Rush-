@@ -7,11 +7,12 @@
 .menu-bg .fix-btn{position:absolute;margin:0;z-index:5;right:var(--edge-r);bottom:var(--edge-b);min-height:54px;min-width:112px;padding:5px 14px;
   flex-direction:column;gap:1px;font-size:15px;line-height:1.2}
 .pick-screen>.fix-btn{min-width:124px}      /* одна ширина при любой надписи: лента карточек не дёргается */
-/* Гараж: «Заправка» или «Зарядка» и «Ремонт» в один ряд. Ширина пары всегда одна, единственная кнопка занимает её целиком */
-.fix-pair{position:absolute;z-index:5;right:var(--edge-r);bottom:var(--edge-b);display:flex;gap:6px;width:174px}
-.menu-bg .fix-pair>.fix-btn{position:relative;right:auto;bottom:auto;flex:1 1 0;min-width:0;padding:5px 3px;font-size:13px}
-.fix-pair .fix-btn small{font-size:10.5px;white-space:nowrap}
-.fix-pair.one>.fix-btn{font-size:15px} .fix-pair.one .fix-btn small{font-size:12px}
+/* Гараж: маленькая бензоколонка (у электрических молния) с ценой над кнопкой «Ремонт» */
+.menu-bg>#chargeBtn{bottom:calc(var(--edge-b) + 60px);flex-direction:row;gap:6px;width:124px;min-height:32px;padding:2px 8px;border-radius:11px}
+#chargeBtn::after{content:'';position:absolute;inset:-8px 0 -2px}      /* палец попадает и чуть выше */
+#chargeBtn svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#chargeBtn small{opacity:1;white-space:nowrap}
+#chargeBtn.buy .pump,#chargeBtn:not(.buy) .bolt{display:none}
 #chargeBtn[hidden]{display:none}
 .fix-btn small{font-size:12px;font-weight:700;opacity:.85}
 .menu-bg .fix-btn:disabled,.menu-bg .fix-btn.off{opacity:.62;background:rgba(24,28,38,.86);color:#fff;border-color:rgba(255,255,255,.22);box-shadow:none;cursor:default}
@@ -67,3 +68,4 @@
   .hero{--h:min(46vh,110vw)}
   .spec,#courierScreen .spec{width:min(250px,80%)}
 }
+@media (max-height:360px) and (orientation:landscape){.menu-bg>#chargeBtn{min-height:26px;bottom:calc(var(--edge-b) + 57px)}}
