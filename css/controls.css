@@ -1,7 +1,7 @@
 /* Кнопки управления на экране */
 
 /* ---------- Touch Controls (Slightly larger & unified style) ---------- */
-#touchControls { display:none; position:absolute; inset:0; pointer-events:none; z-index:6; }
+#touchControls { display:none; position:absolute; inset:0 0 var(--gap); pointer-events:none; z-index:6; }
 .touch-group {
   position:absolute; bottom:max(38px, calc(var(--safe-bottom) + 14px));      /* нижние ~32dp Android отдаёт жесту «Домой» */
   display:flex; gap:18px; pointer-events:none;

@@ -1,7 +1,7 @@
 /* Верхняя строка смены */
 
 /* ---------- HUD ---------- */
-#hud { position:absolute; inset:0; pointer-events:none; color:#fff; z-index:4; }
+#hud { position:absolute; inset:0 0 var(--gap); pointer-events:none; color:#fff; z-index:4; }
 .panel {
   position:absolute; background:var(--panel); border:2px solid var(--border);
   border-radius:14px; padding:8px 14px;

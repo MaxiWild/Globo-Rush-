@@ -55,7 +55,7 @@ function applyRes(){ if(renderScale===startScale() && baseScale===renderScale) r
 let redraw = false;                                       // холст очищен: нарисовать кадр, даже если улица под окном стоит
 function fitCanvas(){
   redraw = true;
-  const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight), prevGround = GROUND_Y;
+  const vw = Math.max(320, innerWidth), vh = Math.max(240, innerHeight + screenGap), prevGround = GROUND_Y;
   const logicalH = vh > vw ? Math.min(720, Math.max(BASE_H, Math.round((vh/vw)*440))) : BASE_H;
   const logicalW = Math.max(480, Math.round((vw/vh)*logicalH));
   const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt((/Android/i.test(navigator.userAgent) ? 1.6e6 : 2.2e6)/(logicalW*logicalH)))*baseScale;

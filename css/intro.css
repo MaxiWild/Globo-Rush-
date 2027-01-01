@@ -3,7 +3,7 @@
 /* ---------- Заставка студии и экран загрузки: общий фон, как в самом ролике ---------- */
 :root { --rls-bg:#10131a; }
 #intro {
-  position:fixed; inset:0; z-index:110; overflow:hidden; background:var(--rls-bg);
+  position:fixed; inset:0; bottom:calc(-1*var(--gap)); z-index:110; overflow:hidden; background:var(--rls-bg);
   transition:opacity .55s ease;
 }
 #intro.out { opacity:0; pointer-events:none; }
@@ -27,7 +27,7 @@
 #introTap b { font-size:clamp(16px,5vh,22px); letter-spacing:.6px; color:#fff; }
 @keyframes tapGlow { 50% { opacity:.35; } }
 @keyframes rlsIn { from { opacity:0; transform:scale(.9); } }
-#splashScreen { display:flex; z-index:60; background:var(--rls-bg); }
+#splashScreen { display:flex; bottom:calc(-1*var(--gap)); z-index:60; background:var(--rls-bg); }
 #splashLogo { position:absolute; inset:0; margin:auto; width:clamp(150px, min(53vw, 74vh), 430px); }      /* буквы в картинке стоят ровно посередине */
 /* Полоса загрузки: по самому низу, во всю ширину экрана */
 .loader-wrap { position:absolute; left:0; right:0; bottom:0; height:6px; background:rgba(255,255,255,.12); overflow:hidden; }

@@ -29,3 +29,20 @@ function tryImmersiveFullscreen(){
     const so = screen.orientation; if(so && so.lock) so.lock('landscape').catch(()=>{});
   } catch(e){}
 }
+
+// iPhone, запуск с экрана «Домой»: Safari иногда считает окно ниже экрана, и внизу видна полоса, пока телефон не повернут.
+// Просим пересчитать окно, как при повороте, а до тех пор дотягиваем фон и улицу до низа (--gap). Кнопки остаются на месте
+let screenGap = 0, viewportKicks = 0;
+function fillScreen(){
+  if(navigator.standalone!==true) return;
+  const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height), side = innerWidth>innerHeight;
+  const miss = (side ? short : long) - innerHeight, whole = Math.abs(innerWidth - (side ? long : short))<2;      // окно iPad на часть экрана не трогаем
+  screenGap = whole && miss>0 && miss<=100 ? miss : 0;
+  document.documentElement.style.setProperty('--gap', screenGap+'px');
+  if(!screenGap || viewportKicks>2) return;
+  viewportKicks++;
+  const meta = document.querySelector('meta[name=viewport]'), was = meta.content;
+  if(!was.includes('viewport-fit=cover')) return;                 // прошлый пересчёт ещё идёт
+  meta.content = was.replace('viewport-fit=cover', 'viewport-fit=auto');
+  setTimeout(() => { meta.content = was; }, 60);
+}

@@ -7,7 +7,7 @@ body:not(.in-game) #hud{opacity:0;transform:translateY(-18px)}
 body:not(.in-game) #touchControls{opacity:0;transform:translateY(26px)}
 
 /* Shutter curtain between menu and game */
-#curtain{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;pointer-events:auto}
+#curtain{position:fixed;inset:0;bottom:calc(-1*var(--gap));z-index:90;display:none;overflow:hidden;pointer-events:auto}
 #curtain.on{display:flex}
 #curtain i{flex:1;margin-right:-1px;background:linear-gradient(180deg,#232838,#0d0f15);border-bottom:6px solid var(--accent);transform:translateY(-105%)}
 #curtain.cover i{animation:slatDown .42s cubic-bezier(.7,0,.3,1) both;animation-delay:calc(var(--k)*45ms)}
@@ -21,7 +21,7 @@ body:not(.in-game) #touchControls{opacity:0;transform:translateY(26px)}
 @keyframes curLogoOut{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
 
 /* Выезд на смену: курьер въезжает вместе с улицей выбранной карты, потом уезжает вправо и открывает город. Двигаются только слои */
-#dash{position:fixed;inset:0;z-index:90;display:none;overflow:hidden;pointer-events:auto;color:#fff}
+#dash{position:fixed;inset:0;bottom:calc(-1*var(--gap));z-index:90;display:none;overflow:hidden;pointer-events:auto;color:#fff}
 #dash.on{display:block}
 .dash-in,.dash-edge,.dash-bg{position:absolute;inset:0 -30vh}
 .dash-in{inset:0}
