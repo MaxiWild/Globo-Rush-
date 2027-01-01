@@ -13,10 +13,10 @@ const GEAR = {
   g_balt: { kind:'b', col:1, bag:'balt',  name:'Balt',  short:'Balt', pay:.02, zl:800, rank:11 },
   g_walt: { kind:'b', col:2, bag:'walt',  name:'Walt',  short:'Walt', patience:1.05, zl:3000, rank:7 },
   g_sami: { kind:'b', col:3, bag:'sami',  name:'Sami',  short:'Sami', boost:1.1, gems:25, rank:5 },
-  g_hornet: { kind:'g', col:0, tint:['#fac428','#2e2e34'], name:'Hornet',  short:'Hornet',  brake:1.05, zl:1000, rank:10 },
-  g_viper:  { kind:'g', col:1, tint:['#48ac4e','#22543a'], name:'Viper',   short:'Viper',   accel:1.05, zl:2000, rank:8 },
-  g_glacier:{ kind:'g', col:2, tint:['#34a0d0','#2c3e62'], name:'Glacier', short:'Glacier', rain:.05, zl:3500, rank:6 },
-  g_redline:{ kind:'g', col:3, tint:['#4a4a52','#d62c28'], name:'Redline', short:'Redline', accel:1.05, brake:1.05, gems:30, rank:3 }
+  g_hornet: { kind:'g', col:0, tint:['#fac428','#2e2e34'], name:'Hornet',  short:'Hornet',  brake:1.05, zl:800, rank:10 },
+  g_viper:  { kind:'g', col:1, tint:['#48ac4e','#22543a'], name:'Viper',   short:'Viper',   accel:1.05, zl:1600, rank:8 },
+  g_glacier:{ kind:'g', col:2, tint:['#34a0d0','#2c3e62'], name:'Glacier', short:'Glacier', rain:.05, zl:2800, rank:6 },
+  g_redline:{ kind:'g', col:3, tint:['#4a4a52','#d62c28'], name:'Redline', short:'Redline', accel:1.05, brake:1.05, gems:25, rank:3 }
 };
 const ownBag = r => 'g_'+(RIDERS[r].bag || 'globo');      // с этой сумкой курьер нарисован, она у него сразу
 const hasGear = (id, r) => !id || id===ownBag(r) || owns(id);

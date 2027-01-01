@@ -13,6 +13,7 @@ on:
       - 'README.md'
       - '.github/workflows/apk.yml'
       - '.github/scripts/sign-apk.sh'
+      - '.github/android/**'
 
 jobs:
   build-apk:
@@ -272,6 +273,38 @@ jobs:
           """
               i = code.rfind("}")
               f.write_text(code[:i] + hook + "}\n", encoding="utf-8")
+          EOF
+
+      - name: Add Google sign-in
+        run: |
+          python3 - <<'EOF'
+          import pathlib, shutil
+          f = next(pathlib.Path("android/app/src/main/java").rglob("MainActivity.java"))
+          shutil.copyfile(".github/android/GoogleLogin.java", f.parent / "GoogleLogin.java")
+          code = f.read_text(encoding="utf-8")
+          if "GoogleLogin.class" not in code:
+              if "onCreate(" in code:
+                  raise SystemExit("MainActivity already has onCreate: register GoogleLogin there")
+              hook = """
+            @Override
+            public void onCreate(android.os.Bundle state) {
+              registerPlugin(GoogleLogin.class);
+              super.onCreate(state);
+            }
+          """
+              i = code.rfind("}")
+              f.write_text(code[:i] + hook + "}\n", encoding="utf-8")
+          g = pathlib.Path("android/app/build.gradle")
+          code = g.read_text(encoding="utf-8")
+          if "androidx.credentials" not in code:
+              code += """
+          dependencies {
+              implementation 'androidx.credentials:credentials:1.5.0'
+              implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+              implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+          }
+          """
+              g.write_text(code, encoding="utf-8")
           EOF
 
       # A release build runs without the debugger attached, so it starts and scrolls faster than a debug one.

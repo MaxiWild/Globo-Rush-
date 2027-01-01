@@ -95,7 +95,7 @@ function refuel(){
   [330,392,494].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.1), i*80));
   renderPick('garage'); updatePurse(true);
 }
-// Левая из двух кнопок: бензиновому заправка, электрическому зарядка
+// Маленькая кнопка над «Ремонтом»: бензиновому заправка, электрическому зарядка
 function tapEnergy(){ if(looking) return; if(vehicle().range) chargeNow(); else if(vehicle().tank) refuel(); }
 // Зарядка: сама за время стоянки или сразу за алмазы
 function chargeNow(){
@@ -104,22 +104,21 @@ function chargeNow(){
   [523,784,1047].forEach((f,i) => setTimeout(() => tone(f,.13,'triangle',.12), i*70));
   renderPick('garage'); updatePurse(true);
 }
-// Хватает только на часть: «есть / нужно». На маленьких кнопках гаража без копеек и значка, иначе не помещается
-const priceTag = (cost, icon='') => saveData.wallet<.01 || saveData.wallet>=cost ? icon+formatPLN(cost) : icon ? `${Math.floor(saveData.wallet)} / ${Math.ceil(cost)} ${CUR}` : `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}`;
+// Хватает только на часть: «есть / нужно». short = без копеек, для маленькой кнопки
+const priceTag = (cost, short) => saveData.wallet<.01 || saveData.wallet>=cost ? formatPLN(cost) : short ? `${Math.floor(saveData.wallet)} / ${Math.ceil(cost)} ${CUR}` : `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}`;
 function renderCharge(){
   if(tuneTab) return;
   const id = looking || saveData.settings.vehicle, o = VEHICLES[id], btn = gid('chargeBtn'), tx = pickTx(); btn.hidden = !spanOf(o) || !owns(id) || rented(id);
-  gid('garageScreen').querySelector('.fix-pair').classList.toggle('one', btn.hidden);      // одна кнопка занимает место обеих
   if(!spanOf(o)) return;
-  const e = chargeOf(id), el = gid('garageScreen'), ex = el.querySelector('.spec-extra'), [name, note] = [btn.firstChild, btn.lastChild];
-  setLevel(el.querySelector('.spec-bars').children[1].querySelector('b'), e); ex.classList.toggle('warn', e<1); btn.classList.toggle('buy', !!o.range);
+  const e = chargeOf(id), el = gid('garageScreen'), ex = el.querySelector('.spec-extra'), note = btn.lastChild;
+  setLevel(el.querySelector('.spec-bars').children[1].querySelector('b'), e); ex.classList.toggle('warn', e<1); btn.classList.toggle('buy', !!o.range); btn.setAttribute('aria-label', o.range ? tx.chargeNow : tx.fuelNow);
   if(o.tank){
     const cost = fuelCost(id), need = cost>=.01;
-    ex.textContent = e<1 ? tx.empty : ''; name.textContent = tx.fuelNow; note.textContent = need ? priceTag(cost, '⛽ ') : '⛽ '+tx.full; btn.disabled = !need || saveData.wallet<.01; return;
+    ex.textContent = e<1 ? tx.empty : ''; note.textContent = need ? priceTag(cost, true) : tx.full; btn.disabled = !need || saveData.wallet<.01; return;
   }
   const short = saveData.gems<CHARGE_GEMS, full = e>=99.5;
   ex.textContent = (e<1 ? tx.flat+'. ' : `🔋 ${Math.floor(e)}% · ${Math.floor(e/100*o.range)} ${tx.km}`) + (full ? '' : `${e<1 ? '' : ' · '}⏳ ${Math.ceil((100-e)*CHARGE_MS/60e3)} ${tx.min}`);
-  name.textContent = tx.chargeNow; note.textContent = '⚡ '+(full ? tx.charged : `${short ? saveData.gems+' / ' : ''}${CHARGE_GEMS} 💎`); btn.disabled = full || short;
+  note.textContent = (full ? tx.charged : `${short ? saveData.gems+' / ' : ''}${CHARGE_GEMS} 💎`); btn.disabled = full || short;
 }
 setInterval(() => { if(curScreen==='garageScreen'){ renderCharge(); rentTick(); } }, 5000);
 let looking = null;                                     // запертый товар, который сейчас рассматривают
@@ -154,7 +153,7 @@ function drinkMonstr(){
 const ROW_CARDS = 5, ROW_GAP = 7, ROW_SIDE = 20;             // отступы те же, что у .pick-row в стилях
 const ARROW_ROOM = 32;                                  // [pick-arrows]
 function fitRow(k, now){
-  const el = gid(k+'Screen'), row = el.querySelector('.pick-row'), back = gid(k+'BackBtn'), fix = k==='garage' ? el.querySelector('.fix-pair') : gid(k+'FixBtn'); if(!el.clientWidth) return;
+  const el = gid(k+'Screen'), row = el.querySelector('.pick-row'), back = gid(k+'BackBtn'), fix = gid(k+'FixBtn'); if(!el.clientWidth) return;
   const side = innerWidth>innerHeight;                       // вертикально карточки стоят над кнопками
   const from = (side ? back.offsetLeft+back.offsetWidth+4 : 0)+ARROW_ROOM, to = (side ? fix.offsetLeft-4 : el.clientWidth)-ARROW_ROOM;
   const shown = Math.max(3, Math.min(ROW_CARDS, Math.floor((to-from-2*ROW_SIDE+ROW_GAP)/(48+ROW_GAP))));   // fewer cards on narrow screens
@@ -229,9 +228,8 @@ function fillPick(k){
     setOff(short || e>0); return;
   }
   const cost = fixCost(k), need = cost>=.01;
-  btn.firstChild.textContent = o.horse ? tx.feed : k==='garage' ? tx.repair : tx.eat;
-  const icon = k==='garage' && !o.horse ? '🔧 ' : '';
-  btn.lastChild.textContent = need ? priceTag(cost, icon) : icon ? icon+tx.fixed : tx.fed;
+  btn.firstChild.textContent = o.horse ? tx.feed : k==='garage' ? '🔧 '+tx.repair : tx.eat;
+  btn.lastChild.textContent = need ? priceTag(cost) : k==='garage' && !o.horse ? tx.fixed : tx.fed;
   setOff(!need || saveData.wallet<.01);
 }
 

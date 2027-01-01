@@ -3,8 +3,8 @@
 
 const RENT_MIN = 3, RENT_DAYS = 7;                         // сколько транспорта нужно для аренды; за сколько дней копится плата, если не заходить
 const RENT_TX = {
-  ru:{ give:'В аренду', take:'Забрать {z}', back:'Вернуть', out:'В аренде', rate:'{z} в день', min:'Аренда откроется, когда у тебя будет 3 транспорта', busy:'{x} уже в аренде. Сдать можно только один', gone:'{x} в аренде: до {z} каждый день в 16:00', home:'{x} снова в гараже', paid:'{x}: аренда принесла {z}' },
-  uk:{ give:'В оренду', take:'Забрати {z}', back:'Повернути', out:'В оренді', rate:'{z} на день', min:'Оренда відкриється, коли матимеш 3 транспорти', busy:'{x} уже в оренді. Здати можна лише один', gone:'{x} в оренді: до {z} щодня о 16:00', home:'{x} знову в гаражі', paid:'{x}: оренда принесла {z}' },
+  ru:{ give:'В аренду', take:'Получить {z}', back:'Вернуть', out:'В аренде', rate:'{z} в день', min:'Аренда откроется, когда у тебя будет 3 транспорта', busy:'{x} уже в аренде. Сдать можно только один', gone:'{x} в аренде: до {z} каждый день в 16:00', home:'{x} снова в гараже', paid:'{x}: аренда принесла {z}' },
+  uk:{ give:'В оренду', take:'Отримати {z}', back:'Повернути', out:'В оренді', rate:'{z} на день', min:'Оренда відкриється, коли матимеш 3 транспорти', busy:'{x} уже в оренді. Здати можна лише один', gone:'{x} в оренді: до {z} щодня о 16:00', home:'{x} знову в гаражі', paid:'{x}: оренда принесла {z}' },
   pl:{ give:'Wynajmij', take:'Odbierz {z}', back:'Zwróć', out:'Wynajęty', rate:'{z} dziennie', min:'Wynajem ruszy, gdy będziesz mieć 3 pojazdy', busy:'{x} jest już wynajęty. Można wynająć tylko jeden', gone:'{x} wynajęty: do {z} codziennie o 16:00', home:'{x} wrócił do garażu', paid:'{x}: wynajem przyniósł {z}' },
   en:{ give:'Rent out', take:'Collect {z}', back:'Return', out:'Rented out', rate:'{z} a day', min:'Renting opens once you have 3 rides', busy:'{x} is already rented out. Only one at a time', gone:'{x} rented out: up to {z} every day at 16:00', home:'{x} is back in the garage', paid:'{x}: rent brought {z}' }
 };

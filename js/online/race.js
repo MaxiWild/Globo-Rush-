@@ -150,7 +150,7 @@ Object.assign(online, {
   },
   open(anim='fwd'){ toMenu(); showMenu(); showScreen('onlineScreen','flex',anim); connect().then(() => { countOnline(); friendList().forEach(face); }).catch(()=>{}); },
   translate(){
-    const X = tx(); gid('onlineBackBtn').textContent = X.back; gid('onRateBtn').setAttribute('aria-label', X.rating); gid('onInfoBtn').setAttribute('aria-label', X.howTo); homeMode();
+    const X = tx(); gid('onlineBackBtn').textContent = X.back; window.drawCloud?.(); gid('onRateBtn').setAttribute('aria-label', X.rating); gid('onInfoBtn').setAttribute('aria-label', X.howTo); homeMode();
     if(curPart==='menu') showMenu();
   },
   home: () => !!saveData.settings.onlineHome,

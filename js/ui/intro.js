@@ -69,4 +69,7 @@ const splashTick = setInterval(() => {
     goHome('iris');
   }
 }, 80);
+// Игра открылась заново сама, с сохранением из аккаунта: сразу загрузка, без заставки
+let resumed = false; try { resumed = !!sessionStorage.getItem('globo_rush_resume'); sessionStorage.removeItem('globo_rush_resume'); } catch(e){}
+if(resumed){ toStage('still'); endIntro(); spent = SPLASH_MS-900; }
 startIntro();
