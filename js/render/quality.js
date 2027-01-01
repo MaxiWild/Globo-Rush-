@@ -19,10 +19,6 @@ let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){
 if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
 const CAP_NOW = `${BUILD_VERSION} ${new Date().toDateString()}`;
 if(gfx.day!==CAP_NOW){ gfx.day = CAP_NOW; gfx.cap = false; gfx.lag = 0; }                      // новая версия могла стать легче, а телефон вчера мог быть горячим: пробуем 120 ещё раз
-// Слабая видеокарта: меню с тем же видом, но с меньшим числом слоёв и теней (css/lite.css). Чёткость текста и кнопок сайт понизить не может, её задаёт браузер
-if(gfx.weak===undefined) gfx.weak = weakGpu();
-const weak = gfx.weak || gfx.s<.9;
-document.body.classList.toggle('lite', weak);
 const saveGfx = () => { try{ localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); }catch(e){} };
 
 /* Выбор 120 Гц. Правило Максима: игра идёт в 90 кадров и больше, значит 120 доступно; две смены подряд ниже 80, значит недоступно. От 80 до 90 ничего не меняется.
