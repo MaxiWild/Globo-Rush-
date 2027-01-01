@@ -34,7 +34,7 @@ function newCanvas(w, h){ const cv = document.createElement('canvas'); cv.width 
 function wearSheet(r, v, g, look){
   if(!helmetFits(v)) g = { ...g, h:'' };
   const src = `${IMG}rides/ride_${r}_${v}.webp`, base = new Image();
-  if(!canTune(v) || stock(look)) look = null;
+  if(!canTune(v) || !(look?.c || look?.r)) look = null;      // неон рисует drawNeon
   if(plain(r, g) && !look){ base.src = src; return base; }
   const [cv, c] = newCanvas(1, 1); cv.complete = false; cv.naturalWidth = 0; cv.src = [r, v, g.h, g.b, g.g, look ? lookKey(look) : ''].join('_');
   const [art, dx, dy] = ART[v] || [v, 0, 0], br = GEAR[g.b].bag;
@@ -55,7 +55,6 @@ function wearSheet(r, v, g, look){
       }
     }
     if(p) gloveOn(c, p, GEAR[g.g].tint);
-    if(look?.n) glowOn(c, TUNING.n.list[look.n], r, v);
     cv.naturalWidth = cv.width; cv.complete = true; cv.dispatchEvent(new Event('load'));
   };
   base.src = src; return cv;

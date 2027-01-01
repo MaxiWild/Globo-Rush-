@@ -115,7 +115,7 @@ Object.assign(online, {
       const up0 = T.up0 ?? g.up; T.up0 = g.up; if(drawDt) T.vyS = (T.vyS||0)+((up0-g.up)/drawDt-(T.vyS||0))*Math.min(1, drawDt*14);      // скорость по высоте: наклон в прыжке как у себя
       if(g.i===11 && T.wasI!==11) landPuff(g.x, y, 600); T.wasI = g.i;
       airTilt(id, false, g.i<8 || g.i===11, T.vyS||0);
-      if(T.img.complete && T.img.naturalWidth) { drawPose(T.img, g.i, T.r, T.v); drawRivalTail(id, g.x, g.i<8 || g.i===11, T.v); }
+      if(T.img.complete && T.img.naturalWidth) { drawNeon(id, T.neon, T.v, g.i<8 || g.i===11); drawPose(T.img, g.i, T.r, T.v); drawRivalTail(id, g.x, g.i<8 || g.i===11, T.v); }
       ctx.restore();
     }
   },

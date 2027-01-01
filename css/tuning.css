@@ -20,6 +20,6 @@
 .bar i.grow{position:relative}
 .bar i.grow b{position:absolute;inset:0}
 .bar i.grow b.next{background:#7CFC90}
-.glow{position:absolute;left:4%;right:4%;bottom:-5%;height:17%;border-radius:50%;background:radial-gradient(closest-side,var(--c),color-mix(in srgb,var(--c) 70%,transparent) 40%,transparent)}
+.glow{position:absolute;left:4%;right:4%;bottom:-5%;height:17%;border-radius:50%;background:radial-gradient(closest-side,var(--c),color-mix(in srgb,var(--c) 70%,transparent) 40%,transparent);opacity:.6}
 @media (orientation:portrait){#tuneTabs{bottom:auto}}
 @media (max-height:360px) and (orientation:landscape){#tuneTabs{gap:4px}#tuneTabs .mode-card{padding:2px}#tuneTabs .thumb{width:24px;height:24px}#tuneTabs .mode-title{font-size:10px}#tuneBtn{height:54px}}

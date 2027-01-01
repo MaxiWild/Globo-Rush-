@@ -49,6 +49,7 @@ function drawRider(){
     const { r, v } = ride(), press = P.onGround && P.landT>0 ? Math.sin(Math.PI*P.landT/.24)*.05 : 0;
     airTilt(P, vehicle().horse, P.onGround, P.vy);
     if(P.onGround) ctx.scale(1+press*.6, 1-press+.006*Math.sin(P.animT*9));          // приземлился: рессоры сжались и выпрямились; в пути лёгкая тряска, колёса на месте
+    drawNeon(P, canTune(v) && lookOf(v).n, v, P.onGround);
     drawPose(sheet, i, r, v);
     drawTailLight(v);
   }

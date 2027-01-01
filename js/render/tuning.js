@@ -3,18 +3,16 @@
 
 /* tuning/ride_<курьер>_<транспорт>.webp: верхняя половина кузов, нижняя диски, серые с прозрачностью, цвет умножает gloveOn. Готовы кадры 0, 2, 4, 11.
    tuning/art_<транспорт>.webp: то же для гаража, клетка 512. tuning/parts.webp: девять рисунков по 160 */
-const GLOW_FRAMES = [0,2,4,11];
 function paintOn(c, mask, l){ gloveOn(c, mask, [TUNING.c.list[l.c], TUNING.r.list[l.r]]); }
-// Неон под колёсами: светлое пятно ложится позади уже нарисованного транспорта
-function glowOn(c, col, r, v){
-  const k = v==='furia' ? 'kissbi' : v;
-  c.save(); c.globalCompositeOperation = 'destination-over';
-  for(const i of GLOW_FRAMES){
-    const x = i%4*256+128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), y = Math.floor(i/4)*256+243;
-    c.save(); c.translate(x, y); c.scale(92, 12); const g = c.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0, col); g.addColorStop(.35, col+'d0'); g.addColorStop(1, col+'00');
-    c.fillStyle = g; c.fillRect(-1,-1,2,2); c.restore();
-  }
-  c.restore();
+// Неон под колёсами: в игре горит только ночью. В прыжке пятно сжимается, тускнеет, а края расплываются. Рисуется перед транспортом, в его координатах
+function drawNeon(key, n, v, ground){
+  const col = TUNING.n.list[n]; if(!T.night || !col) return;
+  const air = ease('neon', key, ground ? 0 : 1, ground ? 12 : 7), k = (RIDE_K[v] || 1)*(1-.4*air), a = ctx.globalAlpha, mode = ctx.globalCompositeOperation;
+  const spot = (soft, w, h, stops) => stamp(`neon${n}${soft}`, 0, h/2, w, h, g => { g.translate(0,-h/2); g.scale(w/2, h/2); const q = g.createRadialGradient(0,0,0,0,0,1); for(const [p,o] of stops) q.addColorStop(p, col+Math.round(o*255).toString(16).padStart(2,'0')); g.fillStyle = q; g.fillRect(-1,-1,2,2); });
+  ctx.save(); ctx.translate(0,-4); ctx.scale(k, k*(1+.25*air)); ctx.globalCompositeOperation = 'lighter';
+  if(air<1){ ctx.globalAlpha = a*.5*(1-air); spot('', 90, 13, [[0,1],[.45,.75],[.8,.25],[1,0]]); }
+  if(air>0){ ctx.globalAlpha = a*.3*air; spot('s', 90, 22, [[0,1],[.25,.6],[.5,.26],[.75,.07],[1,0]]); }
+  ctx.restore(); ctx.globalAlpha = a; ctx.globalCompositeOperation = mode;
 }
 const tuneMask = (r, v) => gearFile(`tuning/ride_${r}_${v}.webp`);
 // Рисунок для гаража адресом для стилей, на месте первого кадра листа 4×1

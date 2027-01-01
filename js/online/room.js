@@ -17,7 +17,7 @@ function botCard(id){
 }
 const newTrack = (c, color) => {
   const r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] && !VEHICLES[c.v].with ? c.v : 'kissbi', img = wearSheet(r, v, gearFrom(c, r), lookFrom(c));
-  return { r, v, img, color, name:String(c.name || t('rivalLabel')).slice(0,20), samples:[], late:[], play:-1e9, seen:0, ex:0, ey:0, at:null, stun:0, carry:[] };
+  return { r, v, img, neon:lookFrom(c).n, color, name:String(c.name || t('rivalLabel')).slice(0,20), samples:[], late:[], play:-1e9, seen:0, ex:0, ey:0, at:null, stun:0, carry:[] };
 };
 function makeTracks(){
   const R = room, d = R.data, T = R.tracks; if(foe()) T[foeSide()] ||= newTrack(foe(), '#4dd0ff');
