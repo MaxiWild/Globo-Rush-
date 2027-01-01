@@ -15,7 +15,7 @@ const pickupMp3 = clip(AUDIO+'voices/opa_zakaz.mp3');
 const startMp3 = clip(AUDIO+'voices/do_pracy_wszystko.mp3');
 const startMp3Alt = clip(AUDIO+'voices/glovo_sila.mp3');
 const noOrdersMp3 = clip(AUDIO+'voices/nu_ego_nahuj.mp3');
-const fallMp3 = clip(AUDIO+'voices/gandony.mp3');
+const fallMp3 = clip(AUDIO+'fall.mp3');
 const rainMp3A = clip(AUDIO+'voices/jebany_doszcz.mp3');
 const rainMp3B = clip(AUDIO+'voices/gospadi_szo_delaetsa.mp3');
 const RAIN_SPEED_FACTOR = 0.9, RAIN_FADE = 4;      // за сколько секунд небо темнеет и светлеет
