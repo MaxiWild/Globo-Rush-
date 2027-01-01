@@ -106,3 +106,19 @@ if(!DEV_MENU) addEventListener('DOMContentLoaded', () => {
   if(!dev.all && !dev.rank && !dev.rain && !dev.fps && !Object.values(dev.t).some(Boolean)) return;
   Object.assign(dev, { t:{}, rank:0, rain:0, fps:false }); if(res) applyRes(); unlockAll(false);
 });
+
+// FPS в меню, пока включён показ FPS. В смене число показывает countFps() в js/core/loop.js
+if(DEV_MENU){
+  const box = document.createElement('div'); box.hidden = true;
+  box.style.cssText = 'position:fixed;z-index:60;left:50%;bottom:3px;transform:translateX(-50%);padding:1px 8px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font:700 11px/1.5 system-ui,sans-serif;pointer-events:none';
+  document.body.append(box);
+  let n = 0, since = 0;
+  const tick = now => {
+    if(inGame || !saveData.dev.fps){ box.hidden = true; since = 0; setTimeout(() => requestAnimationFrame(tick), 300); return; }
+    requestAnimationFrame(tick);
+    if(!since || now-since>2000){ since = now; n = 0; return; }
+    n++; if(now-since<500) return;
+    box.hidden = false; box.textContent = `${Math.round(n*1000/(now-since))} FPS`; n = 0; since = now;
+  };
+  requestAnimationFrame(tick);
+}
