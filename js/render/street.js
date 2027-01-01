@@ -1,12 +1,13 @@
 "use strict";
 // Рестораны, дома, предметы улицы
 
+const shopSign = g => { box(g,-46,-146,92,28,'#ffc629'); g.fillStyle = '#181a20'; g.font = '900 18px Arial'; g.textAlign = 'center'; g.fillText('GLOBO',0,-125); };      // ночью светится
 function paintShop(g, wn){
   g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-80,-3,160,6);
   box(g,-70,-150,140,150,T.wall||'#c0563b'); bricks(g,-70,-150,140,150);
   g.fillStyle = 'rgba(40,10,20,.2)'; g.fillRect(54,-149,15,148);
   box(g,-77,-162,154,14,T.trim||'#8a3a27'); if(wn) snowCap(g,-79,-162,158);
-  box(g,-46,-146,92,28,'#ffc629'); g.fillStyle = '#181a20'; g.font = '900 18px Arial'; g.textAlign = 'center'; g.fillText('GLOBO',0,-125);
+  shopSign(g);
   pane(g,-60,-74,36,42,lit()); pane(g,24,-74,36,42,lit());
   box(g,-62,-30,40,9,'#7a4a30'); box(g,22,-30,40,9,'#7a4a30');
   for(const x of [-55,-42,-29,29,42,55]) disc(g,x,-33,5,wn ? '#eef4f8' : '#6fae4e');
@@ -38,7 +39,7 @@ function paintHouse(g, col, wn){
   shape(g,[[-50,-82],[0,-114],[50,-82]],'#4a4458'); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-38,-85); g.lineTo(0,-109); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5;
   if(wn){ g.beginPath(); g.moveTo(-53,-81); g.lineTo(0,-118); g.lineTo(53,-81); g.lineTo(40,-82); g.quadraticCurveTo(20,-88,0,-101); g.quadraticCurveTo(-20,-88,-40,-82); g.closePath(); g.fillStyle = '#f6f9fc'; g.fill(); g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2.5; }
   pane(g,-34,-75,20,20,lit()); pane(g,14,-75,20,20,lit());
-  box(g,-12,-47,24,47,'#6b3f2a'); box(g,-7,-41,14,14,lit() ? '#ffe39a' : '#a9d8ee'); disc(g,7,-20,2,'#ffd54f',false);
+  box(g,-12,-47,24,47,'#6b3f2a'); box(g,-7,-41,14,14,lit() ? '#ffe39a' : '#a9d8ee'); disc(g,7,-20,2,'#ffd54f',false); if(lit()) lightUp(-7,-41,14,14);
   box(g,-16,-4,32,5,'#8f8790');
   for(const x of [-31,-23,24,32]) disc(g,x,-5,6,wn ? '#eef4f8' : '#6fae4e');
 }

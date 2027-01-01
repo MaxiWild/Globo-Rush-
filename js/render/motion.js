@@ -166,7 +166,7 @@ function drawHeadlight(v){
 // [rival-lights] фара суперників на нічних мапах, стоп-сигнал на всіх мапах
 const RIVAL_LAMP_X = 34, RIVAL_LAMP_Y = -43;                 // положення фари суперника гри (+x вперед, -y вгору)
 const rivalMoves = new Map();
-const nightMap = () => !!(T.stars || T.glow || T.night);
+const nightMap = () => !!(T.night);
 function drawRivalHeadlight(){
   if(!nightMap()) return;
   drawBeam(RIVAL_LAMP_X, RIVAL_LAMP_Y);

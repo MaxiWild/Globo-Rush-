@@ -54,7 +54,7 @@ function paintHall(g){
   shape(g,[[-32,-322],[-22,-346],[22,-346],[32,-322]],'#5f9a86'); box(g,-11,-362,22,16,'#efe6d6'); shape(g,[[-14,-362],[0,-392],[14,-362]],'#5f9a86'); disc(g,0,-394,3,'#ffd54f');
   shape(g,[[-26,-331],[-20,-346],[20,-346],[26,-331],[10,-335],[0,-331],[-12,-336]],'#f6f9fc');
   box(g,-110,-168,220,168,'#ecd2a8'); g.fillStyle = 'rgba(120,60,30,.16)'; g.fillRect(92,-167,17,166);
-  const arches = (y,h,n,top) => { const w = 204/n; for(let i=0;i<n;i++){ const x = -102+i*w+w*.17, a = w*.66; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y-h+a/2); g.arc(x+a/2,y-h+a/2,a/2,Math.PI,0); g.lineTo(x+a,y); g.closePath(); g.fillStyle = top; g.fill(); g.lineWidth = 2; g.stroke(); } g.lineWidth = 2.5; };
+  const arches = (y,h,n,top) => { const w = 204/n; for(let i=0;i<n;i++){ const x = -102+i*w+w*.17, a = w*.66; g.beginPath(); g.moveTo(x,y); g.lineTo(x,y-h+a/2); g.arc(x+a/2,y-h+a/2,a/2,Math.PI,0); g.lineTo(x+a,y); g.closePath(); g.fillStyle = top; g.fill(); g.lineWidth = 2; g.stroke(); if(top==='#ffdf94') lightUp(x+1,y-h+a*.35,a-2,h-a*.35); } g.lineWidth = 2.5; };
   arches(0,50,5,'#5a3a34'); arches(-64,42,5,'#ffdf94'); arches(-116,34,10,'#ffdf94');
   for(const y of [-62,-114]){ box(g,-113,y,226,7,'#c0694f'); g.fillStyle = '#fff6e6'; for(let x=-104;x<108;x+=13) g.fillRect(x,y+2,6,3); }
   for(let i=1;i<5;i++) box(g,-104.5+i*41.6,-50,5,50,'#d9b888');
@@ -68,7 +68,7 @@ function paintHall(g){
 }
 function drawHall(){
   const x = T.hall, y = GROUND_Y; if(x<camX-140 || x>camX+W+140) return;
-  stamp('hall', x, y, 256, 402, paintHall);
+  stamp('hall', x, y, 256, 402, g => paintNight(g, paintHall));
   const a = goatT(), end = 1+12*GOAT_HIT; if(a<0 || a>end+1) return;
   const out = Math.min(1, a, end+1-a), beat = a>1 && a<end ? Math.pow(Math.abs(Math.cos(Math.PI*(a-1)/GOAT_HIT)),3) : 0;      // удар каждые GOAT_HIT
   for(const d of [-1,1]) { ctx.save(); ctx.translate(x+d*(8+out*(22-beat*5)), y-220); ctx.scale(-d*1.3,1.3); stamp('goat', 0, 0, 42, 34, goat); ctx.restore(); }
@@ -115,19 +115,19 @@ function drawFeatures(tm){
 function drawMover(s, tm){
   if(T.tram){
     const h = GROUND_Y-s.y, m = MOVER_SPEC;
-    ctx.fillStyle = '#c9ccd6'; const a = Math.max(camX-20, m.baseX-m.range), b = Math.min(camX+W+20, m.baseX+m.range+s.w); if(b>a) ctx.fillRect(a, GROUND_Y+3, b-a, 3);  // [tram-rail]
-    stamp('tram', s.x+s.w/2, GROUND_Y, s.w+16, h+8, g => {
+    ctx.fillStyle = T.night ? '#62667a' : '#c9ccd6'; const a = Math.max(camX-20, m.baseX-m.range), b = Math.min(camX+W+20, m.baseX+m.range+s.w); if(b>a) ctx.fillRect(a, GROUND_Y+3, b-a, 3);  // [tram-rail]
+    stamp('tram', s.x+s.w/2, GROUND_Y, s.w+16, h+8, g => paintNight(g, g => {
       const w = s.w, t = -h; box(g,-w/2,t,w,h-10,'#d8342c'); box(g,-w/2,t,w,10,'#f4ead0'); g.fillStyle = '#ffc629'; g.fillRect(-w/2+2,-36,w-4,10);
       for(let k=0;k<5;k++) pane(g,-w/2+12+k*45,t+18,34,26,true); g.fillStyle = '#fff6d0'; for(const x of [-w/2+5,w/2-11]) g.fillRect(x,-24,6,7);
-      for(const x of [-78,-46,46,78]) disc(g,x,-9,9,'#3a3d48'); });
+      for(const x of [-78,-46,46,78]) disc(g,x,-9,9,'#3a3d48'); }));
     return true;
   }
   if(!T.mover) return false;
   if(s.x+s.w<camX-20 || s.x>camX+W+20) return true;
   const c = s.x+s.w/2; ctx.strokeStyle = 'rgba(40,40,52,.8)'; ctx.lineWidth = 3; ctx.beginPath();
   if(T.mover==='gondola'){ ctx.moveTo(c,s.y); ctx.lineTo(c,-camY); } else { ctx.moveTo(s.x+10,s.y); ctx.lineTo(c,s.y-90); ctx.lineTo(s.x+s.w-10,s.y); ctx.moveTo(c,s.y-90); ctx.lineTo(c,-camY); } ctx.stroke();
-  stamp('mover'+T.mover, c, s.y+56, s.w+16, 64, g => { const w = s.w;
+  stamp('mover'+T.mover, c, s.y+56, s.w+16, 64, g => paintNight(g, g => { const w = s.w;
     if(T.mover==='gondola'){ shape(g,[[-w/2,-56],[w/2,-56],[w/2-10,-4],[-w/2+10,-4]],'#e0392f'); for(const x of [-42,-14,14]) pane(g,x,-46,26,22,true); box(g,-w/2-3,-58,w+6,7,'#f6f9fc'); }
-    else { box(g,-w/2,-56,w,52,'#3f7fa8'); g.lineWidth = 2; for(let x=-w/2+12;x<w/2;x+=14){ g.beginPath(); g.moveTo(x,-52); g.lineTo(x,-8); g.stroke(); } g.fillStyle = '#ffc629'; g.fillRect(-w/2+1,-54,w-2,5); } });
+    else { box(g,-w/2,-56,w,52,'#3f7fa8'); g.lineWidth = 2; for(let x=-w/2+12;x<w/2;x+=14){ g.beginPath(); g.moveTo(x,-52); g.lineTo(x,-8); g.stroke(); } g.fillStyle = '#ffc629'; g.fillRect(-w/2+1,-54,w-2,5); } }));
   return true;
 }

@@ -8,10 +8,10 @@ const DEV_MENU = /\/dev\//.test(location.pathname);
 let devOpen = false;
 // заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия, разрешение само, расположение кнопок, подсказка к нему, заголовки: баланс, экран, погода, прогресс; показ FPS
 const DEV_TX = {
-  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано','авто','Расположение кнопок','Перетащите кнопки','Баланс','Экран и управление','Погода','Прогресс','Показывать FPS'],
-  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано','авто','Розташування кнопок','Перетягніть кнопки','Баланс','Екран і керування','Погода','Прогрес','Показувати FPS'],
-  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano','auto','Układ przycisków','Przeciągnij przyciski','Saldo','Ekran i sterowanie','Pogoda','Postęp','Pokazuj FPS'],
-  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied','auto','Button layout','Drag the buttons','Balance','Screen and controls','Weather','Progress','Show FPS']
+  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано','авто','Расположение кнопок','Перетащите кнопки','Баланс','Экран и управление','Погода','Прогресс','Показывать FPS',['Время само','День','Ночь']],
+  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано','авто','Розташування кнопок','Перетягніть кнопки','Баланс','Екран і керування','Погода','Прогрес','Показувати FPS',['Час сам','День','Ніч']],
+  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano','auto','Układ przycisków','Przeciągnij przyciski','Saldo','Ekran i sterowanie','Pogoda','Postęp','Pokazuj FPS',['Czas sam','Dzień','Noc']],
+  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied','auto','Button layout','Drag the buttons','Balance','Screen and controls','Weather','Progress','Show FPS',['Auto time','Day','Night']]
 };
 const DEV_ROWS = {
   ru:{ rival:'Скорость соперника', patience:'Терпение клиентов', wear:'Усталость и износ', gap:'Пауза между заказами', pay:'Оплата за заказ', gain:'Награды', price:'Цены покупок', fix:'Ремонт и еда', res:'Разрешение' },
@@ -39,7 +39,7 @@ function openDev(wrong){
   }
   const tx = devTx(), rows = devRows(), dev = saveData.dev, form = gid('askForm'), box = document.querySelector('.ask-box'), changed = () => { persistSave(); vibrate(10,.15); };
   openAsk('🔓 '+title, [[tx[7]], [save, null, true]]);
-  gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0 }; if(dev.t.res) applyRes(); unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
+  gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0, time:0 }; checkTime(); if(dev.t.res) applyRes(); unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
   box.classList.add('dev'); form.classList.remove('nope');
   const money = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]], false), purse = [...form.children]; money[0].inputMode = 'decimal';      // без фокуса: клавиатура не выскакивает
   money.forEach((i, n) => i.onchange = () => {
@@ -61,14 +61,15 @@ function openDev(wrong){
   const wide = d => { d.classList.add('wide'); return d; };
   const column = (title, keys) => group(head(title), ...keys.map(k => slider(rows[k], -10, 10, dev.t[k] || 0, () => tunePct(k), v => { dev.t[k] = v; })));
   const weather = line(...[0,-1,1].map((v, i) => button(tx[10][i], () => { dev.rain = v; if(v>0) paintRain(); mark(); changed(); })));
-  const mark = () => [0,-1,1].forEach((v, i) => weather.children[i].setAttribute('aria-pressed', (dev.rain || 0)===v)); mark();
+  const time = line(...[0,-1,1].map((v, i) => button(tx[24][i], () => { dev.time = v; checkTime(); redraw = true; mark(); changed(); })));
+  const mark = () => [0,-1,1].forEach((v, i) => { weather.children[i].setAttribute('aria-pressed', (dev.rain || 0)===v); time.children[i].setAttribute('aria-pressed', (dev.time || 0)===v); }); mark();
   const fps = document.createElement('div'), fpsName = document.createElement('span'), fpsBtn = document.createElement('button');
   const showFps = () => { fpsBtn.textContent = dev.fps ? t('on') : t('off'); fpsBtn.className = 'toggle-btn'+(dev.fps ? ' on' : ''); fpsBtn.setAttribute('aria-pressed', !!dev.fps); };
   fps.className = 'dev-switch'; fpsName.textContent = '📈 '+tx[23]; fpsBtn.setAttribute('aria-label', tx[23]); fpsBtn.onclick = () => { dev.fps = !dev.fps; showFps(); changed(); }; showFps(); fps.append(fpsName, fpsBtn);
   const res = slider('🖥️ '+rows.res, -10, 10, dev.t.res || 0, () => dev.t.res ? tune('res').toFixed(2)+'×' : tx[16], v => { dev.t.res = v; }, () => { applyRes(); changed(); });
   form.replaceChildren(wide(group(head(tx[19]), line(...purse))),
     wide(group(head(tx[20]), fps, res, line(button('🕹️ '+tx[17], () => { closeAsk(); openPad(openDev); })))),
-    column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']), wide(group(head(tx[21]), weather)));
+    column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']), wide(group(head(tx[21]), weather, time)));
   if(!inGame){                                            // посреди смены карту, курьера и задания не меняем
     const all = button('🔓 '+tx[11], () => { unlockAll(!dev.all); all.setAttribute('aria-pressed', !!dev.all); vibrate(30,.3); }); all.setAttribute('aria-pressed', !!dev.all);
     const rank = slider('🎖️ '+tx[8], 0, 12, dev.rank ? 13-dev.rank : 0, () => dev.rank || tx[9], v => { dev.rank = v && 13-v; updateSaveUI(); }); rank.classList.add('from-left');

@@ -5,13 +5,13 @@ let lastDraw = 0;
 let warmKey = '';
 // малює всю карту один раз під шторкою: кожна картинка потрапляє в кеш до того, як з'явиться на екрані
 function warmSprites(){
-  warmKey = `${curMap}:${curDpr}`;
+  warmKey = `${curMap}:${!!T.night}:${curDpr}`;
   const cam = camX, dt = drawDt; drawDt = 0;
   for(camX=0; camX<WORLD_W; camX+=W){ ctx.save(); ctx.translate(-camX,0); drawWorld(); ctx.restore(); }
   camX = cam; drawDt = dt;
 }
 function render(){
-  if(warmKey!==`${curMap}:${curDpr}`) warmSprites();          // після зміни чіткості кеш порожній
+  if(warmKey!==`${curMap}:${!!T.night}:${curDpr}`) warmSprites();          // після зміни чіткості кеш порожній
   const tm = performance.now()/1000, fdt = Math.min(.1, tm-(lastDraw||tm)); lastDraw = tm; drawDt = paused ? 0 : fdt;
   const wantY = Math.max(0, H*.5-P.y);                     // follow the rider when high up
   camY += (wantY-camY)*(1-Math.exp(-9*drawDt)); if(!wantY && camY<.5) camY = 0;

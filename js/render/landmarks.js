@@ -4,7 +4,7 @@
 /* Силуэты городов на горизонте: y = линия земли слоя */
 const LAND_H = 330, tri = (g,x1,x2,y,h,c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x1,y); g.lineTo((x1+x2)/2,y-h); g.lineTo(x2,y); g.fill(); };
 function rect(g,x,y,w,h,c){ g.fillStyle = c; g.fillRect(x,y-h,w,h); }
-function lights(g,x,y,w,h,c='rgba(255,226,140,.8)'){ g.fillStyle = c; for(let r=8;r<h-6;r+=11) for(let k=5;k<w-5;k+=9) if((k*5+r*3)%7<3) g.fillRect(x+k,y-h+r,4,5); }
+function lights(g,x,y,w,h,c='rgba(255,226,140,.8)'){ if(farLights){ farLights.push([x,y,w,h,c]); return; } g.fillStyle = c; for(let r=8;r<h-6;r+=11) for(let k=5;k<w-5;k+=9) if((k*5+r*3)%7<3) g.fillRect(x+k,y-h+r,4,5); }
 const LANDMARKS = {
   poznan(g,y){
     const b = '#b0705c', d = '#8a5246', s = '#5f8f86', w = '#f6f9fc';

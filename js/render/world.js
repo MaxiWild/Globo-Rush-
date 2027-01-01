@@ -47,12 +47,12 @@ function drawWorld(){
     }
   }
   ctx.save(); ctx.translate(0,-14);                    // decor stands at the back of the far curb
-  if(T.hall) drawHall();
+  if(T.hall && !T.night) drawHall();
   drawDecor();
   ctx.restore();
   for(let pi=0; pi<=plats.length; pi++){
     const s = pi<plats.length ? plats[pi] : mover;
-    if(s===mover && drawMover(s, tm)) continue;
+    if(s===mover && (T.tram || T.mover)){ if(!T.night) drawMover(s, tm); continue; }
     if(s.x+s.w<camX-20 || s.x>camX+W+20) continue;
     const pg=platGrad(s.y);
     ctx.fillStyle='rgba(0,0,0,.14)'; ctx.fillRect(s.x+6,s.y+14,s.w-12,6);
@@ -67,6 +67,7 @@ function drawWorld(){
   if(T.ice) for(const [x,w] of T.ice){ ctx.fillStyle='#8fd3f4'; ctx.fillRect(x,GROUND_Y-1,w,8); ctx.fillStyle='rgba(255,255,255,.8)'; for(let k=x+14;k<x+w-30;k+=55) ctx.fillRect(k,GROUND_Y+1,24,2); }
   if(T.drifts){ ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb4c8'; ctx.lineWidth=2; for(const x of T.drifts){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,30,17,0,Math.PI,0); ctx.fill(); ctx.stroke(); } }
   drawFeatures(tm);
+  if(T.night){ drawNight(); drawMover(mover, tm); }        // дальше всё светлое: окна, рамки, стрелки
   if(curMap==='xmas'){
     for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148-CURB_LIFT); garland(ctx,s.x-70,s.x+70,GROUND_Y-80-CURB_LIFT); }
   }
@@ -76,7 +77,7 @@ function drawWorld(){
     if(s.x<camX-120 || s.x>camX+W+120) return;
     const x=s.x, y=GROUND_Y-CURB_LIFT;
     zone(open,x-92,y-168,184,170,'255,193,7',(.35+.25*Math.sin(tm*5))*.6);      // есть заказ и место для него: рамка как у клиента, но жёлтая
-    stamp('shop', x, y, 190, 190, g => paintShop(g, wn));
+    stamp('shop', x, y, 190, 190, g => paintNight(g, g => paintShop(g, wn), shopSign));
     if(tag){
       const by=y-176+Math.sin(tm*3+i)*3+(1-tag)*12; ctx.globalAlpha=tag;
       stamp('tag'+s.shown, x, by+6, 60, 22, g => { g.fillStyle='rgba(20,22,30,.78)'; g.fillRect(-30,-22,60,22); g.fillStyle='#FFC107'; g.textAlign='center'; g.font='bold 14px Arial'; g.fillText(`🍔 x${s.shown}`,0,-6); });
@@ -96,7 +97,7 @@ function drawWorld(){
       const a=.5+.5*Math.sin(tm*5+1); zone(foe,x-62,y-126,124,130,'255,77,77',.12+a*.12);
       const ry=y-140-26*on+Math.sin(tm*6+1)*4; ctx.globalAlpha=foe; ctx.fillStyle='#ff4d4d'; ctx.beginPath(); ctx.moveTo(x,ry+12); ctx.lineTo(x-10,ry-4); ctx.lineTo(x+10,ry-4); ctx.fill(); ctx.globalAlpha=1;
     }
-    stamp('house'+i%6, x, y, 120, 140, g => paintHouse(g, col, wn));
+    stamp('house'+i%6, x, y, 120, 140, g => paintNight(g, g => paintHouse(g, col, wn)));
     if(curMap==='xmas'){ garland(ctx,x-46,x,y-84,y-112); garland(ctx,x,x+46,y-112,y-84); garland(ctx,x-40,x+40,y-54); }
     if(on){ const by=y-140+Math.sin(tm*6)*4-(1-on)*16; ctx.globalAlpha=on; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); ctx.globalAlpha=1; }
   });

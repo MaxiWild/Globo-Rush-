@@ -108,6 +108,7 @@ function celebrate(record){
 }
 
 function resetGame(preview){
+  checkTime();
   tuneGfx();
   bookShift(); clearRecord(); ensureDaily(); shiftGems = shiftBonus = 0; shiftXp0 = saveData.xp; rowCount = 0; rowKm = 0;
   swap = horseOut(currentMode.id) ? spare() : null; gait = 0; hoofAt = -1;

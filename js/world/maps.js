@@ -79,7 +79,7 @@ function curbCustomers(M){
 const mapStats = (id=curMap) => (saveData.stats.maps ||= {})[id] ||= { classic:0, rush:0, wins:0, free:0 };
 function applyMap(id){
   if(!MAPS[id]) id = 'city';
-  const M = MAPS[id]; curMap = id; T = THEMES[id];
+  const M = MAPS[id]; curMap = id;
   grounds.length=0; M.grounds.forEach(g => grounds.push({...g}));
   pads.length=0; M.pads.forEach(q => pads.push({...q, wasInside:false}));
   shops.length=0; M.shops.forEach(x => shops.push({x, pending:[]}));
@@ -87,8 +87,6 @@ function applyMap(id){
   CUSTOMER_SPECS.length=0; M.customers.forEach(c => CUSTOMER_SPECS.push({...c}));
   Object.assign(MOVER_SPEC, M.mover); Object.assign(mover, M.mover);
   customers.length=0; CUSTOMER_SPECS.forEach(c => customers.push({x:c.x, y:GROUND_Y-c.dy, dy:c.dy}));
-  bldFar = genLayer(...T.far); bldNear = T.row ? genRow(T.near) : genLayer(...T.near);
-  shopSprites.clear();
-  skyGrad = null; rebuildLevelHeights(); if(curDpr) buildLayers(curDpr);
+  rebuildLevelHeights(); setScene();
   if(typeof resetFeatures==='function') resetFeatures();
 }

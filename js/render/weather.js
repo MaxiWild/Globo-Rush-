@@ -7,7 +7,7 @@ function drawWeather(tm){
   if(T.fog){
     if(!fogTile){ fogTile = document.createElement('canvas'); fogTile.width = 640; fogTile.height = 160; const g = fogTile.getContext('2d');
       for(let i=0;i<46;i++){ const x = (i*197)%640, y = 40+(i*53)%90, r = 40+(i*31)%46; for(const o of [-640,0,640]){ const q = g.createRadialGradient(x+o,y,4,x+o,y,r); q.addColorStop(0,'rgba(240,232,215,.34)'); q.addColorStop(1,'rgba(240,232,215,0)'); g.fillStyle = q; g.fillRect(x+o-r,y-r,2*r,2*r); } } }
-    ctx.globalAlpha = .35+.25*Math.sin(shiftT*.16-1);              // гуще .6 не делать: за туманом пропадают курьер и ускорители
+    ctx.globalAlpha = (.35+.25*Math.sin(shiftT*.16-1))*(T.night ? .4 : 1);              // гуще .6 не делать: за туманом пропадают курьер и ускорители
     for(const [v,y,h,p] of [[14,GROUND_Y-290,300,.5],[-22,GROUND_Y-150,240,.9]].slice(lite ? 1 : 0)){ const w = 1100; let x = -(((camX*p-tm*v)%w)+w)%w; for(;x<W;x+=w) ctx.drawImage(fogTile,x,y,w,h); }
     ctx.globalAlpha = 1;
   }

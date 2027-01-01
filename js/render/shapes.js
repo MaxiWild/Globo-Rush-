@@ -21,6 +21,6 @@ function awning(g,x,y,w,h,n,c){                                          // по
   for(let i=0;i<n;i++){ g.beginPath(); g.moveTo(x+4+i*(w-8)/n,y); g.lineTo(x+4+(i+1)*(w-8)/n,y); g.lineTo(x+(i+1)*s,y+h); g.arc(x+(i+.5)*s,y+h,s/2,0,Math.PI); g.closePath(); g.fillStyle = i%2 ? '#fff6e6' : c; g.fill(); g.lineWidth = 1.6; g.stroke(); }
   g.lineWidth = 2.5;
 }
-function pane(g,x,y,w,h,lit){ box(g,x,y,w,h,lit ? '#ffe39a' : '#a9d8ee'); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(x+3,y+h-4); g.lineTo(x+w*.55,y+3); g.lineTo(x+w*.8,y+3); g.lineTo(x+w*.25,y+h-4); g.fill(); }
+function pane(g,x,y,w,h,lit){ box(g,x,y,w,h,lit ? '#ffe39a' : '#a9d8ee'); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.moveTo(x+3,y+h-4); g.lineTo(x+w*.55,y+3); g.lineTo(x+w*.8,y+3); g.lineTo(x+w*.25,y+h-4); g.fill(); if(lit) lightUp(x,y,w,h); }
 const snowCap = (g,x,y,w) => { g.beginPath(); g.moveTo(x,y+3); g.quadraticCurveTo(x+w*.1,y-9,x+w*.35,y-6); g.quadraticCurveTo(x+w*.6,y-12,x+w*.8,y-6); g.quadraticCurveTo(x+w,y-7,x+w,y+3); g.closePath(); g.fillStyle = '#f6f9fc'; g.fill(); g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2.5; };
 const lit = () => !!T.lit;
