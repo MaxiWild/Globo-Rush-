@@ -7,11 +7,11 @@
 .menu-bg .fix-btn{position:absolute;margin:0;z-index:5;right:var(--edge-r);bottom:var(--edge-b);min-height:54px;min-width:112px;padding:5px 14px;
   flex-direction:column;gap:1px;font-size:15px;line-height:1.2}
 .pick-screen>.fix-btn{min-width:124px}      /* одна ширина при любой надписи: лента карточек не дёргается */
-/* Гараж: маленькая бензоколонка (у электрических молния) с ценой над кнопкой «Ремонт» */
-.menu-bg>#chargeBtn{bottom:calc(var(--edge-b) + 60px);flex-direction:row;gap:6px;width:124px;min-height:32px;padding:2px 8px;border-radius:11px}
-#chargeBtn::after{content:'';position:absolute;inset:-8px 0 -2px}      /* палец попадает и чуть выше */
-#chargeBtn svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#chargeBtn small{opacity:1;white-space:nowrap}
+/* Гараж: топливо (у электрических зарядка) и ремонт одна над другой, одного размера. Вместе они той же высоты, что карточки рядом */
+.menu-bg>#chargeBtn,.menu-bg>.fix-btn.mini{flex-direction:row;justify-content:flex-start;gap:8px;width:124px;height:35px;min-height:0;padding:0 8px 0 12px;border-radius:12px}
+.menu-bg>#chargeBtn{bottom:calc(var(--edge-b) + 41px)}
+:is(#chargeBtn,.mini) svg{display:block;flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:is(#chargeBtn,.mini) small{flex:1;opacity:1;white-space:nowrap;text-align:center}
 #chargeBtn.buy .pump,#chargeBtn:not(.buy) .bolt{display:none}
 #chargeBtn[hidden]{display:none}
 .fix-btn small{font-size:12px;font-weight:700;opacity:.85}
@@ -68,4 +68,3 @@
   .hero{--h:min(46vh,110vw)}
   .spec,#courierScreen .spec{width:min(250px,80%)}
 }
-@media (max-height:360px) and (orientation:landscape){.menu-bg>#chargeBtn{min-height:26px;bottom:calc(var(--edge-b) + 57px)}}

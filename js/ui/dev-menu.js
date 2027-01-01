@@ -67,7 +67,7 @@ function openDev(wrong){
   fps.className = 'dev-switch'; fpsName.textContent = '📈 '+tx[23]; fpsBtn.setAttribute('aria-label', tx[23]); fpsBtn.onclick = () => { dev.fps = !dev.fps; showFps(); changed(); }; showFps(); fps.append(fpsName, fpsBtn);
   const res = slider('🖥️ '+rows.res, -10, 10, dev.t.res || 0, () => dev.t.res ? tune('res').toFixed(2)+'×' : tx[16], v => { dev.t.res = v; }, () => { applyRes(); changed(); });
   form.replaceChildren(wide(group(head(tx[19]), line(...purse))),
-    wide(group(head(tx[20]), fps, res, line(button('🕹️ '+tx[17], () => { closeAsk(); openPad(); })))),
+    wide(group(head(tx[20]), fps, res, line(button('🕹️ '+tx[17], () => { closeAsk(); openPad(openDev); })))),
     column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']), wide(group(head(tx[21]), weather)));
   if(!inGame){                                            // посреди смены карту, курьера и задания не меняем
     const all = button('🔓 '+tx[11], () => { unlockAll(!dev.all); all.setAttribute('aria-pressed', !!dev.all); vibrate(30,.3); }); all.setAttribute('aria-pressed', !!dev.all);
@@ -91,7 +91,7 @@ function newDay(){                                       // новые челл�
   saveData.daily = null; ensureDaily(); if(saveData.rent){ saveData.rent.t -= 864e5; rentTick(); } saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = saveData.fresh.day = 0; renderChallenges(); persistSave();
 }
 const devReport = () => { const rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`),
-  ...Object.entries(saveData.dev.pad || {}).map(([m, p]) => `${devTx()[17]} (${m}): ${Object.entries(p).map(([id, v]) => `${id} ${v.join('/')}`).join(', ')}`)].join('\n'); };
+  ...Object.entries(saveData.settings.pad || {}).map(([m, p]) => `${devTx()[17]} (${m}): ${Object.entries(p).map(([id, v]) => `${id} ${v.join('/')}`).join(', ')}`)].join('\n'); };
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; } catch(e){}
   const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();      // старый WebView
@@ -106,3 +106,19 @@ if(!DEV_MENU) addEventListener('DOMContentLoaded', () => {
   if(!dev.all && !dev.rank && !dev.rain && !dev.fps && !Object.values(dev.t).some(Boolean)) return;
   Object.assign(dev, { t:{}, rank:0, rain:0, fps:false }); if(res) applyRes(); unlockAll(false);
 });
+
+// FPS в меню, пока включён показ FPS. В смене число показывает countFps() в js/core/loop.js
+if(DEV_MENU){
+  const box = document.createElement('div'); box.hidden = true;
+  box.style.cssText = 'position:fixed;z-index:60;left:50%;bottom:3px;transform:translateX(-50%);padding:1px 8px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font:700 11px/1.5 system-ui,sans-serif;pointer-events:none';
+  document.body.append(box);
+  let n = 0, since = 0;
+  const tick = now => {
+    if(inGame || !saveData.dev.fps){ box.hidden = true; since = 0; setTimeout(() => requestAnimationFrame(tick), 300); return; }
+    requestAnimationFrame(tick);
+    if(!since || now-since>2000){ since = now; n = 0; return; }
+    n++; if(now-since<500) return;
+    box.hidden = false; box.textContent = `${Math.round(n*1000/(now-since))} FPS`; n = 0; since = now;
+  };
+  requestAnimationFrame(tick);
+}

@@ -1,13 +1,17 @@
 "use strict";
-// [pick-arrows] Arrows flanking the card row in Garage and Character Select
+// [pick-arrows] Стрелки «<» и «>» по бокам любой ленты карточек: гараж, тюнинг, «Курьер», экипировка, список соперников
+
+const ARROW_WORDS = { en:['Previous','Next'], uk:['Попередній','Наступний'], pl:['Poprzedni','Następny'], ru:['Предыдущий','Следующий'] };
+const arrowWord = dir => (ARROW_WORDS[saveData.settings.lang] || ARROW_WORDS.en)[dir<0 ? 0 : 1];
+function arrowBtn(dir, tap){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'pick-arrow ' + (dir<0 ? 'prev' : 'next'); b.innerHTML = `<svg viewBox="0 0 24 52"><path d="${dir<0 ? 'M19 5 5 26l14 21' : 'M5 5l14 21L5 47'}"/></svg>`;
+  b.setAttribute('aria-label', arrowWord(dir)); b.onclick = tap;
+  return b;
+}
 {
-  const WORDS = { en:['Previous','Next'], uk:['Попередній','Наступний'], pl:['Poprzedni','Następny'], ru:['Предыдущий','Следующий'] };
   const sync = k => {
-    const words = WORDS[saveData.settings.lang] || WORDS.en;
-    gid(k+'Screen').querySelectorAll('.pick-arrow').forEach((b, i) => {
-      b.hidden = !!(k==='courier' ? gearTab : tuneTab);
-      b.setAttribute('aria-label', words[i]);
-    });
+    gid(k+'Screen').querySelectorAll('.pick-arrow').forEach((b, i) => b.setAttribute('aria-label', arrowWord(i || -1)));
   };
   const step = (k, dir) => {
     const cards = [...gid(k+'Screen').querySelector('.pick-row').children];
@@ -16,12 +20,7 @@
   };
   for(const k in PICKS){
     const screen = gid(k+'Screen');
-    const [prev, next] = [-1, 1].map(dir => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'pick-arrow ' + (dir<0 ? 'prev' : 'next'); b.innerHTML = `<svg viewBox="0 0 24 52"><path d="${dir<0 ? 'M19 5 5 26l14 21' : 'M5 5l14 21L5 47'}"/></svg>`;
-      b.onclick = () => step(k, dir);
-      return b;
-    });
+    const [prev, next] = [-1, 1].map(dir => arrowBtn(dir, () => step(k, dir)));
     const row = screen.querySelector('.pick-row'), strip = document.createElement('div');
     strip.className = 'pick-strip';
     row.replaceWith(strip);

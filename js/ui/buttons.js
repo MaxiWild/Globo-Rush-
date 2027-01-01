@@ -38,11 +38,11 @@ setInterval(() => { if(curScreen==='challengesScreen') renderChallenges(); }, 20
 gid('chInfoBtn').onclick = () => { const b = gid('chInfo'); b.hidden = !b.hidden; };
 gid('chInfo').onclick = e => { e.currentTarget.hidden = true; };
 
-gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); probeScreen(2000); };
+gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); judge120(); };
 gid('settingsBackBtn').onclick = () => goHome('card');
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
-  if(e.key==='Escape'){ if(closePad()) openDev(); else closeAsk(); return; }
+  if(e.key==='Escape'){ if(!leavePad()) closeAsk(); return; }
   if(e.key==='Enter' && e.target.matches('input')){ e.preventDefault(); gid('askBtns').querySelector('.primary').click(); return; }
   if(e.key!=='Tab') return;                               // выбор не уходит на кнопки под окном
   const all = [...gid('ask').querySelectorAll('input,button')], i = all.indexOf(document.activeElement);
@@ -57,7 +57,15 @@ gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ 
 gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); guideSlide(-1); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
-gid('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
+const HZ_TX = {                                            // почему 120 сейчас нельзя включить
+  ru:{ saver:'Включено энергосбережение, поэтому игра идёт в 60 Гц. Выключите его, и 120 Гц снова можно будет включить.', heavy:'Две смены подряд игра шла медленнее 80 кадров в секунду (в последней {n}), поэтому доступно только 60 Гц. Завтра 120 Гц можно будет попробовать снова.' },
+  uk:{ saver:'Увімкнено енергозбереження, тому гра йде в 60 Гц. Вимкніть його, і 120 Гц знову можна буде ввімкнути.', heavy:'Дві зміни поспіль гра йшла повільніше 80 кадрів за секунду (в останній {n}), тому доступно лише 60 Гц. Завтра 120 Гц можна буде спробувати знову.' },
+  pl:{ saver:'Oszczędzanie baterii jest włączone, więc gra działa w 60 Hz. Wyłącz je, a 120 Hz znów będzie można włączyć.', heavy:'Przez dwie zmiany z rzędu gra działała wolniej niż 80 klatek na sekundę (w ostatniej {n}), więc dostępne jest tylko 60 Hz. Jutro znów będzie można spróbować 120 Hz.' },
+  en:{ saver:'Battery saver is on, so the game runs at 60 Hz. Turn it off and 120 Hz can be switched on again.', heavy:'For two shifts in a row the game ran below 80 frames per second (the last one at {n}), so only 60 Hz is available. You can try 120 Hz again tomorrow.' }
+};
+gid('toggleHzBtn').onclick = () => {
+  if(!can120()){ openAsk((HZ_TX[saveData.settings.lang]||HZ_TX.en)[window.powerSave ? 'saver' : 'heavy'].replace('{n}', gfx.fps), [['OK', null, true]]); return; }
+  saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
 
 gid('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 gid('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };

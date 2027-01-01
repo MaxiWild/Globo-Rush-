@@ -15,9 +15,18 @@ body.in-game #padEdit{background:rgba(9,12,19,.35)}
 body.pad-on #pauseScreen{visibility:hidden}
 #padEdit #touchControls{display:block;opacity:1;transform:none;transition:none}
 #padEdit :is(.tbtn,#slider){cursor:grab;outline:2px dashed rgba(255,208,68,.8);outline-offset:3px;opacity:1!important}
-#padEdit .drag{outline-style:solid;z-index:1} #padEdit .drag.bad{outline-color:#ff5b5b}
+#padEdit :is(.tbtn,#slider).picked{outline:3px solid #ffd044;box-shadow:0 0 22px rgba(255,208,68,.45)} #padEdit .drag{outline-style:solid;z-index:1} #padEdit .drag.bad{outline-color:#ff5b5b}
 .pad-bar{position:absolute;z-index:2;top:var(--edge-t);left:50%;translate:-50% 0;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - var(--edge-l) - var(--edge-r));padding:6px 8px 6px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:#1d2230;color:#fff;font-size:14px;font-weight:700}
 .pad-bar button{min-height:40px;margin:0;padding:4px 14px;font-size:14px;border-radius:12px;white-space:nowrap}
+#padLess,#padMore{width:44px;min-width:0;padding:0;font-size:24px;line-height:1}
+#padSize{min-width:3.2em;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+#padNote{position:absolute;left:50%;top:44%;translate:-50% -50%;width:min(360px,44vw);margin:0;text-align:center;text-wrap:balance;font-size:clamp(13px,4vh,17px);line-height:1.4;font-weight:600;color:rgba(255,255,255,.8);pointer-events:none}
+#padNote.warn{color:#ffb39a}
+/* Шестерня рядом с выбором управления в настройках */
+@media (max-width:760px){#settingsScreen #toggleControlBtn{min-width:0;width:84px;padding-inline:4px}}
+#padBtn{flex:none;position:relative;width:38px;height:38px;min-height:0;margin:0;padding:0;border-radius:12px;color:#ffd044;background:rgba(14,19,28,.84);border:1px solid rgba(255,198,41,.5);box-shadow:none}
+#padBtn::after{content:'';position:absolute;inset:-5px}
+#padBtn svg{display:block;width:22px;height:22px}
 .ask-box{width:min(320px,100%);max-height:100%;overflow-y:auto;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,#262b38,#171b25);
   box-shadow:0 18px 50px rgba(0,0,0,.55);color:#fff;text-align:center;animation:askIn .24s cubic-bezier(.34,1.4,.64,1)}
 @keyframes askIn{from{opacity:0;transform:scale(.9)}}
