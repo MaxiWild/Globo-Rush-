@@ -8,6 +8,7 @@
 }
 .setting-row input[type="text"]:focus { border-color:var(--accent); }
 .toggle-btn { min-width:86px; padding:7px 12px; font-size:13px; border-radius:10px; }
+.toggle-btn:disabled { opacity:.85; border-color:transparent; cursor:default; }
 .toggle-btn.on { background:var(--ok); color:#102013; border-color:var(--ok); }
 #readmeScreen>#buildVersionBtn { min-height:0; padding:14px 0 6px 20px; border:0; background:none; box-shadow:none; font-size:10px; font-weight:600; opacity:.6; line-height:1.2; }
 .challenge-list { display:flex; flex-direction:column; gap:10px; max-height:52vh; overflow-y:auto; padding-right:4px; }

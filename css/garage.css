@@ -54,3 +54,7 @@
 .bar b.low{background:#ff5a4f}
 .bar span{white-space:nowrap}
 .spec-note.warn{color:#ffb39a}
+/* [courier-shadow] */ #courierScreen .stage-box::before{translate:5% -30%;opacity:0.75}
+
+/* Низкий экран: семь шкал и кнопка аренды помещаются под заголовком */
+@media (max-height:360px) and (orientation:landscape){#garageScreen .spec{top:26px;padding:5px 10px}#garageScreen .bar{margin-top:0;font-size:10px;line-height:1.15}#garageScreen .spec-note{margin-bottom:2px;line-height:1.2}}

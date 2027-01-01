@@ -28,8 +28,8 @@ function initScooterSound(){
   } catch(e){}
   return scooterSound;
 }
-// Электротранспорт: тихое гудение, которое поднимается с ходом. Broiller 747 ниже и мягче, Samic выше и звонче
-const MOTOR = { kor4:{ base:95, rise:210, ratio:3.02, vol:.022 }, samic:{ base:140, rise:330, ratio:2.51, vol:.026 } };
+// Электротранспорт: тихое гудение, которое поднимается с ходом. Broiller 747 ниже и мягче, Reaktor самый низкий, Samic выше и звонче
+const MOTOR = { kor4:{ base:95, rise:210, ratio:3.02, vol:.022 }, reaktor:{ base:78, rise:230, ratio:2.02, vol:.026 }, samic:{ base:140, rise:330, ratio:2.51, vol:.026 } };
 let soundTick = 0;
 function updateScooterSound(ratio, onGround){
   if(!saveData.settings.sound || !AC || vehicle().horse){ muteScooterSound(); return; }

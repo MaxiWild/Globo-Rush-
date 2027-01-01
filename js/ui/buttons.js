@@ -19,7 +19,7 @@ gid('profileBackBtn').onclick = () => goHome('card');
 gid('playerNameInput').oninput = () => { saveData.profile.name = gid('playerNameInput').value.trim() || 'Courier'; persistSave(); };
 
 gid('giftBtn').onclick = takeGift;
-gid('chargeBtn').onclick = chargeNow;
+gid('chargeBtn').onclick = tapEnergy;
 gid('rankBtn').onclick = () => { renderRanks(); showScreen('ranksScreen','flex','fwd'); const box = gid('rankGrid'), el = box.querySelector('.now'); box.scrollTop = el.offsetTop-4; };
 gid('ranksBackBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','back'); };
 gid('ownedRow').onclick = e => { const b = e.target.closest('button'); if(b) openPick(b.dataset.open); };
@@ -38,7 +38,7 @@ setInterval(() => { if(curScreen==='challengesScreen') renderChallenges(); }, 20
 gid('chInfoBtn').onclick = () => { const b = gid('chInfo'); b.hidden = !b.hidden; };
 gid('chInfo').onclick = e => { e.currentTarget.hidden = true; };
 
-gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); };
+gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); probeScreen(2000); };
 gid('settingsBackBtn').onclick = () => goHome('card');
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
@@ -48,18 +48,17 @@ gid('ask').onkeydown = e => {
   const all = [...gid('ask').querySelectorAll('input,button')], i = all.indexOf(document.activeElement);
   e.preventDefault(); all[(i+(e.shiftKey ? -1 : 1)+all.length)%all.length].focus();
 };
-gid('langBox').onclick = () => openAsk(`🌐 ${t('language')}`, SUPPORTED_LANGS.map(k => [LANG_NAMES[k], () => { saveData.settings.lang = k; persistSave(); applyTranslations(); }, k===saveData.settings.lang]), true);
-gid('toggleSoundBtn').onclick = () => { saveData.settings.sound=!saveData.settings.sound; if(!saveData.settings.sound){ stopAllMp3(); muteScooterSound(); } persistSave(); applyTranslations(); };
+gid('langBtn').onclick = () => openAsk(`🌐 ${t('language')}`, SUPPORTED_LANGS.map(k => [LANG_NAMES[k], () => { saveData.settings.lang = k; persistSave(); applyTranslations(); }, k===saveData.settings.lang]), true);
+gid('toggleSoundBtn').onclick = () => { saveData.settings.sound=!saveData.settings.sound; if(!saveData.settings.sound){ stopMusic(); stopAllMp3(); muteScooterSound(); } else startMusic(); persistSave(); applyTranslations(); };
 gid('toggleMusicBtn').onclick = () => { saveData.settings.music=!saveData.settings.music; if(saveData.settings.music) startMusic(); else stopMusic(); persistSave(); applyTranslations(); };
 gid('toggleVibBtn').onclick = () => { saveData.settings.vibration=!saveData.settings.vibration; if(saveData.settings.vibration) vibrate(30,0.35); persistSave(); applyTranslations(); };
-gid('toggleFpsBtn').onclick = () => { saveData.settings.showFps=!saveData.settings.showFps; persistSave(); applyTranslations(); };
 gid('toggleControlBtn').onclick = gid('guideCtlBtn').onclick = () => { saveData.settings.control = sliderOn() ? 'buttons' : 'slider'; clearTouchButtons(); persistSave(); applyTranslations(); renderGuide(); };
 gid('guideNextBtn').onclick = () => { if(guideStep < guideTx().steps.length-1){ guideStep++; renderGuide(); guideSlide(1); } else endGuide(); };
 gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide(); guideSlide(-1); } else if(guideFirst) goHome(); else showScreen('settingsScreen','flex','back'); };
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
-gid('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; gfx.cap=false; saveGfx(); persistSave(); applyTranslations(); };
+gid('toggleHzBtn').onclick = () => { saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
 
 gid('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 gid('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
-gid('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.guided=false; saveData.dove=d.dove; saveData.dev={ t:saveData.dev.t }; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };
+gid('resetSaveBtn').onclick = () => { ask(t('resetConfirm'), askTx().reset, () => { const d=defaultSave(); saveData.stats=d.stats; saveData.wallet=d.wallet; saveData.gems=d.gems; saveData.daily=d.daily; saveData.wear=d.wear; saveData.health=d.health; saveData.energy=d.energy; saveData.owned=d.owned; saveData.gear=d.gear; saveData.tune=d.tune; saveData.rent=d.rent; saveData.xp=d.xp; saveData.rankSeen=d.rankSeen; saveData.stepSeen=d.stepSeen; saveData.fresh=d.fresh; saveData.guided=false; saveData.dove=d.dove; saveData.dev={ t:saveData.dev.t, fps:saveData.dev.fps }; dropLocked(); applyMap(saveData.settings.map); updateMapBtn(); persistSave(); updateSaveUI(); renderProfile(); renderChallenges(); updatePurse(); }); };

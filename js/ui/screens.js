@@ -38,7 +38,7 @@ function showScreen(id, displayMode='flex', anim='fade'){
   gid('menuBackdrop').classList.toggle('dim', id!=='startScreen' && id!=='splashScreen');
   el.style.display = displayMode; curScreen = id; updatePurse();
   if(anim==='card'){ const back = id==='startScreen', c = back ? prev?.id : id; if(CARD_OF[c]) flyCard(c, cardFrom, back); }
-  if(id==='startScreen') menuArt(); doveCheck();
+  if(id==='startScreen') menuArt(); if(id==='modeScreen') townSoon(); doveCheck();
   requestAnimationFrame(() => el.classList.add('active'));
   scrTimers[id] = setTimeout(() => el.classList.remove('in-fwd','in-back','in-card'), 1100);      // появление закончилось: обновление экрана его не повторит
 }
@@ -73,10 +73,11 @@ function togglePause(){
   paused=!paused; if(paused) showScreen('pauseScreen'); else dismissScreen('pauseScreen');
 }
 // Shutter curtain: covers the screen, runs mid() unseen, then lifts. На смену выезжаем с другой шторкой, #dash
-function curtain(mid, id = 'curtain'){
+function curtain(mid, id = 'curtain', ms = 900){
   if(busy) return; busy = true;
   const c = gid(id); c.className = 'on cover';
-  setTimeout(() => { mid(); c.className = 'on reveal'; setTimeout(() => { c.className = ''; busy = false; }, 760); }, 900);
+  const open = () => { c.className = 'on reveal'; setTimeout(() => { c.className = ''; busy = false; }, 760); };
+  setTimeout(() => { mid(); setTimeout(open, 40); }, ms);      // сначала готов кадр под шторкой, потом она уезжает: иначе её первый шаг пропадает
 }
 let fromOnline = false;                                   // смену начали из меню «Онлайн»: туда и вернёмся
 function exitShift(){ if(busy) return; curtain(() => goHome('fade', fromOnline ? 'online' : 'mode')); }

@@ -20,17 +20,19 @@ function endShiftNow(){
 }
 function finishShift(early=false, fine=0){
   running=false; paused=false; enemy.active=false; clearTouchButtons(); muteScooterSound();
-  bookShift(true);
+  const twice = !freeRide() && delivered>0 && freshLeft()>0, k = twice ? 2 : 1;
+  if(twice) saveData.fresh = { day:today(), n:FRESH_SHIFTS-freshLeft()+1 };
+  bookShift(true, k);
   const st = saveData.stats, clean = fallsThisShift===0 && delivered>0;
   if(!early) st.shifts = (st.shifts||0) + 1;
   if(clean && !early) st.cleanShifts = (st.cleanShifts||0)+1;
-  if(delivered>=5 && !early){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(XP.shift+(clean ? XP.clean : 0)); }
+  if(delivered>=5 && !early){ track('shift',1); if(clean) track('clean',1); if(!freeRide()) addXp(k*(XP.shift+(clean ? XP.clean : 0))); }
   if(currentMode.id==='rush' && !early) track('rush', earningsPLN);
   if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries) track('classic', shiftT);
   let compRes = null;
   if(currentMode.rival || live()){
     compRes = live() ? online.result() : early ? 'lose' : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
-    if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(XP.win); }
+    if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(k*XP.win); }
   }
   const newRecord = (currentMode.id==='classic' && delivered>=currentMode.goalDeliveries && (saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime))
     || (currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned);
@@ -47,15 +49,15 @@ function finishShift(early=false, fine=0){
   { const h = gid('endTitle'), [flag] = h.textContent.split(' '); h.textContent += ' '+flag; }      // такой же значок и после текста
   const won = [shiftBonus && `+${shiftBonus} ${CUR}`, shiftGems && `+${shiftGems} 💎`].filter(Boolean).join(' ');
   const rk = rankNow(), up = rk<rankAt(shiftXp0), opened = up ? rankItems(rk, rankAt(shiftXp0)-1).map(i => i.name).join(', ') : '';
-  gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
+  gid('endTiles').innerHTML = [['📦', delivered+(currentMode.goalDeliveries && !(live() && online.timed()) ? '/'+currentMode.goalDeliveries : ''), t('delivered')], ['💰', formatPLN(earningsPLN), t('totalEarnedEnd')],
     fine ? ['💸', `−${fine} ${CUR}`, earlyTx().fine] : ['📊', formatPLN(earningsPLN/Math.max(1,delivered)), t('avgEarnedEnd')], won && ['🏅', won, t('challenges').replace('🏅 ','')],
-    up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${rankTx().got}, ${rankLabel(rk).toLowerCase()}`]]
+    up ? ['🎖️', fill(rankTx().up, { r:rk }), `${rankTx().open} ${opened}`, 'rank-up'] : ['⭐', `+${saveData.xp-shiftXp0}`, `${twice ? rankTx().twice : rankTx().got}, ${rankLabel(rk).toLowerCase().replace(" ", "\u00a0")}`]]
     .filter(Boolean).map(([icon, v, label, cls='']) => `<div class="tile ${cls}"><i>${icon}</i><b>${v}</b><span>${label.replace(':','')}</span></div>`).join('');
   gid('rainLayer').style.display = 'none'; rainShown = '';      // под экраном итогов ничего не рисуется
   blurGame(); showScreen('endScreen'); fitTiles(); if(live()) online.ended(); online.mark?.(); online.publish?.();
   sfx.finish(); updateHUD();
   if(newRecord) celebrate(true); else clearRecord();
-  if(up) setTimeout(nextGift, newRecord ? 2200 : 900);
+  if(up || stepAt(saveData.xp)>saveData.stepSeen) setTimeout(nextGift, newRecord ? 2200 : 900);
 }
 // Число, которое не помещается в плитку, уменьшается до её ширины
 function fitTiles(){
@@ -102,7 +104,7 @@ function resetGame(preview){
   swap = horseOut(currentMode.id) ? spare() : null; gait = 0; hoofAt = -1;
   wearOf(ride().v).e = chargeOf(ride().v); RS = null; shiftBooked = false;
   rebuildLevelHeights(); clearTouchButtons();
-  Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 });
+  Object.assign(P, { floorY:GROUND_Y, x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0, freezeT:0 });
   shopsRT = shops.map(s => ({x:s.x, pending:[]})); orders=[]; particles=[]; popups=[];
   earningsPLN=0; delivered=0; rivalDelivered=0; banked=0; fallsThisShift=0; shiftT=0; camX=0; orderTimer=8; exhaustTimer=0; cp={x:150, y:GROUND_Y};
   for(const p of pads) p.wasInside=false;
@@ -126,12 +128,12 @@ function addMoney(v){ saveData.wallet = Math.max(0, +(saveData.wallet+v).toFixed
 let wearTicks = 0, kmPart = 0, rowCount = 0, rowKm = 0;           // row* = доставки и км без падений в этой смене
 function wearTick(dt){
   const v = vehicle(), id = ride(), w = wearOf(id.v), px = Math.abs(P.vx)*dt;
-  if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear);
-  if(v.range) w.e = clamp100(w.e - px/KM/v.range*100);
+  if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear*wearK());
+  if(spanOf(v)) w.e = clamp100(w.e - px/KM/spanOf(v)*100);
   hurt((rainActive && !hardy() ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
   if(++wearTicks%8===0){ RS = rideStats(); track('km',kmPart); if(v.range) track('ekm',kmPart); track('kmrow', rowKm += kmPart); kmPart = 0; }
-  if(wearTicks%600===0) saveRide();
+  if(wearTicks%600===0){ wearOf(ride().v).t = Date.now(); if(window.requestIdleCallback) requestIdleCallback(persistSave, { timeout:2000 }); else setTimeout(persistSave, 0); }
 }
 // Заряд в гараже растёт от времени последней записи
 function saveRide(){ wearOf(ride().v).t = Date.now(); persistSave(); }
@@ -143,8 +145,8 @@ function bank(){                                         // в статисти�
   if(sum>0){ track('earn', sum); if(freeRide()) track('efree', sum); }
 }
 const freeRide = () => currentMode.id==='free_roam';
-function bookShift(done){
+function bookShift(done, k=1){
   if(shiftBooked) return; shiftBooked = true;
-  if(done || freeRide()){ bank(); addXp(delivered*(freeRide() ? XP.free : XP.order)); }
+  if(done || freeRide()){ bank(); addXp(delivered*(freeRide() ? XP.free : k*XP.order)); }
   saveData.stats.totalDelivered += delivered; if(freeRide()) saveData.stats.freeDelivered += delivered; saveRide();
 }

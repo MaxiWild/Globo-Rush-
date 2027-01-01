@@ -60,3 +60,4 @@
 #menuBackdrop::after{content:'';position:absolute;inset:0;background:rgba(8,11,17,.5);opacity:0;transition:opacity .3s ease}
 #menuBackdrop.dim::after{opacity:1}
 body.in-game #menuBackdrop{display:none}
+body:not(.in-game) #c{visibility:hidden}      /* в меню улицы не видно: видеокарта её не складывает */

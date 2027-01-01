@@ -28,6 +28,7 @@ function paintSky(){
   sg.addColorStop(0,`rgba(${halo},.9)`); sg.addColorStop(.35,`rgba(${ring},.4)`); sg.addColorStop(1,`rgba(${ring},0)`);
   g.fillStyle=sg; g.fillRect(sx-100,0,200,195); g.fillStyle=ball; g.beginPath(); g.arc(sx,84,34,0,7); g.fill();
 }
+const CLOUDS = [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]];
 function drawSky(){
   const key = `${curMap}:${cvs.width}x${cvs.height}`, dark = rainEase();
   if(!skyGrad || key!==skyKey){ paintSky(); skyKey=key; }
@@ -35,7 +36,7 @@ function drawSky(){
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(skyCache,0,0,pw,ph,0,0,pw,ph); ctx.restore();
   if(dark){ ctx.fillStyle = `rgba(15,25,45,${(.4*dark).toFixed(4)})`; ctx.fillRect(0,0,W,low); }      // темнеет каждый кадр понемногу, без ступенек
   const tm=performance.now()/1000;
-  for(const [fx,y,r] of [[.12,70,60],[.38,120,40],[.62,55,70],[.85,110,50]]){
+  for(const [fx,y,r] of CLOUDS){
     const x=(((fx*W-camX*.05+tm*6)%(W+300))+W+300)%(W+300)-150;
     stamp('cloud'+r, x, y+r*.55, r*2, r*1.1, g => { g.translate(0,-r*.55); g.fillStyle = T.cloud; g.beginPath(); g.arc(0,0,r*.5,0,7); g.arc(r*.5,4,r*.4,0,7); g.arc(-r*.5,6,r*.35,0,7); g.fill(); });
   }
@@ -53,7 +54,7 @@ function paintTenement(g,x,top,b,haze){
   for(let y=top+16,r=0;y<GROUND_Y-50;y+=34,r++) for(let i=0;i<n;i++){ const a = x+i*s+s/2; g.fillStyle = 'rgba(255,250,240,.85)'; g.fillRect(a-7,y-2,14,22); g.fillStyle = ((b.x|0)+i*5+r*3)%4<2 ? '#ffd98a' : '#7f9bb5'; g.fillRect(a-5,y,10,18); g.fillStyle = 'rgba(255,250,240,.85)'; g.fillRect(a-.8,y,1.6,18); }
 }
 function mkLayer(layer, baseY, haze, win, sc, land){
-  const c=document.createElement('canvas'), top0=Math.max(0, Math.floor(baseY-Math.max(land ? LAND_H : 0, ...layer.map(b=>b.h+(T.roof ? 46 : 0)))-32));   // no empty sky in the bitmap
+  const c=document.createElement('canvas'), top0=Math.min(H-1, Math.floor(baseY-Math.max(land ? LAND_H : 0, ...layer.map(b=>b.h+(T.roof ? 46 : 0)))-32));   // no empty sky in the bitmap
   c.width=Math.round(2200*sc); c.height=Math.round((H-top0)*sc); c.top0=top0;
   const g=c.getContext('2d'); g.scale(sc,sc); g.translate(0,-top0);
   if(land){ LANDMARKS[land](g, baseY); g.fillStyle = 'rgba(0,0,0,0)'; const q = g.createLinearGradient(0,baseY-150,0,baseY); q.addColorStop(0,'rgba(255,255,255,0)'); q.addColorStop(1,haze); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(0,baseY-150,2200,150); g.globalCompositeOperation = 'source-over'; }
@@ -75,12 +76,13 @@ function mkLayer(layer, baseY, haze, win, sc, land){
   }
   return c;
 }
-function buildLayers(dpr){ layersKey=`${curMap}:${dpr}:${H}`; const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
+function buildLayers(dpr){ layersKey=`${curMap}:${dpr}:${H}:${GROUND_Y}`; const sc=Math.min(dpr,4096/2200); layerFar=mkLayer(bldFar,GROUND_Y-130,T.haze[0],false,sc,T.land); layerNear=mkLayer(bldNear,GROUND_Y-60,T.haze[1],true,sc); }
 // Небо и дома ниже этой линии всё равно закроет дорога или вода, рисуем их только там, где видна яма
 function lowEdge(){
+  if(camY>.5) return H;                                    // camera moved: paint the whole background
   const px = cvs.height/H;                                 // ровно по пикселям, чтобы картинка копировалась без пересчёта
   if(T.water) return Math.ceil((GROUND_Y+31)*px)/px;
-  return grounds.some(g => g.x<=camX && g.x+g.w>=camX+W) ? Math.ceil((GROUND_Y+1)*px)/px : H;
+  return grounds.some(g => g.x<=camX && g.x+g.w>=camX+W) ? Math.ceil((GROUND_Y-18)*px)/px : H;
 }
 function drawLayer(cv,f){
   if(!cv) return;

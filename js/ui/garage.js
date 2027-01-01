@@ -2,30 +2,30 @@
 // Гараж и «Курьер»
 
 const PICK_TX = {
-  ru:{min:'мин',chargeNow:'Зарядить',order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поесть',energy:'запас сил',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
+  ru:{min:'мин',chargeNow:'Зарядка',fuel:'Топливо',fuelNow:'Заправка',full:'полный бак',charged:'заряжен',repair:'Ремонт',empty:'Бак пуст: едет медленно. Заправь его',order:'ЗАКАЗ',cond:'Состояние',charge:'Заряд',hp:'Здоровье',km:'км',wallet:'Кошелёк',buy:'Купить',lvl:'ур.',askBuy:'Купить {x} за {n}?',eat:'🍔 Поесть',energy:'запас сил',fixed:'исправен',fed:'сыт',flat:'Батарея села: едет медленно. В гараже зарядится сама',tired:p=>`Устал: перк слабее, с шансом ${p}% не возьмёт или не отдаст заказ сразу`,missTake:'Не взял! Вернись',missGive:'Не отдал! Вернись',
     garage:'Гараж',courier:'Курьер',back:'← Назад',bars:['Заказы','Скорость','Разгон','Тормоза','Прыжок'],
-    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',rs:'Улучшенный Kissbi: быстрее, резвее и лучше тормозит, берёт 3 заказа',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Очень быстрый, с цепкими тормозами. Разгоняется не сразу',rocket:'Улучшенный ZX-R: самый быстрый, мгновенно разгоняется и цепко тормозит',kor4:'Электровелосипед с быстрым разворотом: почти не теряет времени, когда едет обратно. Лёгкий, от толчка отлетает дальше',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
+    kissbi:'Надёжный стартовый скутер',furia:'Чуть быстрее, чем Kissbi',rs:'Улучшенный Kissbi: быстрее, резвее и лучше тормозит, берёт 3 заказа',mk:'Много места, но тяжёлый: медленный разгон и долгий тормозной путь',zxr:'Очень быстрый, с цепкими тормозами. Разгоняется не сразу',rocket:'Улучшенный ZX-R: самый быстрый, мгновенно разгоняется и цепко тормозит',pcr:'Тяжёлый и надёжный: толчки соперника сдвигают его на 30% слабее, изнашивается на 40% медленнее',kor4:'Электровелосипед с быстрым разворотом: почти не теряет времени, когда едет обратно. Лёгкий, от толчка отлетает дальше',reaktor:'Две батареи и самый большой запас хода. Резвый старт, толчки почти не сдвигают',samic:'Топовый электросамокат: 5 заказов и длинные прыжки',
     needs:'нужен {x}',feed:'🥕 Покормить',go:'Поехать',horseAsk:'{x} ездит только в свободной езде. Поехать на {v}?',beer:'Конь Alex: только для свободной езды. Резво стартует и высоко прыгает',
     alex:'Вездеход: +30% к оплате, погода не снижает скорость, силы уходят вдвое медленнее',
-    dan:'Щедрые чаевые: +5% к оплате',witt:'Крепыш: +10% к оплате, толчки соперника вдвое слабее',evg:'Душа компании: +15% к оплате, клиенты ждут на 50% дольше',x:'Форсаж: +25% к оплате, буст на 60% дольше'},
-  uk:{min:'хв',chargeNow:'Зарядити',order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n}?',fix:'🔧 Ремонт',eat:'🍔 Поїсти',energy:'запас сил',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
+    dan:'Щедрые чаевые: +5% к оплате',witt:'Крепыш: +10% к оплате, толчки соперника вдвое слабее',evg:'Душа компании: +15% к оплате, клиенты ждут на 50% дольше',mahmud:'Золотые руки: +20% к оплате, транспорт изнашивается на 40% медленнее',x:'Форсаж: +25% к оплате, буст на 60% дольше'},
+  uk:{min:'хв',chargeNow:'Зарядка',fuel:'Паливо',fuelNow:'Заправка',full:'повний бак',charged:'заряджений',repair:'Ремонт',empty:'Бак порожній: їде повільно. Заправ його',order:'ЗАМОВЛЕННЯ',cond:'Стан',charge:'Заряд',hp:'Здоров’я',km:'км',wallet:'Гаманець',buy:'Купити',lvl:'рів.',askBuy:'Купити {x} за {n}?',eat:'🍔 Поїсти',energy:'запас сил',fixed:'справний',fed:'ситий',flat:'Батарея сіла: їде повільно. У гаражі зарядиться сама',tired:p=>`Втомився: перк слабший, із шансом ${p}% не візьме чи не віддасть замовлення одразу`,missTake:'Не взяв! Повернись',missGive:'Не віддав! Повернись',
     garage:'Гараж',courier:'Кур’єр',back:'← Назад',bars:['Замовлення','Швидкість','Розгін','Гальма','Стрибок'],
-    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',rs:'Покращений Kissbi: швидший, жвавіший і краще гальмує, бере 3 замовлення',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Дуже швидкий, із чіпкими гальмами. Розганяється не одразу',rocket:'Покращений ZX-R: найшвидший, миттєво розганяється і чіпко гальмує',kor4:'Електровелосипед із швидким розворотом: майже не втрачає часу, коли їде назад. Легкий, від поштовху летить далі',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
+    kissbi:'Надійний стартовий скутер',furia:'Трохи швидший за Kissbi',rs:'Покращений Kissbi: швидший, жвавіший і краще гальмує, бере 3 замовлення',mk:'Багато місця, але важкий: повільний розгін і довге гальмування',zxr:'Дуже швидкий, із чіпкими гальмами. Розганяється не одразу',rocket:'Покращений ZX-R: найшвидший, миттєво розганяється і чіпко гальмує',pcr:'Важкий і надійний: поштовхи суперника зсувають його на 30% слабше, зношується на 40% повільніше',kor4:'Електровелосипед із швидким розворотом: майже не втрачає часу, коли їде назад. Легкий, від поштовху летить далі',reaktor:'Дві батареї та найбільший запас ходу. Жвавий старт, поштовхи майже не зсувають',samic:'Топовий електросамокат: 5 замовлень і довгі стрибки',
     needs:'потрібен {x}',feed:'🥕 Погодувати',go:'Поїхати',horseAsk:'{x} їздить лише у вільній їзді. Поїхати на {v}?',beer:'Кінь Alex: лише для вільної їзди. Жваво стартує і високо стрибає',
     alex:'Всюдихід: +30% до оплати, погода не знижує швидкість, сили витрачаються вдвічі повільніше',
-    dan:'Щедрі чайові: +5% до оплати',witt:'Міцний: +10% до оплати, поштовхи суперника вдвічі слабші',evg:'Душа компанії: +15% до оплати, клієнти чекають на 50% довше',x:'Форсаж: +25% до оплати, буст на 60% довший'},
-  pl:{min:'min',chargeNow:'Naładuj',order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n}?',fix:'🔧 Naprawa',eat:'🍔 Zjedz',energy:'zapas sił',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
+    dan:'Щедрі чайові: +5% до оплати',witt:'Міцний: +10% до оплати, поштовхи суперника вдвічі слабші',evg:'Душа компанії: +15% до оплати, клієнти чекають на 50% довше',mahmud:'Золоті руки: +20% до оплати, транспорт зношується на 40% повільніше',x:'Форсаж: +25% до оплати, буст на 60% довший'},
+  pl:{min:'min',chargeNow:'Ładuj',fuel:'Paliwo',fuelNow:'Tankuj',full:'pełny bak',charged:'naładowany',repair:'Naprawa',empty:'Pusty bak: jedzie wolno. Zatankuj',order:'ZAMÓWIENIE',cond:'Stan',charge:'Bateria',hp:'Zdrowie',km:'km',wallet:'Portfel',buy:'Kup',lvl:'poz.',askBuy:'Kupić {x} za {n}?',eat:'🍔 Zjedz',energy:'zapas sił',fixed:'sprawny',fed:'najedzony',flat:'Bateria pusta: jedzie wolno. W garażu naładuje się sama',tired:p=>`Zmęczony: słabszy atut, ${p}% szans, że nie weźmie lub nie odda zamówienia od razu`,missTake:'Nie wziął! Wróć',missGive:'Nie oddał! Wróć',
     garage:'Garaż',courier:'Kurier',back:'← Wstecz',bars:['Zamówienia','Prędkość','Zryw','Hamulce','Skok'],
-    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',rs:'Ulepszony Kissbi: szybszy, żwawszy i lepiej hamuje, zabiera 3 zamówienia',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Bardzo szybki, z mocnymi hamulcami. Rozpędza się nie od razu',rocket:'Ulepszony ZX-R: najszybszy, błyskawicznie przyspiesza i mocno hamuje',kor4:'Rower elektryczny z szybkim nawrotem: prawie nie traci czasu, gdy zawraca. Lekki, po pchnięciu leci dalej',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
+    kissbi:'Solidny skuter na start',furia:'Trochę szybsza niż Kissbi',rs:'Ulepszony Kissbi: szybszy, żwawszy i lepiej hamuje, zabiera 3 zamówienia',mk:'Dużo miejsca, ale ciężki: wolny zryw i długie hamowanie',zxr:'Bardzo szybki, z mocnymi hamulcami. Rozpędza się nie od razu',rocket:'Ulepszony ZX-R: najszybszy, błyskawicznie przyspiesza i mocno hamuje',pcr:'Ciężki i niezawodny: pchnięcia rywala przesuwają go o 30% słabiej, zużywa się o 40% wolniej',kor4:'Rower elektryczny z szybkim nawrotem: prawie nie traci czasu, gdy zawraca. Lekki, po pchnięciu leci dalej',reaktor:'Dwie baterie i największy zasięg. Żwawy start, pchnięcia prawie go nie ruszają',samic:'Topowa hulajnoga: 5 zamówień i długie skoki',
     needs:'wymaga: {x}',feed:'🥕 Nakarm',go:'Jedź',horseAsk:'{x} jeździ tylko w swobodnej jeździe. Pojechać na {v}?',beer:'Koń Alexa: tylko do swobodnej jazdy. Żwawo rusza i wysoko skacze',
     alex:'Na każdą pogodę: +30% do wypłaty, pogoda nie zmniejsza prędkości, siły ubywają dwa razy wolniej',
-    dan:'Hojne napiwki: +5% do wypłaty',witt:'Twardziel: +10% do wypłaty, pchnięcia rywala o połowę słabsze',evg:'Urok osobisty: +15% do wypłaty, klienci czekają 50% dłużej',x:'Dopalacz: +25% do wypłaty, boost trwa 60% dłużej'},
-  en:{min:'min',chargeNow:'Charge',order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n}?',fix:'🔧 Repair',eat:'🍔 Eat',energy:'energy left',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
+    dan:'Hojne napiwki: +5% do wypłaty',witt:'Twardziel: +10% do wypłaty, pchnięcia rywala o połowę słabsze',evg:'Urok osobisty: +15% do wypłaty, klienci czekają 50% dłużej',mahmud:'Złota rączka: +20% do wypłaty, pojazd zużywa się o 40% wolniej',x:'Dopalacz: +25% do wypłaty, boost trwa 60% dłużej'},
+  en:{min:'min',chargeNow:'Charge',fuel:'Fuel',fuelNow:'Refuel',full:'full tank',charged:'charged',repair:'Repair',empty:'Tank empty: rides slowly. Refuel it',order:'ORDER',cond:'Condition',charge:'Battery',hp:'Health',km:'km',wallet:'Wallet',buy:'Buy',lvl:'lvl',askBuy:'Buy {x} for {n}?',eat:'🍔 Eat',energy:'energy left',fixed:'all good',fed:'full',flat:'Battery empty: rides slowly. It recharges in the garage',tired:p=>`Tired: weaker perk, ${p}% chance to miss a pickup or drop-off`,missTake:'Missed it! Come back',missGive:'Not delivered! Come back',
     garage:'Garage',courier:'Courier',back:'← Back',bars:['Orders','Speed','Acceleration','Brakes','Jump'],
-    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',rs:'An upgraded Kissbi: faster, livelier, brakes better and carries 3 orders',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'Very fast, with strong brakes. Takes a while to pick up speed',rocket:'An upgraded ZX-R: the fastest, takes off instantly and brakes hard',kor4:'E-bike with a quick turnaround: loses almost no time when heading back. Light, so pushes throw it further',samic:'Top e-scooter: 5 orders and longer jumps',
+    kissbi:'Dependable starter scooter',furia:'A bit faster than Kissbi',rs:'An upgraded Kissbi: faster, livelier, brakes better and carries 3 orders',mk:'Lots of room but heavy: slow to start and slow to stop',zxr:'Very fast, with strong brakes. Takes a while to pick up speed',rocket:'An upgraded ZX-R: the fastest, takes off instantly and brakes hard',pcr:'Heavy and reliable: rival pushes move it 30% less, wears out 40% slower',kor4:'E-bike with a quick turnaround: loses almost no time when heading back. Light, so pushes throw it further',reaktor:'Two batteries and the longest range. A lively start, pushes barely move it',samic:'Top e-scooter: 5 orders and longer jumps',
     needs:'needs {x}',feed:'🥕 Feed',go:'Ride',horseAsk:'{x} only goes out in Free Roam. Ride {v} instead?',beer:'Alex’s horse: Free Roam only. Quick off the mark and jumps high',
     alex:'All-weather: +30% pay, weather never slows him down, tires half as fast',
-    dan:'Big tips: +5% pay',witt:'Tough: +10% pay, rival pushes are half as strong',evg:'Charmer: +15% pay, customers wait 50% longer',x:'Afterburner: +25% pay, boost lasts 60% longer'}
+    dan:'Big tips: +5% pay',witt:'Tough: +10% pay, rival pushes are half as strong',evg:'Charmer: +15% pay, customers wait 50% longer',mahmud:'Handyman: +20% pay, the ride wears out 40% slower',x:'Afterburner: +25% pay, boost lasts 60% longer'}
 };
 const pickTx = () => PICK_TX[saveData.settings.lang] || PICK_TX.en;
 const PICKS = { garage:{list:VEHICLES,key:'vehicle'}, courier:{list:RIDERS,key:'courier'} };
@@ -40,11 +40,24 @@ function thumbStyle(o){
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
 }
 function drawStage(k, stage, o){
-  if(stage.dataset.art===o.file) return; stage.dataset.art = o.file;      // тот же товар: картинка стоит, как стояла
+  const r = k==='courier' && Object.keys(RIDERS).find(id => RIDERS[id]===o), g = r && wornNow(r), v = k==='garage' && Object.keys(VEHICLES).find(id => VEHICLES[id]===o), l = v && canTune(v) ? tuneNow(v) : null, key = g ? [o.file, g.h, g.b, g.g].join('_') : stock(l) ? o.file : o.file+lookKey(l);
+  if(stage.dataset.art===key) return; stage.dataset.art = key;      // тот же товар: картинка стоит, как стояла
   const box = document.createElement('div'); box.className = 'stand';
   if(k==='garage'){
     const [x,y] = o.lamp || [];
     box.innerHTML = o.horse ? artBox(o,'horse') : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+    if(l?.n) box.insertAdjacentHTML('afterbegin', `<i class="glow" style="--c:${TUNING.n.list[l.n]}"></i>`);
+    if(l && (l.c || l.r)){                                  // перекрашенный: прежний рисунок стоит, пока новый не готов
+      tunedArt(v, l).then(u => { if(stage.dataset.art!==key) return; box.querySelector('.art').style.backgroundImage = `url(${u})`; stage.replaceChildren(box); }).catch(() => { if(stage.dataset.art===key) stage.replaceChildren(box); });
+      return;
+    }
+  } else if(!plain(r, g)){                                  // шлем или сумка: рисунок собирается на холсте, прежний стоит, пока новый не готов
+    wearHero(r, g).then(cv => {
+      if(stage.dataset.art!==key) return;
+      const hero = document.createElement('div'), [two, c] = newCanvas(640, 640); hero.className = 'hero'; c.drawImage(cv, 0, 0); two.className = 'art legs'; cv.className = 'art body';
+      hero.append(two, cv); box.append(hero); stage.replaceChildren(box);
+    }).catch(()=>{});
+    return;
   } else {
     box.innerHTML = `<div class="hero">${artBox(o,'legs')}${artBox(o,'body')}</div>`;
   }
@@ -64,14 +77,26 @@ function fixCost(k){
   const c = (k==='courier' ? (100-healthOf(r))*FOOD_PRICE : (100-wearOf(v).c)*vehicle().fix)*tune('fix');
   return Math.ceil(c*100-1e-6)/100;
 }
-// Чинит или кормит на столько, на сколько хватает денег
-function fix(k){
-  const cost = fixCost(k), part = Math.min(1, saveData.wallet/cost); if(cost<.01 || part<=0) return;
-  const { r, v } = ride(), up = x => part===1 ? 100 : x+(100-x)*part;
-  if(k==='courier') saveData.health[r] = up(healthOf(r));
-  else { const w = wearOf(v); w.c = up(w.c); }
-  addMoney(-cost*part); track('spend', cost*part); persistSave(); vibrate(30,.3); renderPick(k); updatePurse(true);
+// Платит за cost столько, на сколько хватает денег, и возвращает оплаченную часть
+function payPart(cost){
+  const part = Math.min(1, saveData.wallet/cost); if(cost<.01 || part<=0) return 0;
+  addMoney(-cost*part); track('spend', cost*part); return part;
 }
+const upBy = (x, part) => part===1 ? 100 : x+(100-x)*part;
+function fix(k){
+  const part = payPart(fixCost(k)), { r, v } = ride(); if(!part) return;
+  if(k==='courier') saveData.health[r] = upBy(healthOf(r), part); else { const w = wearOf(v); w.c = upBy(w.c, part); }
+  persistSave(); vibrate(30,.3); renderPick(k); updatePurse(true);
+}
+const fuelCost = id => Math.ceil((100-chargeOf(id))/100*VEHICLES[id].fuel*tune('fix')*100-1e-6)/100;
+function refuel(){
+  const { v } = ride(), part = payPart(fuelCost(v)); if(!part) return;
+  const w = wearOf(v); w.e = upBy(w.e, part); persistSave(); vibrate(30,.3);
+  [330,392,494].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.1), i*80));
+  renderPick('garage'); updatePurse(true);
+}
+// Левая из двух кнопок: бензиновому заправка, электрическому зарядка
+function tapEnergy(){ if(looking) return; if(vehicle().range) chargeNow(); else if(vehicle().tank) refuel(); }
 // Зарядка: сама за время стоянки или сразу за алмазы
 function chargeNow(){
   const { v } = ride(); if(looking || !vehicle().range || chargeOf(v)>=99.5 || saveData.gems<CHARGE_GEMS) return;
@@ -79,15 +104,24 @@ function chargeNow(){
   [523,784,1047].forEach((f,i) => setTimeout(() => tone(f,.13,'triangle',.12), i*70));
   renderPick('garage'); updatePurse(true);
 }
+// Хватает только на часть: «есть / нужно». На маленьких кнопках гаража без копеек и значка, иначе не помещается
+const priceTag = (cost, icon='') => saveData.wallet<.01 || saveData.wallet>=cost ? icon+formatPLN(cost) : icon ? `${Math.floor(saveData.wallet)} / ${Math.ceil(cost)} ${CUR}` : `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}`;
 function renderCharge(){
-  const id = looking || saveData.settings.vehicle, o = VEHICLES[id], btn = gid('chargeBtn'), tx = pickTx(); btn.hidden = !o.range || !owns(id) || chargeOf(id)>=99.5;
-  if(!o.range) return;
-  const e = chargeOf(id), el = gid('garageScreen'), short = saveData.gems<CHARGE_GEMS, ex = el.querySelector('.spec-extra');
-  setLevel(el.querySelector('.spec-bars').children[1].querySelector('b'), e);
-  ex.textContent = (e<1 ? tx.flat+'. ' : `🔋 ${Math.floor(e)}% · ${Math.floor(e/100*o.range)} ${tx.km}`) + (e<99.5 ? `${e<1 ? '' : ' · '}⏳ ${Math.ceil((100-e)*CHARGE_MS/60e3)} ${tx.min}` : ''); ex.classList.toggle('warn', e<1);
-  btn.firstChild.textContent = `⚡ ${short ? saveData.gems+' / ' : ''}${CHARGE_GEMS} 💎`; btn.lastChild.textContent = tx.chargeNow; btn.disabled = short;
+  if(tuneTab) return;
+  const id = looking || saveData.settings.vehicle, o = VEHICLES[id], btn = gid('chargeBtn'), tx = pickTx(); btn.hidden = !spanOf(o) || !owns(id) || rented(id);
+  gid('garageScreen').querySelector('.fix-pair').classList.toggle('one', btn.hidden);      // одна кнопка занимает место обеих
+  if(!spanOf(o)) return;
+  const e = chargeOf(id), el = gid('garageScreen'), ex = el.querySelector('.spec-extra'), [name, note] = [btn.firstChild, btn.lastChild];
+  setLevel(el.querySelector('.spec-bars').children[1].querySelector('b'), e); ex.classList.toggle('warn', e<1); btn.classList.toggle('buy', !!o.range);
+  if(o.tank){
+    const cost = fuelCost(id), need = cost>=.01;
+    ex.textContent = e<1 ? tx.empty : ''; name.textContent = tx.fuelNow; note.textContent = need ? priceTag(cost, '⛽ ') : '⛽ '+tx.full; btn.disabled = !need || saveData.wallet<.01; return;
+  }
+  const short = saveData.gems<CHARGE_GEMS, full = e>=99.5;
+  ex.textContent = (e<1 ? tx.flat+'. ' : `🔋 ${Math.floor(e)}% · ${Math.floor(e/100*o.range)} ${tx.km}`) + (full ? '' : `${e<1 ? '' : ' · '}⏳ ${Math.ceil((100-e)*CHARGE_MS/60e3)} ${tx.min}`);
+  name.textContent = tx.chargeNow; note.textContent = '⚡ '+(full ? tx.charged : `${short ? saveData.gems+' / ' : ''}${CHARGE_GEMS} 💎`); btn.disabled = full || short;
 }
-setInterval(() => { if(curScreen==='garageScreen') renderCharge(); }, 5000);
+setInterval(() => { if(curScreen==='garageScreen'){ renderCharge(); rentTick(); } }, 5000);
 let looking = null;                                     // запертый товар, который сейчас рассматривают
 function pay(id){
   const o = itemOf(id), { n } = costOf(o);
@@ -118,12 +152,15 @@ function drinkMonstr(){
 }
 // Лента карточек: между кнопками снизу целиком видны ROW_CARDS карточек, остальные пролистываются. now = экран только открыли или повернули
 const ROW_CARDS = 5, ROW_GAP = 7, ROW_SIDE = 20;             // отступы те же, что у .pick-row в стилях
+const ARROW_ROOM = 32;                                  // [pick-arrows]
 function fitRow(k, now){
-  const el = gid(k+'Screen'), row = el.querySelector('.pick-row'), back = gid(k+'BackBtn'), fix = gid(k+'FixBtn'); if(!el.clientWidth) return;
+  const el = gid(k+'Screen'), row = el.querySelector('.pick-row'), back = gid(k+'BackBtn'), fix = k==='garage' ? el.querySelector('.fix-pair') : gid(k+'FixBtn'); if(!el.clientWidth) return;
   const side = innerWidth>innerHeight;                       // вертикально карточки стоят над кнопками
-  const from = side ? back.offsetLeft+back.offsetWidth+4 : 0, to = side ? fix.offsetLeft-4 : el.clientWidth;
-  const extra = 2*ROW_SIDE+(ROW_CARDS-1)*ROW_GAP, card = Math.min(78, Math.floor((to-from-extra)/ROW_CARDS)), w = card*ROW_CARDS+extra;
-  row.style.setProperty('--cw', card+'px'); row.style.left = Math.round(from+(to-from-w)/2)+'px'; row.style.right = 'auto'; row.style.width = w+'px';
+  const from = (side ? back.offsetLeft+back.offsetWidth+4 : 0)+ARROW_ROOM, to = (side ? fix.offsetLeft-4 : el.clientWidth)-ARROW_ROOM;
+  const shown = Math.max(3, Math.min(ROW_CARDS, Math.floor((to-from-2*ROW_SIDE+ROW_GAP)/(48+ROW_GAP))));   // fewer cards on narrow screens
+  const extra = 2*ROW_SIDE+(shown-1)*ROW_GAP, card = Math.min(78, Math.floor((to-from-extra)/shown)), w = card*shown+extra;
+  row.style.setProperty('--cw', card+'px'); const strip = row.parentElement;                            // [pick-strip] the row and arrows move as one
+  strip.style.left = Math.round(from+(to-from-w)/2-30)+'px'; row.style.width = w+'px'; strip.classList.add('fitted');
   const b = row.querySelector('.selected');
   if(b && (now || row.dataset.at!==b.dataset.id)){           // при открытии видны первые пять; лента сдвигается, только если выбранная карточка дальше
     const l = b.offsetLeft-ROW_SIDE, r = b.offsetLeft+card+ROW_SIDE-w;
@@ -142,7 +179,7 @@ for(const k in PICKS){
   row.addEventListener('scroll', () => rowEdges(row), { passive:true });
   let wheelAt = 0; row.addEventListener('wheel', e => { if(e.deltaX || e.timeStamp-wheelAt<90) return; wheelAt = e.timeStamp; row.scrollLeft += Math.sign(e.deltaY)*(row.lastElementChild.offsetWidth+ROW_GAP); }, { passive:true });
 }
-function renderPick(k){ fillPick(k); fitRow(k); }
+function renderPick(k){ k==='courier' ? fillTabs() : fillTuneTabs(); k==='courier' && gearTab ? fillGear() : k==='garage' && tuneTab ? fillTune() : fillPick(k); fitRow(k); }
 function fillPick(k){
   const tx = pickTx(), {list,key} = PICKS[k], id = looking || saveData.settings[key], locked = !owns(id);
   const el = gid(k+'Screen'), o = list[id], row = el.querySelector('.pick-row');
@@ -151,18 +188,18 @@ function fillPick(k){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
     b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title">${list[n].short || list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
     if(costOf(list[n]).n || list[n].with) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
-    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); delete row.dataset.at; renderPick(k); if(list[n].horse) hoofBeat(); };
+    b.onclick = () => { monstr = false; if(owns(n) && !rented(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); delete row.dataset.at; renderPick(k); if(list[n].horse) hoofBeat(); };
     row.appendChild(b);
   }
-  [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
-    b.classList.toggle('locked', !owns(b.dataset.id)); b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); if(k==='courier'){ const e = energyOf(b.dataset.id), hp = b.querySelector('.hp b'); setLevel(hp, e || healthOf(b.dataset.id)); hp.classList.toggle('energy', e>0); } });
+  [...row.children].forEach(b => { if(k==='garage' && canTune(b.dataset.id)) skinThumb(b.firstChild, b.dataset.id); const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
+    b.classList.toggle('locked', !owns(b.dataset.id)); b.classList.toggle('rented', rented(b.dataset.id)); b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); if(k==='courier'){ const e = energyOf(b.dataset.id), hp = b.querySelector('.hp b'); setLevel(hp, e || healthOf(b.dataset.id)); hp.classList.toggle('energy', e>0); } });
   el.querySelector('.spec-name').innerHTML = o.name + (o.lvl ? ` <small>${tx.lvl} ${o.lvl}</small>` : '');
   const note = el.querySelector('.spec-note');
   if(k==='courier'){ const [a,b] = tx[id].split(': '); note.innerHTML = '<b class="perk"></b><span></span>'; note.firstChild.textContent = a; note.lastChild.textContent = b[0].toUpperCase()+b.slice(1); }
   else note.textContent = tx[id];
-  if(!locked) rideSheet();   // подгрузить лист езды заранее
-  const S = statsWith(key, id), v = k==='garage' ? o : vehicle(), charge = v.range ? chargeOf(id) : null, hp = k==='courier' ? healthOf(id) : 0;
-  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[o.horse ? tx.hp : tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.3*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.35*100], [tx.bars[4], .8/v.jump*100]];
+  if(!locked && !rented(id)) rideSheet();   // подгрузить лист езды заранее
+  const S = statsWith(key, id), v = k==='garage' ? o : vehicle(), charge = k==='garage' && spanOf(v) ? chargeOf(id) : null, hp = k==='courier' ? healthOf(id) : 0;
+  const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[o.horse ? tx.hp : tx.cond, wearOf(id).c, 1], [v.range ? tx.charge : tx.fuel, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.3*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.35*100], [tx.bars[4], .8/v.jump*100]];
   const bars = el.querySelector('.spec-bars');
   if(!bars.children.length) bars.innerHTML = rows.map(r => r.length>1 ? '<div class="bar"><span></span><i><b></b></i></div>' : '<div class="bar slots"><span></span><i>'+'<b></b>'.repeat(5)+'</i></div>').join('');
   rows.forEach(([label, val, level], i) => {
@@ -172,7 +209,7 @@ function fillPick(k){
     const b = r.querySelector('b'); level ? setLevel(b, val||0) : setBar(b, Math.min(100, val));
   });
   const ex = el.querySelector('.spec-extra'); ex.textContent = k==='courier' && S.miss>=.01 ? tx.tired(Math.round(S.miss*100)) : ''; ex.classList.toggle('warn', k==='courier');
-  if(k==='garage') renderCharge();
+  if(k==='garage'){ renderCharge(); renderRent(); }
   drawStage(k, el.querySelector('.stage-box'), o);
   // одна кнопка: «Купить», а после покупки «Ремонт» / «Поесть»
   const btn = gid(k+'FixBtn'); btn.classList.toggle('buy', locked); btn.classList.remove('off','monstr','hold');
@@ -183,6 +220,7 @@ function fillPick(k){
     btn.firstChild.textContent = '🔓 '+tx.buy; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`;
     btn.disabled = short; return;
   }
+  if(k==='garage' && rented(id)){ btn.firstChild.textContent = '🔑 '+rentTx().out; btn.lastChild.textContent = fill(rentTx().rate, { z:rentPay(id) }); btn.disabled = true; return; }
   const setOff = off => { if(k==='courier'){ btn.classList.toggle('off', off); btn.setAttribute('aria-disabled', off); } else btn.disabled = off; };      // «Поесть» всегда ловит долгое нажатие, даже если курьер сыт
   btn.disabled = false; btn.classList.toggle('monstr', k==='courier' && monstr); btn.classList.toggle('hold', k==='courier' && !monstr);
   if(k==='courier' && monstr){
@@ -191,12 +229,13 @@ function fillPick(k){
     setOff(short || e>0); return;
   }
   const cost = fixCost(k), need = cost>=.01;
-  btn.firstChild.textContent = o.horse ? tx.feed : k==='garage' ? tx.fix : tx.eat;
-  btn.lastChild.textContent = !need ? (k==='garage' && !o.horse ? tx.fixed : tx.fed) : saveData.wallet>=.01 && saveData.wallet<cost ? `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}` : formatPLN(cost);
+  btn.firstChild.textContent = o.horse ? tx.feed : k==='garage' ? tx.repair : tx.eat;
+  const icon = k==='garage' && !o.horse ? '🔧 ' : '';
+  btn.lastChild.textContent = need ? priceTag(cost, icon) : icon ? icon+tx.fixed : tx.fed;
   setOff(!need || saveData.wallet<.01);
 }
 
-function openPick(k){ looking = null; monstr = false; delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
+function openPick(k){ if(k==='garage') rentNote(''); looking = trying = null; monstr = false; if(k==='courier' && gearTab) openGearTab(''); if(k==='garage' && tuneTab) openTuneTab(''); delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
@@ -204,14 +243,14 @@ function renderCouriers(){
 rideSheet();
 for(const k in PICKS){
   gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k);
-  gid(k+'BackBtn').onclick = goHome;
-  gid(k+'FixBtn').onclick = () => looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
+  gid(k+'BackBtn').onclick = () => k==='garage' && tuneTab ? openTuneTab('') : goHome();
+  gid(k+'FixBtn').onclick = () => k==='courier' && gearTab ? buyGear() : k==='garage' && tuneTab ? buyTune() : looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
 }
 {
   const btn = gid('courierFixBtn'); let timer = 0, held = false;
   const stop = () => clearTimeout(timer);
   btn.addEventListener('pointerdown', () => {
-    held = false; stop(); if(looking) return;
+    held = false; stop(); if(looking || gearTab) return;
     timer = setTimeout(() => { held = true; monstr = !monstr; vibrate(40,.5); renderPick('courier'); }, 500);
   });
   ['pointerup','pointerleave','pointercancel'].forEach(n => btn.addEventListener(n, stop));

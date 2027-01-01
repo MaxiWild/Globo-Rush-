@@ -1,6 +1,8 @@
 "use strict";
 // Шаг физики курьера
 
+// Зона пришвидшення: найбільша максимальна швидкість транспорту в грі + 10 %
+const BOOST_SPEED = MAX_SPD*1.6*Math.max(...Object.values(VEHICLES).map(v => v.speed))*1.1;
 function update(dt){
   if(live() && online.tick(dt)) return;
   shiftT += dt; wearTick(dt);
@@ -8,18 +10,19 @@ function update(dt){
   updateRain(dt); updateFeatures(dt, P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1);
   const onStreet = P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<1;
   const icy = T.ice && hotT<=0 && onStreet && !hardy() && T.ice.some(([x,w])=>P.x>x && P.x<x+w);
-  const dir = (right()?1:0) - (left()?1:0);
+  const frozen = P.freezeT>0; if(frozen){ P.freezeT -= dt; P.vx = 0; P.jumpBuf = 0; }
+  const dir = frozen ? 0 : (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
-  const maxSpd = MAX_SPD*courier().speed*(rainActive && !hardy() ? RAIN_SPEED_FACTOR : 1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
+  const maxSpd = MAX_SPD*courier().speed*(rainActive ? rainK() : 1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
   if(dir !== 0 && !over){ P.facing = dir; P.vx += dir*pw*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(courier().turn || 1)*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
-  const cap = maxSpd*(P.boostT>0?BOOST_MULT:1.6);
+  const cap = P.boostT>0 ? BOOST_SPEED : maxSpd*1.6;
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
   if(onStreet && hotT<=0 && !hardy() && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){                                  // только с дороги: с платформы над ускорителем он уносил прямо в овраг
     const ins = onStreet && P.x>pad.x && P.x<pad.x+pad.w;
-    if(ins && !pad.wasInside){ P.boostT=BOOST_TIME*courier().boost; P.vx=P.facing*maxSpd*BOOST_MULT; sfx.boost(); track('boost',1); }
+    if(ins && !pad.wasInside){ P.boostT=BOOST_TIME*courier().boost; const md=Math.sign(P.vx)||P.facing; P.vx=md*Math.max(Math.abs(P.vx), BOOST_SPEED); sfx.boost(); track('boost',1); }
     pad.wasInside = ins;
   }
   if(P.jumpBuf>0 && (P.onGround || P.coyote>0)){          // one press, one jump
@@ -43,7 +46,13 @@ function update(dt){
   if(P.onGround && !P.standOn && Math.abs(P.y-GROUND_Y)<0.5) cp={x:P.x, y:P.y};
   if(P.y > H+200){
     sfx.fall(); fallsThisShift++; rowCount = 0; rowKm = 0; damage(.5); hurt(2.5);
-    P.x=Math.max(30,Math.min(WORLD_W-30,cp.x)); P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0; spawnK=0;
+    // край тієї самої ями з боку, звідки прийшов
+    const fromLeft = cp.x <= P.x;
+    const edge = fromLeft
+      ? grounds.filter(g => g.x+g.w <= P.x+20).sort((a,b) => (b.x+b.w)-(a.x+a.w))[0]
+      : grounds.filter(g => g.x >= P.x-20).sort((a,b) => a.x-b.x)[0];
+    const backX = !edge ? cp.x : fromLeft ? Math.max(edge.x+20, edge.x+edge.w-160) : Math.min(edge.x+edge.w-20, edge.x+160);
+    P.x=backX; cp={x:backX, y:GROUND_Y}; P.freezeT=2; P.facing=fromLeft ? 1 : -1; P.y=GROUND_Y; P.vx=0; P.vy=0; P.onGround=true; P.standOn=null; P.prevY=P.y; P.coyote=0; P.jumpBuf=0; P.boostT=0; spawnK=0;
     const lost = Math.min(earningsPLN, FALL_PENALTY_PLN); earningsPLN = Math.max(0, +(earningsPLN-FALL_PENALTY_PLN).toFixed(2));
     if(lost>0) popups.push({x:P.x, y:P.y-100, txt:`-${lost.toFixed(2)} ${CUR}`, t:1.4, c:'#ff6b6b'});
   }

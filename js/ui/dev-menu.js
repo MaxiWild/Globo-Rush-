@@ -3,13 +3,15 @@
 
 /* Меню разработчика: «Об игре», нажатие на версию. Репозиторий открытый: пароль защищает от случайных нажатий, а не от того, кто читает код */
 const DEV_PIN = '1601', DEV_MAX = 9999999;
+// Меню есть только на сайте ветки dev (…/dev/). На основном сайте и в APK входа нет, хотя код один и тот же
+const DEV_MENU = /\/dev\//.test(location.pathname);
 let devOpen = false;
-// заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия, разрешение само, расположение кнопок, подсказка к нему
+// заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия, разрешение само, расположение кнопок, подсказка к нему, заголовки: баланс, экран, погода, прогресс; показ FPS
 const DEV_TX = {
-  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано','авто','Расположение кнопок','Перетащите кнопки'],
-  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано','авто','Розташування кнопок','Перетягніть кнопки'],
-  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano','auto','Układ przycisków','Przeciągnij przyciski'],
-  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied','auto','Button layout','Drag the buttons']
+  ru:['Меню разработчика','Пароль','Открыть','Готово','Настройки','Сложность: вправо сложнее','Деньги: вправо больше','По умолчанию','Ранг','свой',['Погода сама','Ясно','Осадки'],'Открыть всё','Новый день','Скопировать настройки','Новый день начат','Скопировано','авто','Расположение кнопок','Перетащите кнопки','Баланс','Экран и управление','Погода','Прогресс','Показывать FPS'],
+  uk:['Меню розробника','Пароль','Відкрити','Готово','Налаштування','Складність: праворуч складніше','Гроші: праворуч більше','За замовчуванням','Ранг','свій',['Погода сама','Ясно','Опади'],'Відкрити все','Новий день','Скопіювати налаштування','Новий день почався','Скопійовано','авто','Розташування кнопок','Перетягніть кнопки','Баланс','Екран і керування','Погода','Прогрес','Показувати FPS'],
+  pl:['Menu dewelopera','Hasło','Otwórz','Gotowe','Ustawienia','Trudność: w prawo trudniej','Pieniądze: w prawo więcej','Domyślne','Ranga','własna',['Pogoda sama','Pogodnie','Opady'],'Odblokuj wszystko','Nowy dzień','Kopiuj ustawienia','Zaczął się nowy dzień','Skopiowano','auto','Układ przycisków','Przeciągnij przyciski','Saldo','Ekran i sterowanie','Pogoda','Postęp','Pokazuj FPS'],
+  en:['Developer menu','Password','Open','Done','Settings','Difficulty: right is harder','Money: right is more','Defaults','Rank','own',['Auto weather','Clear','Rain or snow'],'Unlock everything','New day','Copy settings','New day started','Copied','auto','Button layout','Drag the buttons','Balance','Screen and controls','Weather','Progress','Show FPS']
 };
 const DEV_ROWS = {
   ru:{ rival:'Скорость соперника', patience:'Терпение клиентов', wear:'Усталость и износ', gap:'Пауза между заказами', pay:'Оплата за заказ', gain:'Награды', price:'Цены покупок', fix:'Ремонт и еда', res:'Разрешение' },
@@ -27,6 +29,7 @@ function askFields(fields, focus=true){                               // пол�
   const all = [...gid('askForm').querySelectorAll('input')]; if(focus) all[0].focus({ preventScroll:true }); return all;
 }
 function openDev(wrong){
+  if(!DEV_MENU) return;
   const [title, pass, open, save] = devTx(); let f;
   if(!devOpen){
     openAsk('🔒 '+title, [[askTx().no], [open, () => { devOpen = f[0].value.trim()===DEV_PIN; openDev(!devOpen); }, true]]);
@@ -38,7 +41,7 @@ function openDev(wrong){
   openAsk('🔓 '+title, [[tx[7]], [save, null, true]]);
   gid('askBtns').firstChild.onclick = () => { saveData.dev = { ...dev, t:{}, rank:0, rain:0 }; if(dev.t.res) applyRes(); unlockAll(false); updateSaveUI(); openDev(); vibrate(30,.3); };      // окно остаётся открытым: видно, что всё в середине
   box.classList.add('dev'); form.classList.remove('nope');
-  const money = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]], false); money[0].inputMode = 'decimal';      // без фокуса: клавиатура не выскакивает
+  const money = askFields([['💰 '+CUR, saveData.wallet], ['💎', saveData.gems]], false), purse = [...form.children]; money[0].inputMode = 'decimal';      // без фокуса: клавиатура не выскакивает
   money.forEach((i, n) => i.onchange = () => {
     const v = Math.min(DEV_MAX, parseFloat(i.value.replace(',','.')));
     if(v>=0) n ? saveData.gems = Math.floor(v) : saveData.wallet = Math.round(v*100)/100;
@@ -49,22 +52,29 @@ function openDev(wrong){
     l.className = 'dev-row'; name.textContent = label; i.type = 'range'; i.min = min; i.max = max; i.value = value; out.textContent = text();
     i.oninput = () => { set(+i.value); out.textContent = text(); }; i.onchange = done;
     let was; i.onpointerdown = () => { was = i.value; }; i.onpointercancel = () => setTimeout(() => { i.value = was; i.oninput(); done(); });      // палец прокручивал окно, а не двигал ползунок
-    l.append(name, i, out); return l;
+    l.append(name, out, i); return l;
   };
   const head = text => { const h = document.createElement('h4'); h.textContent = text; return h; };
   const button = (text, act) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = text; b.onclick = () => act(b); return b; };
-  const group = (...items) => { const d = document.createElement('div'); d.className = 'dev-group'; d.append(...items); return d; };
+  const group = (...items) => { const d = document.createElement('div'); d.className = 'dev-group'; d.append(...items); return d; };      // раздел: заголовок и всё, что к нему относится
+  const line = (...items) => { const d = group(...items); d.className = 'dev-line'; return d; };                                     // кнопки в один ряд
+  const wide = d => { d.classList.add('wide'); return d; };
   const column = (title, keys) => group(head(title), ...keys.map(k => slider(rows[k], -10, 10, dev.t[k] || 0, () => tunePct(k), v => { dev.t[k] = v; })));
-  const weather = group(...[0,-1,1].map((v, i) => button(tx[10][i], () => { dev.rain = v; if(v>0) paintRain(); mark(); changed(); })));
+  const weather = line(...[0,-1,1].map((v, i) => button(tx[10][i], () => { dev.rain = v; if(v>0) paintRain(); mark(); changed(); })));
   const mark = () => [0,-1,1].forEach((v, i) => weather.children[i].setAttribute('aria-pressed', (dev.rain || 0)===v)); mark();
-  form.append(column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']),
-    slider('🖥️ '+rows.res, -10, 10, dev.t.res || 0, () => dev.t.res ? tune('res').toFixed(2)+'×' : tx[16], v => { dev.t.res = v; }, () => { applyRes(); changed(); }), weather);
+  const fps = document.createElement('div'), fpsName = document.createElement('span'), fpsBtn = document.createElement('button');
+  const showFps = () => { fpsBtn.textContent = dev.fps ? t('on') : t('off'); fpsBtn.className = 'toggle-btn'+(dev.fps ? ' on' : ''); fpsBtn.setAttribute('aria-pressed', !!dev.fps); };
+  fps.className = 'dev-switch'; fpsName.textContent = '📈 '+tx[23]; fpsBtn.setAttribute('aria-label', tx[23]); fpsBtn.onclick = () => { dev.fps = !dev.fps; showFps(); changed(); }; showFps(); fps.append(fpsName, fpsBtn);
+  const res = slider('🖥️ '+rows.res, -10, 10, dev.t.res || 0, () => dev.t.res ? tune('res').toFixed(2)+'×' : tx[16], v => { dev.t.res = v; }, () => { applyRes(); changed(); });
+  form.replaceChildren(wide(group(head(tx[19]), line(...purse))),
+    wide(group(head(tx[20]), fps, res, line(button('🕹️ '+tx[17], () => { closeAsk(); openPad(); })))),
+    column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']), wide(group(head(tx[21]), weather)));
   if(!inGame){                                            // посреди смены карту, курьера и задания не меняем
     const all = button('🔓 '+tx[11], () => { unlockAll(!dev.all); all.setAttribute('aria-pressed', !!dev.all); vibrate(30,.3); }); all.setAttribute('aria-pressed', !!dev.all);
-    form.append(slider('🎖️ '+tx[8], 0, 12, dev.rank ? 13-dev.rank : 0, () => dev.rank || tx[9], v => { dev.rank = v && 13-v; updateSaveUI(); }), group(all, button('📅 '+tx[12], b => { newDay(); b.textContent = '✅ '+tx[14]; vibrate(30,.3); })));
+    const rank = slider('🎖️ '+tx[8], 0, 12, dev.rank ? 13-dev.rank : 0, () => dev.rank || tx[9], v => { dev.rank = v && 13-v; updateSaveUI(); }); rank.classList.add('from-left');
+    form.append(wide(group(head(tx[22]), rank, line(all, button('📅 '+tx[12], b => { newDay(); b.textContent = '✅ '+tx[14]; vibrate(30,.3); })))));
   }
-  form.append(group(button('🕹️ '+tx[17], () => { closeAsk(); openPad(); })));
-  form.append(group(button('📋 '+tx[13], async b => { if(await copyText(devReport())) b.textContent = '✅ '+tx[15]; })));
+  form.append(wide(line(button('📋 '+tx[13], async b => { if(await copyText(devReport())) b.textContent = '✅ '+tx[15]; }))));
   box.scrollTop = 0;
 }
 // «Открыть всё»: покупки не трогаем, а выбранные вещи помним, чтобы вернуть их при выключении
@@ -78,7 +88,7 @@ function unlockAll(on){
   updateMapBtn(); updateSaveUI(); persistSave();
 }
 function newDay(){                                       // новые челленджи сейчас, бонус за вход на главном экране
-  saveData.daily = null; ensureDaily(); saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = 0; renderChallenges(); persistSave();
+  saveData.daily = null; ensureDaily(); if(saveData.rent){ saveData.rent.t -= 864e5; rentTick(); } saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = saveData.fresh.day = 0; renderChallenges(); persistSave();
 }
 const devReport = () => { const rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`),
   ...Object.entries(saveData.dev.pad || {}).map(([m, p]) => `${devTx()[17]} (${m}): ${Object.entries(p).map(([id, v]) => `${id} ${v.join('/')}`).join(', ')}`)].join('\n'); };
@@ -89,3 +99,10 @@ async function copyText(text){
 }
 gid('pauseDevBtn').onclick = () => openDev();
 gid('buildVersionBtn').onclick = () => openDev();
+// Где меню нет, выключить его настройки уже нельзя, поэтому прежние сбрасываются. Покупки, деньги и места кнопок остаются
+if(!DEV_MENU) addEventListener('DOMContentLoaded', () => {
+  const dev = saveData.dev, res = dev.t.res;
+  gid('buildVersionBtn').tabIndex = -1;
+  if(!dev.all && !dev.rank && !dev.rain && !dev.fps && !Object.values(dev.t).some(Boolean)) return;
+  Object.assign(dev, { t:{}, rank:0, rain:0, fps:false }); if(res) applyRes(); unlockAll(false);
+});

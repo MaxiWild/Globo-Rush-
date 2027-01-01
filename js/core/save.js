@@ -5,22 +5,28 @@ const STORAGE_KEY = 'globo_rush_save_v2';
 
 const defaultSave = () => ({
   profile: { name: 'Courier' },
-  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, showFps: false, map: 'city', control: 'buttons' },
+  settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, map: 'city', control: 'buttons' },
   stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, compWins: 0, shifts: 0 },
   wallet: 0,          // злотые на ремонт и еду
   gems: 0,            // алмазы: покупки и обновление челленджей
   daily: null,        // челленджи дня: { day, list:[{ m: задача, n: цель, g: алмазы, v: прогресс, d: выполнено }] }
-  wear: {},           // транспорт: { c: состояние %, e: заряд %, t: когда записан заряд }
+  wear: {},           // транспорт: { c: состояние %, e: заряд или топливо %, t: когда записан заряд }
   health: {},         // курьеры: здоровье %
   energy: {},         // курьеры: запас сил от Monstr %, тратится раньше здоровья
   owned: {},          // купленные курьеры и транспорт
+  rent: null,         // транспорт в аренде: { id, t: когда начислено в последний раз, due: сколько ждёт игрока }
+  gearPrice: 3,       // цены: 2 = экипировка с v2.27.39, 3 = Kissbi RS с v2.27.45
+  gear: {},           // экипировка: курьер → { h: шлем, b: сумка }
+  tune: {},           // тюнинг: транспорт → { c, r, n: цвет кузова, дисков, неона, own: купленные цвета, e, b, t, s: ступени деталей }
   xp: 0,              // опыт: по нему считается ранг
-  xpScale: 2,         // по каким порогам записан опыт
+  xpScale: 3,         // по каким порогам записан опыт
   rankSeen: 12,       // ранг, за который уже поздравили и наградили
+  stepSeen: 0,        // шаг пути (ранг или половина), за который уже дан подарок
+  fresh: { day:0, n:0 },   // смены с двойным опытом: день и сколько уже прошло
   login: { day:0, n:0 },   // бонус за вход: последний день и место в серии из 7
   guided: false,      // обучение уже показано
   dove: { day:0, n:0 },    // голубь в меню: день и сколько раз за него заплачено
-  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was
+  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was, pad = места кнопок, fps = показ FPS
 });
 
 let saveData = defaultSave();
@@ -37,11 +43,16 @@ function loadSave(){
     if(parsed.stats) saveData.stats = { ...saveData.stats, ...parsed.stats };
     saveData.wallet = parsed.wallet ?? saveData.stats.totalEarned;   // раньше деньги было не на что тратить: всё заработанное остаётся
     saveData.gems = parsed.gems || 0; saveData.daily = parsed.daily || null;
-    saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {};
+    saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {}; saveData.gear = parsed.gear || {}; saveData.tune = parsed.tune || {};
+    // шлемы из v2.27.35 заменены новыми: деньги за купленные возвращаются
+    for(const [id, zl, gems] of [['g_s1',4000,0],['g_s2',5000,0],['g_s3',0,25],['g_c1',6000,0],['g_c2',7000,0],['g_c3',0,35]]) if(saveData.owned[id]){ delete saveData.owned[id]; saveData.wallet += zl; saveData.gems += gems; }
+    // v2.27.39: экипировка подешевела, купившим раньше возвращается разница
+    if(!(parsed.gearPrice>=2)) for(const [id, zl, gems] of [['g_neon',2800,0],['g_balt',3200,0],['g_scrap',3500,0],['g_walt',3000,0],['g_cyber',0,10],['g_sami',0,5]]) if(saveData.owned[id]){ saveData.wallet += zl; saveData.gems += gems; }
+    if(!(parsed.gearPrice>=3)) for(const [id, zl] of [['rs',1500]]) if(saveData.owned[id]) saveData.wallet += zl;
     const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
-    saveData.xp = parsed.xp ?? st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win;
-    if(parsed.xpScale!==2) saveData.xp = rescaleXp(saveData.xp);
-    saveData.rankSeen = parsed.rankSeen; saveData.login = parsed.login || saveData.login; saveData.dove = parsed.dove || saveData.dove;
+    saveData.xp = parsed.xp ?? (st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win)/1.2;      // за прошлые смены по прежней мерке
+    if(parsed.xpScale!==3) saveData.xp = rescaleXp(saveData.xp, parsed.xpScale);
+    saveData.rankSeen = parsed.rankSeen; saveData.stepSeen = parsed.stepSeen; saveData.fresh = parsed.fresh || saveData.fresh; saveData.rent = parsed.rent || null; saveData.login = parsed.login || saveData.login; saveData.dove = parsed.dove || saveData.dove;
     if(parsed.dev) saveData.dev = { ...parsed.dev, t:parsed.dev.t || {} };
     saveData.guided = parsed.guided ?? !!(saveData.stats.shifts || saveData.stats.totalDelivered);
   } catch(e){}

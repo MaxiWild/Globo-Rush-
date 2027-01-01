@@ -1,10 +1,10 @@
 "use strict";
 // Состояние смены и числа физики
 
-const STEP = 1/120, GRAV = 1500, JUMP_V = 650, MAX_SPD = 340, BOOST_MULT = 2.3, BOOST_TIME = 1.5,
+const STEP = 1/120, GRAV = 1500, JUMP_V = 650, MAX_SPD = 340, BOOST_MULT = 1.725, BOOST_TIME = 1.5,
       ACCEL = 900, BRAKE = 1500, FRICTION = 650, AIR_ACCEL = 520,
       COYOTE = 0.15, JUMP_BUFFER = 0.20, CAPACITY = 3, PATIENCE = 90,
-      BASE_PAY_PLN = 8, MAX_TIP_PLN = 8, FALL_PENALTY_PLN = 5;
+      BASE_PAY_PLN = 11, MAX_TIP_PLN = 8, TIP_CHANCE = .4, FALL_PENALTY_PLN = 5;
 
 const P = { x:150, y:GROUND_Y, vx:0, vy:0, facing:1, onGround:true, standOn:null, animT:0, coyote:0, jumpBuf:0, landT:0, prevY:GROUND_Y, accelerating:false, boostT:0 };
 let shopsRT = shops.map(s => ({x:s.x, pending:[]}));

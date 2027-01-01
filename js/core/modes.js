@@ -7,7 +7,7 @@ const GAME_MODES = {
   free_roam: { id:'free_roam', goalDeliveries:null, timeLimit:null, payoutMult:0.75 },
   competition: { id:'competition', goalDeliveries:10, timeLimit:null, payoutMult:1.05, rival:true },
   online: { id:'online', goalDeliveries:10, timeLimit:null, payoutMult:1.05, live:true },      // живой соперник, правила гонки в online.js
-  duo: { id:'duo', goalDeliveries:20, timeLimit:null, payoutMult:1.05, live:true }              // два игрока против двух ботов, 20 заказов на команду
+  duo: { id:'duo', goalDeliveries:20, timeLimit:null, payoutMult:1.05, live:true }              // два игрока против двух ботов, 20 заказов на команду или 3 минуты
 };
 let currentMode = GAME_MODES.classic;
 const online = { rnd:Math.random };                       // методы добавляет js/online/race.js

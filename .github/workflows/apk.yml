@@ -204,6 +204,45 @@ jobs:
               f.write_text(code[:i] + hook + "}\n", encoding="utf-8")
           EOF
 
+      # The page cannot see Android's battery saver, so the app tells it: 120 Hz is off while the saver is on
+      - name: Tell the game about the battery saver
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          f = next(pathlib.Path("android/app/src/main/java").rglob("MainActivity.java"))
+          code = f.read_text(encoding="utf-8")
+          if "isPowerSaveMode" not in code:
+              hook = """
+            private final android.content.BroadcastReceiver saver = new android.content.BroadcastReceiver() {
+              @Override
+              public void onReceive(android.content.Context c, android.content.Intent i) { tellPowerSave(); }
+            };
+
+            private void tellPowerSave() {
+              if (getBridge() == null || getBridge().getWebView() == null) return;
+              boolean on = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isPowerSaveMode();
+              getBridge().getWebView().evaluateJavascript("window.powerSave=" + on + ";window.onPowerSave&&onPowerSave()", null);
+            }
+
+            @Override
+            public void onStart() {
+              super.onStart();
+              registerReceiver(saver, new android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED));
+              // On a cold start the page is still loading, so the answer is repeated
+              android.view.View v = getWindow().getDecorView();
+              for (int ms : new int[]{ 0, 1500, 5000 }) v.postDelayed(this::tellPowerSave, ms);
+            }
+
+            @Override
+            public void onStop() {
+              unregisterReceiver(saver);
+              super.onStop();
+            }
+          """
+              i = code.rfind("}")
+              f.write_text(code[:i] + hook + "}\n", encoding="utf-8")
+          EOF
+
       - name: Keep the back gesture away from the on-screen controls
         run: |
           python3 - <<'EOF'

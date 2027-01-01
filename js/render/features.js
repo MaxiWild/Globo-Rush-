@@ -26,7 +26,7 @@ function updateFeatures(dt, onStreet){
   });
   if(T.hall){ const n = goatHits(); if(n>butts && Math.abs(P.x-T.hall)<520) tone(190,.07,'square',.05,-60); butts = n; }
   if(T.gnomes){
-    for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) continue;
+    for(const i of gnomesLeft){ const gn = T.gnomes?.[i]; if(!gn) continue; const [x,dy] = gn; if(Math.abs(P.x-x)>42 || Math.abs(P.y-(GROUND_Y-dy))>50) continue;
       gnomesLeft = gnomesLeft.filter(k => k!==i); earningsPLN = +(earningsPLN+2).toFixed(2); [880,1175].forEach((f,k) => setTimeout(() => tone(f,.1,'triangle',.12), k*70));
       popups.push({ x, y:P.y-130, txt:'+2.00 '+CUR, t:1.4, c:'#ffd54f' }); break; }
     if(!gnomesLeft.length) gnomesLeft = T.gnomes.map((_,i) => i).filter(i => Math.abs(T.gnomes[i][0]-P.x)>900);       // собраны все: появляются новые, но не под колёсами
@@ -82,6 +82,10 @@ function pigeon(g, wing){
   if(wing) shape(g,wing>0 ? [[-6,-13],[-14,-32],[-2,-30],[6,-14]] : [[-6,-11],[-15,4],[-3,3],[6,-10]],'#dfe6ee'); else shape(g,[[-13,-9],[-4,-16],[5,-13],[1,-7]],'#8f9bb0');
 }
 function gnome(g){ box(g,-9,-20,18,18,'#3f6fb0'); disc(g,0,-24,8,'#ffd9b8'); shape(g,[[-9,-22],[9,-22],[0,-6]],'#ffffff'); shape(g,[[-11,-28],[11,-28],[3,-52]],'#e0392f'); g.fillStyle = INK; g.fillRect(-9,-3,8,4); g.fillRect(1,-3,8,4); }
+// гноми малюються окремо, щоб бути перед будинками
+function drawGnomes(tm){
+  for(const i of gnomesLeft){ const gn = T.gnomes?.[i]; if(!gn) continue; const [x,dy] = gn; if(x<camX-40 || x>camX+W+40) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, GROUND_Y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, GROUND_Y-dy-b, 40, 60, gnome); }
+}
 function drawFeatures(tm){
   const y = GROUND_Y, seen = (x,r) => x>camX-r && x<camX+W+r;
   for(const [x,w,v] of T.belts||[]){
@@ -106,13 +110,12 @@ function drawFeatures(tm){
   });
   (T.rolls||[]).forEach(([x,dy],i) => { if(shiftT<rollAt[i] || !seen(x,40)) return; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowR', x, y-dy, 60, 60, g => { g.fillStyle = 'rgba(255,205,110,.35)'; g.beginPath(); g.arc(0,-30,28,0,7); g.fill(); });
     stamp('roll', x, y-dy-12-b, 48, 36, croissant); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(const k of [-7,7]){ const q = Math.sin(tm*4+k)*3; ctx.moveTo(x+k,y-dy-46); ctx.quadraticCurveTo(x+k+q,y-dy-53,x+k,y-dy-60); } ctx.stroke(); });
-  for(const i of gnomesLeft){ const [x,dy] = T.gnomes[i]; if(!seen(x,40)) continue; const b = Math.abs(Math.sin(tm*3+i))*4; stamp('glowG', x, y-dy+4, 64, 60, g => { g.fillStyle = 'rgba(255,220,110,.28)'; g.beginPath(); g.arc(0,-30,30,0,7); g.fill(); }); stamp('gnome', x, y-dy-b, 40, 60, gnome); }
 }
 // Трамвай, гондола и ящик вместо обычной подвижной платформы
 function drawMover(s, tm){
   if(T.tram){
     const h = GROUND_Y-s.y, m = MOVER_SPEC;
-    ctx.fillStyle = '#c9ccd6'; ctx.fillRect(Math.max(camX-20,m.baseX-m.range),GROUND_Y+3,Math.min(W+40,2*m.range+s.w),3);
+    ctx.fillStyle = '#c9ccd6'; const a = Math.max(camX-20, m.baseX-m.range), b = Math.min(camX+W+20, m.baseX+m.range+s.w); if(b>a) ctx.fillRect(a, GROUND_Y+3, b-a, 3);  // [tram-rail]
     stamp('tram', s.x+s.w/2, GROUND_Y, s.w+16, h+8, g => {
       const w = s.w, t = -h; box(g,-w/2,t,w,h-10,'#d8342c'); box(g,-w/2,t,w,10,'#f4ead0'); g.fillStyle = '#ffc629'; g.fillRect(-w/2+2,-36,w-4,10);
       for(let k=0;k<5;k++) pane(g,-w/2+12+k*45,t+18,34,26,true); g.fillStyle = '#fff6d0'; for(const x of [-w/2+5,w/2-11]) g.fillRect(x,-24,6,7);
@@ -122,7 +125,7 @@ function drawMover(s, tm){
   if(!T.mover) return false;
   if(s.x+s.w<camX-20 || s.x>camX+W+20) return true;
   const c = s.x+s.w/2; ctx.strokeStyle = 'rgba(40,40,52,.8)'; ctx.lineWidth = 3; ctx.beginPath();
-  if(T.mover==='gondola'){ ctx.moveTo(c,s.y); ctx.lineTo(c,0); } else { ctx.moveTo(s.x+10,s.y); ctx.lineTo(c,s.y-90); ctx.lineTo(s.x+s.w-10,s.y); ctx.moveTo(c,s.y-90); ctx.lineTo(c,0); } ctx.stroke();
+  if(T.mover==='gondola'){ ctx.moveTo(c,s.y); ctx.lineTo(c,-camY); } else { ctx.moveTo(s.x+10,s.y); ctx.lineTo(c,s.y-90); ctx.lineTo(s.x+s.w-10,s.y); ctx.moveTo(c,s.y-90); ctx.lineTo(c,-camY); } ctx.stroke();
   stamp('mover'+T.mover, c, s.y+56, s.w+16, 64, g => { const w = s.w;
     if(T.mover==='gondola'){ shape(g,[[-w/2,-56],[w/2,-56],[w/2-10,-4],[-w/2+10,-4]],'#e0392f'); for(const x of [-42,-14,14]) pane(g,x,-46,26,22,true); box(g,-w/2-3,-58,w+6,7,'#f6f9fc'); }
     else { box(g,-w/2,-56,w,52,'#3f7fa8'); g.lineWidth = 2; for(let x=-w/2+12;x<w/2;x+=14){ g.beginPath(); g.moveTo(x,-52); g.lineTo(x,-8); g.stroke(); } g.fillStyle = '#ffc629'; g.fillRect(-w/2+1,-54,w-2,5); } });

@@ -8,7 +8,6 @@ const PROFILE_TX = {
   pl:['Zarobiono łącznie','Dostarczone zamówienia','Klasyczny: najlepszy czas','Godzina szczytu: rekord','Zamówienia w swobodnej','Zmiany bez upadku','Wygrane z rywalem','Ukończone zmiany','Kurierzy','Pojazdy','Średnio za zamówienie','Profil'],
   en:['Total earned','Orders delivered','Classic: best time','Rush Hour: best','Free Roam orders','Shifts with no falls','Wins over the rival','Shifts finished','Couriers','Vehicles','Average per order','Profile']
 };
-const RANK_TIER = ['Diamond','Gold','Silver','Bronze'];      // одинаково на всех языках
 // Значки показателей в профиле
 const STAT_ICON = (() => {
   const box = '<path fill="#e0a868" d="M24 5 42 13v21L24 43 6 34V13Z"/><path fill="#c98d4e" d="M24 22v21L6 34V13Z"/><path fill="#a8703a" d="M24 22v21l18-9V13Z"/><path fill="#f4dcae" d="m14 9.4 18 8.3v7l-4 2v-7L10 11.2Z"/><path fill="none" stroke="#3d2614" stroke-width="2" stroke-linejoin="round" d="M24 5 42 13v21L24 43 6 34V13Zm0 17 18-9M24 22 6 13m18 9v21"/>';
@@ -35,10 +34,10 @@ function renderProfile(){
   gid('statTiles').innerHTML = vals.map(([icon, name, v], i) => `<div class="tile${i<3 ? ' big' : ''}" style="--n:${i}"><svg viewBox="0 0 48 48" aria-hidden="true">${STAT_ICON[icon]}</svg><div><span>${name}</span><b>${v}</b></div></div>`).join('');
   gid('profileTitle').textContent = tx[11];
   const own = avatarOf(saveData.profile.avatar), art = gid('profileScreen').querySelector('.pass-art');
-  art.hidden = !!own; art.style.backgroundImage = `url(${artFile(rider())})`;
+  art.hidden = !!own; dressPic(art, ride().r, gearOf(ride().r));
   gid('passPic').innerHTML = own; gid('avatarBtn').setAttribute('aria-label', avatarTx().title);
-  const rank = rankShown(), xp = Math.floor(xpShown()), next = RANK_XP[13-rank], tier = Math.ceil(rank/3);
-  gid('profileScreen').querySelector('.pass').className = 'pass tier'+tier; gid('rankTier').textContent = RANK_TIER[tier-1]; gid('rankText').textContent = `${rankLabel(rank)} · ${rankTx().names[12-rank]}`;
+  const rank = rankShown(), xp = Math.floor(xpShown()), next = RANK_XP[13-rank], tier = tierOf(rank);
+  gid('profileScreen').querySelector('.pass').className = 'pass tier'+tier; gid('rankTier').textContent = tierName(rank); gid('rankText').textContent = rankLabel(rank);
   const bar = gid('rankBtn').querySelector('.rank-xp'); bar.firstChild.style.width = (next ? xp/next*100 : 100)+'%'; bar.lastChild.textContent = next ? `${num(xp)} / ${num(next)} XP` : `${num(xp)} XP`;
   gid('ownedRow').style.setProperty('--cols', `${Object.keys(RIDERS).length}fr ${Object.keys(VEHICLES).length}fr`);
   gid('ownedRow').innerHTML = ['courier','garage'].map((k, i) => {

@@ -3,9 +3,9 @@
 
 function spawnEnemy(){
   // competition: the rival starts in the middle of the map; after a fall he respawns at the far end
-  const re = (currentMode.rival && shiftT < 1) ? shopsRT[shopsRT.length>>1].x + 150 : WORLD_W-60; let sx = re;
+  const re = currentMode.rival ? shopsRT[shopsRT.length>>1].x + 150 : WORLD_W-60; let sx = re;
   for(const g of grounds) if(g.x<re && g.x+g.w>re){ sx=Math.max(g.x+40,Math.min(g.x+g.w-40,re)); break; }
-  Object.assign(enemy, {active:true, x:sx, y:GROUND_Y, vx:0, vy:0, facing:-1, onGround:true, animT:0, pushCooldown:0, attackT:0, stealTimer:0, carried:[], stunT:0, stunImm:0, busyT:0, goal:null, dashT:0, dashWait:5, dropT:0, shovedAt:-9, nextSpawnAt:shiftT+20});
+  Object.assign(enemy, {active:true, x:sx, y:GROUND_Y, vx:0, vy:0, facing:-1, onGround:true, animT:0, pushCooldown:0, attackT:0, stealTimer:0, carried:[], freezeT:0, stunT:0, stunImm:0, busyT:0, goal:null, dashT:0, dashWait:5, dropT:0, shovedAt:-9, nextSpawnAt:shiftT+20});
 }
 function pickEnemyTarget(sx){
   const ok = c => !targetedCustomers.has(c) && !enemy.carried.some(o => o.target===c) && Math.abs(c.x-sx)>=500 && Math.abs(c.x-sx)<=2400;
@@ -33,6 +33,7 @@ function rivalGoal(){
 }
 function updateEnemy(dt){
   if(!enemy.active){ if(shiftT>=enemy.nextSpawnAt) spawnEnemy(); return; }
+  if(enemy.freezeT>0){ enemy.freezeT -= dt; return; }
   enemy.animT+=dt; enemy.pushCooldown=Math.max(0,enemy.pushCooldown-dt); enemy.stealTimer=Math.max(0,enemy.stealTimer-dt);
   if(enemy.attackT>0) enemy.attackT-=dt;
   if(enemy.stunImm>0) enemy.stunImm-=dt;
@@ -106,8 +107,8 @@ function updateEnemy(dt){
   if(enemy.vy>=0) for(const c of collisionSurfaces){ if(enemy.x+20<c.x||enemy.x-20>c.x+c.w || (enemy.dropT>0 && !c.ground)) continue; if(enemy.prevY<=c.y+6 && enemy.y>=c.y){ enemy.y=c.y; if(enemy.vy>250) landPuff(enemy.x, enemy.y, enemy.vy, enemy.vx); enemy.vy=0; enemy.onGround=true; break; } }
   if(enemy.y>H+200){
     if(enemy.stunT>0 || shiftT-enemy.shovedAt<1.5){ track('pit',1); popups.push({ x:enemy.x, y:GROUND_Y-90, txt:'🕳️ 💥', t:1.4, c:'#ffd54f' }); }
-    const kept = racing && shiftT-enemy.shovedAt>=1.5 && enemy.stunT<=0 ? { x:enemy.safeX, carried } : null;
-    spawnEnemy(); if(kept) Object.assign(enemy, kept, { busyT:1 });      // сорвался сам: возвращается на край с заказами, как игрок
+    const kept = racing && shiftT-enemy.shovedAt>=1.5 && enemy.stunT<=0 ? { carried } : null;
+    spawnEnemy(); enemy.freezeT = 2; if(kept) Object.assign(enemy, kept);      // сорвался сам: возвращается на край с заказами, как игрок
     return;
   }
   if(enemy.onGround && enemy.y===GROUND_Y) enemy.safeX = enemy.x;
@@ -130,7 +131,7 @@ function updateEnemy(dt){
     }
   }
   // bump the player
-  if(!racing && Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
-    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(.12); hurt(.8); sfx.bump();
+  if(!racing && !(P.freezeT>0) && Math.abs(P.x-enemy.x)<58 && Math.abs(P.y-enemy.y)<85 && enemy.pushCooldown<=0 && !(P.vy>0 && P.y<enemy.y-30)){
+    const pd = Math.sign(P.x-enemy.x)||enemy.facing; P.vx=pd*520*courier().push*(saveData.settings.courier==='witt'?1.25:1); P.vy=Math.min(P.vy,-320*courier().push); P.onGround=false; P.standOn=null; enemy.vx=-pd*160; enemy.pushCooldown=1; damage(.06); hurt(.8); sfx.bump();
   }
 }

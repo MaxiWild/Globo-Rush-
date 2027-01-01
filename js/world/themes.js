@@ -11,7 +11,7 @@ const THEMES = {
   winter: { icon:'🐐', sky:[[0,'#5b97c9'],[.5,'#b4d8ea'],[.8,'#ffe6c6'],[1,'#ffd2ac']], sun:['255,240,208','255,226,176','#fff6dc'], cloud:'rgba(255,255,255,.7)', street:SNOWY, lit:true, snowy:true, snow:'blizzard', water:'#2f6484', floes:true,
     far:[4321,14,40,95,['#9db6cc','#a9c0d3','#93adc5']], near:[6789,21,105,185,['#d9785f','#e3b45a','#6fa597','#d99a86','#7f9cc4','#c9675a','#e8cf9a']], haze:['#efe3da','#dfe6ee'], roof:'#f3f6fa', land:'poznan', row:'tenement', hall:1890,
     wall:'#b8584a', trim:'#6f3a34', house:'arcade', cust:['#e2654f','#efb845','#4fa08a','#e58f7c','#5f8fc9','#b86fa3'], decor:['lamp','rogale','tree','bench','lamp','goats','tree','bin','lamp','pine'],
-    ice:[[2130,250],[3560,230],[4860,230],[5985,190]], drifts:[1690,2620,4010,5300], rolls:[[785,112],[1890,0],[2225,110],[3645,110],[4935,110],[6075,112]] },
+    ice:[[2130,250],[3560,230],[4860,230],[5985,190]], drifts:[1690,2620,4010,5300], rolls:[[785,112],[3645,110],[6075,112]] },
   xmas: { icon:'🎄', sky:[[0,'#152447'],[.72,'#3d5484'],[1,'#8a86a8']], sun:['255,244,200','255,236,170','#fff6d0'], cloud:'rgba(190,205,235,.45)', street:SNOWY, lit:true, snowy:true, snow:'light', stars:true,
     far:[1234,16,120,260,['#4c6b8c','#56769a','#436180']], near:[9876,14,160,330,['#304660','#3a526d','#2a3f57','#425a72']], garland:true, haze:['#7d92ad','#647a95'], drifts:[2450,5600],
     decor:['tree','lamp','snowman','tree','xstall','lamp','gifts','tree','bench','lamp','snowman','gifts'] },
@@ -35,11 +35,12 @@ const THEMES = {
     far:[5772,15,60,130,['#c9a08a','#d1ad8f','#bb9180']], near:[1732,20,95,180,['#d98a5a','#e0b060','#7fa08a','#c9705a','#8f8fb5','#d9a27a']], haze:['#f0d7b4','#e6c9a4'], roof:'#a14a32', land:'wroclaw',
     wall:'#cf7a45', trim:'#8f3f2a', cust:['#e08a4a','#e6bd55','#6fa88f','#cf6a5a','#8a8ac4','#d9a070'], leaf:['#cf7a2c','#f0ae42'], decor:['tree','lamp','bench','tree','bush','lamp','tree','hydrant'],
     gnomes:[[450,0],[790,196],[1560,0],[1720,110],[2620,0],[2750,200],[3720,0],[4060,198],[4640,0],[5200,0],[5960,0]] },
-  katowice: { icon:'⚡', sky:[[0,'#3b3f52'],[.6,'#6f6a78'],[1,'#a8907f']], sun:['200,196,205','190,180,190','#cfc8cc'], cloud:'rgba(62,64,82,.75)', lit:true, rain:.25, storm:true,
+  katowice: { icon:'⚡', sky:[[0,'#3b3f52'],[.6,'#6f6a78'],[1,'#a8907f']], sun:['200,196,205','190,180,190','#cfc8cc'], cloud:'rgba(62,64,82,.75)', lit:true, rain:.25, storm:true, night:true,
     street:{ road:'#3c3a40', walk:'#7d7470', edge:'#a3978f', curb:'#564e4c', dash:'#e0a93f' },
     far:[1023,15,60,130,['#5f5866','#6a6270','#544e5c']], near:[2047,17,80,165,['#7a3f35','#8a4a3c','#693529','#5c4a4c']], haze:['#8f8084','#6d5f60'], land:'katowice',
     wall:'#8a3f33', trim:'#4a2a26', cust:['#a8574a','#c98a4a','#6a7f98','#8f6a5a','#5f8f86','#b56a4a'], decor:['lamp','cart','bin','lamp','barrel','cart','hydrant'], belts:[[700,400,190],[2300,400,-190],[4050,400,190]], mover:'crate' }
 };
 let T = THEMES.city;
 
-const driftList = () => T.drifts || [];
+const NO_DRIFTS = Object.freeze([]);
+const driftList = () => T.drifts || NO_DRIFTS;

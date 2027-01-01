@@ -1,6 +1,13 @@
 "use strict";
 // Дорога, платформы, рестораны и клиенты в кадре
 
+const CURB_LIFT = 14;                                 // houses stand on the far curb
+const platGrads = new Map();
+function platGrad(y){
+  let g = platGrads.get(y);
+  if(!g){ g = ctx.createLinearGradient(0,y,0,y+14); g.addColorStop(0,'#b99472'); g.addColorStop(1,'#7a5a40'); platGrads.set(y,g); }
+  return g;
+}
 function drawWorld(){
   const tm=performance.now()/1000, wn=T.snowy, st=T.street;
   if(T.water){
@@ -15,30 +22,39 @@ function drawWorld(){
     const g=grounds[i];
     if(g.x+g.w<camX-260||g.x>camX+W+80) continue;
     const a=Math.max(g.x,camX-20), b=Math.min(g.x+g.w,camX+W+20), w=b-a; if(w<=0) continue;
-    ctx.fillStyle=st.road; ctx.fillRect(a,GROUND_Y,w,H-GROUND_Y);
-    ctx.fillStyle=st.walk; ctx.fillRect(a,GROUND_Y,w,14);                       // тротуар
-    ctx.fillStyle=st.edge; ctx.fillRect(a,GROUND_Y,w,4);
-    ctx.fillStyle=st.curb; ctx.fillRect(a,GROUND_Y+14,w,6);                      // бордюр
-    ctx.fillStyle=INK; ctx.fillRect(a,GROUND_Y+20,w,2.5); ctx.fillRect(a,GROUND_Y-1,w,2);
-    ctx.fillStyle='rgba(34,26,34,.35)'; for(let x=Math.ceil(a/46)*46;x<b;x+=46) ctx.fillRect(x,GROUND_Y+4,1.5,16);
-    ctx.fillStyle=st.dash; for(let x=g.x+20+Math.max(0,Math.floor((a-g.x-20)/70))*70;x<Math.min(b,g.x+g.w-30);x+=70) ctx.fillRect(x,GROUND_Y+42,36,6);
-    for(const [e,d] of [[g.x,1],[g.x+g.w,-1]]) if(e>camX-20 && e<camX+W+20){               // край ямы
+    // [ground-style] far curb - road - near curb - dark ground; GROUND_Y is the riding line on the road
+    const top=GROUND_Y-19, rt=GROUND_Y-9, low=GROUND_Y+12;
+    ctx.fillStyle=wn ? st.walk : '#9e9d99'; ctx.fillRect(a,low+14,w,H-low-14);                      // темна земля під дорогою
+    ctx.fillStyle=wn ? st.road : '#62666c'; ctx.fillRect(a,rt,w,low-rt);             // асфальт
+    for(const [y,h] of [[top,10],[low,14]]){                                         // бордюри з плиток
+      ctx.fillStyle=wn ? st.walk : '#c3c2bd'; ctx.fillRect(a,y,w,h);
+      ctx.fillStyle=wn ? st.edge : '#e4e2dc'; ctx.fillRect(a,y,w,3);
+      ctx.fillStyle='#4a4b50'; ctx.fillRect(a,y+h-1.5,w,1.5);
+      for(let x=Math.ceil(a/78)*78;x<b;x+=78) ctx.fillRect(x,y,1.5,h);
+    }
+    ctx.fillStyle=wn ? st.dash : '#eeede8';                                          // переривчаста розмітка
+    for(let x=Math.floor(a/80)*80;x<b;x+=80){ const l=Math.max(a,x), r=Math.min(b,x+42); if(r>l) ctx.fillRect(l,GROUND_Y,r-l,3); }
+    ctx.fillStyle=INK; ctx.fillRect(a,top-1,w,1.5);
+    for(const x of [g.x, g.x+g.w-3]) if(x>camX-20 && x<camX+W+20) ctx.fillRect(x,top-1,3,low+23-top);
+    for(let q=0;q<2;q++){ const e=q ? g.x+g.w : g.x, d=q ? -1 : 1; if(e<=camX-20 || e>=camX+W+20) continue;               // край ямы
       ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(d>0?e:e-12,GROUND_Y+20,12,H-GROUND_Y);
       ctx.fillStyle=INK; ctx.fillRect(d>0?e:e-3,GROUND_Y-1,3,H-GROUND_Y+1);
-      for(let k=0;k<3;k++){ ctx.fillStyle=k%2?INK:'#ffc629'; ctx.fillRect(d>0?e+3+k*8:e-11-k*8,GROUND_Y+1,8,12); }
+      for(let k=0;k<5;k++){ ctx.fillStyle=k%2?INK:'#ffc629'; ctx.fillRect(d>0?e+3:e-19,GROUND_Y-8.5+k*4,16,4); }
     }
     if(wn){
       const x0=Math.max(g.x,Math.floor((camX-60)/90)*90), x1=Math.min(g.x+g.w,camX+W+60);
-      for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; stamp('mound'+k, x+k*6, GROUND_Y+1, 80, 13, g => { g.fillStyle='#f6f9fc'; g.beginPath(); g.ellipse(0,0,26+k*3,7+k,0,Math.PI,0); g.fill(); }); }
+      for(let x=x0;x<x1;x+=90){ const k=Math.abs(x*7)%5; stamp('mound'+k, x+k*6, GROUND_Y-14, 80, 13, g => { g.fillStyle='#f6f9fc'; g.beginPath(); g.ellipse(0,0,26+k*3,7+k,0,Math.PI,0); g.fill(); }); }
     }
   }
+  ctx.save(); ctx.translate(0,-14);                    // decor stands at the back of the far curb
   if(T.hall) drawHall();
   drawDecor();
+  ctx.restore();
   for(let pi=0; pi<=plats.length; pi++){
     const s = pi<plats.length ? plats[pi] : mover;
     if(s===mover && drawMover(s, tm)) continue;
     if(s.x+s.w<camX-20 || s.x>camX+W+20) continue;
-    const pg=ctx.createLinearGradient(0,s.y,0,s.y+14); pg.addColorStop(0,'#b99472'); pg.addColorStop(1,'#7a5a40');
+    const pg=platGrad(s.y);
     ctx.fillStyle='rgba(0,0,0,.14)'; ctx.fillRect(s.x+6,s.y+14,s.w-12,6);
     ctx.fillStyle=pg; ctx.fillRect(s.x,s.y,s.w,14);
     ctx.strokeStyle='rgba(60,40,26,.55)'; ctx.lineWidth=1; ctx.beginPath();
@@ -52,25 +68,25 @@ function drawWorld(){
   if(T.drifts){ ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb4c8'; ctx.lineWidth=2; for(const x of T.drifts){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,30,17,0,Math.PI,0); ctx.fill(); ctx.stroke(); } }
   drawFeatures(tm);
   if(curMap==='xmas'){
-    for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148); garland(ctx,s.x-70,s.x+70,GROUND_Y-80); }
+    for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148-CURB_LIFT); garland(ctx,s.x-70,s.x+70,GROUND_Y-80-CURB_LIFT); }
   }
-  for(const p of pads){ ctx.fillStyle='#2b2f36'; ctx.fillRect(p.x,GROUND_Y-2,p.w,8); ctx.fillStyle='#ffd54f'; for(let x=p.x+8;x<p.x+p.w-14;x+=26){ ctx.beginPath(); ctx.moveTo(x,GROUND_Y-2); ctx.lineTo(x+12,GROUND_Y-2); ctx.lineTo(x+6,GROUND_Y-12); ctx.fill(); } }
+  for(const p of pads) drawSpeedPad(p, tm);
   shopsRT.forEach((s,i)=>{
     const open=ease('shop',s,s.pending.length && orders.length<courier().capacity ? 1 : 0), tag=ease('tag',s,s.pending.length ? 1 : 0); if(s.pending.length) s.shown=s.pending.length;
     if(s.x<camX-120 || s.x>camX+W+120) return;
-    const x=s.x, y=GROUND_Y;
+    const x=s.x, y=GROUND_Y-CURB_LIFT;
     zone(open,x-92,y-168,184,170,'255,193,7',(.35+.25*Math.sin(tm*5))*.6);      // есть заказ и место для него: рамка как у клиента, но жёлтая
     stamp('shop', x, y, 190, 190, g => paintShop(g, wn));
     if(tag){
       const by=y-176+Math.sin(tm*3+i)*3+(1-tag)*12; ctx.globalAlpha=tag;
-      ctx.fillStyle='rgba(20,22,30,.78)'; ctx.fillRect(x-30,by-16,60,22);
-      ctx.fillStyle='#FFC107'; ctx.textAlign='center'; ctx.font='bold 14px Arial'; ctx.fillText(`🍔 x${s.shown}`,x,by); ctx.globalAlpha=1;
+      stamp('tag'+s.shown, x, by+6, 60, 22, g => { g.fillStyle='rgba(20,22,30,.78)'; g.fillRect(-30,-22,60,22); g.fillStyle='#FFC107'; g.textAlign='center'; g.font='bold 14px Arial'; g.fillText(`🍔 x${s.shown}`,0,-6); });
+      ctx.globalAlpha=1;
     }
   });
   customers.forEach((c,i)=>{
     const on=ease('home',c,customerOrdersMap.get(c)?.length ? 1 : 0), foe=ease('foe',c,enemy.active && enemy.carried.some(o=>o.target===c) ? 1 : 0);
     if(c.x<camX-120 || c.x>camX+W+120) return;
-    const x=c.x, y=c.y, col=(T.cust||CUST_COLORS)[i%6];
+    const x=c.x, y=c.dy ? c.y : c.y-CURB_LIFT, col=(T.cust||CUST_COLORS)[i%6];
     if(on){
       const a=.35+.25*Math.sin(tm*5);
       const back=orders.some(o => o.target===c && o.miss);
@@ -84,4 +100,22 @@ function drawWorld(){
     if(curMap==='xmas'){ garland(ctx,x-46,x,y-84,y-112); garland(ctx,x,x+46,y-112,y-84); garland(ctx,x-40,x+40,y-54); }
     if(on){ const by=y-140+Math.sin(tm*6)*4-(1-on)*16; ctx.globalAlpha=on; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); ctx.globalAlpha=1; }
   });
+  drawGnomes(tm);
+}
+// [speed-pad] flat boost markings on the sidewalk
+const PAD_STYLE = 1;
+function drawSpeedPad(p, tm){
+  if(p.x+p.w<camX-20 || p.x>camX+W+20) return;
+  const y = GROUND_Y-4.88, h = 12.75, step = 24, dir = (Math.sign(P.vx) || P.facing)<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
+  ctx.save(); ctx.beginPath(); ctx.rect(p.x, y, p.w, h); ctx.clip();
+  ctx.fillStyle='rgba(242,194,48,.22)'; ctx.fillRect(p.x,y,p.w,h);                 // легкий фон
+  if(PAD_STYLE===2){ ctx.fillStyle='rgba(60,225,240,.3)'; ctx.fillRect(p.x,y,p.w,h); }
+  if(PAD_STYLE===3){ ctx.fillStyle='#34343a'; ctx.fillRect(p.x,y,p.w,h); }
+  ctx.fillStyle = PAD_STYLE===2 ? '#d9fdff' : '#f2c230'; ctx.beginPath();
+  for(let i=-1;i<=Math.ceil(p.w/step);i++){
+    const x = p.x+i*step+dir*flow+step/2, d = dir*7;
+    ctx.moveTo(x-d,y); ctx.lineTo(x,y); ctx.lineTo(x+d,y+h/2); ctx.lineTo(x,y+h); ctx.lineTo(x-d,y+h); ctx.lineTo(x,y+h/2); ctx.closePath();
+  }
+  ctx.fill(); ctx.restore();
+  ctx.strokeStyle = '#f2c230'; ctx.lineWidth=1.5; ctx.strokeRect(p.x,y,p.w,h);
 }

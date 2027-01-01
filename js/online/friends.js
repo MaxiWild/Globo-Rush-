@@ -19,6 +19,21 @@ function duel(win, fair){ const s = kd(); if(!win) s.onL++; else if(fair) s.onW+
 const packKd = () => { const s = kd(); return +(s.onW+Math.min(99998, s.onL+1)/1e5).toFixed(5); };
 function kdText(w){ const n = Math.round((+w||0)*1e5), l = n%1e5-1, k = Math.floor(n/1e5); return l<0 || !k && !l ? '—' : (k/Math.max(1, l)).toFixed(2); }
 const average = () => { const s = saveData.stats; return s.totalDelivered ? +(s.totalEarned/s.totalDelivered).toFixed(2) : 0; };
+// Таблица недели: week/{неделя с понедельника}/{игрок}. Победа записывается по одной, и сервер сверяет её с комнатой, где она случилась. Считаются гонки с живым соперником или напарником
+let week = null, weekBad = false;
+const weekId = () => 'w'+Math.floor((srvNow()-345600e3)/604800e3);
+async function weekWin(id){
+  const path = `week/${weekId()}/${uid}`, c = card(), a = myAvatar();
+  try { const was = (await FB.get(at(path))).val(); await FB.set(at(path), { name:c.name, rank:c.rank, r:c.r, a:a==='own' ? '' : a, w:(+was?.w||0)+1, room:id, t:FB.serverTimestamp() }); } catch(e){}
+}
+async function loadWeek(){
+  try {
+    await connect(); const path = 'week/'+weekId(), rows = [], s = await FB.get(FB.query(at(path), FB.orderByChild('w'), FB.limitToLast(20))); s.forEach(x => { rows.unshift({ uid:x.key, ...x.val() }); });
+    rows.forEach((c, i) => { c.place = i+1; }); if(!rows.some(c => c.uid===uid)){ const me = (await FB.get(at(`${path}/${uid}`))).val(); if(me) rows.push({ uid, ...me }); }
+    week = rows; weekBad = false;
+  } catch(e){ weekBad = true; }
+  if(curPart==='rating' && saveData.settings.rateAll) showWeek();
+}
 // Кружок у друга: зелёный = в сети, жёлтый = в игре, красный = не в сети, серый = ещё не подключились
 const state = f => !hereOk ? '' : here[f]==='race' ? 'play' : here[f] ? 'on' : 'off', dot = f => el('i', 'on-dot '+state(f));
 const palsSorted = () => friendList().sort((a,b) => (here[b] ? 1 : 0)-(here[a] ? 1 : 0) || (+faces[b]?.n||0)-(+faces[a]?.n||0));

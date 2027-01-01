@@ -47,12 +47,12 @@ function updateOrders(dt){
     }
   }
   if(!live()) for(const s of shopsRT) for(let i=s.pending.length-1;i>=0;i--) if(shiftT-s.pending[i].born>=patience()){ s.pending.splice(i,1); totalPendingCount--; }
-  if(!live() || delivered<currentMode.goalDeliveries) for(let i=orders.length-1;i>=0;i--){
+  if(!live() || online.timed() || delivered<currentMode.goalDeliveries) for(let i=orders.length-1;i>=0;i--){
     const o = orders[i], tg = o.target;
     if(Math.abs(P.x-tg.x)<62 && Math.abs(P.y-tg.y)<48){
       if(fumbled(o, tg.x, tg.y, 'missGive')) continue;
-      // чаевые тают за половину терпения клиента: сразу 8 zł, через 45 секунд ничего
-      const k = currentMode.payoutMult*courier().pay*shiftTune('pay'), tip = +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
+      // чаевые дают не все, шанс TIP_CHANCE. Они тают за половину терпения клиента: сразу 8 zł, через 45 секунд ничего
+      const k = currentMode.payoutMult*courier().pay*shiftTune('pay'), tip = Math.random()>=TIP_CHANCE+(live() ? 0 : gearPlus(ride().r,'luck')) ? 0 : +(MAX_TIP_PLN*Math.max(0, 1-(shiftT-o.takenAt)/(patience()/2))*k).toFixed(2), pay = +(BASE_PAY_PLN*k+tip).toFixed(2);
       earningsPLN = +(earningsPLN + pay).toFixed(2); delivered++; hurt(.2);
       const id = ride();
       for(const m of ['deliver','m_'+curMap,'g_'+currentMode.id.split('_')[0],'r_'+id.r,'v_'+id.v]) track(m,1);
@@ -62,7 +62,7 @@ function updateOrders(dt){
       if(tip>=.01) popups.push({x:tg.x, y:tg.y-168, txt:`⚡ ${giftTx().tip} ${tip.toFixed(2)} ${CUR}`, t:1.6, c:'#ffd54f'});
       orders.splice(i,1); recalcTargetedCustomers(); recalcCustomerOrdersMap(); sfx.deliver(); fly(...toBag(), () => [tg.x, tg.y-44]);
       for(let n=0;n<9;n++) spawnParticle(tg.x, tg.y-60, n%3 ? '#7CFC90' : '#ffd54f', 190);
-      if(live()){ online.delivered(delivered); if(delivered>=currentMode.goalDeliveries) return; continue; }
+      if(live()){ online.delivered(delivered); if(!online.timed() && delivered>=currentMode.goalDeliveries) return; continue; }
       if(currentMode.goalDeliveries && delivered>=currentMode.goalDeliveries){ delivered=currentMode.goalDeliveries; finishShift(); return; }
     }
   }

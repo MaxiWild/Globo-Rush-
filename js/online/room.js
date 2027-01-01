@@ -4,7 +4,10 @@
 const foeSide = () => room.side==='host' ? 'guest' : 'host';
 const foe = () => room?.data?.[foeSide()];
 const foeName = () => String(foe()?.name || (isDuo() ? botCard('b2').name : t('rivalLabel'))).slice(0,20);
-const goal = () => isDuo() ? TEAM_GOAL : GOAL, raceMs = () => isDuo() ? TEAM_MS : RACE_MS, mine = () => isDuo() ? 'team' : room.side;
+const goal = () => timed() ? TIMED_MAX : isDuo() ? TEAM_GOAL : GOAL, raceMs = () => timed() ? isDuo() ? TEAM_SHORT : RACE_SHORT : isDuo() ? TEAM_MS : RACE_MS, mine = () => isDuo() ? 'team' : room.side, resOf = win => win==='draw' ? 'draw' : win===mine() ? 'win' : 'lose';
+// Серия до двух побед: [мои победы, их победы] вместе с этой гонкой
+const series = () => { const { sa=0, sb=0 } = room.data, a = isDuo() || room.side==='host', won = room.over ? room.res : ''; return [(a ? sa : sb)+(won==='win'), (a ? sb : sa)+(won==='lose')]; };
+const goesOn = () => !!room.data.set && Math.max(...series())<SET_WINS;
 // Боты: b0 и b1 против нас, b2 заменяет напарника. Кто на чём едет, решает зерно комнаты
 const BOT_NAMES = [['Рома','Roma'], ['Женя','Zhenya'], ['Оля','Ola'], ['Юра','Yura'], ['Аня','Ania']];
 function botCard(id){
@@ -13,7 +16,7 @@ function botCard(id){
   return { bot:true, r:rs[(a+i)%rs.length], v:vs[(b+i*2)%vs.length], name:`${tx().botN} ${free[i][['ru','uk'].includes(saveData.settings.lang) ? 0 : 1]}`, lvl:room.data.lvl || 1 };
 }
 const newTrack = (c, color) => {
-  const r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] && !VEHICLES[c.v].with ? c.v : 'kissbi', img = new Image(); img.src = `${IMG}rides/ride_${r}_${v}.webp`;
+  const r = RIDERS[c.r] ? c.r : 'dan', v = VEHICLES[c.v] && !VEHICLES[c.v].with ? c.v : 'kissbi', img = wearSheet(r, v, gearFrom(c, r), lookFrom(c));
   return { r, v, img, color, name:String(c.name || t('rivalLabel')).slice(0,20), samples:[], late:[], play:-1e9, seen:0, ex:0, ey:0, at:null, stun:0, carry:[] };
 };
 function makeTracks(){
@@ -47,7 +50,7 @@ function roomChanged(d){
   makeTracks();
   if(!was?.start){
     R.start = d.start; clearTimers(); if(d.lobby) showFound(); mark();
-    after(Math.max(0, d.start-srvNow()-4100), () => { if(room===R) launch(); });
+    after(Math.max(0, d.start-srvNow()-DASH_MS-3200), () => { if(room===R) launch(); });
   }
   const run = currentMode.live && inGame && !R.over;
   if(run){
@@ -68,10 +71,10 @@ function roomChanged(d){
     rivalDelivered = total()[1];
   }
   if(d.gone?.[o]) R.goneAt ||= srvNow(); else R.goneAt = 0;
-  if(d.win && !R.claiming && !R.over && running) finish(d.win===mine() ? 'win' : 'lose');
+  if(d.win && !R.claiming && !R.over && running) finish(resOf(d.win));
   if(R.over) rematchChanged();
 }
-function setStart(){ const R = room; if(R.starting) return; R.starting = true; FB.set(at(`rooms/${R.id}/start`), Math.round(srvNow())+7000).catch(()=>{ R.starting = false; }); }
+function setStart(){ const R = room; if(R.starting) return; R.starting = true; FB.set(at(`rooms/${R.id}/start`), Math.round(srvNow())+8000).catch(()=>{ R.starting = false; }); }
 function toMenu(){ if(inGame){ inGame = false; RS = null; document.body.classList.remove('in-game'); clearRecord(); mark(); } }
 function failed(msg){ const inRace = inGame; stopSearch(); if(!inRace) showMenu(msg); }
 function launch(){

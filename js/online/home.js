@@ -14,7 +14,7 @@ function flipHome(dir){                                                   // dir
   b.addEventListener('click', e => { if(Date.now()-slid<500) e.stopImmediatePropagation(); }, true);
   gid('homePrev').onclick = () => flipHome(1); gid('homeNext').onclick = () => flipHome(-1); }
 
-gid('onRateBtn').onclick = () => { friendList().forEach(f => linked && face(f)); showRating(); }; gid('onInfoBtn').onclick = showInfo;
+gid('onRateBtn').onclick = () => { friendList().forEach(f => linked && face(f)); showRating(); if(saveData.settings.rateAll) loadWeek(); }; gid('onInfoBtn').onclick = showInfo;
 gid('onlineBackBtn').onclick = () => {
   if(curPart!=='menu'){ const f = curPart==='lobby' || curPart==='enter'; stopSearch(); f && friendList().length ? showFriends() : showMenu(); return; }
   online.leave(); goHome();
