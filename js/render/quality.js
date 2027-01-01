@@ -30,6 +30,7 @@ window.onPowerSave = () => showHz();
 function showHz(){
   const b = gid('toggleHzBtn'), can = can120(), on = want120();
   b.setAttribute('aria-disabled', !can); b.classList.toggle('on', on); b.textContent = `${on ? 120 : 60} Hz`;
+  document.body.classList.toggle('hz120', on && /Android/.test(navigator.userAgent));      // включает #hzTick
 }
 let hzT = 0, hzN = 0;                                      // секунды и кадры смены в режиме 120
 function judge120(){                                       // после смены
