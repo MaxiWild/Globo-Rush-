@@ -52,8 +52,9 @@ function frame(tnow){
   else muteScooterSound();
   // Экран показывает кадр только в свой такт, поэтому берём ближайший такт к нужной частоте, а не следующий за ней:
   // на 90 Гц при 60 рисуем каждый такт, иначе выходило бы 45
-  const gap = paused ? 66 : (want120() ? 1000/120 : 1000/60)*.58;
-  const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= gap && (redraw || !paused || gid('ask').hidden);      // на паузе под открытым окном улица стоит: телефон занят только окном
+  // При 120 пауза рисуется с той же частотой: редкие кадры опускали экран до 60, и после сворачивания он там оставался
+  const fast = want120(), gap = paused && !fast ? 66 : (fast ? 1000/120 : 1000/60)*.58;
+  const drawn = inGame && curScreen!=='endScreen' && tnow - lastRender >= gap && (redraw || !paused || fast || gid('ask').hidden);      // на паузе под открытым окном улица стоит: телефон занят только окном
   if(drawn){ redraw = false; renderSmooth(running && !paused ? acc/STEP : 1); lastRender = tnow; }
   if(running && !paused && playT>2 && want120() && !document.hidden){ hzT += ft; if(drawn) hzN++; }      // средний FPS смены, по нему judge120() решает, доступны ли 120
   countFps(tnow, drawn);

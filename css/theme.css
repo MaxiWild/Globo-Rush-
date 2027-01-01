@@ -114,3 +114,7 @@ body.ctl-slider .jump-btn:not(.active){opacity:.45}
 #pauseScreen{background:rgba(7,10,16,.8)}
 .pause-actions{gap:clamp(12px,2vw,22px)}
 .pause-icon-btn{width:clamp(88px,12vw,112px);height:clamp(88px,18vh,112px);border-radius:22px;background:rgba(25,30,40,.88)}
+/* Android при 120 Гц: почти невидимая точка в углу движется без остановки, чтобы экран в смене и на паузе не опускался до 60 */
+#hzTick{display:none;position:fixed;left:0;top:0;width:2px;height:2px;background:#fff;opacity:.02;pointer-events:none;z-index:9999}
+body.hz120.in-game #hzTick{display:block;will-change:transform;animation:hzTick 1s linear infinite alternate}
+@keyframes hzTick{to{transform:translateX(120px)}}
