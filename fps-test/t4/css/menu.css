@@ -1,0 +1,94 @@
+/* Меню: угловые кнопки, заголовки, прокрутка */
+
+/* ---------- Menu: fixed corner controls, only content scrolls ---------- */
+.screen.menu-bg{
+  overflow:hidden;
+  padding-bottom:calc(var(--edge-b) + 58px);
+}
+.menu-bg>h1{flex-shrink:0}
+/* заголовок во всех меню на одной высоте и одного размера, содержимое начинается сразу под ним на одной линии. На планшете чуть ниже.
+   Отступ входит в высоту заголовка и сжимается первым, когда содержимому не хватает места */
+.screen.menu-bg:not(.pick-screen){justify-content:flex-start;padding-top:var(--edge-t)}
+.screen.pick-screen{padding-top:var(--edge-t)}
+.screen.menu-bg>h1{margin:0;font-size:clamp(22px,7.6vh,38px);line-height:44px}
+.screen.menu-bg:not(.pick-screen)>h1{flex:0 1000 calc(44px + max(4px, 22vh - 82px))}
+#settingsScreen.screen.menu-bg:not(.pick-screen)>h1{flex:none;margin-bottom:auto}      /* настройки посередине: так попросил Максим */
+#modeScreen.screen.menu-bg:not(.pick-screen)>h1{flex:none;margin-bottom:auto}      /* карточки режимов посередине между заголовком и кнопками, тоже по его просьбе */
+.screen.menu-bg:not(.pick-screen)::after{content:'';margin-top:auto}
+.menu-bg>.settings-box{
+  flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.menu-bg>.settings-box>*{flex-shrink:0}
+.menu-bg>.settings-box>.challenge-list{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto}
+
+#modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,
+#resetSaveBtn,#modeScreen>#mapBtn{
+  position:absolute;top:auto;margin:0;z-index:5;
+  bottom:var(--edge-b);
+}
+#modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn{
+  left:var(--edge-l);right:auto;
+}
+#resetSaveBtn,#modeScreen>#mapBtn{right:var(--edge-r);left:auto}
+
+.screen.menu-bg{padding-bottom:calc(var(--edge-b) + 70px)}
+#modeScreen.screen.menu-bg{padding-bottom:calc(var(--edge-b) + 59px)}
+#modeBackBtn,#onlineBackBtn,#mapBackBtn,#profileBackBtn,#challengesBackBtn,#settingsBackBtn,#readmeBackBtn,#guideBackBtn,
+#resetSaveBtn,#modeScreen>#mapBtn,#howBtn,#guideNextBtn{min-height:54px;padding:6px 24px;font-size:15px}
+#guideScreen.screen{gap:clamp(6px,2.2vh,18px);padding-bottom:12px}
+/* Карточка обучения стоит между кнопками «Назад» и «Дальше», поэтому может занимать всю высоту. Высота одна на все шаги */
+#guideCard{flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3.4vh,20px);width:min(460px,calc(100% - 2*max(var(--edge-l),var(--edge-r)) - 262px));height:min(74vh,400px);padding:clamp(8px,2.6vh,24px) clamp(12px,2.4vw,28px);text-align:center}
+#guideCard #guideIcon{flex:none;margin:0;font-size:clamp(40px,min(17vh,7.6vw),96px);line-height:1}
+#guideText{display:flex;flex-direction:column;gap:.6em;margin:0;font-size:clamp(12px,min(3.6vh,1.75vw),17px);line-height:1.4;font-weight:600}
+#guideText span{text-wrap:balance}                              /* строки одной длины: абзац выглядит ровным с обеих сторон */
+#guideCard .toggle-btn{margin-top:clamp(8px,3.4vh,20px);min-height:44px;padding:4px 18px;font-size:14px}
+#guideCard [hidden]{display:none}
+#guideDots{display:flex;gap:7px}
+#guideDots i{width:24px;height:4px;border-radius:2px;background:rgba(255,255,255,.4);box-shadow:0 1px 3px rgba(0,0,0,.45)}
+#guideDots i.on{background:#ffd044}
+#guideScreen>#guideBackBtn{position:absolute;z-index:5;margin:0;left:var(--edge-l);bottom:var(--edge-b)}
+#guideScreen>#guideSkipBtn{position:absolute;z-index:5;margin:0;top:var(--edge-t);right:var(--edge-r);min-height:44px;padding:4px 16px;font-size:14px;background:linear-gradient(135deg,#e5484d,#b9252c);border-color:#ff8a8a;color:#fff}
+#settingsScreen>#howBtn,#readmeScreen>#buildVersionBtn,#guideScreen>#guideNextBtn{
+  position:absolute;z-index:5;margin:0;
+  right:var(--edge-r);bottom:var(--edge-b);
+}
+#challengesScreen>#chInfoBtn{right:var(--edge-r)}
+#settingsScreen>#aboutBtn{left:auto;right:var(--edge-r)}
+#challengesScreen>#chInfo{
+  position:absolute;z-index:6;right:var(--edge-r);
+  top:calc(var(--edge-t) + 54px);
+  max-width:min(360px,80vw);text-align:left;padding:14px 18px;border-radius:16px;
+  background:#1e222d;border:1px solid rgba(255,255,255,.2);font-size:13px;line-height:1.4;
+}
+#chInfo[hidden]{display:none}
+#chInfo p{margin:0}
+#startScreen #startBtn{min-width:min(320px,76vw);min-height:62px;font-size:20px}
+#startScreen #openChallengesBtn{min-width:230px;min-height:54px;font-size:17px}
+
+/* Start screen: larger logo, lower and slightly smaller buttons */
+#startScreen #startLogo{width:clamp(180px,66.5vh,494px);max-width:66.5vw;margin:-12.4vh 0}
+#startScreen #startBottomHalf{position:absolute;left:0;right:0;bottom:max(clamp(12px,3.4vh,28px), var(--safe-bottom))}
+#startScreen #startTopHalf{margin-bottom:clamp(110px,37vh,270px)}
+#startScreen #startBtn{min-width:min(300px,72vw);min-height:56px;font-size:18px}
+#startScreen #openChallengesBtn{min-width:215px;min-height:48px;font-size:16px}
+
+#startScreen #openChallengesBtn,#startScreen #openCourierBtn,#startScreen #openGarageBtn{min-width:170px;min-height:48px;font-size:16px}
+#startBottomHalf .btn-row button{background:rgba(18,22,31,.76)}
+.pick-screen .back-btn{position:absolute;margin:0;z-index:5;left:var(--edge-l);bottom:var(--edge-b);min-height:54px;padding:6px 24px;font-size:15px}
+
+#fpsBox{position:absolute;top:calc(max(8px, var(--safe-top)) + 66px);right:max(14px, var(--safe-right));font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#fpsBox[hidden]{display:none}
+#rainLayer{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#rainLayer i{position:absolute;top:-400px;left:0;width:calc(100% + 64px);height:calc(100% + 400px);background-size:64px 400px;will-change:transform;animation:rainFall .55s linear infinite}
+@keyframes rainFall{to{transform:translate3d(-64px,400px,0)}}
+body:not(.in-game) #rainLayer{display:none!important}
+
+#recordStamp{position:absolute;top:clamp(6px,2.4vh,18px);right:clamp(-14px,1vw,14px);z-index:6;padding:6px 11px;border:4px double #ff3b3b;border-radius:10px;
+  color:#ff3b3b;background:rgba(30,8,10,.82);font:900 clamp(12px,1.9vw,18px)/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;white-space:nowrap;
+  transform:rotate(14deg);opacity:0;pointer-events:none}
+#recordStamp.show{opacity:1;animation:stampIn .45s cubic-bezier(.2,.9,.3,1.3) both, stampPulse 1.4s ease-in-out .6s infinite}
+@keyframes stampIn{from{opacity:0;transform:rotate(-12deg) scale(3.2)}60%{opacity:1}to{opacity:1;transform:rotate(14deg) scale(1)}}
+@keyframes stampPulse{50%{transform:rotate(14deg) scale(1.08)}}
+#confetti{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#confetti i{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:confettiFall linear both}
+@keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}

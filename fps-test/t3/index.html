@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="../../">
+<script>
+// Только для сайта /dev/: он на том же адресе, что и основная игра, поэтому браузер отдал бы ему те же сохранения.
+// Приставка к именам отделяет прогресс, фото и вход в онлайн. В код игры не входит, вставляется при публикации.
+(() => {
+  const P = 't3:', S = Storage.prototype, { getItem, setItem, removeItem } = S;
+  S.getItem = function(k){ return getItem.call(this, P+k); };
+  S.setItem = function(k, v){ return setItem.call(this, P+k, v); };
+  S.removeItem = function(k){ return removeItem.call(this, P+k); };
+  S.clear = function(){ Object.keys(this).filter(k => k.startsWith(P)).forEach(k => removeItem.call(this, k)); };
+  if(!window.IDBFactory) return;
+  const I = IDBFactory.prototype, { open, deleteDatabase } = I;
+  I.open = function(name, ...v){ return open.call(this, P+name, ...v); };
+  I.deleteDatabase = function(name){ return deleteDatabase.call(this, P+name); };
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="orientation" content="landscape">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0f15">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/images/brand/icon-512.png">
+<link rel="apple-touch-icon" href="assets/images/brand/icon-192.png">
+<title>Globo Rush — Scooter Delivery</title>
+<!-- Порядок стилей важен: следующие уточняют предыдущие. ?v= меняет tools/set-version.sh -->
+<link rel="stylesheet" href="fps-test/t3/css/base.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/hud.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/controls.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/screens.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/intro.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/start.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/settings.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/transitions.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/dove.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/shift-start.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/short-screen.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/pick-arrows.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/theme.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/rotate.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/menu.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/tiles.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/online.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/results.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/profile.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/ranks.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/gift.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/stats.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/garage.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/dialogs.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/pick-cards.css?v=2.27.62">
+<link rel="stylesheet" href="fps-test/t3/css/gear.css?v=2.27.62">
+<!-- Градиенты из SVG этой страницы: в отдельном файле Safari ищет их не там -->
+<style>
+  #introTap path { stroke:url(#rlsGradTap); }
+  #introTap .tap-play { fill:url(#rlsGradTap); }
+  #introTap .tap-glow { fill:url(#rlsGlow); }
+  .rot-box path { stroke:url(#rlsGradBox); }
+</style>
+</head>
+<body class="intro">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="rlsGradTap" gradientUnits="userSpaceOnUse" x1="80" y1="5" x2="20" y2="105"><stop stop-color="#ff4a12"/><stop offset=".45" stop-color="#ffb510"/><stop offset="1" stop-color="#f5331c"/></linearGradient>
+  <radialGradient id="rlsGlow"><stop stop-color="#ff6e14" stop-opacity=".45"/><stop offset="1" stop-color="#ff6e14" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rlsGradBox" gradientUnits="userSpaceOnUse" x1="150" y1="20" x2="50" y2="180"><stop stop-color="#ff4a12"/><stop offset=".45" stop-color="#ffb510"/><stop offset="1" stop-color="#f5331c"/></linearGradient>
+</defs></svg>
+
+<!-- ЗАСТАВКА СТУДИИ: если телефон не даёт запустить ролик, тот же логотип картинкой -->
+<div id="intro" role="img" aria-label="RLS Games">
+  <video id="introVideo" src="assets/video/rls_intro_landscape.mp4" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <img id="introStill" src="assets/images/brand/rls_logo.webp" alt="">
+  <div id="introTap" role="button"><svg viewBox="0 0 100 112"><circle class="tap-glow" cx="50" cy="56" r="78"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path d="M50 5 95 31V56M95 68V81L50 107 39 100.5M29 95 5 81V31L40 11"/><path class="tap-play" d="M38 35 74 56 38 77Z"/></svg><b id="introTapText"></b></div>
+</div>
+
+<div id="rotateWarning" role="img">
+  <div class="rot-box">
+    <i class="rot-glow"></i>
+    <svg class="rot-arrows" viewBox="-20 -20 240 240"><path d="M206 78A108 108 0 0 0 148 3M165 -7 148 3l9 18M-6 122A108 108 0 0 0 52 197M35 207l17-10-9-18"/></svg>
+    <div class="rot-phone">
+      <svg viewBox="-20 -20 240 240" style="--dx:-30%;--dy:-18%"><path d="M58 112V34L78 22H98"/><path d="M58 112V34L78 22H98"/></svg>
+      <svg viewBox="-20 -20 240 240" style="--dx:24%;--dy:-26%"><path d="M112 22H122L142 34V76"/><path d="M112 22H122L142 34V76"/></svg>
+      <svg viewBox="-20 -20 240 240" style="--dx:30%;--dy:16%"><path d="M142 90V166L122 178H92"/><path d="M142 90V166L122 178H92"/></svg>
+      <svg viewBox="-20 -20 240 240" style="--dx:-22%;--dy:26%"><path d="M78 178 58 166V126"/><path d="M78 178 58 166V126"/></svg>
+    </div>
+    <i class="rot-mark"></i>
+  </div>
+</div>
+
+<div id="wrap"><div id="stage">
+  <canvas id="c"></canvas>
+  <div id="rainLayer" aria-hidden="true"><i></i></div>
+
+  <div id="hud">
+    <div class="panel" id="stats">
+      <div class="stats-row"><i>💰</i><b id="earnings"></b></div>
+      <div class="stats-row" id="vitals"><span id="vCond"></span><span id="vCharge"></span><span id="vHp"></span></div>
+    </div>
+    <div id="fpsBox" hidden></div>
+    <div class="panel" id="score"><span id="delivered">0/10</span><i></i><span id="raceTime" hidden></span><span id="shiftTime">0:00</span></div>
+    <div class="panel" id="btns">
+      <button class="icon-btn" id="pauseBtn" title="Pause"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13,19V5h6V19H13ZM5,19V5h6V19H5Z"/></svg></button>
+      <button class="icon-btn" id="restartBtn" title="Restart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12,20q-3.35,0-5.68-2.32T4,12T6.33,6.32T12,4q1.73,0 3.3,0.71Q16.88,5.43 18,6.75V4h2v7H13V9h4.2q-0.8-1.4-2.19-2.2T12,6Q9.5,6 7.75,7.75T6,12t1.75,4.25T12,18q1.93,0 3.48-1.1T17.65,14h2.1q-0.7,2.65-2.85,4.32T12,20Z"/></svg></button>
+    </div>
+    <div class="panel" id="hint"><kbd>A</kbd>/<kbd>D</kbd> ride &nbsp; <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> jump &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>P</kbd> pause</div>
+  </div>
+
+  <div id="touchControls" aria-hidden="true">
+    <div class="touch-group touch-left">
+      <div class="tbtn" id="btnLeft"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg></div>
+      <div class="tbtn" id="btnRight"><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5"/></svg></div>
+      <div id="slider"><i><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5"/></svg></i><b id="knob"></b></div>
+    </div>
+    <div class="touch-group touch-right">
+      <div class="tbtn jump-btn" id="btnJump">JUMP</div>
+    </div>
+  </div>
+</div></div>
+
+<!-- ЭКРАН ЗАГРУЗКИ -->
+<div class="screen active" id="splashScreen">
+  <img src="assets/images/brand/logo.png" alt="Globo Rush" id="splashLogo">
+  <div class="loader-wrap"><div id="loaderBar"></div></div>
+</div>
+
+<!-- START SCREEN -->
+<div class="screen" id="startScreen">
+  <button class="menu-corner-btn" id="openProfileBtn" title="Profile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.200-8-5.2Z"/></svg></button>
+  <button class="menu-corner-btn" id="openSettingsBtn" title="Settings"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+  <div id="startTopHalf">
+    <div id="startLogo"><img src="assets/images/brand/logo.png" alt="Globo Rush"></div>
+  </div>
+  <div id="startBottomHalf">
+    <div id="homeMode">
+      <button class="home-arrow" id="homePrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
+      <button class="primary" id="startBtn">Start Delivery</button>
+      <button class="home-arrow" id="homeNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button>
+    </div>
+    <div class="btn-row">
+      <button id="openGarageBtn">🔧 Garage</button>
+      <button id="openChallengesBtn">🏅 Challenges</button>
+      <button id="openCourierBtn">🧢 Courier</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen menu-bg pick-screen" id="courierScreen">
+  <h1 id="courierTitle">Courier</h1>
+  <div id="gearTabs"></div>
+  <div class="showroom">
+    <div class="stage-box"></div>
+    <div class="spec"><div class="spec-name"></div><div class="spec-note"></div><div class="spec-bars"></div><div class="spec-note spec-extra"></div></div>
+  </div>
+  <div class="pick-row"></div>
+  <button class="ghost back-btn" id="courierBackBtn">← Back</button>
+  <button class="primary fix-btn" id="courierFixBtn"><span></span><small></small></button>
+</div>
+
+<div class="screen menu-bg pick-screen" id="garageScreen">
+  <h1 id="garageTitle">Garage</h1>
+  <div class="showroom">
+    <div class="stage-box"></div>
+    <div class="spec"><div class="spec-name"></div><div class="spec-note"></div><div class="spec-bars"></div><div class="spec-note spec-extra"></div></div>
+  </div>
+  <div class="pick-row"></div>
+  <button class="ghost back-btn" id="garageBackBtn">← Back</button>
+  <button class="primary fix-btn buy" id="chargeBtn" hidden><span></span><small></small></button>
+  <button class="primary fix-btn" id="garageFixBtn"><span></span><small></small></button>
+</div>
+
+<div class="screen menu-bg" id="mapScreen">
+  <h1 id="mapTitle"></h1>
+  <div class="map-grid" id="mapGrid"></div>
+  <button class="ghost" id="mapBackBtn"></button>
+</div>
+
+<div class="screen menu-bg" id="modeScreen">
+  <h1 id="modeTitle">Select Mode</h1>
+  <button class="map-btn" id="mapBtn"></button>
+  <div class="mode-grid">
+    <button class="mode-card" data-mode="classic">
+      <div class="mode-icon">📦</div>
+      <div class="mode-title" id="modeClassicTitle">Classic</div>
+      <div class="mode-desc" id="modeClassicDesc">Deliver 10 orders as fast as you can</div>
+      <div class="mode-best" id="modeClassicBest"></div>
+    </button>
+    <button class="mode-card" data-mode="rush">
+      <div class="mode-icon">⏱️</div>
+      <div class="mode-title" id="modeRushTitle">Rush Hour</div>
+      <div class="mode-desc" id="modeRushDesc">120 seconds, ×1.35 payout bonus</div>
+      <div class="mode-best" id="modeRushBest"></div>
+    </button>
+    <button class="mode-card" data-mode="competition">
+      <div class="mode-icon">🏆</div>
+      <div class="mode-title" id="modeCompTitle">Competition</div>
+      <div class="mode-desc" id="modeCompDesc">Beat a rival courier to 10 orders</div>
+      <div class="mode-best" id="modeCompBest"></div>
+    </button>
+    <button class="mode-card" data-mode="free_roam">
+      <div class="mode-icon">🛵</div>
+      <div class="mode-title" id="modeFreeTitle">Free Roam</div>
+      <div class="mode-desc" id="modeFreeDesc">Relaxed riding with no timer limit</div>
+      <div class="mode-best" id="modeFreeBest"></div>
+    </button>
+  </div>
+  <button class="ghost" id="modeBackBtn">← Back</button>
+</div>
+
+<div id="onCall" hidden></div>
+
+<!-- Online: rival search and friend codes, filled in by js/online -->
+<div class="screen menu-bg" id="onlineScreen">
+  <h1 id="onlineTitle"></h1>
+  <button class="menu-corner-btn" id="onRateBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-8h5v8H3Zm6.5 0V4h5v16h-5Zm6.5 0V9h5v11h-5Z"/></svg></button>
+  <button class="menu-corner-btn" id="onInfoBtn">i</button>
+  <div id="onlineBody"></div>
+  <button class="ghost" id="onlineBackBtn">← Back</button>
+</div>
+
+<!-- PROFILE SCREEN (Name + Full Stats) -->
+<div class="screen menu-bg" id="profileScreen">
+  <h1 id="profileTitle">Profile</h1>
+  <div class="profile">
+    <div class="pass"><div class="pass-in">
+      <i class="pass-art"></i>
+      <div class="pass-pic" id="passPic"></div>
+      <button id="rankBtn"><span class="rank-plate"><svg viewBox="0 0 24 24"><path d="m12 1.8 3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5 1.3-7.2-5.2-5 7.1-.9Z"/></svg><span><small id="rankTier"></small><b id="rankText"></b></span></span><span class="rank-xp"><i></i><b></b></span></button>
+      <label class="pass-name"><input type="text" id="playerNameInput" maxlength="20" placeholder="Courier" autocomplete="off"></label>
+      <button id="avatarBtn"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25ZM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg></button>
+      <input type="file" id="avatarFile" accept="image/*" hidden>
+    </div></div>
+    <div class="profile-side">
+      <div class="tiles" id="statTiles"></div>
+      <div class="owned-row" id="ownedRow"></div>
+    </div>
+  </div>
+  <button class="ghost" id="resetSaveBtn">Reset Progress</button>
+  <button class="ghost" id="profileBackBtn">← Back</button>
+</div>
+
+<!-- RANKS SCREEN -->
+<div class="screen menu-bg" id="ranksScreen">
+  <h1 id="ranksTitle">Ranks</h1>
+  <div class="tile" id="rankInfo"></div>
+  <div id="rankGrid"></div>
+  <button class="ghost" id="ranksBackBtn">← Back</button>
+</div>
+
+<!-- CHALLENGES SCREEN -->
+<div class="screen menu-bg" id="challengesScreen">
+  <h1 id="challengesTitle">Challenges</h1>
+  <div class="settings-box tile-grid">
+    <div class="challenge-list" id="challengeList"></div>
+  </div>
+  <button class="ghost" id="challengesBackBtn">← Back</button>
+  <button class="menu-corner-btn" id="chInfoBtn" aria-label="Info">i</button>
+  <button class="primary fix-btn" id="chRefreshBtn"><span></span><small></small></button>
+  <div id="chInfo" hidden><p id="chInfoText"></p></div>
+</div>
+
+<!-- SETTINGS SCREEN -->
+<div class="screen menu-bg" id="settingsScreen">
+  <h1 id="settingsTitle">Settings</h1>
+  <div class="settings-box tile-grid">
+    <div class="setting-row">
+      <i>🔊</i><span id="lblSound">Sound</span>
+      <button class="toggle-btn on" id="toggleSoundBtn">ON</button>
+    </div>
+    <div class="setting-row">
+      <i>🎮</i><span><b id="lblControl"></b><small id="controlHint"></small></span>
+      <button class="toggle-btn on" id="toggleControlBtn"></button>
+    </div>
+    <div class="setting-row">
+      <i>📳</i><span id="lblVibration">Vibration</span>
+      <button class="toggle-btn on" id="toggleVibBtn">ON</button>
+    </div>
+    <div class="setting-row">
+      <i>🌐</i><span id="lblLang">Language</span>
+      <button class="toggle-btn on" id="langBtn"></button>
+    </div>
+    <div class="setting-row">
+      <i>🎵</i><span id="lblMusic">Music</span>
+      <button class="toggle-btn on" id="toggleMusicBtn">ON</button>
+    </div>
+    <div class="setting-row">
+      <i>⚡</i><span id="lblHighHz">Refresh Rate</span>
+      <button class="toggle-btn on" id="toggleHzBtn">120 Hz</button>
+    </div>
+  </div>
+  <button class="ghost" id="settingsBackBtn">← Back</button>
+  <button class="ghost" id="howBtn"></button>
+  <button class="menu-corner-btn" id="aboutBtn">i</button>
+</div>
+
+<!-- README MODAL -->
+<div class="screen menu-bg" id="readmeScreen">
+  <h1 id="readmeTitle">About</h1>
+  <div class="settings-box tile-grid" id="readmeBody"></div>
+  <div id="studio"><i></i><span>RLS games studio © 2027</span></div>
+  <button class="ghost" id="readmeBackBtn">← Back</button>
+  <button class="ghost" id="buildVersionBtn"></button>
+</div>
+
+<div class="screen menu-bg" id="guideScreen">
+  <h1 id="guideTitle"></h1>
+  <div class="tile" id="guideCard"><i id="guideIcon"></i><div><p id="guideText"></p><button id="guideCtlBtn" class="toggle-btn on"></button></div></div>
+  <div id="guideDots"></div>
+  <button class="ghost" id="guideBackBtn"></button>
+  <button class="ghost" id="guideSkipBtn"></button>
+  <button class="primary" id="guideNextBtn"></button>
+</div>
+
+<div class="screen" id="countdownScreen" aria-live="assertive">
+  <div id="countdownCaption">GET READY!</div>
+</div>
+
+<div class="screen" id="pauseScreen">
+  <div class="pause-actions">
+    <button class="primary pause-icon-btn" id="resumeBtn" title="Resume">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8,5.14V19.14L19,12.14L8,5.14Z"/></svg>
+      <span id="lblResume">Resume</span>
+    </button>
+    <button class="ghost pause-icon-btn" id="pauseEndShiftBtn" style="display:none;" title="Finish Shift">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.4,6L14,4H5V21H7V14H12.6L13,16H20V6H14.4Z"/></svg>
+      <span id="lblFinishShift">Finish</span><small id="pauseFine"></small>
+    </button>
+    <button class="ghost pause-icon-btn" id="pauseHomeBtn" title="Home">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/></svg>
+      <span id="lblHome">Home</span><small id="pauseLost"></small>
+    </button>
+    <button class="ghost pause-icon-btn" id="pauseDevBtn" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z"/></svg>
+      <span></span>
+    </button>
+  </div>
+</div>
+
+<div class="screen" id="endScreen">
+  <canvas id="endBlur" width="320" height="160" aria-hidden="true"></canvas>
+<div class="end-box">
+  <h1 id="endTitle">🏁 SHIFT COMPLETE</h1>
+  <div class="result">
+    <div class="tile result-main"><span id="endTimeLabel"></span><b id="completionTime">00:00</b><div id="recordStamp" aria-live="polite">NEW RECORD</div></div>
+    <div id="endTiles"></div>
+  </div>
+  <div class="btn-row">
+    <button class="ghost" id="endHomeBtn">Home</button>
+    <button id="onFriendBtn" hidden></button>
+    <button class="primary" id="playAgainBtn">Play Again</button>
+  </div>
+</div>
+</div>
+
+<div id="menuBackdrop"></div>
+<div id="padEdit" hidden><div class="pad-bar"><span></span><button class="ghost"></button><button class="primary"></button></div></div>
+<div id="purse" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-controls="exchange"><span></span><span></span></div>
+<div id="dove" hidden aria-hidden="true"><i><s><b></b></s></i></div>
+<div id="exchange" role="dialog" aria-labelledby="exTitle" hidden>
+  <div class="ex-title" id="exTitle"></div>
+  <div class="ex-row" data-way="buy"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
+  <div class="ex-row" data-way="sell"><span></span><button class="ghost" data-n="1">×1</button><button class="ghost" data-n="10">×10</button></div>
+</div>
+<div id="gift" role="dialog" aria-modal="true" hidden><div id="giftBody"></div><button class="primary" id="giftBtn"></button></div>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askText" hidden><div class="ask-box"><div id="askText"></div><div id="askForm"></div><div id="askBtns"></div></div></div>
+<div id="confetti" aria-hidden="true"></div>
+<div id="curtain" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><img src="assets/images/brand/logo.png" alt=""></div>
+<div id="dash" aria-hidden="true">
+  <div class="dash-in"><div class="dash-edge"></div><div class="dash-bg"><canvas id="dashTown"></canvas><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div></div>
+  <div class="dash-txt"><b id="dashMode" style="--k:0"></b><strong id="dashCity" style="--k:1"></strong><p id="dashGoal" style="--k:2"></p></div>
+  <canvas id="dashRider"></canvas>
+</div>
+<div id="light" aria-hidden="true"><div class="tl"><i class="r"><span></span></i><i class="y"><span></span></i><i class="g"></i></div></div>
+<div id="goFlash">GO!</div>
+
+<!-- Модули делят общие имена и загружаются по порядку: файл пользуется тем, что объявлено выше -->
+<!-- Основа: DOM, версия, тексты, сохранение -->
+<script src="fps-test/t3/js/core/dom.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/version.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/i18n.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/progress/xp.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/save.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/tuning.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/format.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/device.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/modes.js?v=2.27.62"></script>
+<!-- Прогресс: ранги, подарки, челленджи -->
+<script src="fps-test/t3/js/progress/ranks.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/progress/gifts.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/progress/challenges.js?v=2.27.62"></script>
+<!-- Мир: уровень и карты -->
+<script src="fps-test/t3/js/world/level.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/world/themes.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/world/maps.js?v=2.27.62"></script>
+<!-- Курьеры, транспорт, рисунки -->
+<script src="fps-test/t3/js/render/quality.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/game/roster.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/game/gear.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/game/condition.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/sprites.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/gear.js?v=2.27.62"></script>
+<!-- Звук -->
+<script src="fps-test/t3/js/audio/engine.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/audio/music.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/audio/voices.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/audio/sfx.js?v=2.27.62"></script>
+<!-- Управление -->
+<script src="fps-test/t3/js/input/keyboard.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/input/touch.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/input/layout-editor.js?v=2.27.62"></script>
+<!-- Смена: физика, заказы, соперник -->
+<script src="fps-test/t3/js/game/state.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/game/orders.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/game/shift.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/game/physics.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/game/rival.js?v=2.27.62"></script>
+<!-- Рисование улицы -->
+<script src="fps-test/t3/js/render/shapes.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/particles.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/motion.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/features.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/weather.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/landmarks.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/sky.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/street.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/world.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/festive.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/riders.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/marks.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/render/frame.js?v=2.27.62"></script>
+<!-- Меню и экраны -->
+<script src="fps-test/t3/js/ui/hud.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/dialogs.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/wallet.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/guide.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/translate.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/screens.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/dove.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/maps.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/gear.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/garage.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/pick-arrows.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/avatar.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/profile.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/ranks.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/about.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/dev-menu.js?v=2.27.62"></script>
+<!-- Запуск: старт смены, кнопки, заставка, игровой цикл -->
+<script src="fps-test/t3/js/game/start.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/buttons.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/lifecycle.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/ui/intro.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/core/loop.js?v=2.27.62"></script>
+<!-- Онлайн -->
+<script src="fps-test/t3/js/online/config.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/texts.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/link.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/match.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/room.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/ghost.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/bots.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/screen.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/friends.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/race.js?v=2.27.62"></script>
+<script src="fps-test/t3/js/online/home.js?v=2.27.62"></script>
+</body>
+</html>

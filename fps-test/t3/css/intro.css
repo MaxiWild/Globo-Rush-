@@ -1,0 +1,37 @@
+/* Заставка студии и загрузка */
+
+/* ---------- Заставка студии и экран загрузки: общий фон, как в самом ролике ---------- */
+:root { --rls-bg:#10131a; }
+#intro {
+  position:fixed; inset:0; z-index:110; overflow:hidden; background:var(--rls-bg);
+  transition:opacity .55s ease;
+}
+#intro.out { opacity:0; pointer-events:none; }
+/* Логотип занимает середину кадра, поэтому ролик растянут по логотипу, а края растворяются в фоне */
+#introVideo {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent);
+}
+#introVideo { height:100%; aspect-ratio:16/9; opacity:0; }
+#introVideo.on { opacity:1; }      /* до первого кадра Android рисует на месте ролика свою серую заглушку */
+#introStill { position:absolute; inset:0; margin:auto; height:78%; display:none; }
+#intro.still #introStill { display:block; animation:rlsIn .7s cubic-bezier(.22,1,.36,1) backwards; }
+#intro.still #introVideo { display:none; }
+#introTap { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:clamp(14px,5vh,26px); cursor:pointer; }
+#intro.tap #introTap { display:flex; animation:rlsIn .6s cubic-bezier(.22,1,.36,1) backwards; }
+#introTap svg { width:clamp(110px,36vh,150px); overflow:visible; }
+#introTap path { fill:none; stroke-width:9; }
+#introTap path + path { stroke:rgba(70,16,0,.34); stroke-width:3.5; }
+#introTap .tap-play { stroke:none; }
+#introTap .tap-glow { animation:tapGlow 1.8s ease-in-out infinite; }
+#introTap b { font-size:clamp(16px,5vh,22px); letter-spacing:.6px; color:#fff; }
+@keyframes tapGlow { 50% { opacity:.35; } }
+@keyframes rlsIn { from { opacity:0; transform:scale(.9); } }
+#splashScreen { display:flex; z-index:60; background:var(--rls-bg); }
+#splashLogo { position:absolute; inset:0; margin:auto; width:clamp(150px, min(53vw, 74vh), 430px); }      /* буквы в картинке стоят ровно посередине */
+/* Полоса загрузки: по самому низу, во всю ширину экрана */
+.loader-wrap { position:absolute; left:0; right:0; bottom:0; height:6px; background:rgba(255,255,255,.12); overflow:hidden; }
+#loaderBar { width:100%; height:100%; background:linear-gradient(90deg, #ffb300, #ffd54f); transform:scaleX(0); transform-origin:0 50%; transition:transform .12s linear; }
+body.intro #splashScreen > * { animation:none; opacity:0; }
+.loader-wrap { animation:barIn .8s ease .5s backwards; }
+@keyframes barIn { from { opacity:0; } }

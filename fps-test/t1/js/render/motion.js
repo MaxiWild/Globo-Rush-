@@ -1,0 +1,63 @@
+"use strict";
+// Плавность: повороты, стрелки, полёт заказа
+
+/* ---------- Плавность на улице ----------
+   Рисование идёт к новому значению понемногу, сама игра (скорость, столкновения, онлайн) об этом не знает */
+let drawDt = 0, spawnK = 1, flies = [];                    // drawDt = секунд с прошлого кадра, на паузе 0
+const eases = {}, arrows = new Map();
+function ease(kind, key, to, speed=10, from=0){
+  const m = eases[kind] ||= new Map(); let v = m.get(key) ?? from;
+  v += (to-v)*(1-Math.exp(-speed*drawDt)); if(Math.abs(to-v)<.005) v = to;
+  m.set(key, v); return v;
+}
+function calmStreet(){ drawDt = 0; spawnK = 1; flies = []; arrows.clear(); for(const k in eases) eases[k].clear(); }
+// Плавный разворот есть только у Broiller 747, остальные разворачиваются сразу
+function turn(who, dir, v0){ if(!VEHICLES[v0]?.turn) return dir; const v = ease('turn', who, dir, 24, dir); return Math.abs(v)<.1 ? (v<0 ? -.1 : .1) : v; }
+// Всегда рисуется ровно один кадр: два полупрозрачных кадра вместе двоят ноги, голову и сумку
+const HELMET_HAT = { g_neon:[20.5,0,-4], g_cyber:[20.5,0,-4], g_scrap:[20,-3,-7], g_mech:[20.5,0,-4] };      // новогодняя шапка на шлеме из экипировки: ширина и сдвиг. На кроссовом она выше, чтобы был виден козырёк
+const RIDE_K = { rs:1.055 };                             // на листе Kissbi RS курьер и колёса мельче, чем у Kissbi: выравнивается здесь
+function drawPose(sheet, i, r, v){
+  if(i>7 && i<11 && v!=='beer') i = 2;
+  const k = v==='furia' ? 'kissbi' : v, head = HEADS[r][k], big = v==='beer', c = big ? 320 : 256, hk = big ? .82 : 1, on = HELMET_HAT[sheet.helmet];      // конь крупнее скутеров, кадр у него 320
+  drawCharacter(sheet, i%4*c, Math.floor(i/4)*c, c, c, 104/216*(RIDE_K[v] || 1), [big ? 163 : 128+(RIDE_DX[r][k][POSES.indexOf(i)] || 0), big ? 312 : 252,head[i*2]+(on ? on[1]*hk : 0),head[i*2+1]+(on ? on[2]*hk : 0)], on ? on[0]*hk : HAT_W[r]);
+}
+// Светящаяся рамка у ресторана или клиента: k от 0 (нет) до 1
+function zone(k, x, y, w, h, rgb, a){
+  if(!k) return; const d = (1-k)*14; if(k<1) ctx.globalAlpha = k;
+  ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(x+d, y+d, w-2*d, h-2*d); ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 3; ctx.strokeRect(x+d, y+d, w-2*d, h-2*d); ctx.globalAlpha = 1;
+}
+// Стрелки вокруг курьера: arrow() заказывает стрелку на этот кадр, drawArrows() плавно ведёт её на место, проявляет и гасит
+const ARROW_ROW = 25;                                    // шаг между стрелками друг над другом
+function arrow(key, dx, y, col, dist=72, n=1){            // n>1: рядом подпись «2×»
+  const dir = Math.sign(dx) || 1; let a = arrows.get(key); if(a?.on) return false;
+  if(!a) arrows.set(key, a = { s:dir, y, k:0 }); a.dir = dir; a.to = y; a.col = col; a.dist = dist; a.n = n; return a.on = true;
+}
+function drawArrows(){
+  const f = 1-Math.exp(-15*drawDt);
+  for(const [key,a] of arrows){
+    a.k = Math.max(0, Math.min(1, a.k+(a.on ? 1 : -1)*drawDt/.18)); a.s += (a.dir-a.s)*f; a.y += (a.to-a.y)*f;
+    if(!a.on && !a.k){ arrows.delete(key); continue; } a.on = false;
+    const x = P.x+a.s*a.dist, y = P.y+a.y; ctx.globalAlpha = a.k; ctx.fillStyle = a.col; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x+a.s*14,y); ctx.lineTo(x-a.s*6,y-9); ctx.lineTo(x-a.s*6,y+9); ctx.closePath(); ctx.stroke(); ctx.fill();
+    if(a.n>1){ ctx.font = '900 17px Arial'; ctx.textAlign = 'center'; const label = a.n+'×'; ctx.strokeText(label, x+a.s*33, y+6); ctx.fillText(label, x+a.s*33, y+6); }
+  }
+  ctx.globalAlpha = 1; ctx.lineJoin = 'miter';
+}
+// Пакет с заказом перелетает из ресторана в сумку и из сумки к клиенту. to() = где конец пути сейчас
+function fly(x, y, to){ flies.push({ x, y, to, t:0 }); }
+const taller = () => vehicle().horse ? 24 : 0;            // на коне курьер сидит выше
+const toBag = () => [P.x, P.y-131-taller()];
+function drawFlies(){
+  for(let i=flies.length-1;i>=0;i--){
+    const f = flies[i]; f.t += drawDt/.38; if(f.t>=1){ flies.splice(i,1); continue; }
+    const [x1,y1] = f.to(), k = f.t*f.t*(3-2*f.t), x = f.x+(x1-f.x)*k, y = f.y+(y1-f.y)*k-Math.sin(Math.PI*k)*34;
+    ctx.strokeStyle = '#6b4a00'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y-9, 5, Math.PI, 0); ctx.stroke();
+    rr(x-9, y-9, 18, 18, 4); ctx.fillStyle = '#ffc629'; ctx.fill(); ctx.stroke();
+  }
+}
+function drawBoost(){                                      // полосы ветра за курьером на ускорении
+  const k = ease('boost', P, P.boostT>0 ? 1 : 0, 9); if(!k) return; const dir = Math.sign(P.vx) || P.facing;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  for(let i=0;i<3;i++){ const q = (P.animT*1.7+i*.37)%1, x = P.x-dir*(42+q*38), y = P.y-22-i*28; ctx.globalAlpha = k*.28*Math.sin(Math.PI*q); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-dir*(16+i%2*8),y); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+}

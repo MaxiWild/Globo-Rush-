@@ -2,7 +2,7 @@
 // Чёткость под мощность телефона, размер холста
 
 /* Чёткость под телефон: слабая видеокарта начинает с меньшего разрешения, остальные снижают его сами, если не успевают.
-   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = версия игры и день, когда выбор 120 Гц закрылся, lag = смен подряд ниже 80 кадров, fps = средний FPS последней смены в 120, top = выше не поднимать, good = ровных смен подряд */
+   Найденное значение хранится в телефоне, чтобы следующая смена сразу шла ровно. s = чёткость, cap = версия игры и день, когда выбор 120 Гц закрылся, day = версия и день счёта, lag = смен подряд ниже 80 кадров, fps = средний FPS последней смены в 120, top = выше не поднимать, good = ровных смен подряд */
 function weakGpu(){
   try{
     const g = document.createElement('canvas').getContext('webgl'), i = g.getExtension('WEBGL_debug_renderer_info'), name = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER));
@@ -18,7 +18,7 @@ const GFX_KEY = 'globo_rush_gfx';
 let gfx = null; try{ gfx = JSON.parse(localStorage.getItem(GFX_KEY)); }catch(e){}
 if(!gfx || !(gfx.s>=.6 && gfx.s<=1)) gfx = { s: weakGpu() ? .8 : 1, cap:false, top:1, good:0 };
 const CAP_NOW = `${BUILD_VERSION} ${new Date().toDateString()}`;
-if(gfx.cap!==CAP_NOW) gfx.cap = false;                      // новая версия могла стать легче, а телефон вчера мог быть горячим: пробуем 120 ещё раз
+if(gfx.day!==CAP_NOW){ gfx.day = CAP_NOW; gfx.cap = false; gfx.lag = 0; }                      // новая версия могла стать легче, а телефон вчера мог быть горячим: пробуем 120 ещё раз
 // Слабая видеокарта: меню с тем же видом, но с меньшим числом слоёв и теней (css/lite.css). Чёткость текста и кнопок сайт понизить не может, её задаёт браузер
 if(gfx.weak===undefined) gfx.weak = weakGpu();
 const weak = gfx.weak || gfx.s<.9;

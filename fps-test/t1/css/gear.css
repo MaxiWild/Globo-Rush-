@@ -1,0 +1,14 @@
+/* Экран «Курьер»: кнопки «Курьер», «Шлем», «Сумка» слева и карточки экипировки */
+
+#gearTabs{position:absolute;z-index:3;left:var(--edge-l);top:calc(var(--edge-t) + 54px);bottom:calc(var(--foot) + 64px);display:flex;flex-direction:column;gap:7px;justify-content:center}
+#gearTabs .mode-card{flex:0 1 68px;width:76px;min-height:0;margin:0;gap:0;padding:3px 3px 4px;border-radius:13px;background:rgba(24,31,44,.9);justify-content:center;overflow:hidden}
+#gearTabs .mode-card:hover,#gearTabs .mode-card:active{transform:none}
+#gearTabs .selected{border:3px solid #ffd044;box-shadow:0 0 0 3px rgba(255,198,41,.25)}
+#gearTabs .thumb{flex:none;width:clamp(28px,10vh,42px);height:clamp(28px,10vh,42px)}
+#gearTabs .mode-title{font-size:11px;line-height:1.15;white-space:nowrap}
+.gear-card .thumb{width:46px;height:46px}
+.fix-btn small:empty{display:none}
+canvas.art{background:none}
+@media (orientation:portrait){#gearTabs{top:calc(var(--edge-t) + 54px);bottom:auto}}
+#courierScreen .stage-box{translate:clamp(40px,9vw,56px) 0}      /* голова не прячется под кошелёк */
+.pick-row .gear-card.locked .thumb{filter:none;opacity:1}

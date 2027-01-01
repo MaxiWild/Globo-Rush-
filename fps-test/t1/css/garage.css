@@ -1,0 +1,56 @@
+/* Гараж и «Курьер» */
+
+.pick-screen{
+  --foot:var(--edge-b);      /* нижний край карточек = нижний край кнопки «Назад» */
+  --row:calc(var(--foot) + 76px + clamp(8px,2.4vh,22px));
+  background:linear-gradient(180deg,rgba(8,11,17,.42),rgba(8,11,17,.1) 34%,rgba(8,11,17,.34)),#2a2226 url('../../../assets/images/backgrounds/garage.webp') center bottom/cover no-repeat;
+}
+#garageScreen{background-image:linear-gradient(180deg,rgba(8,11,17,.42),rgba(8,11,17,.1) 34%,rgba(8,11,17,.34)),url('../../../assets/images/backgrounds/garage2.webp')}   /* то же помещение, другой ракурс */
+.screen.pick-screen{justify-content:flex-start;padding-bottom:0}
+.menu-bg>.showroom{position:absolute;left:0;right:0;bottom:var(--row);display:flex;gap:clamp(12px,3vw,40px);align-items:center;justify-content:center}
+.stage-box{position:relative;flex:none;height:min(calc(100dvh - var(--row) - 14px),76vh);aspect-ratio:3/4}
+#courierScreen .showroom{gap:clamp(12px,12vw,130px)}      /* поднятая рука не задевает заголовок */
+#garageScreen .stage-box{height:auto;width:min(46vw,92vh);aspect-ratio:320/236}
+.stage-box::before{content:'';position:absolute;left:12%;right:12%;bottom:-2%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,8,12,.72),transparent)}
+#garageScreen .stage-box::before{left:-3%;right:-3%;bottom:-5%;height:15%;background:radial-gradient(closest-side,rgba(12,8,12,.85),rgba(12,8,12,.5) 55%,transparent)}
+#garageScreen .stage-box[data-art=Beer]::before{left:-4%;right:-6%;bottom:-6%;height:17%}
+.art{position:absolute;left:0;bottom:0;height:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% auto}
+/* Дыхание: ноги стоят, а корпус от пояса плавно приподнимается. Половины сходятся на поясе, поэтому шва нет */
+.hero .art{left:50%;margin-left:calc(var(--h)/-2);width:var(--h)}
+.hero{--h:min(calc(100dvh - var(--row) - 14px),76vh);position:absolute;inset:0}
+.stand{position:absolute;inset:0}
+.hero .legs{clip-path:inset(54% 0 0 0)}
+.hero .body{clip-path:inset(0 0 45% 0);transform-origin:50% 55%;will-change:transform;animation:breathe 4.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:none}42%,52%{transform:scale(1.004,1.013)}}
+#garageScreen .art{width:100%;aspect-ratio:auto;background-position:0 100%}
+/* Beer.webp: 4×2 кадра 480×624, стоит в левом нижнем. Конь выше остального транспорта, поэтому блок у него во весь кадр, иначе срезаются уши */
+#garageScreen .art.horse{left:-1%;width:102%;bottom:-2%;height:auto;aspect-ratio:480/624}
+#garageScreen .art.stomp{animation:stomp 1.7s step-end .2s}
+@keyframes stomp{
+  0%,100%{background-position:0 100%} 6%,46%{background-position:0 0} 12%,52%{background-position:33.333% 0} 19%,59%{background-position:66.667% 0}
+  29%,69%{background-position:100% 0} 34%,74%{background-position:33.333% 100%} 40%,80%{background-position:100% 100%} 88%{background-position:66.667% 100%}
+}
+.lamp{position:absolute;width:0;height:0;opacity:0}
+.lamp::before,.lamp::after{content:'';position:absolute}
+.lamp::before{width:12vh;height:12vh;left:-6vh;top:-6vh;border-radius:50%;background:radial-gradient(closest-side,#fff6cf,rgba(255,214,110,.75) 28%,transparent)}
+.lamp::after{width:30vh;height:20vh;left:0;top:-10vh;clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);background:radial-gradient(circle at 0 50%,rgba(255,238,170,.85),rgba(255,222,130,.3) 55%,transparent 97%)}
+.lamp.blink{animation:blink 1.5s ease-in-out}
+@keyframes blink{0%,34%,52%,100%{opacity:0}10%,24%,62%,80%{opacity:1}}
+.spec{flex:none;width:clamp(190px,30vw,250px);text-align:left;background:rgba(14,19,28,.84);border-radius:13px;padding:clamp(7px,1.8vh,12px) 12px}
+@media (orientation:landscape){.spec{position:relative;left:clamp(14px,3.2vw,44px);top:clamp(10px,5vh,40px)}}
+#courierScreen .spec{width:clamp(170px,25vw,210px)}
+.spec-name{font-size:clamp(15px,4vh,20px);line-height:1.2;font-weight:900;color:#ffd044}
+.spec-note{font-size:clamp(10px,2.5vh,12px);margin:1px 0 4px;line-height:1.35}
+#courierScreen .spec-note{margin-bottom:0}
+.perk{display:block;font-size:clamp(12px,3.2vh,15px);font-weight:800;color:#7CFC90;margin:2px 0 1px}
+.bar{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:6px;font-size:11px;margin-top:2px}
+.bar i{height:6px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar b{display:block;height:100%;background:#ffc629;transform-origin:0 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.bar.slots i{background:none;display:flex;gap:3px;height:10px;border-radius:0}
+.bar.slots b{flex:none;width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.14)}
+.bar.slots b.on{background:#7CFC90}
+.bar b.ok{background:#7CFC90}
+.bar b.mid{background:#ffb02e}
+.bar b.low{background:#ff5a4f}
+.bar span{white-space:nowrap}
+.spec-note.warn{color:#ffb39a}
