@@ -15,7 +15,7 @@ const defaultSave = () => ({
   energy: {},         // курьеры: запас сил от Monstr %, тратится раньше здоровья
   owned: {},          // купленные курьеры и транспорт
   rent: null,         // транспорт в аренде: { id, t: когда начислено в последний раз, due: сколько ждёт игрока }
-  gearPrice: 3,       // цены: 2 = экипировка с v2.27.39, 3 = Kissbi RS с v2.27.45
+  gearPrice: 4,       // цены: 2 = экипировка с v2.27.39, 3 = Kissbi RS с v2.27.45, 4 = перчатки с v2.27.71
   gear: {},           // экипировка: курьер → { h: шлем, b: сумка }
   tune: {},           // тюнинг: транспорт → { c, r, n: цвет кузова, дисков, неона, own: купленные цвета, e, b, t, s: ступени деталей }
   xp: 0,              // опыт: по нему считается ранг
@@ -49,6 +49,7 @@ function loadSave(){
     // v2.27.39: экипировка подешевела, купившим раньше возвращается разница
     if(!(parsed.gearPrice>=2)) for(const [id, zl, gems] of [['g_neon',2800,0],['g_balt',3200,0],['g_scrap',3500,0],['g_walt',3000,0],['g_cyber',0,10],['g_sami',0,5]]) if(saveData.owned[id]){ saveData.wallet += zl; saveData.gems += gems; }
     if(!(parsed.gearPrice>=3)) for(const [id, zl] of [['rs',1500]]) if(saveData.owned[id]) saveData.wallet += zl;
+    if(!(parsed.gearPrice>=4)) for(const [id, zl, gems] of [['g_hornet',200,0],['g_viper',400,0],['g_glacier',700,0],['g_redline',0,5]]) if(saveData.owned[id]){ saveData.wallet += zl; saveData.gems += gems; }
     const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
     saveData.xp = parsed.xp ?? (st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win)/1.2;      // за прошлые смены по прежней мерке
     if(parsed.xpScale!==3) saveData.xp = rescaleXp(saveData.xp, parsed.xpScale);
