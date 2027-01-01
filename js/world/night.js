@@ -60,7 +60,7 @@ let warmImg = null;
 function warmPool(){                                       // тёплое пятно на асфальте
   if(warmImg) return warmImg;
   warmImg = document.createElement('canvas'); warmImg.width = warmImg.height = 128; const g = warmImg.getContext('2d'), q = g.createRadialGradient(64,64,0,64,64,64);
-  for(const [k,a] of [[0,.95],[.3,.66],[.65,.22],[1,0]]) q.addColorStop(k,`rgba(255,196,110,${a})`); g.fillStyle = q; g.fillRect(0,0,128,128); return warmImg;
+  for(let i=0;i<=12;i++) q.addColorStop(i/12,`rgba(255,196,110,${(.9*(.5+.5*Math.cos(Math.PI*i/12))**1.3).toFixed(3)})`); g.fillStyle = q; g.fillRect(0,0,128,128); return warmImg;
 }
 // Улица темнеет, сверху ложится свет. Вызывается, когда дорога и платформы уже нарисованы, а рестораны и клиенты ещё нет
 let shadeGrad = null, shadeKey = '';
@@ -76,7 +76,7 @@ function drawNight(){
   for(const d of decor) if(d.kind==='xstall' && seen(d.x,90)){ ctx.globalAlpha = .5; ctx.drawImage(poolSprite(), d.x-62, y-14-112, 124, 100); }
   ctx.beginPath(); for(const g of grounds) if(g.x<camX+W && g.x+g.w>camX) ctx.rect(g.x,y-19,g.w,45); ctx.clip();      // отблеск только на дороге, не над ямой
   const pool = (x, rx, ry, a) => { ctx.globalAlpha = a; ctx.drawImage(warmPool(), x-rx, y-1-ry, rx*2, ry*2); };
-  for(const d of lamps){ pool(d.x+20, 100, 17, .5); if(!lite) pool(d.x+20, 30, 12, .5); }
+  for(const d of lamps){ pool(d.x+20, 118, 18, .46); if(!lite) pool(d.x+20, 58, 14, .26); }
   for(const s of shopsRT) if(seen(s.x,130)){ pool(s.x-42, 46, 15, .38); pool(s.x+42, 46, 15, .38); }
   for(const c of customers) if(!c.dy && seen(c.x,100)) pool(c.x, 56, 14, .36);
   ctx.restore();
