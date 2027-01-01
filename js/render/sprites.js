@@ -1,6 +1,7 @@
 "use strict";
 // Листы кадров курьеров и соперников
 
+const REAKTOR_AT = [-26, 3];                              // седок Reaktor это седок Broiller, сдвинутый на столько точек листа вбок и вниз
 const PCR_UP = 6;                                         // на сколько точек листа седок PCR выше, чем на Rocket
 // Макушка в каждом из 12 кадров листа езды [x,y, x,y, ...]: туда садится шапка на карте «Рождество». У furia те же кадры, что у kissbi
 const HEADS = {
@@ -34,15 +35,16 @@ const RIDE_DX = {
   evg:{ kissbi:[-1,-1,-1,2,9,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-8,4,4], kor4:[-1,0,-1,4,11,13], samic:[0,1,-1,6,10,13] },
   x:{ kissbi:[-1,-1,-1,2,11,0], mk:[-1,1,-1,4,10,8], zxr:[2,8,-3,-9,4,4], kor4:[0,-1,-1,4,13,1], samic:[7,7,6,5,0,0] }
 };
-Object.assign(HEADS.alex, { ...HEADS.evg, ...HEADS.alex }); RIDE_DX.alex = { ...RIDE_DX.evg, beer:[0,0,0,0,0,0] };      // Alex сидит так же, как EVG
+Object.assign(HEADS.alex, { ...HEADS.evg, ...HEADS.alex }); HEADS.mahmud = { ...HEADS.evg }; RIDE_DX.mahmud = { ...RIDE_DX.evg }; RIDE_DX.alex = { ...RIDE_DX.evg, beer:[0,0,0,0,0,0] };      // Alex сидит так же, как EVG
 for(const r in RIDERS) for(const v of ['rocket', 'rs']){ HEADS[r][v] = HEADS[r].zxr; RIDE_DX[r][v] = RIDE_DX[r].zxr; }      // на Rocket и Kissbi RS сидят так же, как на ZX-R
 for(const r in RIDERS){ HEADS[r].pcr = HEADS[r].zxr.map((n, i) => i%2 ? n-PCR_UP : n); RIDE_DX[r].pcr = RIDE_DX[r].zxr; }      // на PCR та же посадка, но выше
-const HAT_W = { dan:21, witt:20.5, evg:19.9, x:18.2, alex:19.9 };
+for(const r in RIDERS){ HEADS[r].reaktor = HEADS[r].kor4.map((n, i) => n+REAKTOR_AT[i%2]); RIDE_DX[r].reaktor = RIDE_DX[r].kor4; }
+const HAT_W = { dan:21, witt:20.5, evg:19.9, mahmud:19.9, x:18.2, alex:19.9 };
 // Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
 const rideImgs = {};
 function rideSheet(){
   const { r, v } = ride();
-  const g = gearOf(r), key = [r, v, g.h, g.b].join('_');
+  const g = gearOf(r), key = [r, v, g.h, g.b, g.g].join('_');
   if(!rideImgs[key]){ for(const k in rideImgs) delete rideImgs[k];      // в памяти только выбранная пара
     rideImgs[key] = wearSheet(r, v, g); }
   return rideImgs[key];

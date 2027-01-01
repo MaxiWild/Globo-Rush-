@@ -19,3 +19,4 @@ canvas.art{background:none}
   #touchControls .tbtn { --w:clamp(50px,17vh,72px); --h:var(--w); font-size:clamp(20px,6vh,27px); border-radius:16px; }
   #touchControls .tbtn.jump-btn { --w:clamp(70px,23vh,96px); --h:clamp(50px,17vh,72px); font-size:clamp(11px,3.4vh,15px); }
 }
+@media (max-height:360px) and (orientation:landscape){#gearTabs{gap:4px}#gearTabs .mode-card{padding:2px}#gearTabs .thumb{width:24px;height:24px}#gearTabs .mode-title{font-size:10px}}      /* четыре вкладки на низком экране */
