@@ -65,7 +65,7 @@ function fitTiles(){
 }
 // Последний кадр смены, размытый один раз: дальше это обычная картинка, она не нагружает телефон
 function blurGame(){
-  const src = cvs, out = gid('endBlur'), g = out.getContext('2d');
+  const src = gid('c'), out = gid('endBlur'), g = out.getContext('2d');
   out.width = 320; out.height = Math.max(1, Math.round(320*src.height/src.width));
   const w = out.width, h = out.height, tiny = document.createElement('canvas'), q = tiny.getContext('2d');
   g.drawImage(src, 0, 0, w, h);

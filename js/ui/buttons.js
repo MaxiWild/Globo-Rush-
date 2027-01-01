@@ -65,7 +65,7 @@ const HZ_TX = {                                            // почему 120 �
 };
 gid('toggleHzBtn').onclick = () => {
   if(!can120()){ openAsk((HZ_TX[saveData.settings.lang]||HZ_TX.en)[window.powerSave ? 'saver' : 'heavy'].replace('{n}', gfx.fps), [['OK', null, true]]); return; }
-  saveData.settings.highHz=!saveData.settings.highHz; persistSave(); if(want120()) freeCanvas(); showHz(); };
+  saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
 
 gid('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 gid('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };

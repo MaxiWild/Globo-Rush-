@@ -17,15 +17,14 @@ function renderSmooth(a){
 let fpsFrames = 0, fpsSince = 0;
 function countFps(tnow, drawn){
   const box = gid('fpsBox'), on = !!saveData.dev.fps && inGame;
-  if(box.hidden === on){ box.hidden = !on; fpsFrames = ticks.page = ticks.work = 0; fpsSince = tnow; }
+  if(box.hidden === on){ box.hidden = !on; fpsFrames = 0; fpsSince = tnow; }
   if(!on) return;
   if(drawn) fpsFrames++;
-  const perS = n => Math.round(n*1000/(tnow-fpsSince));   // через дробь: такт страницы / такт потока
-  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS${renderScale!==1 ? ` · ${Math.round(renderScale*100)}%` : ''}${offscreen ? ` · ${perS(ticks.page)}/${perS(ticks.work)}` : ''}`; fpsFrames = ticks.page = ticks.work = 0; fpsSince = tnow; }
+  if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS${renderScale!==1 ? ` · ${Math.round(renderScale*100)}%` : ''}`; fpsFrames = 0; fpsSince = tnow; }
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; redraw = true; });
 function frame(tnow){
-  if(inGame) gameTick(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
+  if(inGame) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
   pollGamepad();
   const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow;
   // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника
@@ -60,4 +59,3 @@ function frame(tnow){
   countFps(tnow, drawn);
 }
 requestAnimationFrame(frame);
-if(want120()) freeCanvas();
