@@ -38,7 +38,7 @@ setInterval(() => { if(curScreen==='challengesScreen') renderChallenges(); }, 20
 gid('chInfoBtn').onclick = () => { const b = gid('chInfo'); b.hidden = !b.hidden; };
 gid('chInfo').onclick = e => { e.currentTarget.hidden = true; };
 
-gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); probeScreen(2000); };
+gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','card'); judge120(); };
 gid('settingsBackBtn').onclick = () => goHome('card');
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
@@ -58,14 +58,14 @@ gid('guideBackBtn').onclick = () => { if(guideStep){ guideStep--; renderGuide();
 gid('guideSkipBtn').onclick = endGuide;
 gid('howBtn').onclick = () => openGuide(false);
 const HZ_TX = {                                            // почему 120 сейчас нельзя включить
-  ru:{ saver:'Включено энергосбережение, поэтому игра идёт в 60 Гц. Выключите его, и 120 Гц снова можно будет включить.', heavy:'Две смены подряд телефон не удержал 100 кадров в секунду, поэтому игра идёт в 60 Гц. Завтра она попробует 120 Гц снова.', screen:'Экран сейчас даёт {n} Гц. Если он умеет 120, включите высокую частоту в настройках телефона и выключите энергосбережение.' },
-  uk:{ saver:'Увімкнено енергозбереження, тому гра йде в 60 Гц. Вимкніть його, і 120 Гц знову можна буде ввімкнути.', heavy:'Дві зміни поспіль телефон не втримав 100 кадрів за секунду, тому гра йде в 60 Гц. Завтра вона спробує 120 Гц знову.', screen:'Екран зараз дає {n} Гц. Якщо він уміє 120, увімкніть високу частоту в налаштуваннях телефона й вимкніть енергозбереження.' },
-  pl:{ saver:'Oszczędzanie baterii jest włączone, więc gra działa w 60 Hz. Wyłącz je, a 120 Hz znów będzie można włączyć.', heavy:'Dwie zmiany z rzędu telefon nie utrzymał 100 klatek na sekundę, więc gra działa w 60 Hz. Jutro znów spróbuje 120 Hz.', screen:'Ekran daje teraz {n} Hz. Jeśli obsługuje 120, włącz wysoką częstotliwość w ustawieniach telefonu i wyłącz oszczędzanie baterii.' },
-  en:{ saver:'Battery saver is on, so the game runs at 60 Hz. Turn it off and 120 Hz can be switched on again.', heavy:'The phone could not hold 100 frames per second for two shifts in a row, so the game runs at 60 Hz. It will try 120 Hz again tomorrow.', screen:'The screen now gives {n} Hz. If it can do 120, turn on the high refresh rate in the phone settings and turn battery saver off.' }
+  ru:{ saver:'Включено энергосбережение, поэтому игра идёт в 60 Гц. Выключите его, и 120 Гц снова можно будет включить.', heavy:'Две смены подряд игра шла медленнее 80 кадров в секунду (в последней {n}), поэтому доступно только 60 Гц. Завтра 120 Гц можно будет попробовать снова.' },
+  uk:{ saver:'Увімкнено енергозбереження, тому гра йде в 60 Гц. Вимкніть його, і 120 Гц знову можна буде ввімкнути.', heavy:'Дві зміни поспіль гра йшла повільніше 80 кадрів за секунду (в останній {n}), тому доступно лише 60 Гц. Завтра 120 Гц можна буде спробувати знову.' },
+  pl:{ saver:'Oszczędzanie baterii jest włączone, więc gra działa w 60 Hz. Wyłącz je, a 120 Hz znów będzie można włączyć.', heavy:'Przez dwie zmiany z rzędu gra działała wolniej niż 80 klatek na sekundę (w ostatniej {n}), więc dostępne jest tylko 60 Hz. Jutro znów będzie można spróbować 120 Hz.' },
+  en:{ saver:'Battery saver is on, so the game runs at 60 Hz. Turn it off and 120 Hz can be switched on again.', heavy:'For two shifts in a row the game ran below 80 frames per second (the last one at {n}), so only 60 Hz is available. You can try 120 Hz again tomorrow.' }
 };
 gid('toggleHzBtn').onclick = () => {
-  if(!can120()){ openAsk((HZ_TX[saveData.settings.lang]||HZ_TX.en)[whyNot120()].replace('{n}', screenHz), [['OK', null, true]]); probeScreen(4000); return; }
-  saveData.settings.highHz=!saveData.settings.highHz; persistSave(); showHz(); };
+  if(!can120()){ openAsk((HZ_TX[saveData.settings.lang]||HZ_TX.en)[window.powerSave ? 'saver' : 'heavy'].replace('{n}', gfx.fps), [['OK', null, true]]); return; }
+  saveData.settings.highHz=!saveData.settings.highHz; persistSave(); if(want120()) freeCanvas(); showHz(); };
 
 gid('aboutBtn').onclick = () => { renderReadme(); showScreen('readmeScreen','flex','fwd'); };
 gid('readmeBackBtn').onclick = () => { showScreen('settingsScreen','flex','back'); };
