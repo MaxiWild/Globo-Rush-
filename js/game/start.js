@@ -5,7 +5,7 @@ let countdownInterval = null;
 const DASH_MS = 1900;                                     // сколько видна шторка выезда. В онлайне от неё зависит, за сколько до старта начинать: DASH_MS+3200 в room.js
 function clearShiftTimers(){
   if(countdownInterval){ clearInterval(countdownInterval); countdownInterval=null; }
-  gid('light').className = ''; cvs.classList.remove('cam');
+  gid('light').className = ''; cvsEl.classList.remove('cam');
 }
 // Фон шторки: настоящая улица выбранной карты, два экрана в ширину. Место выбирается так, чтобы под курьером не было оврага, а рядом с надписью стоял ресторан
 const DASH_ZOOM = 1.2;                                  // во сколько раз улица на шторке крупнее, чем в игре
@@ -71,13 +71,13 @@ function runCountdown(){
     if(sec){ const s = now.firstElementChild; s.textContent = sec; void s.offsetWidth; s.className = 'pop'; }
   };
   showScreen('countdownScreen','flex','fade'); light.className = 'on'; tick();
-  cvs.style.transformOrigin = `${P.x/W*100}% ${(GROUND_Y-50)/H*100}%`; cvs.classList.add('cam');
+  cvsEl.style.transformOrigin = `${P.x/W*100}% ${(GROUND_Y-50)/H*100}%`; cvsEl.classList.add('cam');
   playMp3(Math.random() < 0.5 ? startMp3 : startMp3Alt);
   countdownInterval = setInterval(() => {
     sec--;
     if(sec > 0){ tick(); return; }
     clearInterval(countdownInterval); countdownInterval = null;
-    const run = () => { tick(); light.classList.add('go'); cvs.classList.remove('cam'); setTimeout(() => { if(light.classList.contains('go')) light.className = ''; }, 700); startRun(); gatePause(); const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run'); };
+    const run = () => { tick(); light.classList.add('go'); cvsEl.classList.remove('cam'); setTimeout(() => { if(light.classList.contains('go')) light.className = ''; }, 700); startRun(); gatePause(); const go = gid('goFlash'); go.classList.remove('run'); void go.offsetWidth; go.classList.add('run'); };
     live() ? online.go(run) : run();
   }, 1000);
 }

@@ -1,7 +1,8 @@
 "use strict";
 // Холст и уровень: дорога, платформы, рестораны, клиенты
 
-const cvs = gid('c'), ctx = cvs.getContext('2d', { alpha:false });   // небо закрывает весь кадр, прозрачность не нужна
+let cvsEl = gid('c'), cvs = cvsEl, ctx = cvs.getContext('2d', { alpha:false });   // cvsEl = элемент на странице, cvs = где рисуем: в Chrome на Android это разные вещи, см. js/render/clock.js
+// alpha:false: небо закрывает весь кадр, прозрачность не нужна
 const BASE_H = 540;
 let W = 960, H = BASE_H, GROUND_Y = 460;
 const WORLD_W = 6400;

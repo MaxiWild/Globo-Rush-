@@ -22,9 +22,9 @@ function countFps(tnow, drawn){
   if(drawn) fpsFrames++;
   if(tnow - fpsSince >= 500){ box.textContent = `${Math.round(fpsFrames*1000/(tnow-fpsSince))} FPS${renderScale!==1 ? ` · ${Math.round(renderScale*100)}%` : ''}`; fpsFrames = 0; fpsSince = tnow; }
 }
-document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; if(!document.hidden) probeScreen(2000); });
+document.addEventListener('visibilitychange', () => { last = performance.now(); acc = 0; redraw = true; if(!document.hidden) probeScreen(2000); });
 function frame(tnow){
-  if(inGame) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
+  if(inGame) gameTick(frame); else setTimeout(() => requestAnimationFrame(frame), 100);      // в меню рисовать нечего, процессор отдыхает
   pollGamepad();
   const fair = live(), ft = Math.min((tnow - last)/1000, fair ? .5 : .1); last = tnow;
   if(inGame && (!is120 || screenSlow)){ quick += ((ft<.0095)-quick)*.02; if(quick>.35){ is120 = true; foundFast(); } }      // в онлайне пропущенный кадр догоняем, иначе игрок с фризами едет медленнее соперника

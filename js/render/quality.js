@@ -38,7 +38,7 @@ function showHz(){
 }
 function tooHeavy(){ rest60 = true; gfx.miss = (gfx.miss||0)+1; if(gfx.miss>1) gfx.cap = CAP_NOW; saveGfx(); }      // одна неудачная смена ещё не значит, что телефон не тянет
 const whyNot120 = () => window.powerSave ? 'saver' : gfx.cap ? 'heavy' : 'screen';
-function foundFast(){ screenSlow = false; if(!gfx.fast){ gfx.fast = true; saveGfx(); } showHz(); }
+function foundFast(){ screenSlow = false; if(!gfx.fast){ gfx.fast = true; saveGfx(); } freeCanvas(); showHz(); }
 function probeScreen(ms){
   if(probing || inGame) return; probing = true;
   const gaps = [], end = performance.now()+ms; let prev = 0, best = 99;
@@ -48,11 +48,11 @@ function probeScreen(ms){
   const tick = now => {
     if(prev) gaps.push(now-prev); prev = now;
     if(gaps.length===20){ best = Math.min(best, gaps.sort((a,b) => a-b)[10]); gaps.length = 0; }      // середина из 20 кадров: отдельные рывки не мешают
-    if(best>=9.5 && now<end) return requestAnimationFrame(tick);
+    if(best>=9.5 && now<end) return screenTick(tick);
     probing = false; dot.remove(); if(inGame) return;                     // в смене за частотой следит frame()
     if(best<9.5) foundFast(); else if(best<99){ screenHz = best<13 ? 90 : 60; screenSlow = !!gfx.fast; showHz(); }
   };
-  requestAnimationFrame(tick);
+  screenTick(tick);
 }
 const ownRes = () => !!saveData.dev.t.res, startScale = () => ownRes() ? tune('res') : gfx.s;      // разрешение из меню разработчика держится точно, в середине подбирается само
 let renderScale = startScale(), baseScale = renderScale, lite = renderScale<.9;      // baseScale = чёткость домов и предметов, меняется только между сменами; lite = меньше снега, листьев и тумана
