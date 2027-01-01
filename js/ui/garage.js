@@ -40,12 +40,17 @@ function thumbStyle(o){
   return `${img};background-size:${128000/s}% ${32000/s}%;background-position:${x*100/(1280-s)}% ${y*100/(320-s)}%`;
 }
 function drawStage(k, stage, o){
-  const r = k==='courier' && Object.keys(RIDERS).find(id => RIDERS[id]===o), g = r && wornNow(r), key = g ? [o.file, g.h, g.b, g.g].join('_') : o.file;
+  const r = k==='courier' && Object.keys(RIDERS).find(id => RIDERS[id]===o), g = r && wornNow(r), v = k==='garage' && Object.keys(VEHICLES).find(id => VEHICLES[id]===o), l = v && canTune(v) ? tuneNow(v) : null, key = g ? [o.file, g.h, g.b, g.g].join('_') : stock(l) ? o.file : o.file+lookKey(l);
   if(stage.dataset.art===key) return; stage.dataset.art = key;      // тот же товар: картинка стоит, как стояла
   const box = document.createElement('div'); box.className = 'stand';
   if(k==='garage'){
     const [x,y] = o.lamp || [];
     box.innerHTML = o.horse ? artBox(o,'horse') : artBox(o)+`<i class="lamp blink" style="left:${x/3.2}%;top:${(y-84)/2.36}%"></i>`;
+    if(l?.n) box.insertAdjacentHTML('afterbegin', `<i class="glow" style="--c:${TUNING.n.list[l.n]}"></i>`);
+    if(l && (l.c || l.r)){                                  // перекрашенный: прежний рисунок стоит, пока новый не готов
+      tunedArt(v, l).then(u => { if(stage.dataset.art!==key) return; box.querySelector('.art').style.backgroundImage = `url(${u})`; stage.replaceChildren(box); }).catch(() => { if(stage.dataset.art===key) stage.replaceChildren(box); });
+      return;
+    }
   } else if(!plain(r, g)){                                  // шлем или сумка: рисунок собирается на холсте, прежний стоит, пока новый не готов
     wearHero(r, g).then(cv => {
       if(stage.dataset.art!==key) return;
@@ -102,6 +107,7 @@ function chargeNow(){
 // Хватает только на часть: «есть / нужно». На маленьких кнопках гаража без копеек и значка, иначе не помещается
 const priceTag = (cost, icon='') => saveData.wallet<.01 || saveData.wallet>=cost ? icon+formatPLN(cost) : icon ? `${Math.floor(saveData.wallet)} / ${Math.ceil(cost)} ${CUR}` : `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}`;
 function renderCharge(){
+  if(tuneTab) return;
   const id = looking || saveData.settings.vehicle, o = VEHICLES[id], btn = gid('chargeBtn'), tx = pickTx(); btn.hidden = !spanOf(o) || !owns(id) || rented(id);
   gid('garageScreen').querySelector('.fix-pair').classList.toggle('one', btn.hidden);      // одна кнопка занимает место обеих
   if(!spanOf(o)) return;
@@ -173,7 +179,7 @@ for(const k in PICKS){
   row.addEventListener('scroll', () => rowEdges(row), { passive:true });
   let wheelAt = 0; row.addEventListener('wheel', e => { if(e.deltaX || e.timeStamp-wheelAt<90) return; wheelAt = e.timeStamp; row.scrollLeft += Math.sign(e.deltaY)*(row.lastElementChild.offsetWidth+ROW_GAP); }, { passive:true });
 }
-function renderPick(k){ if(k==='courier') fillTabs(); k==='courier' && gearTab ? fillGear() : fillPick(k); fitRow(k); }
+function renderPick(k){ k==='courier' ? fillTabs() : fillTuneTabs(); k==='courier' && gearTab ? fillGear() : k==='garage' && tuneTab ? fillTune() : fillPick(k); fitRow(k); }
 function fillPick(k){
   const tx = pickTx(), {list,key} = PICKS[k], id = looking || saveData.settings[key], locked = !owns(id);
   const el = gid(k+'Screen'), o = list[id], row = el.querySelector('.pick-row');
@@ -185,7 +191,7 @@ function fillPick(k){
     b.onclick = () => { monstr = false; if(owns(n) && !rented(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); delete row.dataset.at; renderPick(k); if(list[n].horse) hoofBeat(); };
     row.appendChild(b);
   }
-  [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
+  [...row.children].forEach(b => { if(k==='garage' && canTune(b.dataset.id)) skinThumb(b.firstChild, b.dataset.id); const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
     b.classList.toggle('locked', !owns(b.dataset.id)); b.classList.toggle('rented', rented(b.dataset.id)); b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); if(k==='courier'){ const e = energyOf(b.dataset.id), hp = b.querySelector('.hp b'); setLevel(hp, e || healthOf(b.dataset.id)); hp.classList.toggle('energy', e>0); } });
   el.querySelector('.spec-name').innerHTML = o.name + (o.lvl ? ` <small>${tx.lvl} ${o.lvl}</small>` : '');
   const note = el.querySelector('.spec-note');
@@ -229,7 +235,7 @@ function fillPick(k){
   setOff(!need || saveData.wallet<.01);
 }
 
-function openPick(k){ if(k==='garage') rentNote(''); looking = trying = null; monstr = false; if(k==='courier' && gearTab) openGearTab(''); delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
+function openPick(k){ if(k==='garage') rentNote(''); looking = trying = null; monstr = false; if(k==='courier' && gearTab) openGearTab(''); if(k==='garage' && tuneTab) openTuneTab(''); delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
@@ -237,8 +243,8 @@ function renderCouriers(){
 rideSheet();
 for(const k in PICKS){
   gid('open'+k[0].toUpperCase()+k.slice(1)+'Btn').onclick = () => openPick(k);
-  gid(k+'BackBtn').onclick = goHome;
-  gid(k+'FixBtn').onclick = () => k==='courier' && gearTab ? buyGear() : looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
+  gid(k+'BackBtn').onclick = () => k==='garage' && tuneTab ? openTuneTab('') : goHome();
+  gid(k+'FixBtn').onclick = () => k==='courier' && gearTab ? buyGear() : k==='garage' && tuneTab ? buyTune() : looking ? buy(k, looking) : k==='courier' && monstr ? drinkMonstr() : fix(k);
 }
 {
   const btn = gid('courierFixBtn'); let timer = 0, held = false;

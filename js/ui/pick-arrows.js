@@ -5,7 +5,7 @@
   const sync = k => {
     const words = WORDS[saveData.settings.lang] || WORDS.en;
     gid(k+'Screen').querySelectorAll('.pick-arrow').forEach((b, i) => {
-      b.hidden = k==='courier' && !!gearTab;
+      b.hidden = !!(k==='courier' ? gearTab : tuneTab);
       b.setAttribute('aria-label', words[i]);
     });
   };

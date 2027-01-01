@@ -15,6 +15,7 @@ function rentTick(){
   rentDot();
 }
 function renderRent(){
+  if(tuneTab) return;
   const id = looking || saveData.settings.vehicle, btn = gid('rentBtn'), tx = rentTx(), r = saveData.rent;
   btn.hidden = !VEHICLES[id].rent || !bought(id); if(btn.hidden) return;
   const due = rented(id) && r.due>0;
@@ -39,7 +40,7 @@ function tapRent(){
   persistSave(); renderPick('garage'); rentNote(text); rentDot(); updatePurse(true);
 }
 gid('rentBtn').onclick = tapRent;
-gid('rentNote').onclick = () => { if(saveData.rent?.due>0){ looking = saveData.rent.id; renderPick('garage'); tapRent(); } };
+gid('rentNote').onclick = () => { if(saveData.rent?.due>0){ if(tuneTab) openTuneTab(''); looking = saveData.rent.id; renderPick('garage'); tapRent(); } };
 document.addEventListener('visibilitychange', () => { if(!document.hidden) rentTick(); });
 setInterval(rentTick, 30000);
 rentTick();

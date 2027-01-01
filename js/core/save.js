@@ -17,6 +17,7 @@ const defaultSave = () => ({
   rent: null,         // транспорт в аренде: { id, t: когда начислено в последний раз, due: сколько ждёт игрока }
   gearPrice: 3,       // цены: 2 = экипировка с v2.27.39, 3 = Kissbi RS с v2.27.45
   gear: {},           // экипировка: курьер → { h: шлем, b: сумка }
+  tune: {},           // тюнинг: транспорт → { c, r, n: цвет кузова, дисков, неона, own: купленные цвета, e, b, t, s: ступени деталей }
   xp: 0,              // опыт: по нему считается ранг
   xpScale: 3,         // по каким порогам записан опыт
   rankSeen: 12,       // ранг, за который уже поздравили и наградили
@@ -42,7 +43,7 @@ function loadSave(){
     if(parsed.stats) saveData.stats = { ...saveData.stats, ...parsed.stats };
     saveData.wallet = parsed.wallet ?? saveData.stats.totalEarned;   // раньше деньги было не на что тратить: всё заработанное остаётся
     saveData.gems = parsed.gems || 0; saveData.daily = parsed.daily || null;
-    saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {}; saveData.gear = parsed.gear || {};
+    saveData.wear = parsed.wear || {}; saveData.health = parsed.health || {}; saveData.energy = parsed.energy || {}; saveData.owned = parsed.owned || {}; saveData.gear = parsed.gear || {}; saveData.tune = parsed.tune || {};
     // шлемы из v2.27.35 заменены новыми: деньги за купленные возвращаются
     for(const [id, zl, gems] of [['g_s1',4000,0],['g_s2',5000,0],['g_s3',0,25],['g_c1',6000,0],['g_c2',7000,0],['g_c3',0,35]]) if(saveData.owned[id]){ delete saveData.owned[id]; saveData.wallet += zl; saveData.gems += gems; }
     // v2.27.39: экипировка подешевела, купившим раньше возвращается разница

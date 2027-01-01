@@ -15,6 +15,7 @@ const bagArt = (r, bag) => r!=='mahmud' ? r : bag==='walt' ? 'alex' : 'evg';
 function gloveOn(c, im, tint){
   const w = im.naturalWidth, h = im.naturalHeight/2;
   tint.forEach((col, i) => {
+    if(!col) return;
     const [cv, t] = newCanvas(w, h); t.drawImage(im, 0, -i*h); t.globalCompositeOperation = 'multiply'; t.fillStyle = col; t.fillRect(0, 0, w, h);
     t.globalCompositeOperation = 'destination-in'; t.drawImage(im, 0, -i*h); c.drawImage(cv, 0, 0);
   });
@@ -30,17 +31,19 @@ function helmetOn(c, atlas, col, row, x, y, w, turn){       // наклон во
 }
 function newCanvas(w, h){ const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; return [cv, c]; }
 // Лист езды с экипировкой. Ведёт себя как Image: complete, naturalWidth, событие load. Если накладка не загрузилась, остаётся обычный лист
-function wearSheet(r, v, g){
+function wearSheet(r, v, g, look){
   if(!helmetFits(v)) g = { ...g, h:'' };
   const src = `${IMG}rides/ride_${r}_${v}.webp`, base = new Image();
-  if(plain(r, g)){ base.src = src; return base; }
-  const [cv, c] = newCanvas(1, 1); cv.complete = false; cv.naturalWidth = 0; cv.src = [r, v, g.h, g.b, g.g].join('_');
+  if(!canTune(v) || stock(look)) look = null;
+  if(plain(r, g) && !look){ base.src = src; return base; }
+  const [cv, c] = newCanvas(1, 1); cv.complete = false; cv.naturalWidth = 0; cv.src = [r, v, g.h, g.b, g.g, look ? lookKey(look) : ''].join('_');
   const [art, dx, dy] = ART[v] || [v, 0, 0], br = GEAR[g.b].bag;
   const none = () => null, bag = g.b!==ownBag(r) && gearFile(`gear/ride_${bagArt(r, br)}_${art}_${br}.webp`).catch(none), atlas = g.h && gearFile('gear/gear.webp').catch(none), neck = g.h && gearFile(`gear/neck_${bagArt(r)}_${art}.webp`).catch(none);
   const hand = g.g && v!=='rs' && gearFile(`gear/hand_${r}_${v==='furia' ? 'kissbi' : v}.webp`).catch(none);
+  const mask = look && (look.c || look.r) && tuneMask(r, v).catch(none);
   base.onload = async () => {
-    const [b, a, n, p] = await Promise.all([bag, atlas, neck, hand]);
-    cv.width = base.naturalWidth; cv.height = base.naturalHeight; c.imageSmoothingQuality = 'high'; c.drawImage(base, 0, 0); if(b) c.drawImage(b, dx, dy);
+    const [b, a, n, p, m] = await Promise.all([bag, atlas, neck, hand, mask]);
+    cv.width = base.naturalWidth; cv.height = base.naturalHeight; c.imageSmoothingQuality = 'high'; c.drawImage(base, 0, 0); if(m) paintOn(c, m, look); if(b) c.drawImage(b, dx, dy);
     if(a){
       if(n) c.drawImage(n, dx, dy);
       const at = HEADS[r][v==='furia' ? 'kissbi' : v], cell = 256; cv.helmet = g.h;
@@ -52,6 +55,7 @@ function wearSheet(r, v, g){
       }
     }
     if(p) gloveOn(c, p, GEAR[g.g].tint);
+    if(look?.n) glowOn(c, TUNING.n.list[look.n], r, v);
     cv.naturalWidth = cv.width; cv.complete = true; cv.dispatchEvent(new Event('load'));
   };
   base.src = src; return cv;
