@@ -52,7 +52,7 @@ function loadSave(){
     if(!(parsed.gearPrice>=3)) for(const [id, zl] of [['rs',1500]]) if(saveData.owned[id]) saveData.wallet += zl;
     if(!(parsed.gearPrice>=4)) for(const [id, zl, gems] of [['g_hornet',200,0],['g_viper',400,0],['g_glacier',700,0],['g_redline',0,5]]) if(saveData.owned[id]){ saveData.wallet += zl; saveData.gems += gems; }
     const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
-    saveData.xp = parsed.xp ?? (st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win)/1.2;      // за прошлые смены по прежней мерке
+    saveData.xp = parsed.xp ?? (st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win)/1.38;      // за прошлые смены по прежней мерке
     if(parsed.xpScale!==3) saveData.xp = rescaleXp(saveData.xp, parsed.xpScale);
     saveData.rankSeen = parsed.rankSeen; saveData.stepSeen = parsed.stepSeen; saveData.fresh = parsed.fresh || saveData.fresh; saveData.rent = parsed.rent || null; saveData.login = parsed.login || saveData.login; saveData.dove = parsed.dove || saveData.dove;
     if(parsed.dev) saveData.dev = { ...parsed.dev, t:parsed.dev.t || {} };

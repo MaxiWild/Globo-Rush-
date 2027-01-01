@@ -10,6 +10,6 @@ function rescaleXp(xp, scale){
   return b ? Math.floor(RANK_XP[i] + (xp-a)/(b-a)*(RANK_XP[i+1]-RANK_XP[i])) : RANK_XP[i]+xp-a;
 }
 // order = заказ в законченной смене, free = в свободной езде, shift = смена от 5 заказов, clean = ещё и без падений, win = победа в соревновании, easy = лёгкий челлендж, gem = за каждую ступень сложности остальных
-const XP = { order:12, free:6, shift:24, clean:24, win:48, easy:18, gem:24 };
+const XP = { order:14, free:7, shift:27, clean:27, win:55, easy:20, gem:27 };
 // Первые FRESH_SHIFTS смен за день дают двойной опыт (кроме свободной езды и челленджей): каждый день есть ради чего зайти, а пройти всё за неделю нельзя
 const FRESH_SHIFTS = 5;
