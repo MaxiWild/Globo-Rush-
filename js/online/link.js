@@ -8,7 +8,7 @@ function load(){
   return loading ||= (async () => {
     if(!window.FB) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/vendor/firebase.js'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('load')); }; document.head.append(s); });
     const app = FB.initializeApp(FB_CONFIG);
-    const auth = FB.initializeAuth(app, { persistence:[FB.indexedDBLocalPersistence, FB.browserLocalPersistence, FB.inMemoryPersistence] });
+    const auth = FB.initializeAuth(app, { persistence:[FB.indexedDBLocalPersistence, FB.browserLocalPersistence, FB.inMemoryPersistence], ...(!window.Capacitor && { popupRedirectResolver:FB.browserPopupRedirectResolver }) });
     db = FB.getDatabase(app); FB.goOffline(db);
     FB.onValue(at('.info/serverTimeOffset'), s => { offset = s.val() || 0; });
     FB.onValue(at('.info/connected'), s => { linked = !!s.val(); if(linked && wanted) relink(); else { hereOk = false; seen(); } });

@@ -27,7 +27,7 @@ function pickAvatar(){
   name.inputMode = 'text'; name.maxLength = 20; name.oninput = save; name.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); name.blur(); } };
 }
 gid('avatarBtn').onclick = pickAvatar;
-gid('avatarFile').onchange = e => {                       // фото обрезается до квадрата и остаётся только на этом телефоне
+gid('avatarFile').onchange = e => {                       // фото обрезается до квадрата и остаётся на телефоне. После входа через Google копия хранится в сохранении игрока, другие её не видят
   const file = e.target.files[0]; e.target.value = ''; if(!file) return;
   const img = new Image(), url = URL.createObjectURL(file), fail = () => { URL.revokeObjectURL(url); openAsk(avatarTx().bad, [['OK', null, true]]); };
   img.onerror = fail;

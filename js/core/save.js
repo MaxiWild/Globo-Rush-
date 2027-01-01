@@ -58,5 +58,6 @@ function loadSave(){
     saveData.guided = parsed.guided ?? !!(saveData.stats.shifts || saveData.stats.totalDelivered);
   } catch(e){}
 }
-function persistSave(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch(e){} }
+let saveLocked = false, onSave = null;                     // locked: сохранение сменили, игра сейчас откроется заново. onSave: сообщить облаку
+function persistSave(){ if(saveLocked) return; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch(e){} onSave?.(); }
 loadSave();

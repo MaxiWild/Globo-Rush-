@@ -164,6 +164,19 @@
         }
       }
     },
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['d', 'r', 'v', 't'])",
+        "d": { ".validate": "newData.isString() && newData.val().length > 1 && newData.val().length <= 60000" },
+        "r": { ".validate": "newData.isNumber() && newData.val() === (data.isNumber() ? data.val() : 0) + 1" },
+        "v": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "t": { ".validate": "newData.val() === now" },
+        "ph": { ".validate": "newData.isString() && newData.val().length <= 150000" },
+        "$other": { ".validate": false }
+      }
+    },
     "codes": {
       "$code": {
         ".read": "auth != null", ".write": "auth != null && !data.exists() && newData.val() === auth.uid",

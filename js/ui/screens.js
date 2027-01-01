@@ -64,7 +64,7 @@ function goHome(anim, to){ clearRecord();
   running=false; paused=false; inGame=false; swap = null; RS = null; document.body.classList.remove('in-game');
   enemy.active=false; stopAllMp3(); muteScooterSound(); clearTouchButtons(); updateSaveUI();
   if(to==='online') online.open(anim); else if(to==='mode') showScreen('modeScreen','flex',anim); else showScreen('startScreen','grid',anim);
-  online.mark?.(); online.publish?.();
+  online.mark?.(); online.publish?.(); online.sync?.();
   musicAllowed = true; startMusic();
   setTimeout(nextGift, 700);
 }
