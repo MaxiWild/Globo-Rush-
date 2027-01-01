@@ -15,17 +15,18 @@ const sfx = {
   steal:  () => { tone(300,.12,'square',.12,-120); setTimeout(()=>tone(200,.18,'sawtooth',.1,-80),110); }
 };
 
-// Бензиновые скутеры. В motors-2.mp3 подряд лежат петли четырёх моторов: на месте, накатом и под газом [начало, конец, обороты].
+// Бензиновые скутеры. В motors-3.mp3 подряд лежат петли пяти моторов: на месте, накатом и под газом [начало, конец, обороты].
 // Петли собирает скрипт вне игры; у каждой есть запас по краям, поэтому сдвиг mp3 в начале файла стыка не портит. Новой сборке давать новое имя: телефон помнит старый файл
 const ENGINES = {
   soft: [[0.075, 2.475, 1750], [2.775, 5.175, 3400], [5.475, 7.875, 6100]],
   two: [[8.175, 10.575, 1900], [10.875, 13.275, 4000], [13.575, 15.975, 7400]],
   deep: [[16.275, 18.675, 1650], [18.975, 21.375, 3200], [21.675, 24.075, 5700]],
-  sport: [[24.375, 26.775, 1700], [27.075, 29.475, 3700], [29.775, 32.175, 7000]]
+  sport: [[24.375, 26.775, 1700], [27.075, 29.475, 3700], [29.775, 32.175, 7000]],
+  small: [[32.475, 34.8576, 2065], [35.1576, 37.5504, 4012], [37.8504, 40.251, 7198]]
 };
-// Какой мотор у скутера и насколько он выше или ниже тоном
-const PETROL = { kissbi:['soft',1.12], furia:['two',.95], rs:['soft',1.24], mk:['soft',1], zxr:['sport',1.1], rocket:['sport',1], pcr:['deep',.88] };
-const motorsMp3 = clip(AUDIO+'motors-2.mp3');
+// Какой мотор у скутера и насколько он выше или ниже тоном; третье число = громкость, если не обычная
+const PETROL = { kissbi:['small',.95], furia:['two',.95], rs:['small',1.05], mk:['soft',1], zxr:['sport',1.1], rocket:['sport',1], pcr:['deep',.88,.4] };
+const motorsMp3 = clip(AUDIO+'motors-3.mp3');
 let petrol = null;
 function initPetrol(){                                     // петли меняются только вместе со скутером
   const P0 = PETROL[ride().v]; if(!P0 || !AC || !motorsMp3.buf) return null;
@@ -46,9 +47,9 @@ function updatePetrol(spd, onGround){
   const m = initPetrol(); if(!m) return;
   const t = AC.currentTime, [idle,, load] = m.loops, x = spd/1.6, gas = P.accelerating ? 1 : 0, lim = (k, a, b) => Math.max(a, Math.min(b, k));
   const rpm = gas ? load.rpm*(.82 + .18*lim(x*3, 0, 1) + .2*lim((x-.45)/.55, 0, 1.2)) : idle.rpm + (load.rpm*.72-idle.rpm)*lim((x-.12)/.7, 0, 1);
-  const roll = lim((rpm/idle.rpm-1.25)/.5, 0, 1), mix = [(1-gas)*(1-roll), (1-gas)*roll, gas], tone0 = PETROL[ride().v][1];
+  const roll = lim((rpm/idle.rpm-1.25)/.5, 0, 1), mix = [(1-gas)*(1-roll), (1-gas)*roll, gas], [, tone0, vol = .36] = PETROL[ride().v];
   m.loops.forEach((l, i) => { l.src.playbackRate.setTargetAtTime(lim(rpm/l.rpm, .5, 2)*tone0, t, .1); l.g.gain.setTargetAtTime(mix[i], t, .07); });
-  m.master.gain.setTargetAtTime(.4*(.5 + .5*Math.max(gas, Math.min(1, x)*.75))*(onGround ? 1 : .85), t, .08);
+  m.master.gain.setTargetAtTime(vol*(.5 + .5*Math.max(gas, Math.min(1, x)*.75))*(onGround ? 1 : .85), t, .08);
 }
 
 // Электротранспорт: гудение из двух генераторов
@@ -78,7 +79,7 @@ function updateScooterSound(ratio, onGround){
   s.whine.frequency.setTargetAtTime((E.base + spd*E.rise)*E.ratio, t, 0.12);
   s.whineGain.gain.setTargetAtTime(.3, t, 0.1);
   s.filter.frequency.setTargetAtTime(700 + spd*1800, t, 0.08);
-  s.master.gain.setTargetAtTime(flat ? 0 : Math.min(1, spd*3)*(E.vol + spd*.02), t, 0.1);      // электромотор на месте молчит
+  s.master.gain.setTargetAtTime(flat ? 0 : Math.min(1, spd*3)*(E.vol + spd*.02)*.9, t, 0.1);      // электромотор на месте молчит
 }
 // Приложение свёрнуто: звуковой движок спит и не тратит батарею
 function sleepAudio(){
