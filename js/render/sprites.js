@@ -1,6 +1,7 @@
 "use strict";
 // Листы кадров курьеров и соперников
 
+const PCR_UP = 6;                                         // на сколько точек листа седок PCR выше, чем на Rocket
 // Макушка в каждом из 12 кадров листа езды [x,y, x,y, ...]: туда садится шапка на карте «Рождество». У furia те же кадры, что у kissbi
 const HEADS = {
   dan:{ kissbi:[126,46,125,46,126,46,127,46,131,45,143,46,149,46,148,47,119,40,120,29,134,45,131,45],
@@ -35,6 +36,7 @@ const RIDE_DX = {
 };
 Object.assign(HEADS.alex, { ...HEADS.evg, ...HEADS.alex }); RIDE_DX.alex = { ...RIDE_DX.evg, beer:[0,0,0,0,0,0] };      // Alex сидит так же, как EVG
 for(const r in RIDERS) for(const v of ['rocket', 'rs']){ HEADS[r][v] = HEADS[r].zxr; RIDE_DX[r][v] = RIDE_DX[r].zxr; }      // на Rocket и Kissbi RS сидят так же, как на ZX-R
+for(const r in RIDERS){ HEADS[r].pcr = HEADS[r].zxr.map((n, i) => i%2 ? n-PCR_UP : n); RIDE_DX[r].pcr = RIDE_DX[r].zxr; }      // на PCR та же посадка, но выше
 const HAT_W = { dan:21, witt:20.5, evg:19.9, x:18.2, alex:19.9 };
 // Листы езды 4×3, ячейка 256: ride_<курьер>_<транспорт>.webp
 const rideImgs = {};

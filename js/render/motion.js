@@ -136,7 +136,9 @@ function drawRoadLight(key, x, y, face, lampX, alpha=1){
   ctx.restore();
 }
 // де фара по горизонталі на кадрі їзди
-const lampX = v => (VEHICLES[v].lamp[0]-160)*104/216*(RIDE_K[v] || 1)*LAMP_SCALE+LAMP_X;
+// beam = где фара в кадре езды от опоры колёс, без неё место берётся из lamp: сдвиг в точках листа
+const lampX = v => VEHICLES[v].beam ? VEHICLES[v].beam[0]*104/216 : (VEHICLES[v].lamp[0]-160)*104/216*(RIDE_K[v] || 1)*LAMP_SCALE+LAMP_X;
+const lampY = v => 1+(VEHICLES[v].beam ? VEHICLES[v].beam[1]*104/216 : (VEHICLES[v].lamp[1]-312)*104/216*(RIDE_K[v] || 1)*LAMP_SCALE+LAMP_Y);
 // [tail-light] задній ліхтар: у всіх гравців: під час їзди 25%, під час гальмування плавно 75%
 const TAIL_X = -42, TAIL_Y = -34;                            // положення на скутері: x назад, y вгору
 function tailSpot(v){
@@ -160,8 +162,7 @@ function drawTailLight(v){
 function drawHeadlight(v){
   const lamp = VEHICLES[v] && VEHICLES[v].lamp;
   if(!nightMap() || !lamp) return;
-  const k = 104/216*(RIDE_K[v] || 1)*LAMP_SCALE;
-  drawBeam((lamp[0]-160)*k+LAMP_X, 1+(lamp[1]-312)*k+LAMP_Y);
+  drawBeam(lampX(v), lampY(v));
 }
 
 // [rival-lights] фара суперників на нічних мапах, стоп-сигнал на всіх мапах

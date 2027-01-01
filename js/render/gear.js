@@ -24,13 +24,13 @@ function wearSheet(r, v, g){
   const src = `${IMG}rides/ride_${r}_${v}.webp`, base = new Image();
   if(plain(r, g)){ base.src = src; return base; }
   const [cv, c] = newCanvas(1, 1); cv.complete = false; cv.naturalWidth = 0; cv.src = [r, v, g.h, g.b].join('_');
-  const art = { furia:'kissbi', rs:'rocket' }[v] || v;      // у этих пар седок один и тот же
+  const art = { furia:'kissbi', rs:'rocket', pcr:'rocket' }[v] || v, up = v==='pcr' ? -PCR_UP : 0;      // у этих пар седок один и тот же
   const none = () => null, bag = g.b!==ownBag(r) && gearFile(`gear/ride_${r}_${art}_${GEAR[g.b].bag}.webp`).catch(none), atlas = g.h && gearFile('gear/gear.webp').catch(none), neck = g.h && gearFile(`gear/neck_${r}_${art}.webp`).catch(none);
   base.onload = async () => {
     const [b, a, n] = await Promise.all([bag, atlas, neck]);
-    cv.width = base.naturalWidth; cv.height = base.naturalHeight; c.imageSmoothingQuality = 'high'; c.drawImage(base, 0, 0); if(b) c.drawImage(b, 0, 0);
+    cv.width = base.naturalWidth; cv.height = base.naturalHeight; c.imageSmoothingQuality = 'high'; c.drawImage(base, 0, 0); if(b) c.drawImage(b, 0, up);
     if(a){
-      if(n) c.drawImage(n, 0, 0);
+      if(n) c.drawImage(n, 0, up);
       const at = HEADS[r][v==='furia' ? 'kissbi' : v], cell = 256; cv.helmet = g.h;
       for(let i=0;i<at.length/2;i++){
         const x0 = i%4*cell, y0 = Math.floor(i/4)*cell, x = x0+at[i*2], y = y0+at[i*2+1];
