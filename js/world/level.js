@@ -1,7 +1,7 @@
 "use strict";
 // Холст и уровень: дорога, платформы, рестораны, клиенты
 
-const cvs = gid('c'), ctx = cvs.getContext('2d', { alpha:false });   // небо закрывает весь кадр, прозрачность не нужна
+let cvs = gid('c'), ctx = cvs.getContext('2d', { alpha:false });   // небо закрывает весь кадр, прозрачность не нужна
 const BASE_H = 540;
 let W = 960, H = BASE_H, GROUND_Y = 460;
 const WORLD_W = 6400;
