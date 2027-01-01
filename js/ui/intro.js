@@ -64,12 +64,14 @@ const splashTick = setInterval(() => {
   }
   const pct = Math.min(100, Math.round(spent/SPLASH_MS*100));
   gid('loaderBar').style.transform = `scaleX(${pct/100})`;
-  if(pct >= 100){
+  if(pct >= 100 && document.readyState!=='loading'){      // меню нужны и модули онлайна, они грузятся последними
     clearInterval(splashTick);
-    goHome('iris');
+    goHome(DEV_MENU ? 'fade' : 'iris');
   }
 }, 80);
 // Игра открылась заново сама, с сохранением из аккаунта: сразу загрузка, без заставки
 let resumed = false; try { resumed = !!sessionStorage.getItem('globo_rush_resume'); sessionStorage.removeItem('globo_rush_resume'); } catch(e){}
-if(resumed){ toStage('still'); endIntro(); spent = SPLASH_MS-900; }
+// На сайте ветки dev заставки и загрузки нет: сразу меню
+if(DEV_MENU){ toStage('still'); endIntro(); spent = SPLASH_MS; intro.style.display = 'none'; }
+else if(resumed){ toStage('still'); endIntro(); spent = SPLASH_MS-900; }
 startIntro();
