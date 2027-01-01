@@ -13,7 +13,7 @@ function update(dt){
   const frozen = P.freezeT>0; if(frozen){ P.freezeT -= dt; P.vx = 0; P.jumpBuf = 0; }
   const dir = frozen ? 0 : (right()?1:0) - (left()?1:0);
   P.accelerating = dir !== 0;
-  const maxSpd = MAX_SPD*courier().speed*(rainActive && !hardy() ? RAIN_SPEED_FACTOR : 1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
+  const maxSpd = MAX_SPD*courier().speed*(rainActive ? rainK() : 1), pw = throttle(), over = pw<1 && P.boostT<=0 && P.vx*dir > maxSpd*1.6*pw;      // ползунок сдвинут слегка: слабый разгон и невысокая скорость
   if(dir !== 0 && !over){ P.facing = dir; P.vx += dir*pw*(P.onGround?ACCEL*courier().accel*(icy?.5:1):AIR_ACCEL)*dt; if(Math.sign(P.vx)!==dir && P.onGround) P.vx += dir*BRAKE*courier().brake*(courier().turn || 1)*(icy?.25:1)*dt; }
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
   const cap = P.boostT>0 ? BOOST_SPEED : maxSpd*1.6;

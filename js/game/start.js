@@ -29,7 +29,7 @@ function paintTown(){
   }
   [camX, shopsRT, drawDt] = own; ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(was, 0, 0); ctx.restore();
   // дорога улицы стоит там же, где колёса курьера
-  out.style.height = `${100*DASH_ZOOM}vh`; out.style.width = `${100*DASH_ZOOM*wide/H}vh`; out.style.top = `${90-(GROUND_Y+32)/H*100*DASH_ZOOM}vh`;
+  out.style.height = `${100*DASH_ZOOM}vh`; out.style.width = `${100*DASH_ZOOM*wide/H}vh`; out.style.top = `${90-(GROUND_Y+12)/H*100*DASH_ZOOM}vh`;
 }
 // Рисуем улицу заранее, пока игрок выбирает режим: нажатие «играть» не ждёт рисования
 let townTimer = 0;
