@@ -17,12 +17,12 @@
   display:flex; align-items:center; justify-content:center; touch-action:none; pointer-events:auto;
   box-shadow:0 4px 14px rgba(0,0,0,.35); transition:transform .09s ease-out;
 }
-/* Свои места кнопок из меню разработчика: --px и --py = середина кнопки в процентах экрана, за край и под верхнюю строку не заходит */
+/* Свои места и размеры кнопок: --px и --py = середина кнопки в процентах экрана, --s = размер. За край и под верхнюю строку не заходит */
 #touchControls.free .touch-group { position:static; }
 #touchControls.free :is(.tbtn,#slider) {
-  position:absolute; translate:-50% -50%;
-  left:clamp(var(--w)/2 + 4px, var(--px)*1%, 100% - var(--w)/2 - 4px);
-  top:clamp(var(--h)/2 + 72px, var(--py)*1%, 100% - var(--h)/2 - 4px);
+  position:absolute; translate:-50% -50%; scale:var(--s,1);
+  left:clamp(var(--w)*var(--s,1)/2 + 4px, var(--px)*1%, 100% - var(--w)*var(--s,1)/2 - 4px);
+  top:clamp(var(--h)*var(--s,1)/2 + 72px, var(--py)*1%, 100% - var(--h)*var(--s,1)/2 - 4px);
 }
 .tbtn.active { background:var(--accent); border-color:var(--accent); color:#181a20; transform:scale(0.94); }
 .tbtn.jump-btn {

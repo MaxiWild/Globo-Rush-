@@ -26,7 +26,7 @@ const defaultSave = () => ({
   login: { day:0, n:0 },   // бонус за вход: последний день и место в серии из 7
   guided: false,      // обучение уже показано
   dove: { day:0, n:0 },    // голубь в меню: день и сколько раз за него заплачено
-  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was, pad = места кнопок, fps = показ FPS
+  dev: { t:{} }       // меню разработчика: t = сдвиг ползунков от -10 до 10, rank, all, rain, was, fps = показ FPS
 });
 
 let saveData = defaultSave();
@@ -55,6 +55,7 @@ function loadSave(){
     if(parsed.xpScale!==3) saveData.xp = rescaleXp(saveData.xp, parsed.xpScale);
     saveData.rankSeen = parsed.rankSeen; saveData.stepSeen = parsed.stepSeen; saveData.fresh = parsed.fresh || saveData.fresh; saveData.rent = parsed.rent || null; saveData.login = parsed.login || saveData.login; saveData.dove = parsed.dove || saveData.dove;
     if(parsed.dev) saveData.dev = { ...parsed.dev, t:parsed.dev.t || {} };
+    if(saveData.dev.pad){ saveData.settings.pad ??= saveData.dev.pad; delete saveData.dev.pad; }      // до v2.27.81 места кнопок менялись только в меню разработчика
     saveData.guided = parsed.guided ?? !!(saveData.stats.shifts || saveData.stats.totalDelivered);
   } catch(e){}
 }

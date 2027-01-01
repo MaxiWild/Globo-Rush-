@@ -84,7 +84,7 @@ function exitShift(){ if(busy) return; curtain(() => goHome('fade', fromOnline ?
 
 // Кнопка и жест «Назад» в приложении: пауза в смене, в меню шаг назад, на главном экране приложение сворачивается
 window.onAndroidBack = () => {
-  if(closePad()){ openDev(); return ''; }
+  if(leavePad()) return '';
   if(busy || curScreen==='splashScreen' || curScreen==='countdownScreen') return '';
   if(running){ if(!paused) togglePause(); return ''; }
   if(!gid('ask').hidden){ closeAsk(); return ''; }

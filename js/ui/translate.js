@@ -60,7 +60,7 @@ function applyTranslations(){
   setToggle('toggleMusicBtn', saveData.settings.sound && saveData.settings.music); gid('toggleMusicBtn').disabled = !saveData.settings.sound;  // [sound-sync]
   setToggle('toggleVibBtn', saveData.settings.vibration);
   const [ctlName, ctlKinds, ctlHints] = CONTROL_TX[sel] || CONTROL_TX.en, ctl = sliderOn() ? 1 : 0;
-  gid('lblControl').textContent = ctlName; gid('controlHint').textContent = ctlHints[ctl]; gid('toggleControlBtn').textContent = ctlKinds[ctl];
+  gid('lblControl').textContent = ctlName; gid('controlHint').textContent = ctlHints[ctl]; gid('toggleControlBtn').textContent = ctlKinds[ctl]; gid('padBtn').setAttribute('aria-label', padTx().open);
   document.body.classList.toggle('ctl-slider', sliderOn()); applyPad();
   showHz();
   updateSaveUI();

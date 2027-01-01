@@ -40,7 +40,7 @@ function sliderTouch(ptr, down){
   down.axis = Math.max(-1, Math.min(1, (ptr.x-sliderRect.left-sliderRect.width/2)/((sliderRect.width-sliderRect.height)/2)));
   down.held = true; down.left = down.axis < -DEAD_ZONE; down.right = down.axis > DEAD_ZONE;
 }
-function moveKnob(axis, held){ if(sliderRect) knobEl.style.transform = `translateX(${axis*(sliderRect.width-sliderRect.height)/2}px)`; sliderEl.classList.toggle('held', held); }
+function moveKnob(axis, held){ if(sliderRect) knobEl.style.transform = `translateX(${axis*(sliderEl.offsetWidth-sliderEl.offsetHeight)/2}px)`; sliderEl.classList.toggle('held', held); }
 // Сила разгона: у кнопок всегда полная, у ползунка зависит от отклонения
 function throttle(){
   if(!sliderOn() || !touchState.axis) return 1;

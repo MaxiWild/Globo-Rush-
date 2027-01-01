@@ -42,7 +42,7 @@ gid('openSettingsBtn').onclick = () => { showScreen('settingsScreen','flex','car
 gid('settingsBackBtn').onclick = () => goHome('card');
 gid('ask').onclick = e => { if(e.target===e.currentTarget) closeAsk(); };
 gid('ask').onkeydown = e => {
-  if(e.key==='Escape'){ if(closePad()) openDev(); else closeAsk(); return; }
+  if(e.key==='Escape'){ if(!leavePad()) closeAsk(); return; }
   if(e.key==='Enter' && e.target.matches('input')){ e.preventDefault(); gid('askBtns').querySelector('.primary').click(); return; }
   if(e.key!=='Tab') return;                               // выбор не уходит на кнопки под окном
   const all = [...gid('ask').querySelectorAll('input,button')], i = all.indexOf(document.activeElement);

@@ -67,7 +67,7 @@ function openDev(wrong){
   fps.className = 'dev-switch'; fpsName.textContent = '📈 '+tx[23]; fpsBtn.setAttribute('aria-label', tx[23]); fpsBtn.onclick = () => { dev.fps = !dev.fps; showFps(); changed(); }; showFps(); fps.append(fpsName, fpsBtn);
   const res = slider('🖥️ '+rows.res, -10, 10, dev.t.res || 0, () => dev.t.res ? tune('res').toFixed(2)+'×' : tx[16], v => { dev.t.res = v; }, () => { applyRes(); changed(); });
   form.replaceChildren(wide(group(head(tx[19]), line(...purse))),
-    wide(group(head(tx[20]), fps, res, line(button('🕹️ '+tx[17], () => { closeAsk(); openPad(); })))),
+    wide(group(head(tx[20]), fps, res, line(button('🕹️ '+tx[17], () => { closeAsk(); openPad(openDev); })))),
     column(tx[5], ['rival','patience','wear','gap']), column(tx[6], ['pay','gain','price','fix']), wide(group(head(tx[21]), weather)));
   if(!inGame){                                            // посреди смены карту, курьера и задания не меняем
     const all = button('🔓 '+tx[11], () => { unlockAll(!dev.all); all.setAttribute('aria-pressed', !!dev.all); vibrate(30,.3); }); all.setAttribute('aria-pressed', !!dev.all);
@@ -91,7 +91,7 @@ function newDay(){                                       // новые челл�
   saveData.daily = null; ensureDaily(); if(saveData.rent){ saveData.rent.t -= 864e5; rentTick(); } saveData.login.day = Math.min(saveData.login.day, today()-1); saveData.dove.day = saveData.fresh.day = 0; renderChallenges(); persistSave();
 }
 const devReport = () => { const rows = devRows(); return [`Globo Rush ${BUILD_VERSION}`, ...Object.keys(TUNE).map(k => `${rows[k]}: ${tunePct(k)} (${k} ${saveData.dev.t[k] || 0})`),
-  ...Object.entries(saveData.dev.pad || {}).map(([m, p]) => `${devTx()[17]} (${m}): ${Object.entries(p).map(([id, v]) => `${id} ${v.join('/')}`).join(', ')}`)].join('\n'); };
+  ...Object.entries(saveData.settings.pad || {}).map(([m, p]) => `${devTx()[17]} (${m}): ${Object.entries(p).map(([id, v]) => `${id} ${v.join('/')}`).join(', ')}`)].join('\n'); };
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; } catch(e){}
   const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();      // старый WebView
