@@ -3,6 +3,8 @@
 
 /* Меню разработчика: «Об игре», нажатие на версию. Репозиторий открытый: пароль защищает от случайных нажатий, а не от того, кто читает код */
 const DEV_PIN = '1601', DEV_MAX = 9999999;
+// Меню есть только на сайте ветки dev (…/dev/). На основном сайте и в APK входа нет, хотя код один и тот же
+const DEV_MENU = /\/dev\//.test(location.pathname);
 let devOpen = false;
 // заголовок, пароль, открыть, готово, коротко, сложность, деньги, по умолчанию, ранг, свой ранг, погода [сама, ясно, осадки], открыть всё, новый день, скопировать, готово после нажатия, разрешение само, расположение кнопок, подсказка к нему, заголовки: баланс, экран, погода, прогресс; показ FPS
 const DEV_TX = {
@@ -27,6 +29,7 @@ function askFields(fields, focus=true){                               // пол�
   const all = [...gid('askForm').querySelectorAll('input')]; if(focus) all[0].focus({ preventScroll:true }); return all;
 }
 function openDev(wrong){
+  if(!DEV_MENU) return;
   const [title, pass, open, save] = devTx(); let f;
   if(!devOpen){
     openAsk('🔒 '+title, [[askTx().no], [open, () => { devOpen = f[0].value.trim()===DEV_PIN; openDev(!devOpen); }, true]]);
@@ -96,3 +99,10 @@ async function copyText(text){
 }
 gid('pauseDevBtn').onclick = () => openDev();
 gid('buildVersionBtn').onclick = () => openDev();
+// Где меню нет, выключить его настройки уже нельзя, поэтому прежние сбрасываются. Покупки, деньги и места кнопок остаются
+if(!DEV_MENU) addEventListener('DOMContentLoaded', () => {
+  const dev = saveData.dev, res = dev.t.res;
+  gid('buildVersionBtn').tabIndex = -1;
+  if(!dev.all && !dev.rank && !dev.rain && !dev.fps && !Object.values(dev.t).some(Boolean)) return;
+  Object.assign(dev, { t:{}, rank:0, rain:0, fps:false }); if(res) applyRes(); unlockAll(false);
+});
