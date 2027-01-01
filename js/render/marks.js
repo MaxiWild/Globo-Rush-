@@ -36,7 +36,8 @@ function drawIndicator(){
   });
   const gap = { '-1':near(-1), '1':near(1) };
   // ближайший клиент с этой стороны стоит выше дороги под курьером (прыжок не считается)
-  const above = d => { let best = null; for(const o of orders){ const g = o.target; if(g && (g.x-P.x)*d>=150 && (!best || Math.abs(g.x-P.x)<Math.abs(best.x-P.x))) best = g; } return best ? Math.max(0, Math.min(1, ((P.floorY ?? P.y)-best.y-30)/60)) : 0; };
+  const above = d => { let best = null; for(const o of orders){ const g = o.target; if(g && (g.x-P.x)*d>=150 && (!best || Math.abs(g.x-P.x)<Math.abs(best.x-P.x))) best = g; } if(!best) return 0;
+    const close = (W*.75-Math.abs(best.x-P.x))/(W*.2); return Math.max(0, Math.min(1, ((P.floorY ?? P.y)-best.y-30)/60, close)); };      // издалека стрелка ровная, поднимается, когда клиент вот-вот появится на экране
   for(const d of [-1,1]){
     let homes = 0, food = 0;
     for(let i=0;i<orders.length;i++){ const g = orders[i].target; if(g && (g.x-P.x)*d>=150 && orders.findIndex(o => o.target===g)===i) homes++; }
