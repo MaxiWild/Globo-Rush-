@@ -6,7 +6,8 @@ const STORAGE_KEY = 'globo_rush_save_v2';
 const defaultSave = () => ({
   profile: { name: 'Courier' },
   settings: { lang: detectDeviceLanguage(), sound: true, music: true, vibration: true, highHz: true, map: 'city', control: 'buttons' },
-  stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, compWins: 0, shifts: 0 },
+  stats: { totalEarned: 0, totalDelivered: 0, bestClassicTime: null, bestRushEarned: 0, freeDelivered: 0, cleanShifts: 0, compWins: 0, shifts: 0,
+    maps: {} },       // по картам: { classic: лучшее время, rush: лучший заработок, wins: победы в «Соревновании», free: заказы в свободной езде }
   wallet: 0,          // злотые на ремонт и еду
   gems: 0,            // алмазы: покупки и обновление челленджей
   daily: null,        // челленджи дня: { day, list:[{ m: задача, n: цель, g: алмазы, v: прогресс, d: выполнено }] }

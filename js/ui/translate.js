@@ -68,9 +68,9 @@ function applyTranslations(){
 }
 
 function updateSaveUI(){
-  const s = saveData.stats, best = (id, txt) => { const el = gid(id); el.textContent = txt || `${t('bestPrefix')} —`; el.classList.toggle('none', !txt); };
-  best('modeClassicBest', s.bestClassicTime !== null ? `${t('bestPrefix')} ${formatTime(s.bestClassicTime)}` : '');
-  best('modeRushBest', s.bestRushEarned > 0 ? `${t('bestPrefix')} ${formatPLN(s.bestRushEarned)}` : '');
-  best('modeCompBest', (s.compWins||0) > 0 ? `${t('compWinsLbl')} ${s.compWins}` : '');
-  best('modeFreeBest', s.freeDelivered > 0 ? `${t('delivered')} ${s.freeDelivered}` : '');
+  const m = mapStats(), best = (id, txt) => { const el = gid(id); el.textContent = txt || `${t('bestPrefix')} —`; el.classList.toggle('none', !txt); };
+  best('modeClassicBest', m.classic ? `${t('bestPrefix')} ${formatTime(m.classic)}` : '');
+  best('modeRushBest', m.rush > 0 ? `${t('bestPrefix')} ${formatPLN(m.rush)}` : '');
+  best('modeCompBest', m.wins ? `${t('compWinsLbl')} ${m.wins}` : '');
+  best('modeFreeBest', m.free ? `${t('delivered')} ${m.free}` : '');
 }

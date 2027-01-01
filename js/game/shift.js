@@ -18,6 +18,21 @@ function endShiftNow(){
   if(freeRide()) return finishShift();
   const fine = earlyFine(); earningsPLN = +(earningsPLN-fine).toFixed(2); finishShift(true, fine);
 }
+// Рекорды у каждой карты свои, лучший из всех карт остаётся в профиле. Возвращает true, если на этой карте новый рекорд
+function bookRecord(early){
+  const st = saveData.stats, m = mapStats();
+  if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries){
+    if(st.bestClassicTime===null || shiftT<st.bestClassicTime) st.bestClassicTime = shiftT;
+    if(m.classic && shiftT>=m.classic) return false;
+    m.classic = shiftT; return true;
+  }
+  if(currentMode.id==='rush' && !early){
+    if(earningsPLN>st.bestRushEarned) st.bestRushEarned = earningsPLN;
+    if(earningsPLN<=m.rush) return false;
+    m.rush = earningsPLN; return true;
+  }
+  return false;
+}
 function finishShift(early=false, fine=0){
   running=false; paused=false; enemy.active=false; clearTouchButtons(); muteScooterSound();
   const twice = !freeRide() && delivered>0 && freshLeft()>0, k = twice ? 2 : 1;
@@ -34,13 +49,7 @@ function finishShift(early=false, fine=0){
     compRes = live() ? online.result() : early ? 'lose' : delivered>rivalDelivered ? 'win' : (delivered===rivalDelivered ? 'draw' : 'lose');
     if(compRes==='win' && (!live() || delivered>=3)){ st.compWins=(st.compWins||0)+1; track('win',1); addXp(k*XP.win); }
   }
-  const newRecord = (currentMode.id==='classic' && delivered>=currentMode.goalDeliveries && (saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime))
-    || (currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned);
-  if(currentMode.id==='classic' && delivered>=currentMode.goalDeliveries){
-    if(saveData.stats.bestClassicTime===null || shiftT<saveData.stats.bestClassicTime) saveData.stats.bestClassicTime = shiftT;
-  } else if(currentMode.id==='rush' && !early && earningsPLN>saveData.stats.bestRushEarned){
-    saveData.stats.bestRushEarned = earningsPLN;
-  }
+  const newRecord = bookRecord(early); if(compRes==='win' && currentMode.id==='competition') mapStats().wins++;
   persistSave(); updateSaveUI(); renderChallenges();
 
   gid('endTimeLabel').textContent = compRes ? live() ? online.endLabel() : `${saveData.profile.name} : ${t('rivalLabel')}` : currentMode.id==='rush' ? t('rushResultLabel') : currentMode.id==='free_roam' ? t('freeResultLabel') : early ? earlyTx().label : t('timeToComplete');
@@ -148,5 +157,5 @@ const freeRide = () => currentMode.id==='free_roam';
 function bookShift(done, k=1){
   if(shiftBooked) return; shiftBooked = true;
   if(done || freeRide()){ bank(); addXp(delivered*(freeRide() ? XP.free : k*XP.order)); }
-  saveData.stats.totalDelivered += delivered; if(freeRide()) saveData.stats.freeDelivered += delivered; saveRide();
+  saveData.stats.totalDelivered += delivered; if(freeRide()){ saveData.stats.freeDelivered += delivered; mapStats().free += delivered; } saveRide();
 }

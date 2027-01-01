@@ -76,6 +76,7 @@ function curbCustomers(M){
 }
 // new Set(Object.values(MAPS)).forEach(curbCustomers);
 
+const mapStats = (id=curMap) => (saveData.stats.maps ||= {})[id] ||= { classic:0, rush:0, wins:0, free:0 };
 function applyMap(id){
   if(!MAPS[id]) id = 'city';
   const M = MAPS[id]; curMap = id; T = THEMES[id];

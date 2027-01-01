@@ -42,5 +42,5 @@ function buyMap(id, done){
 }
 function updateMapBtn(){
   const b = gid('mapBtn'); if(!b) return;
-  b.textContent = `🗺️ ${mapTx(curMap)[0]}`;
+  b.textContent = `🗺️ ${mapTx(curMap)[0]}`; updateSaveUI();      // на карточках режимов рекорды этой карты
 }
