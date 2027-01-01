@@ -20,5 +20,5 @@ function renderRanks(){
     const r = 12-i, items = rankItems(r);
     return `<div class="tile${r===now ? ' now' : r<now ? ' far' : ''}"><div class="rank-head"><i class="medal m${tierOf(r)}">${r}</i><div><b>${tx.names[i]}</b><span>${r>=now ? '✅ ' : ''}${xp} ${tx.xp}</span></div></div>
       ${rankCards(items)}</div>`;
-  }).join('') + `<span class="rank-how">${tx.how}</span>`;
+  }).join('') + `<span class="rank-how">${fill(tx.how, { o:XP.order, f:XP.free, s:XP.shift, c:XP.clean, w:XP.win, e:XP.easy, g:3*XP.gem })}</span>`;
 }

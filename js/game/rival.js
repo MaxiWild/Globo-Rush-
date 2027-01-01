@@ -41,7 +41,7 @@ function updateEnemy(dt){
   const stunned = enemy.stunT>0, carried = enemy.carried;
   enemy.busyT = Math.max(0, (enemy.busyT||0)-dt);   // in the race he stops to hand parcels over
   // stomp: land on his head -> he is stunned for 3 s, the player bounces
-  if(!stunned && enemy.stunImm<=0 && !(isBiker() && currentMode.id==='classic') && P.vy>0 && Math.abs(P.x-enemy.x)<56 && P.y>enemy.y-100 && P.y<enemy.y-30){
+  if(!stunned && enemy.stunImm<=0 && P.vy>0 && Math.abs(P.x-enemy.x)<56 && P.y>enemy.y-100 && P.y<enemy.y-30){
     enemy.stunT=isBiker()?2:3; enemy.vx=0; enemy.attackT=0;
     P.vy=-JUMP_V*0.8; P.y=Math.min(P.y,enemy.y-100); P.onGround=false; P.standOn=null;
     track('stun',1);
@@ -111,7 +111,6 @@ function updateEnemy(dt){
     spawnEnemy(); enemy.freezeT = FALL_FREEZE; if(kept) Object.assign(enemy, kept);      // сорвался сам: возвращается на край с заказами, как игрок
     return;
   }
-  if(enemy.onGround && enemy.y===GROUND_Y) enemy.safeX = enemy.x;
   if(stunned) return;
   // pick up an order (he really takes it with him now)
   if(racing && enemy.onGround && enemy.stealTimer<=0 && carried.length<CAPACITY) for(const sh of shopsRT) if(sh.pending.length && Math.abs(enemy.x-sh.x)<58){

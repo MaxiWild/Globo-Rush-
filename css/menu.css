@@ -3,7 +3,6 @@
 /* ---------- Menu: fixed corner controls, only content scrolls ---------- */
 .screen.menu-bg{
   overflow:hidden;
-  padding-bottom:calc(var(--edge-b) + 58px);
 }
 .menu-bg>h1{flex-shrink:0}
 /* заголовок во всех меню на одной высоте и одного размера, содержимое начинается сразу под ним на одной линии. На планшете чуть ниже.
@@ -62,15 +61,12 @@
 }
 #chInfo[hidden]{display:none}
 #chInfo p{margin:0}
-#startScreen #startBtn{min-width:min(320px,76vw);min-height:62px;font-size:20px}
-#startScreen #openChallengesBtn{min-width:230px;min-height:54px;font-size:17px}
 
 /* Start screen: larger logo, lower and slightly smaller buttons */
 #startScreen #startLogo{width:clamp(180px,66.5vh,494px);max-width:66.5vw;margin:-12.4vh 0}
 #startScreen #startBottomHalf{position:absolute;left:0;right:0;bottom:max(clamp(12px,3.4vh,28px), var(--safe-bottom))}
 #startScreen #startTopHalf{margin-bottom:clamp(110px,37vh,270px)}
 #startScreen #startBtn{min-width:min(300px,72vw);min-height:56px;font-size:18px}
-#startScreen #openChallengesBtn{min-width:215px;min-height:48px;font-size:16px}
 
 #startScreen #openChallengesBtn,#startScreen #openCourierBtn,#startScreen #openGarageBtn{min-width:170px;min-height:48px;font-size:16px}
 #startBottomHalf .btn-row button{background:rgba(18,22,31,.76)}

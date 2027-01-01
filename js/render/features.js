@@ -112,7 +112,7 @@ function drawFeatures(tm){
     stamp('roll', x, y-dy-12-b, 48, 36, croissant); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); for(const k of [-7,7]){ const q = Math.sin(tm*4+k)*3; ctx.moveTo(x+k,y-dy-46); ctx.quadraticCurveTo(x+k+q,y-dy-53,x+k,y-dy-60); } ctx.stroke(); });
 }
 // Трамвай, гондола и ящик вместо обычной подвижной платформы
-function drawMover(s, tm){
+function drawMover(s){
   if(T.tram){
     const h = GROUND_Y-s.y, m = MOVER_SPEC;
     ctx.fillStyle = T.night ? '#62667a' : '#c9ccd6'; const a = Math.max(camX-20, m.baseX-m.range), b = Math.min(camX+W+20, m.baseX+m.range+s.w); if(b>a) ctx.fillRect(a, GROUND_Y+3, b-a, 3);  // [tram-rail]

@@ -90,12 +90,12 @@ function showFriends(msg){
 }
 // Зовём друга в комнату. Приглашение живёт минуту и пропадает, если мы вышли
 function invite(f, code){
-  const c = card(), path = `invites/${f}/${uid}`, name = faces[f]?.name || '', R = room; invited = { path }; R.msg = `${tx().sent} ${name}`;
+  const c = card(), path = `invites/${f}/${uid}`, name = faces[f]?.name || '', R = room, me = invited = { path }; R.msg = `${tx().sent} ${name}`;
   FB.onDisconnect(at(path)).remove(); FB.set(at(path), { room:code, name:c.name, r:c.r, mode:modeNow(), t:FB.serverTimestamp() }).then(() => {
-    if(!invited || invited.path!==path) return; let seen = false;
-    invited.off = FB.onValue(at(path), s => { if(s.val()){ seen = true; return; } if(!seen) return; setTimeout(() => { if(room!==R || R.data?.guest || invited?.path!==path) return; callOff(); R.msg = `${name} ${tx().declined}`; if(curPart==='lobby') showLobby(); }, 3000); }, ()=>{});
+    if(invited!==me) return; let seen = false;
+    invited.off = FB.onValue(at(path), s => { if(s.val()){ seen = true; return; } if(!seen) return; setTimeout(() => { if(room!==R || R.data?.guest || invited!==me) return; callOff(); R.msg = `${name} ${tx().declined}`; if(curPart==='lobby') showLobby(); }, 3000); }, ()=>{});
   }).catch(()=>{ if(room===R){ R.msg = tx().noNet; if(curPart==='lobby') showLobby(); } });
-  setTimeout(() => { if(invited?.path===path) FB.remove(at(path)).catch(()=>{}); }, ASK_MS);
+  setTimeout(() => { if(invited===me) FB.remove(at(path)).catch(()=>{}); }, ASK_MS);
 }
 function callOff(joined){
   if(!invited) return; const { path, off } = invited; invited = null; off?.(); FB.onDisconnect(at(path)).cancel(); FB.remove(at(path)).catch(()=>{}); if(joined && room) room.msg = '';

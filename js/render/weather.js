@@ -68,8 +68,7 @@ function updateRain(dt){
     return;
   }
   if(dev ? dev<0 : shiftT>=rainEndAt && rainTransitionDir!==-1) rainTransitionDir=-1;
-  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/RAIN_FADE); if(rainTransition<=0){ rainActive=false; rainNextAt=rainEndAt+RAIN_FADE+(35+rnd()*70)*(T.rain||1); rainTransitionDir=0; return; } }
-  
+  if(rainTransitionDir===-1){ rainTransition=Math.max(0,rainTransition-dt/RAIN_FADE); if(rainTransition<=0){ rainActive=false; rainNextAt=rainEndAt+RAIN_FADE+(35+rnd()*70)*(T.rain||1); rainTransitionDir=0; } }
 }
 // The rain is a repeating picture moved by CSS on the GPU: it costs the game canvas nothing
 const rainEase = () => { const k = Math.min(1, Math.max(0, rainTransition)); return k*k*(3-2*k); };      // плавно в начале и в конце

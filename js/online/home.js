@@ -21,6 +21,7 @@ gid('onlineBackBtn').onclick = () => {
 };
 document.addEventListener('visibilitychange', () => { if(document.hidden && !inGame && curPart==='wait' && curScreen==='onlineScreen'){ stopSearch(); showMenu(); } });      // свернул во время поиска: не держим чужое место
 document.addEventListener('visibilitychange', () => {                 // свёрнутая игра не держит связь, если не ждёт друга в комнате
+  if(!document.hidden) ping();                                        // связь снова меряется и у игрока без друзей
   if(!stay() || inGame || room) return; if(document.hidden){ if(uid && linked) FB.remove(at('online/'+uid)).catch(()=>{}); setTimeout(() => { if(document.hidden && !room) sleep(); }, 300); } else connect().then(() => { if(curScreen==='onlineScreen') countOnline(); }).catch(()=>{});
 });
 online.translate(); updateSaveUI(); if(stay()) setTimeout(() => connect().catch(()=>{}), 2500);

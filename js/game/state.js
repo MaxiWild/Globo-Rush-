@@ -1,7 +1,7 @@
 "use strict";
 // Состояние смены и числа физики
 
-const STEP = 1/120, GRAV = 1500, JUMP_V = 650, MAX_SPD = 340, BOOST_MULT = 1.725, BOOST_TIME = 1.5,
+const STEP = 1/120, GRAV = 1500, JUMP_V = 650, MAX_SPD = 340, BOOST_TIME = 1.5,
       ACCEL = 900, BRAKE = 1500, FRICTION = 650, AIR_ACCEL = 520,
       COYOTE = 0.15, JUMP_BUFFER = 0.20, CAPACITY = 3, PATIENCE = 90,
       BASE_PAY_PLN = 12, MAX_TIP_PLN = 8, TIP_CHANCE = .4, FALL_PENALTY_PLN = 5,

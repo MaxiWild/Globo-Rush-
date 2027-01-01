@@ -18,7 +18,7 @@ function pollGamepad(){
   if(!jd && gpState.prevJump && P && P.vy < 0) P.vy *= 0.45;
   gpState.jump = gpState.prevJump = jd;
   const pd = !!gp.buttons[9]?.pressed; if(pd && !gpState.prevPause && running) togglePause(); gpState.prevPause = pd;
-  const rd = !!gp.buttons[8]?.pressed; if(rd && !gpState.prevRestart && running) startGameCountdown(); gpState.prevRestart = rd;
+  const rd = !!gp.buttons[8]?.pressed; if(rd && !gpState.prevRestart && running && !live()) startGameCountdown(); gpState.prevRestart = rd;
 }
 
 for(const type of ['pointerdown','pointerup','click']) addEventListener(type, initAudio, { passive:true });      // палец даёт право на звук, только когда его отпустили
@@ -34,7 +34,7 @@ addEventListener('keydown', e => {
   if(!keys[k] && isJump && P) P.jumpBuf = JUMP_BUFFER;
   keys[k] = true;
   if(e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if(k==='r' && running) startGameCountdown();
+  if(k==='r' && running && !live()) startGameCountdown();      // гонку с живым соперником заново не начать
   if(k==='p' && running) togglePause();
 });
 addEventListener('keyup', e => {

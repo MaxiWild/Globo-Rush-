@@ -14,6 +14,6 @@
 #openSettingsBtn { right:var(--edge-r); }
 #startTopHalf, #startBottomHalf {
   position:relative; z-index:2;
-  display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
 }
 #startBtn { font-size:clamp(16px, 2.4vw, 20px); padding:13px 32px; border-radius:16px; text-transform:uppercase; }

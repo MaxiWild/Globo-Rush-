@@ -12,7 +12,7 @@ const I18N = {
     rush: 'Година пік', rushDesc: '120 секунд, бонус ×1.35', freeRoam: 'Вільна їзда', freeRoamDesc: 'Без таймера і ворога',
     back: '← Назад', language: 'Мова', sound: 'Звук', music: 'Музика', vibration: 'Вібрація', refreshRate: 'Частота',
     on: 'УВІМК', off: 'ВИМК',
-   
+
     resetProgress: 'Скинути прогрес', resetConfirm: 'Скинути весь прогрес?',
     delivered: 'Доставлено:', jump: 'СТРИБОК',
     getReady: 'ПРИГОТУЙТЕСЬ!', resume: 'Продовжити', finishShift: 'Завершити зміну', home: 'У меню',
@@ -29,7 +29,7 @@ const I18N = {
     rush: 'Rush Hour', rushDesc: '120 seconds, ×1.35 payout bonus', freeRoam: 'Free Roam', freeRoamDesc: 'Relaxed riding, no timer or enemy',
     back: '← Back', language: 'Language', sound: 'Sound', music: 'Music', vibration: 'Vibration', refreshRate: 'Refresh Rate',
     on: 'ON', off: 'OFF',
-   
+
     resetProgress: 'Reset Progress', resetConfirm: 'Reset all saved progress?',
     delivered: 'Delivered:', jump: 'JUMP',
     getReady: 'GET READY!', resume: 'Resume', finishShift: 'Finish Shift', home: 'Menu',
@@ -46,7 +46,7 @@ const I18N = {
     rush: 'Godziny szczytu', rushDesc: '120 sekund, bonus ×1.35', freeRoam: 'Swobodna jazda', freeRoamDesc: 'Bez limitu czasu i wroga',
     back: '← Wstecz', language: 'Język', sound: 'Dźwięk', music: 'Muzyka', vibration: 'Wibracje', refreshRate: 'Odświeżanie',
     on: 'WŁ', off: 'WYŁ',
-   
+
     resetProgress: 'Resetuj postęp', resetConfirm: 'Zresetować cały postęp?',
     delivered: 'Dostarczono:', jump: 'SKOK',
     getReady: 'GOTOWY!', resume: 'Wznów', finishShift: 'Zakończ zmianę', home: 'Do menu',
@@ -63,7 +63,7 @@ const I18N = {
     rush: 'Час пик', rushDesc: '120 секунд, бонус ×1.35 к оплате', freeRoam: 'Свободная езда', freeRoamDesc: 'Без таймера и врага',
     back: '← Назад', language: 'Язык', sound: 'Звук', music: 'Музыка', vibration: 'Вибрация', refreshRate: 'Частота экрана',
     on: 'ВКЛ', off: 'ВЫКЛ',
-   
+
     resetProgress: 'Сбросить прогресс', resetConfirm: 'Сбросить весь сохранённый прогресс?',
     delivered: 'Доставлено:', jump: 'ПРЫЖОК',
     getReady: 'ПРИГОТОВЬТЕСЬ!', resume: 'Продолжить', finishShift: 'Завершить смену', home: 'В меню',

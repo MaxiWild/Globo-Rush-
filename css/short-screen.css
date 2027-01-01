@@ -19,7 +19,7 @@
   .tbtn{--w:clamp(58px,20.5vh,90px);--h:var(--w);font-size:clamp(23px,7vh,34px);border-radius:19px}
   .tbtn.jump-btn{--w:clamp(82px,28vh,120px);--h:90px;font-size:clamp(12px,4vh,18px)}
 }
-.map-btn{position:absolute;top:clamp(8px,2.4vh,18px);right:clamp(8px,2vw,18px);display:flex;align-items:center;gap:6px;padding:clamp(6px,1.6vh,10px) clamp(10px,2vw,16px);border-radius:999px;font-size:clamp(11px,3vh,15px);font-weight:800;background:rgba(20,22,30,.72);border:2px solid rgba(255,193,7,.55)}
+.map-btn{position:absolute;top:clamp(8px,2.4vh,18px);right:clamp(8px,2vw,18px);display:flex;align-items:center;gap:6px;padding:clamp(6px,1.6vh,10px) clamp(10px,2vw,16px);font-size:clamp(11px,3vh,15px);font-weight:800;border:2px solid rgba(255,193,7,.55)}
 .map-btn:active{transform:scale(.94)}
 .map-grid{grid-auto-rows:max-content;flex:0 1 auto;min-height:0;width:min(940px,94%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow-y:auto;touch-action:pan-y;padding:4px}
 .map-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;margin:0;padding:0 0 9px;min-height:0;border-radius:14px;overflow:hidden;text-align:left;color:#fff;background:rgba(14,19,28,.88);border:2px solid rgba(255,255,255,.18)}

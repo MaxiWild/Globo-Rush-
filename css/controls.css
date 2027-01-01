@@ -11,8 +11,7 @@
 .touch-right { right:max(8px, calc(var(--safe-right) - 24px)); }
 .tbtn {
   -webkit-touch-callout:none;
-  --w:90px; --h:90px; width:var(--w); height:var(--h); border-radius:22px;
-  background:var(--panel); border:2px solid var(--border);
+  --w:90px; --h:90px; width:var(--w); height:var(--h); border-radius:22px; border:2px solid var(--border);
   color:#fff; font-size:30px; font-weight:800;
   display:flex; align-items:center; justify-content:center; touch-action:none; pointer-events:auto;
   box-shadow:0 4px 14px rgba(0,0,0,.35); transition:transform .09s ease-out;
@@ -27,7 +26,6 @@
 .tbtn.active { background:var(--accent); border-color:var(--accent); color:#181a20; transform:scale(0.94); }
 .tbtn.jump-btn {
   --w:120px; font-size:18px; letter-spacing:.5px;
-  border-color:rgba(255,193,7,.75); color:var(--accent);
 }
 .tbtn.jump-btn.active { background:var(--accent); color:#181a20; }
 

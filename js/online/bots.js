@@ -5,7 +5,7 @@
    Ими управляет один телефон: хозяин комнаты, а если он пропал, напарник (поле ctl). Остальные видят их так же, как живого игрока.
    Бот едет по тем же правилам, что и игрок: газ, тормоз, обычный прыжок. Уровень меняет только скорость и паузы. */
 const boss = () => (room.data.ctl || 'host')===room.side;
-const newBot = (id, x, up=0, carry=[]) => ({ id, x, y:GROUND_Y-up, vx:0, vy:0, prevY:GROUND_Y-up, face:1, ground:!up, carry, rest:.4+Math.random()*.6, stun:0, imm:0, cpX:x, goal:null, wait:0, think:0, landT:0, asking:false });
+const newBot = (id, x, up=0, carry=[]) => ({ id, x, y:GROUND_Y-up, vx:0, vy:0, prevY:GROUND_Y-up, face:1, ground:!up, carry, rest:.4+Math.random()*.6, stun:0, imm:0, goal:null, wait:0, think:0, landT:0, asking:false });
 function wakeBots(){
   const R = room; R.sim = {}; const start = { b0:WORLD_W*.55, b1:WORLD_W*.75, b2:260 };
   for(const id of ['b0','b1','b2']) if(R.tracks[id]){ const T = R.tracks[id], a = T.at; R.sim[id] = newBot(id, a ? a.x : solid(start[id]), a ? Math.max(0, GROUND_Y-a.y) : 0, T.carry.slice()); }
@@ -63,8 +63,7 @@ function stepBot(b, dt){
   b.vx = Math.max(-cap, Math.min(cap, b.vx)); if(jump && b.ground){ b.vy = -jump; b.ground = false; }
   const air = !b.ground; b.prevY = b.y; b.vy = Math.min(950, b.vy+GRAV*dt); b.x = Math.max(30, Math.min(WORLD_W-30, b.x+b.vx*dt)); b.y += b.vy*dt; b.ground = false;
   if(b.vy>=0) for(const s of collisionSurfaces) if(s!==mover && b.x+20>=s.x && b.x-20<=s.x+s.w && b.prevY<=s.y+6 && b.y>=s.y){ b.y = s.y; b.vy = 0; b.ground = true; if(air) b.landT = .24; break; }
-  if(b.ground && b.y===GROUND_Y) b.cpX = b.x;
-  if(b.y>H+200){ b.x = solid({ b0:WORLD_W*.55, b1:WORLD_W*.75, b2:260 }[b.id]); b.cpX = b.x; b.goal = null; b.y = GROUND_Y; b.vx = b.vy = 0; b.ground = true; b.rest = 2; b.blink = 2; }
+  if(b.y>H+200){ b.x = solid({ b0:WORLD_W*.55, b1:WORLD_W*.75, b2:260 }[b.id]); b.goal = null; b.y = GROUND_Y; b.vx = b.vy = 0; b.ground = true; b.rest = 2; b.blink = 2; }
   if(b.stun>0 || !b.ground) return;
   if(b.carry.length<2 && !b.asking && b.rest<=0 && b.y===GROUND_Y) for(const s of shopsRT) if(s.pending.length && Math.abs(s.x-b.x)<58){ botTake(b, s.pending[0].n); break; }
   for(let i=b.carry.length-1;i>=0;i--){

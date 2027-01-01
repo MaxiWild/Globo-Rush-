@@ -52,7 +52,7 @@ function drawWorld(){
   ctx.restore();
   for(let pi=0; pi<=plats.length; pi++){
     const s = pi<plats.length ? plats[pi] : mover;
-    if(s===mover && (T.tram || T.mover)){ if(!T.night) drawMover(s, tm); continue; }
+    if(s===mover && (T.tram || T.mover)){ if(!T.night) drawMover(s); continue; }
     if(s.x+s.w<camX-20 || s.x>camX+W+20) continue;
     const pg=platGrad(s.y);
     ctx.fillStyle='rgba(0,0,0,.14)'; ctx.fillRect(s.x+6,s.y+14,s.w-12,6);
@@ -67,7 +67,7 @@ function drawWorld(){
   if(T.ice) for(const [x,w] of T.ice){ ctx.fillStyle='#8fd3f4'; ctx.fillRect(x,GROUND_Y-1,w,8); ctx.fillStyle='rgba(255,255,255,.8)'; for(let k=x+14;k<x+w-30;k+=55) ctx.fillRect(k,GROUND_Y+1,24,2); }
   for(const x of driftList()) if(x>camX-60 && x<camX+W+60) stamp('drift', x, GROUND_Y+14, 104, 48, paintDrift);
   drawFeatures(tm);
-  if(T.night){ drawNight(); drawMover(mover, tm); }        // дальше всё светлое: окна, рамки, стрелки
+  if(T.night){ drawNight(); drawMover(mover); }        // дальше всё светлое: окна, рамки, стрелки
   drawEdgeLamps(tm);
   if(curMap==='xmas'){
     for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148-CURB_LIFT); garland(ctx,s.x-70,s.x+70,GROUND_Y-80-CURB_LIFT); }

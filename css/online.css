@@ -15,7 +15,6 @@
 .on-ping[data-n='3'] i{background:#4cd964} .on-ping[data-n='2'] i:nth-child(-n+2){background:#ffd044} .on-ping[data-n='1'] i:first-child{background:#ff5a5a}
 .on-here{position:fixed;left:50%;translate:-50% 0;bottom:var(--edge-b);min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--ok)}
 .on-mine{flex-direction:row}
-#onlineScreen[data-part=menu] #onlineBody{margin-top:clamp(10px,5vh,26px)}
 .on-code{margin:0;font-size:clamp(38px,14vh,64px);line-height:1.1;font-weight:900;letter-spacing:.14em;text-indent:.14em;color:#ffd044;user-select:text;-webkit-user-select:text}
 input.on-code{width:min(320px,80%);padding:4px 0;text-align:center;border-radius:16px;border:2px solid var(--accent);background:rgba(12,16,24,.92)}
 .on-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:onSpin 1s linear infinite}

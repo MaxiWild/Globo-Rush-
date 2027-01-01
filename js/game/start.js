@@ -34,7 +34,7 @@ function paintDash(){
   const id = currentMode.id, [name, goal] = live() ? online.title() : { classic:['classic','classicDesc'], rush:['rush','rushDesc'], free_roam:['freeRoam','freeRoamDesc'], competition:['compTitle','compDesc'] }[id].map(t);
   gid('dashMode').textContent = name; gid('dashCity').textContent = mapTx(curMap)[0]; gid('dashGoal').textContent = goal;
   swap = horseOut(id) ? spare() : null;                   // тот же транспорт, что будет в смене
-  paintTown();
+  checkTime(); paintTown();                                // стемнело, пока игрок был в меню: улица на шторке такая же, как в смене
   const cv = gid('dashRider'), sheet = rideSheet(), c = vehicle().horse ? 320 : 256, foot = c===320 ? 312 : 252, vh = c===320 ? .235 : .27*(RIDE_K[ride().v] || 1);
   const draw = () => cv.getContext('2d').drawImage(sheet, 2*c, 0, c, c, 0, 0, c, c);
   cv.width = cv.height = c; cv.style.height = `${c*vh}vh`; cv.style.top = `${91-foot*vh}vh`;      // колёса стоят на дороге

@@ -1,20 +1,17 @@
 /* Настройки, профиль, челленджи: основа */
 
 /* ---------- Settings, Profile, Challenges, README ---------- */
-.setting-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; font-weight:600; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-weight:600; }
 .setting-row select, .setting-row input[type="text"] {
-  background:#1e222d; color:#fff; border:2px solid var(--border);
-  border-radius:10px; padding:7px 10px; font-size:14px; font-weight:600; outline:none;
+  color:#fff; font-size:14px; font-weight:600; outline:none;
 }
 .setting-row input[type="text"]:focus { border-color:var(--accent); }
-.toggle-btn { min-width:86px; padding:7px 12px; font-size:13px; border-radius:10px; }
+.toggle-btn { min-width:86px; padding:7px 12px; font-size:13px; }
 .toggle-btn:disabled, .toggle-btn[aria-disabled="true"] { opacity:.85; border-color:transparent; cursor:default; }
-.toggle-btn.on { background:var(--ok); color:#102013; border-color:var(--ok); }
 #readmeScreen>#buildVersionBtn { min-height:0; padding:14px 0 6px 20px; border:0; background:none; box-shadow:none; font-size:10px; font-weight:600; opacity:.6; line-height:1.2; }
 .challenge-list { display:flex; flex-direction:column; gap:10px; max-height:52vh; overflow-y:auto; padding-right:4px; }
 .ch-item {
-  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
-  border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px;
+  border:1px solid rgba(255,255,255,.16); display:flex; flex-direction:column; gap:6px;
 }
 .ch-item.done { border-color:var(--ok); background:rgba(124,252,144,.12); }
 .ch-head { display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:14px; }
@@ -28,9 +25,8 @@
 #countdownCaption { margin-bottom:6vh; font-size:clamp(15px,3vw,22px); font-weight:800; letter-spacing:4px; text-shadow:0 2px 6px rgba(0,0,0,.6); }
 
 #rotateWarning {
-  position:fixed; inset:0; background:rgba(12,14,20,.98); color:#fff;
-  display:none; flex-direction:column; align-items:center; justify-content:center;
-  gap:20px; z-index:120; padding:20px; text-align:center;
+  position:fixed; inset:0; color:#fff;
+  display:none; flex-direction:column; align-items:center; justify-content:center; z-index:120; padding:20px; text-align:center;
 }
 @media (orientation:portrait) and (max-width:768px), (orientation:portrait) and (pointer:coarse) { #rotateWarning { display:flex; } }
 kbd { background:#333; border:1px solid #555; border-radius:4px; padding:1px 6px; font-size:12px; }
