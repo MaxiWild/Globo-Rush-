@@ -14,7 +14,7 @@ const nightThemes = {};
 function nightTheme(id){
   if(nightThemes[id]) return nightThemes[id];
   const D = THEMES[id], own = ALWAYS[id], [sky, wall, shade] = own || DARK, dim = a => a.map(c => navyMix(c, wall)), layer = a => [...a.slice(0,4), dim(a[4])];
-  return nightThemes[id] = { ...D, night:true, lit:true, gulls:false, shade, wall2:wall, sky:D.sky.map(([p,c]) => [p, navyMix(c, sky)]), far:layer(D.far), near:layer(D.near), haze:dim(D.haze), ...(D.roof && { roof:navyMix(D.roof, wall) }),
+  return nightThemes[id] = { ...D, night:true, lit:true, gulls:false, pigeons:null, shade, wall2:wall, sky:D.sky.map(([p,c]) => [p, navyMix(c, sky)]), far:layer(D.far), near:layer(D.near), haze:dim(D.haze), ...(D.roof && { roof:navyMix(D.roof, wall) }),
     ...(!own && { dots:!D.wind, sun:['206,218,255','150,170,235','#e9eefc'], cloud:'rgba(92,106,152,.28)' }), moon:true, ...(id==='xmas' && { cloud:'rgba(150,168,212,.26)', sun:['255,244,210','255,226,160','#fff3cf'] }), ...(id==='katowice' && { sun:['190,188,205','150,145,170','#a9a7b8'], cloud:'rgba(34,36,52,.75)' }) };
 }
 const themeFor = id => nightNow(id) ? nightTheme(id) : THEMES[id];

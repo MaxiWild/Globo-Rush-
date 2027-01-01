@@ -11,7 +11,7 @@ function drawWeather(tm){
     for(const [v,y,h,p] of [[14,GROUND_Y-290,300,.5],[-22,GROUND_Y-150,240,.9]].slice(lite ? 1 : 0)){ const w = 1100; let x = -(((camX*p-tm*v)%w)+w)%w; for(;x<W;x+=w) ctx.drawImage(fogTile,x,y,w,h); }
     ctx.globalAlpha = 1;
   }
-  const n = T.leaves ? (lite ? 20 : 34) : T.wind ? (lite ? 18 : 30) : 0; if(!n) return;
+  const n = T.leaves ? (T.night ? (lite ? 6 : 10) : lite ? 20 : 34) : T.wind ? (lite ? 18 : 30) : 0; if(!n) return;
   while(airBits.length<n) airBits.push({ x:Math.random(), y:Math.random(), v:.5+Math.random(), p:Math.random()*6.28 });
   if(T.leaves) for(let i=0;i<n;i++){ const b = airBits[i], y = ((b.y+tm*.05*b.v)%1)*(H-60), x = (((b.x*W+tm*26*b.v+Math.sin(tm*1.6+b.p)*26-camX*.6)%(W+40))+W+40)%(W+40)-20;
     ctx.save(); ctx.translate(x,y); ctx.rotate(tm*1.2+b.p); ctx.scale(1,.55+Math.abs(Math.sin(tm*2+b.p))*.5);

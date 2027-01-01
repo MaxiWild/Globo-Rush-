@@ -28,22 +28,26 @@ function zone(k, x, y, w, h, rgb, a){
   if(!k) return; const d = (1-k)*14; if(k<1) ctx.globalAlpha = k;
   ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(x+d, y+d, w-2*d, h-2*d); ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 3; ctx.strokeRect(x+d, y+d, w-2*d, h-2*d); ctx.globalAlpha = 1;
 }
+// up: 0..1, клиент выше курьера, стрелка наклоняется вверх. near: 0..1, соперник близко, стрелка отходит от края экрана
 // Стрелки вокруг курьера: arrow() заказывает стрелку на этот кадр, drawArrows() плавно ведёт её на место, проявляет и гасит
 const ARROW_ROW = 25;                                    // шаг между стрелками друг над другом
 // Opponent arrow height: body centre, kept on screen; row stacks several opponents
 const edgeY = (y, row=0) => Math.max(16-camY, Math.min(H-16-camY-ARROW_ROW*row, y-60)) + ARROW_ROW*row;
-function arrow(key, dx, y, col, dist=72, n=1, edge=false, dim=1){            // n>1: рядом подпись «2×»
+function arrow(key, dx, y, col, dist=72, n=1, edge=false, dim=1, up=0, near=0){            // n>1: рядом подпись «2×»
   const dir = Math.sign(dx) || 1; let a = arrows.get(key); if(a?.on) return false;
-  if(!a) arrows.set(key, a = { s:dir, y, k:0 }); a.dir = dir; a.to = y; a.col = col; a.dist = dist; a.n = n; a.edge = edge; a.dim = dim; return a.on = true;
+  if(!a) arrows.set(key, a = { s:dir, y, k:0 }); a.dir = dir; a.to = y; a.col = col; a.dist = dist; a.n = n; a.edge = edge; a.dim = dim; a.up = up; a.near = near; return a.on = true;
 }
+const rivalNear = dx => Math.max(0, Math.min(1, 1-(Math.abs(dx)-200)/900)), EDGE_IN = 56;      // EDGE_IN: сколько точек экрана до края, когда соперник рядом, чуть меньше сантиметра
 const rivalDim = dx => 1 - .5*Math.max(0, Math.min(1, (Math.abs(dx)-400)/1200));
 function drawArrows(){
   const f = 1-Math.exp(-15*drawDt);
   for(const [key,a] of arrows){
     a.k = Math.max(0, Math.min(1, a.k+(a.on ? 1 : -1)*drawDt/.18)); a.s += (a.dir-a.s)*f; a.y += (a.to-a.y)*f; a.o = (a.o ?? a.dim) + (a.dim-(a.o ?? a.dim))*f;
+    a.u = (a.u ?? a.up)+(a.up-(a.u ?? a.up))*f*.6; a.n0 = (a.n0 ?? a.near)+(a.near-(a.n0 ?? a.near))*f*.6;
     if(!a.on && !a.k){ arrows.delete(key); continue; } a.on = false;
-    if(a.edge) a.s = a.dir; const x = a.edge ? camX+W/2+a.s*(W/2-22) : P.x+a.s*a.dist, y = a.edge ? a.y : P.y+a.y; ctx.globalAlpha = a.k*a.o; ctx.fillStyle = a.col; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(x+a.s*14,y); ctx.lineTo(x-a.s*6,y-9); ctx.lineTo(x-a.s*6,y+9); ctx.closePath(); ctx.stroke(); ctx.fill();
+    if(a.edge) a.s = a.dir; const x = a.edge ? camX+W/2+a.s*(W/2-22-Math.max(0, EDGE_IN*W/innerWidth-22)*a.n0) : P.x+a.s*a.dist, y = a.edge ? a.y : P.y+a.y; ctx.globalAlpha = a.k*a.o; ctx.fillStyle = a.col; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.save(); ctx.translate(x+a.s*3,y-a.u*5); ctx.rotate(-a.s*a.u*.75);
+    ctx.beginPath(); ctx.moveTo(a.s*11,0); ctx.lineTo(-a.s*9,-9); ctx.lineTo(-a.s*9,9); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
     if(a.n>1){ ctx.font = '900 17px Arial'; ctx.textAlign = 'center'; const label = a.n+'×'; ctx.strokeText(label, x+a.s*33, y+6); ctx.fillText(label, x+a.s*33, y+6); }
   }
   ctx.globalAlpha = 1; ctx.lineJoin = 'miter';

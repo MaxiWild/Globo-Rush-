@@ -65,7 +65,7 @@ function drawWorld(){
     if(s===mover){ ctx.fillStyle='#FFC107'; for(let x=s.x+6;x<s.x+s.w-14;x+=22) ctx.fillRect(x,s.y+8,11,4); }
   }
   if(T.ice) for(const [x,w] of T.ice){ ctx.fillStyle='#8fd3f4'; ctx.fillRect(x,GROUND_Y-1,w,8); ctx.fillStyle='rgba(255,255,255,.8)'; for(let k=x+14;k<x+w-30;k+=55) ctx.fillRect(k,GROUND_Y+1,24,2); }
-  if(T.drifts){ ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb4c8'; ctx.lineWidth=2; for(const x of T.drifts){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,30,17,0,Math.PI,0); ctx.fill(); ctx.stroke(); } }
+  for(const x of driftList()) if(x>camX-60 && x<camX+W+60) stamp('drift', x, GROUND_Y+14, 104, 48, paintDrift);
   drawFeatures(tm);
   if(T.night){ drawNight(); drawMover(mover, tm); }        // дальше всё светлое: окна, рамки, стрелки
   drawEdgeLamps(tm);
@@ -117,20 +117,22 @@ function drawEdgeLamps(tm){
     }
   }
 }
-// [speed-pad] flat boost markings on the sidewalk
-const PAD_STYLE = 1;
+// Сугроб лежит поперёк всей дороги: от дальнего бордюра до ближнего. y = 0 на 14 точек ниже линии колёс
+function paintDrift(g){
+  g.beginPath(); g.moveTo(-46,-2); g.quadraticCurveTo(-44,-12,-35,-15); g.quadraticCurveTo(-31,-25,-20,-26); g.quadraticCurveTo(-9,-36,4,-31); g.quadraticCurveTo(17,-33,23,-24); g.quadraticCurveTo(35,-22,37,-13); g.quadraticCurveTo(46,-10,46,-2); g.quadraticCurveTo(24,2,0,0); g.quadraticCurveTo(-26,2,-46,-2); g.closePath();
+  const q = g.createLinearGradient(0,-34,0,0); q.addColorStop(0,'#ffffff'); q.addColorStop(.5,'#f3f8fc'); q.addColorStop(1,'#c3d6e6'); g.fillStyle = q; g.fill(); g.strokeStyle = '#8fa6bb'; g.lineWidth = 1.8; g.stroke();
+  g.strokeStyle = 'rgba(140,168,192,.55)'; g.lineWidth = 1.6; for(const [x,y,w] of [[-26,-12,15],[2,-20,18],[16,-9,14],[-8,-6,12]]){ g.beginPath(); g.moveTo(x-w/2,y+2); g.quadraticCurveTo(x,y-3,x+w/2,y+2); g.stroke(); }
+}
+// [speed-pad] Разметка ускорителя: краска на асфальте во всю ширину дороги. Рамки нет, стрелки сильно сплющены, ближняя половина толще дальней, поэтому они лежат, а не стоят
 function drawSpeedPad(p, tm){
-  if(p.x+p.w<camX-20 || p.x>camX+W+20) return;
-  const y = GROUND_Y-4.88, h = 12.75, step = 24, dir = (Math.sign(P.vx) || P.facing)<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
-  ctx.save(); ctx.beginPath(); ctx.rect(p.x, y, p.w, h); ctx.clip();
-  ctx.fillStyle='rgba(242,194,48,.22)'; ctx.fillRect(p.x,y,p.w,h);                 // легкий фон
-  if(PAD_STYLE===2){ ctx.fillStyle='rgba(60,225,240,.3)'; ctx.fillRect(p.x,y,p.w,h); }
-  if(PAD_STYLE===3){ ctx.fillStyle='#34343a'; ctx.fillRect(p.x,y,p.w,h); }
-  ctx.fillStyle = PAD_STYLE===2 ? '#d9fdff' : '#f2c230'; ctx.beginPath();
-  for(let i=-1;i<=Math.ceil(p.w/step);i++){
-    const x = p.x+i*step+dir*flow+step/2, d = dir*7;
-    ctx.moveTo(x-d,y); ctx.lineTo(x,y); ctx.lineTo(x+d,y+h/2); ctx.lineTo(x,y+h); ctx.lineTo(x-d,y+h); ctx.lineTo(x,y+h/2); ctx.closePath();
+  if(p.x+p.w<camX-40 || p.x>camX+W+40) return;
+  const top = GROUND_Y-8, mid = GROUND_Y-.5, low = GROUND_Y+10.5, step = 31, dir = (Math.sign(P.vx) || P.facing)<0 ? -1 : 1, flow = calm.matches ? 0 : (tm*40)%step;
+  stamp('padBase', p.x+p.w/2, GROUND_Y+12, p.w+40, 21, g => { const w = p.w/2+20, q = g.createLinearGradient(-w,0,w,0); for(const [k,a] of [[0,0],[.2,.2],[.8,.2],[1,0]]) q.addColorStop(k,`rgba(242,194,48,${a})`); g.fillStyle = q; g.fillRect(-w,-21,2*w,21); });
+  ctx.fillStyle = T.night ? '#d9a928' : '#f2c230'; const a0 = ctx.globalAlpha;
+  for(let i=-1;i<=Math.ceil(p.w/step)+1;i++){
+    const c = i*step+flow, x = dir>0 ? p.x+c : p.x+p.w-c, a = Math.min(1, (c+8)/22, (p.w+8-c)/22); if(a<=0) continue;
+    ctx.globalAlpha = a0*a*.9; ctx.beginPath();                                    // хвосты далеко позади острия: так видно плоскую стрелку сбоку
+    ctx.moveTo(x+dir*13,mid); ctx.lineTo(x-dir*15,low); ctx.lineTo(x-dir*29,low); ctx.lineTo(x-dir*1,mid); ctx.lineTo(x-dir*20,top); ctx.lineTo(x-dir*9,top); ctx.closePath(); ctx.fill();
   }
-  ctx.fill(); ctx.restore();
-  ctx.strokeStyle = '#f2c230'; ctx.lineWidth=1.5; ctx.strokeRect(p.x,y,p.w,h);
+  ctx.globalAlpha = a0;
 }

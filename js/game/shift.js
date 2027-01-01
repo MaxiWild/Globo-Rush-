@@ -122,7 +122,7 @@ function resetGame(preview){
   noOrdersSoundPlayed=false; noOrdersTimer=0;
   rainActive=false; rainEndAt=0; rainNextAt=(20+rnd()*40)*(T.rain||1); rainTransition=0; rainTransitionDir=0;
   enemy.active=false; enemy.carried=[]; enemy.stunT=0; enemy.stunImm=0; enemy.vx=0; enemy.vy=0; enemy.facing=-1; enemy.nextSpawnAt=hasEnemy()?0:999999;
-  resetFeatures(); if(T.land) popups.push({ x:270, y:GROUND_Y-215, txt:`${T.icon} ${mapTx(curMap)[1]}`, t:5, c:'#ffd54f', still:1 }, { x:270, y:GROUND_Y-190, txt:mapTx(curMap)[2], t:5, c:'#fff', still:1 });
+  resetFeatures(); if(T.land) popups.push({ x:270, y:GROUND_Y-215, txt:`${T.icon} ${mapTx(curMap)[1]}`, t:5, c:'#ffd54f', still:1 }, { x:270, y:GROUND_Y-190, txt:THEMES[curMap].pigeons && !T.pigeons ? '' : mapTx(curMap)[2], t:5, c:'#fff', still:1 });      // ночью голубей нет
   recalcPendingCount(); recalcTargetedCustomers(); recalcCustomerOrdersMap();
   spawnOrder(); spawnOrder(); calmStreet();
   for(camX=0; camX<WORLD_W; camX+=W) drawWorld();          // подготовить картинки улицы до старта, чтобы не дёргалось в пути

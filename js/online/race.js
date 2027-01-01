@@ -130,7 +130,7 @@ Object.assign(online, {
         if(g.stun) for(let k=0;k<3;k++){ const a = shiftT*5+k*2.094; drawStar(g.x+Math.cos(a)*24, g.y-112+Math.sin(a)*7, 6); }
       }
       if(Math.abs(g.x-P.x)>=FAR){                         // стрелка на каждого, в одну сторону они встают друг под другом
-        const dir = Math.sign(g.x-P.x); arrow(T, dir, edgeY(g.y, far[dir]++), T.color, 0, 1, true, rivalDim(g.x-P.x));
+        const dir = Math.sign(g.x-P.x); arrow(T, dir, edgeY(g.y, far[dir]++), T.color, 0, 1, true, rivalDim(g.x-P.x), 0, rivalNear(g.x-P.x));
       }
     }
   },
