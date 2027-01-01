@@ -3,19 +3,19 @@
 
 // Транспорт: вместимость и ходовые качества. wear = скорость износа, fix = цена ремонта за 1%, range = км на одном заряде (только электро)
 const VEHICLES = {
-  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[245,203], tail:[-90,-88], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:6 },
-  furia: { name:'Furia',  file:'Furia',  lamp:[240,190], tail:[-90,-88], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:10, zl:6000, rank:10 },
-  rs:    { name:'Kissbi RS', file:'KissbiRS', lamp:[247,203], tail:[-90,-87], cap:3, speed:1.12, accel:1.1, brake:1.1, jump:1,   push:1, wear:.8, lvl:3, fix:8, zl:7500, rank:8 },
-  mk:    { name:'MK',     file:'MK',     lamp:[256,193], tail:[-81,-84], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:4, foe:3, fix:14, zl:12000, rank:7 },
-  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,203], tail:[-84,-76], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:5, foe:4, fix:12, zl:25000, rank:5 },
-  rocket:{ name:'Rocket 125', short:'Rocket',       file:'Rocket', lamp:[255,190], tail:[-90,-87], cap:4, speed:1.3, accel:1.7, brake:1.35, jump:1,   push:1.05, wear:.9, lvl:6, foe:5, fix:20, zl:40000, rank:4 },
-  pcr:   { name:'PCR',    file:'PCR',    lamp:[267,194], beam:[77,-82], tail:[-98,-98], cap:4, speed:1.2, accel:1.25, brake:1.3, jump:1,   push:.7, wear:.6, lvl:7, foe:5, fix:18, gems:100, rank:4 },
-  kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,192], tail:[-86,-82], cap:4, speed:1.05,  accel:1.3, turn:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:8, foe:5, fix:22, range:45, gems:120, rank:3 },
-  samic: { name:'Samic',  file:'Samic',  lamp:[267,220], tail:[-95,-63], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:9, foe:6, fix:25, range:60, gems:240, rank:1 },  // jump = множитель гравитации в полёте, turn = во сколько раз быстрее гасит скорость при развороте
+  kissbi:{ name:'Kissbi', file:'Kissbi', lamp:[245,203], beam:[73,-71], tail:[-90,-88], cap:2, speed:.9,    accel:.9,   brake:.9,   jump:1,    push:1, wear:.8, lvl:1, fix:6 },
+  furia: { name:'Furia',  file:'Furia',  lamp:[240,190], beam:[73,-71], tail:[-90,-88], cap:3, speed:1.03,  accel:1,   brake:1,   jump:1,    push:1, wear:1, lvl:2, fix:10, zl:6000, rank:10 },
+  rs:    { name:'Kissbi RS', file:'KissbiRS', lamp:[247,203], beam:[65,-78], tail:[-90,-87], cap:3, speed:1.12, accel:1.1, brake:1.1, jump:1,   push:1, wear:.8, lvl:3, fix:8, zl:7500, rank:8 },
+  mk:    { name:'MK',     file:'MK',     lamp:[256,193], beam:[64,-63], tail:[-81,-84], cap:4, speed:1,    accel:.85, brake:.8,  jump:1,    push:1, wear:.8, lvl:4, foe:3, fix:14, zl:12000, rank:7 },
+  zxr:   { name:'ZX-R',   file:'ZXR',    lamp:[243,203], beam:[62,-64], tail:[-84,-76], cap:4, speed:1.25, accel:.95,  brake:1.3, jump:1,    push:1.1, wear:1, lvl:5, foe:4, fix:12, zl:25000, rank:5 },
+  rocket:{ name:'Rocket 125', short:'Rocket',       file:'Rocket', lamp:[255,190], beam:[60,-76], tail:[-90,-87], cap:4, speed:1.3, accel:1.7, brake:1.35, jump:1,   push:1.05, wear:.9, lvl:6, foe:5, fix:20, zl:40000, rank:4 },
+  pcr:   { name:'PCR',    file:'PCR',    lamp:[263,193], beam:[73,-74], tail:[-98,-98], cap:4, speed:1.2, accel:1.25, brake:1.3, jump:1,   push:.7, wear:.6, lvl:7, foe:5, fix:18, gems:100, rank:4 },
+  kor4:  { name:'Broiller 747', short:'Broiller',   file:'Kor4',   lamp:[241,192], beam:[62,-78], tail:[-86,-82], cap:4, speed:1.05,  accel:1.3, turn:1.7, brake:1.1,   jump:1,    push:1.25, wear:1, lvl:8, foe:5, fix:22, range:45, gems:120, rank:3 },
+  samic: { name:'Samic',  file:'Samic',  lamp:[267,220], beam:[79,-56], tail:[-95,-63], cap:5, speed:1.2, accel:1.35,brake:1.2, jump:.8,   push:1, wear:1.1, lvl:9, foe:6, fix:25, range:60, gems:240, rank:1 },  // jump = множитель гравитации в полёте, turn = во сколько раз быстрее гасит скорость при развороте
   beer:  { name:'Beer',   file:'Beer',   horse:true, with:'alex', only:'free_roam', cap:3, speed:1.05, accel:1.2, brake:1, jump:.85, push:.9, wear:.8, fix:4 }
 };
 // with = открывается вместе с этим курьером и ездит только с ним, only = единственный режим
-// lamp = фара на кадре 320×320 листа, beam = фара в кадре езды от опоры колёс, если lamp туда не попадает
+// lamp = фара на кадре 320×320 листа, beam = фара на листе езды от опоры колёс, у всех своя: в гараже и в езде рисунки разные
 // Курьеры: чем дороже, тем больше прибавка к оплате (pay), и ещё у каждого платного свой перк. bust = где на картинке голова и плечи для карточки
 const RIDERS = {
   dan: { name:'DAN',        file:'Dan', bust:[79,10],       pay:1.05, push:1,  patience:1,   boost:1 },

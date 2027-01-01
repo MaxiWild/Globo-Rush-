@@ -67,7 +67,6 @@ function drawBoost(){                                      // полосы ве�
   ctx.globalAlpha = 1; ctx.lineCap = 'butt';
 }
 // [night-headlight] steady lamp on night maps (starry or city-glow sky)
-const LAMP_SCALE = .8, LAMP_X = 0, LAMP_Y = 0;      // tune: garage art -> ride frame, offsets in game px (+x forward, +y down)
 let beamImg = null, poolImg = null;
 // конус: фара в точці (10,10), дорога на висоті y=90
 function beamSprite(){
@@ -136,9 +135,8 @@ function drawRoadLight(key, x, y, face, lampX, alpha=1){
   ctx.restore();
 }
 // де фара по горизонталі на кадрі їзди
-// beam = где фара в кадре езды от опоры колёс, без неё место берётся из lamp: сдвиг в точках листа
-const lampX = v => VEHICLES[v].beam ? VEHICLES[v].beam[0]*104/216 : (VEHICLES[v].lamp[0]-160)*104/216*(RIDE_K[v] || 1)*LAMP_SCALE+LAMP_X;
-const lampY = v => 1+(VEHICLES[v].beam ? VEHICLES[v].beam[1]*104/216 : (VEHICLES[v].lamp[1]-312)*104/216*(RIDE_K[v] || 1)*LAMP_SCALE+LAMP_Y);
+// beam = где фара на листе езды от опоры колёс
+const lampX = v => VEHICLES[v].beam[0]*104/216, lampY = v => 1+VEHICLES[v].beam[1]*104/216;
 // [tail-light] задній ліхтар: у всіх гравців: під час їзди 25%, під час гальмування плавно 75%
 const TAIL_X = -42, TAIL_Y = -34;                            // положення на скутері: x назад, y вгору
 function tailSpot(v){
