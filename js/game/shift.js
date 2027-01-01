@@ -129,7 +129,7 @@ let wearTicks = 0, kmPart = 0, rowCount = 0, rowKm = 0;           // row* = до
 function wearTick(dt){
   const v = vehicle(), id = ride(), w = wearOf(id.v), px = Math.abs(P.vx)*dt;
   if(P.onGround) w.c = clamp100(w.c - px/1000*.07*v.wear*wearK());
-  if(v.range) w.e = clamp100(w.e - px/KM/v.range*100);
+  if(spanOf(v)) w.e = clamp100(w.e - px/KM/spanOf(v)*100);
   hurt((rainActive && !hardy() ? .04 : .025)*dt);          // под дождём силы уходят быстрее
   kmPart += px/KM;
   if(++wearTicks%8===0){ RS = rideStats(); track('km',kmPart); if(v.range) track('ekm',kmPart); track('kmrow', rowKm += kmPart); kmPart = 0; }

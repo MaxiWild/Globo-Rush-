@@ -19,7 +19,7 @@ gid('profileBackBtn').onclick = () => goHome('card');
 gid('playerNameInput').oninput = () => { saveData.profile.name = gid('playerNameInput').value.trim() || 'Courier'; persistSave(); };
 
 gid('giftBtn').onclick = takeGift;
-gid('chargeBtn').onclick = chargeNow;
+gid('chargeBtn').onclick = tapEnergy;
 gid('rankBtn').onclick = () => { renderRanks(); showScreen('ranksScreen','flex','fwd'); const box = gid('rankGrid'), el = box.querySelector('.now'); box.scrollTop = el.offsetTop-4; };
 gid('ranksBackBtn').onclick = () => { renderProfile(); showScreen('profileScreen','flex','back'); };
 gid('ownedRow').onclick = e => { const b = e.target.closest('button'); if(b) openPick(b.dataset.open); };

@@ -18,7 +18,7 @@
     const screen = gid(k+'Screen');
     const [prev, next] = [-1, 1].map(dir => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'pick-arrow ' + (dir<0 ? 'prev' : 'next'); b.textContent = dir<0 ? '‹' : '›';
+      b.type = 'button'; b.className = 'pick-arrow ' + (dir<0 ? 'prev' : 'next'); b.innerHTML = `<svg viewBox="0 0 24 52"><path d="${dir<0 ? 'M19 5 5 26l14 21' : 'M5 5l14 21L5 47'}"/></svg>`;
       b.onclick = () => step(k, dir);
       return b;
     });

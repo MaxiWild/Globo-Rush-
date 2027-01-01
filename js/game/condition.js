@@ -1,5 +1,5 @@
 "use strict";
-// Износ, заряд, здоровье и характеристики пары курьер + транспорт
+// Износ, топливо и заряд, здоровье и характеристики пары курьер + транспорт
 
 /* Износ, заряд и здоровье. До 70% всё работает в полную силу, ниже характеристики плавно падают */
 const FIT = 70, KM = 2500, CHARGE_MS = 18000, FOOD_PRICE = .5, CHARGE_GEMS = 5;     // KM = пикселей в километре, CHARGE_MS = 1% заряда в гараже, полный за 30 минут; CHARGE_GEMS = зарядить сразу
@@ -7,7 +7,9 @@ const clamp100 = v => Math.max(0, Math.min(100, v));
 const fitness = v => Math.min(1, v/FIT);
 const wearOf = id => saveData.wear[id] ??= { c:100, e:100, t:0 };
 const healthOf = id => saveData.health[id] ??= 100;
-const chargeOf = id => { const w = wearOf(id); return inGame && id===ride().v ? w.e : clamp100(w.e + Math.max(0, Date.now()-w.t)/CHARGE_MS); };
+// e = заряд батареи или топливо в баке, %. Батарея в гараже заряжается сама, бак нужно заправлять
+const spanOf = v => v.range || v.tank || 0;                // км на полном заряде или баке, у коня 0
+const chargeOf = id => { const w = wearOf(id); return !VEHICLES[id].range || inGame && id===ride().v ? w.e : clamp100(w.e + Math.max(0, Date.now()-w.t)/CHARGE_MS); };
 const MONSTR_PRICE = 3, energyOf = id => saveData.energy[id] || 0;                   // Monstr: здоровье 100% и ещё столько же сверху
 function hurt(v){ v *= shiftTune('wear'); if(!live()) v *= (rider().tire || 1)*gearK(ride().r, 'tire'); const r = ride().r, e = energyOf(r), used = Math.min(e, v); if(used) saveData.energy[r] = e-used; saveData.health[r] = clamp100(healthOf(r)-v+used); }
 const wearK = () => live() ? 1 : (rider().wear || 1)*gearK(ride().r, 'wear');      // Mahmud и шлем Orbital берегут транспорт
@@ -15,7 +17,7 @@ function damage(v){ const w = wearOf(ride().v); w.c = clamp100(w.c - v*vehicle()
 // Характеристики пары «курьер + транспорт» с учётом состояния. В смене пересчитываются 15 раз в секунду
 function rideStats(){
   if(live()) return online.stats();
-  const r = rider(), v = vehicle(), id = ride(), k = fitness(wearOf(id.v).c), h = fitness(healthOf(id.r)), flat = v.range && chargeOf(id.v)<=0;
+  const r = rider(), v = vehicle(), id = ride(), k = fitness(wearOf(id.v).c), h = fitness(healthOf(id.r)), flat = spanOf(v) && chargeOf(id.v)<=0;
   return {
     capacity: v.cap, jump: v.jump,
     speed: v.speed*(.7+.3*k)*(flat ? .6 : 1), accel: v.accel*(.55+.45*k)*(flat ? .6 : 1)*gearK(id.r,'accel'), brake: v.brake*(.6+.4*k)*gearK(id.r,'brake'), turn: v.turn || 1,

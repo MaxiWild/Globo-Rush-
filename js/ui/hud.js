@@ -25,6 +25,6 @@ function updateHUD(){
   if(hudCache.hurry !== hurry){ hudCache.hurry = hurry; gid('score').classList.toggle('hurry', hurry); }
   if(hudCache.rv !== r){ hudCache.rv = r; gid('score').classList.toggle('versus', r); }
   gid('score').classList.toggle('bots', currentMode.id==='duo');
-  const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = vehicle().range ? wearOf(id.v).e : null;
-  setVital('vCond',vehicle().horse ? '🥕' : '🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge','🔋',e);
+  const id = ride(), c = wearOf(id.v).c, h = healthOf(id.r), e = spanOf(vehicle()) ? wearOf(id.v).e : null;
+  setVital('vCond',vehicle().horse ? '🥕' : '🔧',c); const en = energyOf(id.r); en>0 ? setVital('vHp','🥤',en) : setVital('vHp','❤️',h); setVital('vCharge',vehicle().range ? '🔋' : '⛽',e);
 }
