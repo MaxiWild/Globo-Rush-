@@ -75,7 +75,7 @@ function chooseSave(c, s){
 function saveLater(){ if(cloud && !syncT) syncT = setTimeout(syncSave, 8000); }
 
 /* ---------- Вход и выход ---------- */
-function drawCloud(){ const b = gid('cloudBtn'), s = document.createElement('span'); b.hidden = !!window.Capacitor; s.textContent = cloud ? cloud.mail || 'Google' : cloudTx().btn; b.innerHTML = GOOGLE_G; b.append(s); b.classList.toggle('on', !!cloud); }
+function drawCloud(){ const b = gid('cloudBtn'), s = document.createElement('span'); b.hidden = !!window.Capacitor; s.textContent = cloud ? cloud.mail || 'Google' : cloudTx().btn; b.innerHTML = GOOGLE_G; b.append(s); }
 function openCloud(){
   const X = cloudTx();
   if(cloud){
