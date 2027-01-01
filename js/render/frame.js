@@ -31,5 +31,5 @@ function warmUp(){
   unpacked(rideSheet()); if(hasEnemy()) unpacked(isBiker() ? bikerSheet : rawEnemySprite);
   if(T.rain || devRain()>0) paintRain();
   for(const type of ['square','triangle','sawtooth','sine']) tone(440, .02, type, .0002);      // неслышно: первый звук каждого вида браузер готовит дольше остальных
-  if(saveData.settings.sound && AC){ initScooterSound(); const g = AC.createGain(), src = AC.createBufferSource(); g.gain.value = 0; src.buffer = AC.createBuffer(1, 1, AC.sampleRate); src.connect(g).connect(AC.destination); src.start(); }
+  if(saveData.settings.sound && AC){ initScooterSound(); initPetrol(); const g = AC.createGain(), src = AC.createBufferSource(); g.gain.value = 0; src.buffer = AC.createBuffer(1, 1, AC.sampleRate); src.connect(g).connect(AC.destination); src.start(); }
 }

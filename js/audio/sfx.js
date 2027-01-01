@@ -15,13 +15,50 @@ const sfx = {
   steal:  () => { tone(300,.12,'square',.12,-120); setTimeout(()=>tone(200,.18,'sawtooth',.1,-80),110); }
 };
 
+// Бензиновые скутеры. В motors.mp3 подряд лежат петли четырёх моторов: на месте, накатом и под газом [начало, конец, обороты].
+// Петли собирает скрипт вне игры; у каждой есть запас по краям, поэтому сдвиг mp3 в начале файла стыка не портит
+const ENGINES = {
+  soft: [[.075,1.3093,1750], [1.6093,2.8456,3203], [3.1456,4.4046,6100]],
+  two:  [[4.7046,5.9678,1900], [6.2678,7.5199,3785], [7.8199,9.0686,7400]],
+  deep: [[9.3686,10.6029,1750], [10.9029,12.1392,3203], [12.4392,13.6982,6100]],
+  sport:[[13.9982,15.2732,1600], [15.5732,16.8103,3492], [17.1103,18.3618,7000]]
+};
+// Какой мотор у скутера и насколько он выше или ниже тоном
+const PETROL = { kissbi:['soft',1.12], furia:['two',.95], rs:['soft',1.24], mk:['soft',1], zxr:['sport',1.1], rocket:['sport',1], pcr:['deep',.88] };
+const motorsMp3 = clip(AUDIO+'motors.mp3');
+let petrol = null;
+function initPetrol(){                                     // петли меняются только вместе со скутером
+  const P0 = PETROL[ride().v]; if(!P0 || !AC || !motorsMp3.buf) return null;
+  if(petrol?.kind === P0[0]) return petrol;
+  try {
+    const old = petrol, master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+    const loops = ENGINES[P0[0]].map(([from, to, rpm]) => {
+      const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = motorsMp3.buf; src.loop = true; src.loopStart = from; src.loopEnd = to;
+      g.gain.value = 0; src.connect(g).connect(master); src.start(0, from); return { src, g, rpm };
+    });
+    petrol = { kind:P0[0], master, loops };
+    if(old){ old.loops.forEach(l => l.src.stop()); old.master.disconnect(); }
+  } catch(e){}
+  return petrol;
+}
+// Вариатор: под газом обороты сразу поднимаются и держатся, к полному ходу растут до предела, накатом падают вместе со скоростью
+function updatePetrol(spd, onGround){
+  const m = initPetrol(); if(!m) return;
+  const t = AC.currentTime, [idle,, load] = m.loops, x = spd/1.6, gas = P.accelerating ? 1 : 0, lim = (k, a, b) => Math.max(a, Math.min(b, k));
+  const rpm = gas ? load.rpm*(.82 + .18*lim(x*3, 0, 1) + .2*lim((x-.45)/.55, 0, 1.2)) : idle.rpm + (load.rpm*.72-idle.rpm)*lim((x-.12)/.7, 0, 1);
+  const roll = lim((rpm/idle.rpm-1.25)/.5, 0, 1), mix = [(1-gas)*(1-roll), (1-gas)*roll, gas], tone0 = PETROL[ride().v][1];
+  m.loops.forEach((l, i) => { l.src.playbackRate.setTargetAtTime(lim(rpm/l.rpm, .5, 2)*tone0, t, .1); l.g.gain.setTargetAtTime(mix[i], t, .07); });
+  m.master.gain.setTargetAtTime(.26*(.5 + .5*Math.max(gas, Math.min(1, x)*.75))*(onGround ? 1 : .85), t, .08);
+}
+
+// Электротранспорт: гудение из двух генераторов
 let scooterSound = null;
 function initScooterSound(){
   if(scooterSound || !AC) return scooterSound;
   try {
     const master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
     const filter = AC.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 600; filter.connect(master);
-    const engine = AC.createOscillator(); engine.frequency.value = 40; engine.connect(filter); engine.start();
+    const engine = AC.createOscillator(); engine.type = 'triangle'; engine.frequency.value = 40; engine.connect(filter); engine.start();
     const whine = AC.createOscillator(), whineGain = AC.createGain(); whine.type = 'sine'; whineGain.gain.value = 0;      // тонкий призвук электромотора
     whine.connect(whineGain).connect(filter); whine.start();
     scooterSound = { master, engine, filter, whine, whineGain };
@@ -33,20 +70,21 @@ const MOTOR = { kor4:{ base:95, rise:210, ratio:3.02, vol:.022 }, reaktor:{ base
 let soundTick = 0;
 function updateScooterSound(ratio, onGround){
   if(!saveData.settings.sound || !AC || vehicle().horse){ muteScooterSound(); return; }
-  const s = initScooterSound(); if(!s) return;
-  const spd = Math.min(1.6, Math.abs(ratio)), t = AC.currentTime;
-  const E = MOTOR[ride().v], flat = E && wearOf(ride().v).e<=0;
-  s.engine.type = E ? 'triangle' : 'sawtooth';
-  s.engine.frequency.setTargetAtTime(E ? E.base + spd*E.rise : 36 + spd*84, t, E ? 0.12 : 0.06);
-  s.whine.frequency.setTargetAtTime(E ? (E.base + spd*E.rise)*E.ratio : 100, t, 0.12);
-  s.whineGain.gain.setTargetAtTime(E ? .3 : 0, t, 0.1);
-  s.filter.frequency.setTargetAtTime(E ? 700 + spd*1800 : 360 + spd*900, t, 0.08);
-  s.master.gain.setTargetAtTime(E ? (flat ? 0 : Math.min(1, spd*3)*(E.vol + spd*.02)) : (0.02 + spd*0.06) * (onGround?1:0.85), t, 0.1);      // электромотор на месте молчит
+  const spd = Math.min(1.6, Math.abs(ratio)), t = AC.currentTime, E = MOTOR[ride().v];
+  if(!E){ hush(scooterSound); updatePetrol(spd, onGround); return; }
+  hush(petrol); const s = initScooterSound(); if(!s) return;
+  const flat = wearOf(ride().v).e<=0;
+  s.engine.frequency.setTargetAtTime(E.base + spd*E.rise, t, 0.12);
+  s.whine.frequency.setTargetAtTime((E.base + spd*E.rise)*E.ratio, t, 0.12);
+  s.whineGain.gain.setTargetAtTime(.3, t, 0.1);
+  s.filter.frequency.setTargetAtTime(700 + spd*1800, t, 0.08);
+  s.master.gain.setTargetAtTime(flat ? 0 : Math.min(1, spd*3)*(E.vol + spd*.02), t, 0.1);      // электромотор на месте молчит
 }
 // Приложение свёрнуто: звуковой движок спит и не тратит батарею
 function sleepAudio(){
   if(!AC) return;
-  if(scooterSound){ const g = scooterSound.master.gain; g.cancelScheduledValues(AC.currentTime); g.setValueAtTime(0, AC.currentTime); }
+  for(const s of [scooterSound, petrol]) if(s){ const g = s.master.gain; g.cancelScheduledValues(AC.currentTime); g.setValueAtTime(0, AC.currentTime); }
   AC.suspend().catch(()=>{});
 }
-function muteScooterSound(){ if(scooterSound && AC) scooterSound.master.gain.setTargetAtTime(0, AC.currentTime, 0.05); }
+function hush(s){ if(s && AC) s.master.gain.setTargetAtTime(0, AC.currentTime, 0.05); }
+function muteScooterSound(){ hush(scooterSound); hush(petrol); }
