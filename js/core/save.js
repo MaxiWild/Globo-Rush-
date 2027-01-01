@@ -14,6 +14,7 @@ const defaultSave = () => ({
   health: {},         // курьеры: здоровье %
   energy: {},         // курьеры: запас сил от Monstr %, тратится раньше здоровья
   owned: {},          // купленные курьеры и транспорт
+  rent: null,         // транспорт в аренде: { id, t: когда начислено в последний раз, due: сколько ждёт игрока }
   gearPrice: 3,       // цены: 2 = экипировка с v2.27.39, 3 = Kissbi RS с v2.27.45
   gear: {},           // экипировка: курьер → { h: шлем, b: сумка }
   xp: 0,              // опыт: по нему считается ранг
@@ -50,7 +51,7 @@ function loadSave(){
     const st = saveData.stats;                                       // до рангов опыт не записывался: он считается по прошлым сменам
     saveData.xp = parsed.xp ?? (st.totalDelivered*XP.order + st.shifts*XP.shift + st.cleanShifts*XP.clean + st.compWins*XP.win)/1.2;      // за прошлые смены по прежней мерке
     if(parsed.xpScale!==3) saveData.xp = rescaleXp(saveData.xp, parsed.xpScale);
-    saveData.rankSeen = parsed.rankSeen; saveData.stepSeen = parsed.stepSeen; saveData.fresh = parsed.fresh || saveData.fresh; saveData.login = parsed.login || saveData.login; saveData.dove = parsed.dove || saveData.dove;
+    saveData.rankSeen = parsed.rankSeen; saveData.stepSeen = parsed.stepSeen; saveData.fresh = parsed.fresh || saveData.fresh; saveData.rent = parsed.rent || null; saveData.login = parsed.login || saveData.login; saveData.dove = parsed.dove || saveData.dove;
     if(parsed.dev) saveData.dev = { ...parsed.dev, t:parsed.dev.t || {} };
     saveData.guided = parsed.guided ?? !!(saveData.stats.shifts || saveData.stats.totalDelivered);
   } catch(e){}

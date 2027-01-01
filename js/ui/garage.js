@@ -88,14 +88,14 @@ function chargeNow(){
   renderPick('garage'); updatePurse(true);
 }
 function renderCharge(){
-  const id = looking || saveData.settings.vehicle, o = VEHICLES[id], btn = gid('chargeBtn'), tx = pickTx(); btn.hidden = !o.range || !owns(id) || chargeOf(id)>=99.5;
+  const id = looking || saveData.settings.vehicle, o = VEHICLES[id], btn = gid('chargeBtn'), tx = pickTx(); btn.hidden = !o.range || !owns(id) || rented(id) || chargeOf(id)>=99.5;
   if(!o.range) return;
   const e = chargeOf(id), el = gid('garageScreen'), short = saveData.gems<CHARGE_GEMS, ex = el.querySelector('.spec-extra');
   setLevel(el.querySelector('.spec-bars').children[1].querySelector('b'), e);
   ex.textContent = (e<1 ? tx.flat+'. ' : `🔋 ${Math.floor(e)}% · ${Math.floor(e/100*o.range)} ${tx.km}`) + (e<99.5 ? `${e<1 ? '' : ' · '}⏳ ${Math.ceil((100-e)*CHARGE_MS/60e3)} ${tx.min}` : ''); ex.classList.toggle('warn', e<1);
   btn.firstChild.textContent = `⚡ ${short ? saveData.gems+' / ' : ''}${CHARGE_GEMS} 💎`; btn.lastChild.textContent = tx.chargeNow; btn.disabled = short;
 }
-setInterval(() => { if(curScreen==='garageScreen') renderCharge(); }, 5000);
+setInterval(() => { if(curScreen==='garageScreen'){ renderCharge(); rentTick(); } }, 5000);
 let looking = null;                                     // запертый товар, который сейчас рассматривают
 function pay(id){
   const o = itemOf(id), { n } = costOf(o);
@@ -162,16 +162,16 @@ function fillPick(k){
     const b = document.createElement('button'); b.className = 'mode-card'; b.dataset.id = n;
     b.innerHTML = `<i class="thumb" style="${thumbStyle(list[n])}"></i>${k==='garage' ? `<div class="mode-title">${list[n].short || list[n].name}</div>` : '<i class="hp"><b></b></i>'}`; b.setAttribute('aria-label', list[n].name);
     if(costOf(list[n]).n || list[n].with) b.insertAdjacentHTML('beforeend', `<span class="price${list[n].zl ? ' zl' : ''}"></span>`);
-    b.onclick = () => { monstr = false; if(owns(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); delete row.dataset.at; renderPick(k); if(list[n].horse) hoofBeat(); };
+    b.onclick = () => { monstr = false; if(owns(n) && !rented(n)){ looking = null; choose(key, n); persistSave(); } else looking = n; vibrate(20,.3); delete row.dataset.at; renderPick(k); if(list[n].horse) hoofBeat(); };
     row.appendChild(b);
   }
   [...row.children].forEach(b => { const it = list[b.dataset.id], tag = b.querySelector('.price'); if(tag && it.with){ tag.textContent = RIDERS[it.with].name; tag.classList.add('rank'); } else if(tag){ tag.textContent = unlocked(it) ? costOf(it).txt : rankLabel(it.rank); tag.classList.toggle('rank', !unlocked(it)); }
-    b.classList.toggle('locked', !owns(b.dataset.id)); b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); if(k==='courier'){ const e = energyOf(b.dataset.id), hp = b.querySelector('.hp b'); setLevel(hp, e || healthOf(b.dataset.id)); hp.classList.toggle('energy', e>0); } });
+    b.classList.toggle('locked', !owns(b.dataset.id)); b.classList.toggle('rented', rented(b.dataset.id)); b.classList.toggle('selected', b.dataset.id===id); b.setAttribute('aria-pressed', b.dataset.id===id); if(k==='courier'){ const e = energyOf(b.dataset.id), hp = b.querySelector('.hp b'); setLevel(hp, e || healthOf(b.dataset.id)); hp.classList.toggle('energy', e>0); } });
   el.querySelector('.spec-name').innerHTML = o.name + (o.lvl ? ` <small>${tx.lvl} ${o.lvl}</small>` : '');
   const note = el.querySelector('.spec-note');
   if(k==='courier'){ const [a,b] = tx[id].split(': '); note.innerHTML = '<b class="perk"></b><span></span>'; note.firstChild.textContent = a; note.lastChild.textContent = b[0].toUpperCase()+b.slice(1); }
   else note.textContent = tx[id];
-  if(!locked) rideSheet();   // подгрузить лист езды заранее
+  if(!locked && !rented(id)) rideSheet();   // подгрузить лист езды заранее
   const S = statsWith(key, id), v = k==='garage' ? o : vehicle(), charge = v.range ? chargeOf(id) : null, hp = k==='courier' ? healthOf(id) : 0;
   const rows = k==='courier' ? [[tx.hp, hp, 1], ['Monstr', energyOf(id) || null]] : [[o.horse ? tx.hp : tx.cond, wearOf(id).c, 1], [tx.charge, charge, 1], [tx.bars[0]], [tx.bars[1], S.speed/1.3*100], [tx.bars[2], S.accel/1.8*100], [tx.bars[3], S.brake/1.35*100], [tx.bars[4], .8/v.jump*100]];
   const bars = el.querySelector('.spec-bars');
@@ -183,7 +183,7 @@ function fillPick(k){
     const b = r.querySelector('b'); level ? setLevel(b, val||0) : setBar(b, Math.min(100, val));
   });
   const ex = el.querySelector('.spec-extra'); ex.textContent = k==='courier' && S.miss>=.01 ? tx.tired(Math.round(S.miss*100)) : ''; ex.classList.toggle('warn', k==='courier');
-  if(k==='garage') renderCharge();
+  if(k==='garage'){ renderCharge(); renderRent(); }
   drawStage(k, el.querySelector('.stage-box'), o);
   // одна кнопка: «Купить», а после покупки «Ремонт» / «Поесть»
   const btn = gid(k+'FixBtn'); btn.classList.toggle('buy', locked); btn.classList.remove('off','monstr','hold');
@@ -194,6 +194,7 @@ function fillPick(k){
     btn.firstChild.textContent = '🔓 '+tx.buy; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`;
     btn.disabled = short; return;
   }
+  if(k==='garage' && rented(id)){ btn.firstChild.textContent = '🔑 '+rentTx().out; btn.lastChild.textContent = fill(rentTx().rate, { z:rentPay(id) }); btn.disabled = true; return; }
   const setOff = off => { if(k==='courier'){ btn.classList.toggle('off', off); btn.setAttribute('aria-disabled', off); } else btn.disabled = off; };      // «Поесть» всегда ловит долгое нажатие, даже если курьер сыт
   btn.disabled = false; btn.classList.toggle('monstr', k==='courier' && monstr); btn.classList.toggle('hold', k==='courier' && !monstr);
   if(k==='courier' && monstr){
@@ -207,7 +208,7 @@ function fillPick(k){
   setOff(!need || saveData.wallet<.01);
 }
 
-function openPick(k){ looking = trying = null; monstr = false; if(k==='courier' && gearTab) openGearTab(''); delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
+function openPick(k){ if(k==='garage') rentNote(''); looking = trying = null; monstr = false; if(k==='courier' && gearTab) openGearTab(''); delete gid(k+'Screen').querySelector('.stage-box').dataset.art; renderPick(k); showScreen(k+'Screen','flex','fwd'); }
 function renderCouriers(){
   const tx = pickTx();
   gid('openCourierBtn').textContent = '🧢 '+tx.courier; gid('openGarageBtn').textContent = '🔧 '+tx.garage;
