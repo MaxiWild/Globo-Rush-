@@ -100,7 +100,7 @@ function updateEnemy(dt){
       enemy.driftSeen=x;                                       // one decision per approach
       if(Math.random()<(racing ? .9 : .7) && (!racing || roadAt(enemy.x+enemy.facing*Math.abs(enemy.vx)*1.4*JUMP_V/GRAV))){ enemy.vy=-JUMP_V*.7; enemy.onGround=false; }
     }
-    if(street && enemy.onGround && Math.abs(x-enemy.x)<30) enemy.vx = Math.max(-ENEMY_SPD*.55, Math.min(ENEMY_SPD*.55, enemy.vx));
+    if(street && enemy.onGround && Math.abs(x-enemy.x)<30) enemy.vx = Math.max(-ENEMY_SPD*.62, Math.min(ENEMY_SPD*.62, enemy.vx));
   }
   enemy.prevY=enemy.y; enemy.vy=Math.min(950, enemy.vy+GRAV*dt); enemy.x=Math.max(40,Math.min(WORLD_W-40,enemy.x+enemy.vx*dt)); enemy.y+=enemy.vy*dt;
   enemy.onGround=false;

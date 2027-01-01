@@ -18,7 +18,7 @@ function update(dt){
   else if(P.onGround){ const f = FRICTION*(icy?.1:1)*dt; P.vx = Math.abs(P.vx)<=f ? 0 : P.vx - Math.sign(P.vx)*f; }
   const cap = P.boostT>0 ? BOOST_SPEED : maxSpd*1.6;
   P.vx = Math.max(-cap, Math.min(cap, P.vx));
-  if(onStreet && hotT<=0 && !hardy() && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*.65, Math.min(MAX_SPD*.65, P.vx));
+  if(onStreet && hotT<=0 && !hardy() && driftList().some(x=>Math.abs(P.x-x)<30)) P.vx = Math.max(-MAX_SPD*DRIFT_SLOW, Math.min(MAX_SPD*DRIFT_SLOW, P.vx));
   if(P.boostT>0) P.boostT = Math.max(0, P.boostT-dt);
   for(const pad of pads){                                  // только с дороги: с платформы над ускорителем он уносил прямо в овраг
     const ins = onStreet && P.x>pad.x && P.x<pad.x+pad.w;

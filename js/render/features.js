@@ -15,7 +15,7 @@ function updateFeatures(dt, onStreet){
     const f = flocks[i], d = Math.abs(P.x-x), v = Math.abs(P.vx); if(!f) return;
     if(f.up<0){ if(d<125 && P.y>GROUND_Y-90 && v>40){ f.up = 0; f.dir = Math.sign(P.vx)||1; f.hit = false; for(let k=0;k<4;k++) setTimeout(() => tone(620+k*90,.05,'triangle',.05), k*55); } return; }
     f.up += dt;
-    if(!f.hit && f.up<.7 && d<40 && onStreet && v>170){ f.hit = true; P.vx *= .5; vibrate(25,.3); for(let k=0;k<6;k++) spawnParticle(P.x+P.facing*30, P.y-40, '#e8ecf2', 120); }
+    if(!f.hit && f.up<.7 && d<40 && onStreet && v>170){ f.hit = true; P.vx *= FLOCK_SLOW; vibrate(25,.3); for(let k=0;k<6;k++) spawnParticle(P.x+P.facing*30, P.y-40, '#e8ecf2', 120); }
     if(f.up>8 && d>700) f.up = -1;                          // вернулись, пока игрок далеко
   });
   if(hotT>0){ hotT = Math.max(0, hotT-dt); if(onStreet && Math.abs(P.vx)>60 && driftList().some(x => Math.abs(P.x-x)<30)) spawnParticle(P.x, P.y-6, '#f6f9fc', 160); }
