@@ -28,7 +28,7 @@ function zone(k, x, y, w, h, rgb, a){
   if(!k) return; const d = (1-k)*14; if(k<1) ctx.globalAlpha = k;
   ctx.fillStyle = `rgba(${rgb},${a})`; ctx.fillRect(x+d, y+d, w-2*d, h-2*d); ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 3; ctx.strokeRect(x+d, y+d, w-2*d, h-2*d); ctx.globalAlpha = 1;
 }
-// up: 0..1, клиент выше курьера, стрелка наклоняется вверх. near: 0..1, соперник близко, стрелка отходит от края экрана
+// up: угол наклона вверх в радианах, когда клиент выше курьера. near: 0..1, соперник близко, стрелка отходит от края экрана
 // Стрелки вокруг курьера: arrow() заказывает стрелку на этот кадр, drawArrows() плавно ведёт её на место, проявляет и гасит
 const ARROW_ROW = 25;                                    // шаг между стрелками друг над другом
 // Opponent arrow height: body centre, kept on screen; row stacks several opponents
@@ -46,8 +46,9 @@ function drawArrows(){
     a.u = (a.u ?? a.up)+(a.up-(a.u ?? a.up))*f*.6; a.n0 = (a.n0 ?? a.near)+(a.near-(a.n0 ?? a.near))*f*.6;
     if(!a.on && !a.k){ arrows.delete(key); continue; } a.on = false;
     if(a.edge) a.s = a.dir; const x = a.edge ? camX+W/2+a.s*(W/2-22-Math.max(0, EDGE_IN*W/innerWidth-22)*a.n0) : P.x+a.s*a.dist, y = a.edge ? a.y : P.y+a.y; ctx.globalAlpha = a.k*a.o; ctx.fillStyle = a.col; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
-    ctx.save(); ctx.translate(x+a.s*3,y-a.u*5); ctx.rotate(-a.s*a.u*.75);
-    ctx.beginPath(); ctx.moveTo(a.s*11,0); ctx.lineTo(-a.s*9,-9); ctx.lineTo(-a.s*9,9); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(x+a.s*3,y-a.u*9); ctx.rotate(-a.s*a.u);
+    const v = Math.min(1, a.u*2.5);      // равносторонний треугольник под наклоном не поймёшь, куда смотрит: наклонённый вытянут и с вырезом сзади
+    ctx.beginPath(); ctx.moveTo(a.s*(11+6*v),0); ctx.lineTo(-a.s*(9+v),-9); ctx.lineTo(-a.s*(9-6*v),0); ctx.lineTo(-a.s*(9+v),9); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
     if(a.n>1){ ctx.font = '900 17px Arial'; ctx.textAlign = 'center'; const label = a.n+'×'; ctx.strokeText(label, x+a.s*33, y+6); ctx.fillText(label, x+a.s*33, y+6); }
   }
   ctx.globalAlpha = 1; ctx.lineJoin = 'miter';
