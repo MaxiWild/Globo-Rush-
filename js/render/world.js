@@ -68,6 +68,7 @@ function drawWorld(){
   if(T.drifts){ ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb4c8'; ctx.lineWidth=2; for(const x of T.drifts){ ctx.beginPath(); ctx.ellipse(x,GROUND_Y+2,30,17,0,Math.PI,0); ctx.fill(); ctx.stroke(); } }
   drawFeatures(tm);
   if(T.night){ drawNight(); drawMover(mover, tm); }        // дальше всё светлое: окна, рамки, стрелки
+  drawEdgeLamps(tm);
   if(curMap==='xmas'){
     for(const s of shopsRT){ garland(ctx,s.x-76,s.x+76,GROUND_Y-148-CURB_LIFT); garland(ctx,s.x-70,s.x+70,GROUND_Y-80-CURB_LIFT); }
   }
@@ -102,6 +103,19 @@ function drawWorld(){
     if(on){ const by=y-140+Math.sin(tm*6)*4-(1-on)*16; ctx.globalAlpha=on; ctx.fillStyle='#7CFC90'; ctx.beginPath(); ctx.moveTo(x,by+12); ctx.lineTo(x-10,by-4); ctx.lineTo(x+10,by-4); ctx.fill(); ctx.globalAlpha=1; }
   });
   drawGnomes(tm);
+}
+// Красные лампочки по бокам полосатого бордюра у ямы: днём и ночью плавно моргают, неярко
+function drawEdgeLamps(tm){
+  const on = calm.matches ? .5 : Math.max(0, Math.sin(tm*3.4))**.7, y = GROUND_Y+1.5;
+  for(const g of grounds) for(const [e,d] of [[g.x,1],[g.x+g.w,-1]]){
+    if(e<camX-40 || e>camX+W+40) continue;
+    for(const off of [3,19]){
+      const x = e+d*off; stamp('edgeLamp', x, y+4, 8, 10, g => { g.translate(0,-4); g.lineWidth = 1.2; g.beginPath(); g.roundRect ? g.roundRect(-2.6,-3.6,5.2,7.2,2.2) : g.rect(-2.6,-3.6,5.2,7.2); g.fillStyle = '#6e1a1c'; g.fill(); g.stroke(); });
+      ctx.globalAlpha = on*.6;
+      stamp('edgeGlow', x, y+10, 20, 20, g => { g.translate(0,-10); const q = g.createRadialGradient(0,0,0,0,0,10); q.addColorStop(0,'#ff8a80'); q.addColorStop(.2,'rgba(255,58,48,.95)'); q.addColorStop(.42,'rgba(255,40,36,.3)'); q.addColorStop(1,'rgba(255,40,36,0)'); g.fillStyle = q; g.fillRect(-10,-10,20,20); });
+      ctx.globalAlpha = 1;
+    }
+  }
 }
 // [speed-pad] flat boost markings on the sidewalk
 const PAD_STYLE = 1;
