@@ -95,13 +95,21 @@ function hostOf(q){
   return hosts[q.room] || { name:q.name, rank:q.rank };
 }
 let alone = false;
+// Лента едет на одну карточку. Своими шагами: первый плавный сдвиг (behavior:smooth) Chrome пропускает
+function rollTo(ul, dir){
+  const step = (ul.firstChild?.offsetWidth || 0)+12, from = ul.scrollLeft, to = (Math.round(from/step)+dir)*step, t0 = performance.now(), run = ul.run = {};
+  const tick = now => { const k = Math.min(1, Math.max(0, now-t0)/220); if(ul.run!==run) return; ul.scrollLeft = from+(to-from)*k*(2-k); if(k<1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
 function showSearch(msg){
   const X = tx(), box = el('label', 'on-auto'), tick = el('input'); tick.type = 'checkbox'; tick.checked = auto(); tick.onchange = () => setAuto(tick.checked); box.append(tick, el('span', '', X.auto));
   const duo = modeNow()==='duo', bot = duo ? btn(X.botM, takeAlly) : btn(X.bot, playBot), pair = () => room?.data ? team(playerCard(card(), 'me'), playerCard(null, 'foe wait')) : versus(playerCard(card(), 'me'), playerCard(null, 'foe wait'));
   if(auto()){ part('wait', duo ? X.searchM : X.search, box, pair(), alone && note(duo ? X.aloneM : X.alone), cancel(alone && bot)); return; }
   const found = rivals(), was = gid('onlineList')?.scrollLeft || 0, ul = el('div', 'on-list'); ul.id = 'onlineList';
   for(const [k,q] of found) ul.append(playerCard({ ...hostOf(q), tag:goalText(duo, !!q.time) }, 'foe', btn(X.play, () => challenge(k), 'primary')));
-  part('wait', duo ? X.pickM : X.pickQ, box, found.length ? ul : pair(), note(msg || (found.length ? '' : X.empty)), cancel(!found.length && bot)); ul.scrollLeft = was;
+  const strip = el('div', 'on-strip'), roll = dir => rollTo(ul, dir);
+  strip.append(arrowBtn(-1, () => roll(-1)), ul, arrowBtn(1, () => roll(1)));
+  part('wait', duo ? X.pickM : X.pickQ, box, found.length ? strip : pair(), note(msg || (found.length ? '' : X.empty)), cancel(!found.length && bot)); ul.scrollLeft = was;
 }
 // Напарник-бот вместо живого: из очереди выходим и сразу начинаем
 function takeAlly(){

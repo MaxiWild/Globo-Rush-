@@ -95,7 +95,7 @@ function refuel(){
   [330,392,494].forEach((f,i) => setTimeout(() => tone(f,.12,'triangle',.1), i*80));
   renderPick('garage'); updatePurse(true);
 }
-// Маленькая кнопка над «Ремонтом»: бензиновому заправка, электрическому зарядка
+// Кнопка над ремонтом: бензиновому заправка, электрическому зарядка
 function tapEnergy(){ if(looking) return; if(vehicle().range) chargeNow(); else if(vehicle().tank) refuel(); }
 // Зарядка: сама за время стоянки или сразу за алмазы
 function chargeNow(){
@@ -104,6 +104,7 @@ function chargeNow(){
   [523,784,1047].forEach((f,i) => setTimeout(() => tone(f,.13,'triangle',.12), i*70));
   renderPick('garage'); updatePurse(true);
 }
+const WRENCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>';
 // Хватает только на часть: «есть / нужно». short = без копеек, для маленькой кнопки
 const priceTag = (cost, short) => saveData.wallet<.01 || saveData.wallet>=cost ? formatPLN(cost) : short ? `${Math.floor(saveData.wallet)} / ${Math.ceil(cost)} ${CUR}` : `${saveData.wallet.toFixed(2)} / ${formatPLN(cost)}`;
 function renderCharge(){
@@ -211,7 +212,7 @@ function fillPick(k){
   if(k==='garage'){ renderCharge(); renderRent(); }
   drawStage(k, el.querySelector('.stage-box'), o);
   // одна кнопка: «Купить», а после покупки «Ремонт» / «Поесть»
-  const btn = gid(k+'FixBtn'); btn.classList.toggle('buy', locked); btn.classList.remove('off','monstr','hold');
+  const btn = gid(k+'FixBtn'); btn.classList.toggle('buy', locked); btn.classList.remove('off','monstr','hold','mini'); btn.removeAttribute('aria-label');
   if(locked){
     if(o.with){ btn.firstChild.textContent = '🔒 '+o.name; btn.lastChild.textContent = fill(tx.needs, { x:RIDERS[o.with].name }); btn.disabled = true; return; }
     const cost = costOf(o), short = cost.have<cost.n;
@@ -228,8 +229,9 @@ function fillPick(k){
     setOff(short || e>0); return;
   }
   const cost = fixCost(k), need = cost>=.01;
-  btn.firstChild.textContent = o.horse ? tx.feed : k==='garage' ? '🔧 '+tx.repair : tx.eat;
-  btn.lastChild.textContent = need ? priceTag(cost) : k==='garage' && !o.horse ? tx.fixed : tx.fed;
+  const mini = k==='garage' && !o.horse;                   // под кнопкой топлива такая же маленькая с ключом
+  if(mini){ btn.classList.add('mini'); btn.setAttribute('aria-label', tx.repair); btn.firstChild.innerHTML = WRENCH; } else btn.firstChild.textContent = o.horse ? tx.feed : tx.eat;
+  btn.lastChild.textContent = need ? priceTag(cost, mini) : mini ? tx.fixed : tx.fed;
   setOff(!need || saveData.wallet<.01);
 }
 

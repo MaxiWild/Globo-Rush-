@@ -48,7 +48,7 @@ function fillTune(){
   const id = parts ? tunePart : tuneTry ?? lookOf(v)[tuneTab], locked = !parts && !lookOwned(v, tuneTab, id);
   [...row.children].forEach(b => { const key = b.dataset.id; b.classList.toggle('selected', key===id); b.setAttribute('aria-pressed', key===id); b.classList.toggle('locked', !parts && !lookOwned(v, tuneTab, key)); if(parts) b.querySelectorAll('.pips b').forEach((p, i) => p.classList.toggle('on', i<partOf(v, key))); });
   const note = el.querySelector('.spec-note'), name = el.querySelector('.spec-name'), bars = el.querySelector('.spec-bars'), ex = el.querySelector('.spec-extra'), btn = gid('garageFixBtn');
-  note.innerHTML = '<b class="perk"></b><span></span>'; ex.textContent = ''; ex.classList.remove('warn'); bars.replaceChildren(); btn.classList.remove('off','monstr','hold');
+  note.innerHTML = '<b class="perk"></b><span></span>'; ex.textContent = ''; ex.classList.remove('warn'); bars.replaceChildren(); btn.removeAttribute('aria-label'); btn.classList.remove('off','monstr','hold','mini');
   drawStage('garage', el.querySelector('.stage-box'), VEHICLES[v]);
   const buyBtn = (text, zl) => { const cost = costOf({ zl }), short = cost.have<cost.n; btn.classList.add('buy'); btn.firstChild.textContent = text; btn.lastChild.textContent = `${short ? cost.have+' / ' : ''}${cost.txt}`; btn.disabled = short; };
   const done = text => { btn.classList.remove('buy'); btn.firstChild.textContent = '✓ '+text; btn.lastChild.textContent = ''; btn.disabled = true; };
