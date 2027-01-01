@@ -44,9 +44,9 @@ const HAT_W = { dan:21, witt:20.5, evg:19.9, mahmud:19.9, x:18.2, alex:19.9 };
 const rideImgs = {};
 function rideSheet(){
   const { r, v } = ride();
-  const g = gearOf(r), key = [r, v, g.h, g.b, g.g].join('_');
+  const g = gearOf(r), look = lookOf(v), key = [r, v, g.h, g.b, g.g, lookKey(look)].join('_');
   if(!rideImgs[key]){ for(const k in rideImgs) delete rideImgs[k];      // в памяти только выбранная пара
-    rideImgs[key] = wearSheet(r, v, g); }
+    rideImgs[key] = wearSheet(r, v, g, look); }
   return rideImgs[key];
 }
 const SPRITE_FRAMES = {

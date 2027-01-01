@@ -4,7 +4,7 @@
 let room = null, step = 0, stopQueue = null, stopCount = null, timers = [];      // step меняется при каждом новом действии: ответы на старое игнорируются
 const after = (ms, fn) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
-const card = () => ({ uid, name:(saveData.profile.name || 'Courier').slice(0,20), rank:rankNow(), r:ride().r, v:horseOut('online') ? spare() : ride().v, maps:Object.keys(MAP_SHOP).filter(m => MAPS[m] && owns(m)).concat(gearTag(ride().r)).join() });
+const card = () => ({ uid, name:(saveData.profile.name || 'Courier').slice(0,20), rank:rankNow(), r:ride().r, v:horseOut('online') ? spare() : ride().v, maps:Object.keys(MAP_SHOP).filter(m => MAPS[m] && owns(m)).concat(gearTag(ride().r), lookTag(horseOut('online') ? spare() : ride().v)).join() });
 const isDuo = () => room?.data?.mode==='duo', modeNow = () => saveData.settings.onlineMode==='duo' ? 'duo' : 'race';
 // Поля комнаты: time = гонка на время, set = серия до двух побед, sa и sb = счёт серии (хозяин или команда : гость или боты). Поля нет = обычная гонка
 const timed = () => !!room?.data?.time;
