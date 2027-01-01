@@ -108,7 +108,7 @@ function updateEnemy(dt){
   if(enemy.y>H+200){
     if(enemy.stunT>0 || shiftT-enemy.shovedAt<1.5){ track('pit',1); popups.push({ x:enemy.x, y:GROUND_Y-90, txt:'🕳️ 💥', t:1.4, c:'#ffd54f' }); }
     const kept = racing && shiftT-enemy.shovedAt>=1.5 && enemy.stunT<=0 ? { carried } : null;
-    spawnEnemy(); enemy.freezeT = 2; if(kept) Object.assign(enemy, kept);      // сорвался сам: возвращается на край с заказами, как игрок
+    spawnEnemy(); enemy.freezeT = FALL_FREEZE; if(kept) Object.assign(enemy, kept);      // сорвался сам: возвращается на край с заказами, как игрок
     return;
   }
   if(enemy.onGround && enemy.y===GROUND_Y) enemy.safeX = enemy.x;
